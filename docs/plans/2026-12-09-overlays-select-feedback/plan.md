@@ -208,26 +208,26 @@ None. Design questions that don't block a task are filed as issues.
 
 Each task is one branch, worktree `.claude/worktrees/<branch without port/>`.
 
-- [ ] **T1 — Dialog and ConfirmDialog** (`port/overlays-dialog`); done when the criteria hold for
+- [x] **T1 — Dialog and ConfirmDialog** (`port/overlays-dialog`); done when the criteria hold for
       both and the tests cover open/close sources, Escape/outside, focus restore, scroll lock,
       the busy confirm and the native-form case.
-- [ ] **T2 — Sheet** (`port/overlays-sheet`) — depends on: T1; done when all four sides are tested
+- [x] **T2 — Sheet** (`port/overlays-sheet`) — depends on: T1; done when all four sides are tested
       and the structural CSS has no look.
-- [ ] **T3 — Popover** (`port/overlays-popover`); done when placement, focus, Escape/outside and
+- [x] **T3 — Popover** (`port/overlays-popover`); done when placement, focus, Escape/outside and
       the bindable `open` are tested.
-- [ ] **T4 — Menu** (`port/overlays-menu`); done when the keyboard pattern, typeahead, groups,
+- [x] **T4 — Menu** (`port/overlays-menu`); done when the keyboard pattern, typeahead, groups,
       separators, `preventDefault`, disabled items and the in-dialog Escape are tested.
-- [ ] **T5 — Select, and Combobox select-only with the listbox model** (`port/select-combobox`) —
+- [x] **T5 — Select, and Combobox select-only with the listbox model** (`port/select-combobox`) —
       tier: senior (the merged Combobox's model and types set the shape for T6 and T7); done when
       Select and select-only Combobox are tested, including form submission, reset and the
       no-`effect_update_depth_exceeded` test.
-- [ ] **T6 — Combobox editable** (`port/select-editable`) — depends on: T5; done when filtering,
+- [x] **T6 — Combobox editable** (`port/select-editable`) — depends on: T5; done when filtering,
       `filter`, custom values and the keyboard pattern on the input are tested.
-- [ ] **T7 — Combobox multiple** (`port/select-multiple`) — depends on: T6; done when array values,
+- [x] **T7 — Combobox multiple** (`port/select-multiple`) — depends on: T6; done when array values,
       removal, searchable multiple, submission of every value and reset are tested.
-- [ ] **T8 — Callout, Banner, EmptyState** (`port/feedback-messages`); done when the announcement
+- [x] **T8 — Callout, Banner, EmptyState** (`port/feedback-messages`); done when the announcement
       roles and the live-region timing are tested.
-- [ ] **T9 — Skeleton, QueryState, ValidationSummary** (`port/feedback-states`); done when the
+- [x] **T9 — Skeleton, QueryState, ValidationSummary** (`port/feedback-states`); done when the
       state transitions, announcements, retry, issue navigation and skeleton geometry are tested.
 - [ ] **Review** — a reviewer per task passes, and findings are fixed or filed.
 
@@ -238,3 +238,6 @@ Each task is one branch, worktree `.claude/worktrees/<branch without port/>`.
 - **One heading convention for in-flow feedback**: Banner, EmptyState and ValidationSummary take `title: SnippetOrLabel` and `headingLevel` (2–6, default 2) and render the heading themselves.
 - **SkeletonText renamed to SkeletonLines**, with its own `data-ui-skeleton-lines` contract root, because `data-ui-skeleton-text` is core's text-run marker.
 - **Dialog's preset widths moved from structural CSS to the theme.** Escape is vetoed at keydown (Chromium close watchers), and the `requestClose` fallback is restored.
+- **ConfirmDialog in its own PR** (`port/overlays-confirm-dialog`, #50) above Dialog, to keep each PR near 1000 code lines.
+- **T7 split into two PRs**: `port/select-split` (#61) moves Combobox into one module per concern (`ComboboxCore`, `SingleSelection`, `SelectOnlyTrigger`, `EditableText`) with no behaviour change, and `port/select-multiple` (#62) adds `MultipleSelection` on top. The combined change was 1480 code lines; the split also brings `Combobox.svelte` under 400 lines and prepares the per-mode entries #55 asks about.
+- **Editable leave-commits are single-value only.** Tab after the arrow keys and blur on an exact label match commit in single mode; in multiple mode a pick toggles, so leaving the field closes without changing the values.
