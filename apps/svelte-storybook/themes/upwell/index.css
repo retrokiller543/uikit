@@ -22,6 +22,7 @@
 @import './button.css' layer(upwell);
 @import './card.css' layer(upwell);
 @import './toggle.css' layer(upwell);
+@import './toggle-group.css' layer(upwell);
 @import './field.css' layer(upwell);
 @import './checkbox.css' layer(upwell);
 @import './switch.css' layer(upwell);

@@ -79,6 +79,10 @@
 		"./toggle": {
 			"types": "./src/lib/components/toggle/index.ts",
 			"svelte": "./src/lib/components/toggle/index.ts"
+		},
+		"./toggle-group": {
+			"types": "./src/lib/components/toggle-group/index.ts",
+			"svelte": "./src/lib/components/toggle-group/index.ts"
 		}
 	},
 	"files": [
@@ -158,6 +162,10 @@
 			"./toggle": {
 				"types": "./dist/components/toggle/index.d.ts",
 				"svelte": "./dist/components/toggle/index.js"
+			},
+			"./toggle-group": {
+				"types": "./dist/components/toggle-group/index.d.ts",
+				"svelte": "./dist/components/toggle-group/index.js"
 			}
 		}
 	},

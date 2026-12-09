@@ -136,7 +136,7 @@ None.
       done when: arrow keys move between radios natively, values submit with the form, `required`
       works, reset restores `defaultValue`, the `option` snippet renders custom content without
       changing the input or its name, and `just check test` passes.
-- [ ] **T2 — ToggleGroup** (headless, ship cost, collection authoring) — branch
+- [x] **T2 — ToggleGroup** (headless, ship cost, collection authoring) — branch
       `port/choices-toggle-group`; files: `components/toggle-group/*`, contract, stories, theme,
       shared lists; reuse: Toggle (`ToggleChange`, source detection), `AccessibleName`,
       `DataDrivenAuthoring`; done when: single and multiple selection, `required` single,

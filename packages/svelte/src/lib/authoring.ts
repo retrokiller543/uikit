@@ -3,6 +3,7 @@ import type { Snippet } from 'svelte';
 /** Data owns collection structure; optional snippets customize its presentation. */
 export type DataDrivenAuthoring<Source extends object, Templates extends object = object> = Source &
 	Templates & {
+		/** Not available: the data source owns the structure. */
 		children?: never;
 	};
 
