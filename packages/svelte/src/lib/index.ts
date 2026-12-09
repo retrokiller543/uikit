@@ -13,6 +13,7 @@ export * from './components/empty-state/index.js';
 export * from './components/field/index.js';
 export * from './components/meter/index.js';
 export * from './components/option-card/index.js';
+export * from './components/popover/index.js';
 export * from './components/progress-bar/index.js';
 export * from './components/query-state/index.js';
 export * from './components/radio-group/index.js';

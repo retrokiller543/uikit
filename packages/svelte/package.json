@@ -76,6 +76,10 @@
 			"types": "./src/lib/components/option-card/index.ts",
 			"svelte": "./src/lib/components/option-card/index.ts"
 		},
+		"./popover": {
+			"types": "./src/lib/components/popover/index.ts",
+			"svelte": "./src/lib/components/popover/index.ts"
+		},
 		"./progress-bar": {
 			"types": "./src/lib/components/progress-bar/index.ts",
 			"svelte": "./src/lib/components/progress-bar/index.ts"
@@ -198,6 +202,10 @@
 			"./option-card": {
 				"types": "./dist/components/option-card/index.d.ts",
 				"svelte": "./dist/components/option-card/index.js"
+			},
+			"./popover": {
+				"types": "./dist/components/popover/index.d.ts",
+				"svelte": "./dist/components/popover/index.js"
 			},
 			"./progress-bar": {
 				"types": "./dist/components/progress-bar/index.d.ts",

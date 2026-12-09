@@ -1,0 +1,231 @@
+<!--
+	@component
+	An anchored, non-modal `role="dialog"` for interactive supplementary content such as a compact
+	picker, inspector or rich disclosure. Use Menu for menu semantics, the `tooltip` attachment for a
+	plain text hint, and Dialog when the background must become inert.
+
+	`trigger` and `content` are required snippets. Render one real focusable control from `trigger`
+	and apply `{@attach attachment}` to it. The attachment only registers the control: it is the
+	anchor, and it gets `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`, and an `id` if
+	it had none, which names the panel. It installs no click, hover, focus or timing policy; the
+	consumer wires the supplied `show`, `close` and `toggle` to the events it wants.
+
+	The panel is one element, the component's root `data-ui-popover`, rendered in place right after
+	the trigger and shown in the top layer by the native Popover API, so Tab leaves the trigger into
+	the panel. It is the `role="dialog"` element, with `tabindex="-1"`, and is named by the trigger
+	unless you pass `aria-label` or `aria-labelledby`. The consumer's `class`, ARIA and every other
+	attribute go to it; `id` and `role` are the component's. It also carries the floating layer's
+	attributes: `data-ui-floating-layer`, `data-kind="popover"`, `data-placement` for the side used
+	and `data-ready` once positioned, and `popover` (`auto`, or `manual` when `closeOnOutside` is off). Its content sits in a scrolling `data-ui-floating-content`
+	child, so the panel stays inside the viewport when its content is tall.
+
+	With `autoFocus`, when the panel opens from the trigger, focus moves to the content's
+	`[autofocus]` element, else its first focusable element, else the panel itself. That applies when
+	focus is in the trigger, or in `<body>` because the browser (Safari) does not focus a clicked
+	button. It does not trap focus or inert the page; tabbing out of the panel leaves it open.
+
+	Dismissal is the browser's: Escape and a press outside close the panel, and `onopenchange`
+	reports source `'escape'` or `'outside'`. A press on the trigger toggles, as its click handler
+	decides. Whenever the panel closes with focus inside, focus returns to the trigger, whoever
+	closed it (Escape, `close()`, the parent setting `open` or `disabled`), except after an outside
+	press. `closeOnEscape` and `closeOnOutside` switch those paths off independently, and `bind:open`
+	makes the state external. A popover opened inside another popover's panel keeps the outer one
+	open, and Escape closes only the innermost.
+
+	@example
+	```svelte
+	<script lang="ts">
+		import { Popover } from '@tosic/uikit-svelte/popover';
+
+		let open = $state(false);
+	</script>
+
+	<Popover bind:open placement="bottom-right">
+		{#snippet trigger({ attachment, toggle })}
+			<button type="button" onclick={toggle} {@attach attachment}>Account details</button>
+		{/snippet}
+		{#snippet content({ close })}
+			<p>Available balance: $1,240</p>
+			<button type="button" onclick={close}>Done</button>
+		{/snippet}
+	</Popover>
+	```
+-->
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
+	import { floatingLayer, type FloatingDismissSource } from '../../floating/index.js';
+	import type {
+		PopoverContentState,
+		PopoverOpenChangeSource,
+		PopoverProps,
+		PopoverTriggerState
+	} from './types.js';
+
+	const uid = $props.id();
+	const id = `ui-popover-${uid}`;
+	const focusableSelector = [
+		'a[href]',
+		'button:not([disabled])',
+		'input:not([disabled])',
+		'select:not([disabled])',
+		'textarea:not([disabled])',
+		'[tabindex]:not([tabindex="-1"])'
+	].join(',');
+
+	let {
+		trigger,
+		content,
+		open = $bindable(),
+		disabled = false,
+		placement = 'bottom',
+		offset = 8,
+		viewportPadding = 8,
+		autoFocus = true,
+		closeOnEscape = true,
+		closeOnOutside = true,
+		onopenchange,
+		...rest
+	}: PopoverProps = $props();
+
+	let triggerElement = $state.raw<HTMLElement>();
+	let openedBy: PopoverOpenChangeSource | undefined;
+
+	const popover = $derived(closeOnOutside ? 'auto' : 'manual');
+	const visible = $derived(Boolean(open) && !disabled);
+	const labelledby = $derived(
+		rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : triggerElement?.id)
+	);
+
+	function setOpen(next: boolean, source: PopoverOpenChangeSource): void {
+		if (next === Boolean(open) || (next && disabled)) return;
+
+		openedBy = source;
+		open = next;
+
+		if (triggerElement) onopenchange?.({ open: next, source, trigger: triggerElement });
+	}
+
+	const attachTrigger: Attachment<HTMLElement> = (element) => {
+		triggerElement = element;
+
+		return () => {
+			if (triggerElement === element) triggerElement = undefined;
+		};
+	};
+
+	// The trigger's ARIA, restored to what the consumer had when it detaches or the state changes.
+	$effect(() => {
+		const element = triggerElement;
+
+		if (!element) return;
+
+		const names = ['id', 'aria-haspopup', 'aria-controls', 'aria-expanded'];
+		const original = names.map((name) => element.getAttribute(name));
+
+		element.id ||= `${id}-trigger`;
+		element.setAttribute('aria-haspopup', 'dialog');
+		element.setAttribute('aria-controls', id);
+		element.setAttribute('aria-expanded', String(visible));
+
+		return () => {
+			names.forEach((name, index) => {
+				if (original[index] === null) element.removeAttribute(name);
+				else element.setAttribute(name, original[index]);
+			});
+		};
+	});
+
+	// Focus moves in when the panel opens from the trigger, where the browser left focus on it, or on
+	// <body> (Safari does not focus a clicked button).
+	const autofocus: Attachment<HTMLElement> = (element) =>
+		untrack(() => {
+			const { activeElement, body } = element.ownerDocument;
+			const fromTrigger =
+				triggerElement?.contains(activeElement) ||
+				(openedBy === 'trigger' && activeElement === body);
+
+			if (!autoFocus || !fromTrigger) return;
+
+			// After the layer, attached before this, has shown the panel.
+			queueMicrotask(() => {
+				(
+					element.querySelector<HTMLElement>('[autofocus]') ??
+					element.querySelector<HTMLElement>(focusableSelector) ??
+					element
+				).focus();
+			});
+		});
+
+	// A `manual` layer has no browser Escape handling, so the component closes itself. An `auto`
+	// layer closes on a keydown nobody cancelled, so with Escape off the keydown is cancelled
+	// wherever focus is (trigger, panel or elsewhere).
+	$effect(() => {
+		if (!visible || closeOnEscape === closeOnOutside) return;
+
+		const escape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape' || event.defaultPrevented) return;
+
+			event.preventDefault();
+			if (closeOnEscape) setOpen(false, 'escape');
+		};
+
+		document.addEventListener('keydown', escape);
+
+		return () => document.removeEventListener('keydown', escape);
+	});
+
+	function dismiss(source: FloatingDismissSource): void {
+		setOpen(false, source);
+	}
+
+	const triggerState: PopoverTriggerState = {
+		attachment: attachTrigger,
+		get open() {
+			return visible;
+		},
+		show: () => setOpen(true, 'trigger'),
+		close: () => setOpen(false, 'trigger'),
+		toggle: () => setOpen(!open, 'trigger')
+	};
+
+	const contentState: PopoverContentState = {
+		get open() {
+			return visible;
+		},
+		show: () => setOpen(true, 'content'),
+		close: () => setOpen(false, 'content'),
+		toggle: () => setOpen(!open, 'content')
+	};
+</script>
+
+{@render trigger(triggerState)}
+{#if visible}
+	<div
+		{...rest}
+		{id}
+		role="dialog"
+		tabindex="-1"
+		aria-labelledby={labelledby}
+		data-ui-popover
+		data-ui-floating-layer
+		data-kind="popover"
+		{popover}
+		{@attach floatingLayer(() => ({
+			anchor: triggerElement,
+			placement,
+			offset,
+			viewportPadding,
+			// Bounds the panel to the viewport and makes its content scroll inside it.
+			maxHeight: '100dvh',
+			mode: popover,
+			onDismiss: dismiss
+		}))}
+		{@attach autofocus}
+	>
+		<div data-ui-floating-content>
+			{@render content(contentState)}
+		</div>
+		<span data-ui-floating-arrow aria-hidden="true"></span>
+	</div>
+{/if}

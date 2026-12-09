@@ -1,0 +1,7 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Popover",
+	"root": "data-ui-popover",
+	"parts": {},
+	"state": {}
+}
