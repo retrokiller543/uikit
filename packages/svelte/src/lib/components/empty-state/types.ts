@@ -7,7 +7,7 @@ export type EmptyStateProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 
 	title: Snippet;
 	/** Optional supporting explanation. */
 	description?: Snippet;
-	/** Optional illustration. Keep it decorative (`aria-hidden`) unless it adds information. */
+	/** Optional illustration. It is decorative and hidden from assistive technology; anything informative belongs in `description`. */
 	illustration?: Snippet;
 	/** Optional controls or links that help the user move past the empty condition. */
 	actions?: Snippet;

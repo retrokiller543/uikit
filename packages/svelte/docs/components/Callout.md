@@ -13,9 +13,12 @@ actions or dismiss state: use `Banner` when the message needs a title or actions
 
 `variant` is only the visual meaning. `announcement` is chosen separately, by when the message
 appears: `none` adds no live-region semantics, `polite` renders a `status` and `assertive` an
-`alert`. A live region is announced reliably only when it exists before its content changes, so
-for a message that appears after load, keep the Callout mounted with the announcement set and
-change what it contains. The element stays mounted when `variant` or its content changes. Keep the
+`alert`. A live region is announced reliably only when it exists before its content changes. Set
+`announcement` when the component mounts; changing it later is not a reliable way to announce what
+is already there. For `polite`, mount the region empty, or with stable content, then change its
+content. For `assertive`, a Callout inserted with its message is announced (the APG alert pattern), so
+it can be mounted with its content.
+The element stays mounted when `variant` or its content changes. Keep the
 text meaningful without the colour or the icon.
 
 Other attributes, events, attachments and `class` go to the root `<div>`. Structural CSS: none. A
@@ -32,16 +35,17 @@ theme styles `[data-ui-callout]`, its parts, `data-variant` and `data-announceme
 ### CalloutProps
 
 Props of `Callout`. Other attributes, `class` included, go to the root `<div>`. The role
-and live-region attributes belong to `announcement`, so they cannot be set directly.
+and live-region attributes belong to `announcement`, so they cannot be set directly, and a
+role-less div is not named, so `aria-label` and `aria-labelledby` are omitted too.
 
-| Member          | Type                  | Default     | Description                                                                           |
-| --------------- | --------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `children`      | `Snippet`             |             | The concise message.                                                                  |
-| `icon?`         | `Snippet`             |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information. |
-| `variant?`      | `CalloutVariant`      | `'neutral'` | Visual treatment, independent of `announcement`.                                      |
-| `announcement?` | `CalloutAnnouncement` | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.  |
+| Member          | Type                  | Default     | Description                                                                                         |
+| --------------- | --------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `children`      | `Snippet`             |             | The concise message, as phrasing content (text and inline elements). Paragraphs belong in `Banner`. |
+| `icon?`         | `Snippet`             |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information.               |
+| `variant?`      | `CalloutVariant`      | `'neutral'` | Visual treatment, independent of `announcement`.                                                    |
+| `announcement?` | `CalloutAnnouncement` | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.                |
 
-Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `role`, `aria-live`, `aria-atomic`.
+Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `role`, `aria-label`, `aria-labelledby`, `aria-live`, `aria-atomic`.
 
 ### CalloutVariant
 

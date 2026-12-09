@@ -21,6 +21,10 @@ test('renders a consumer-level heading with the optional parts', async () => {
 		'aria-hidden',
 		'true'
 	);
+	expect(element.querySelector('[data-ui-empty-state-illustration]')).toHaveAttribute(
+		'aria-hidden',
+		'true'
+	);
 	const actions = element.querySelector('[data-ui-empty-state-actions]');
 
 	expect(actions).toContainElement(

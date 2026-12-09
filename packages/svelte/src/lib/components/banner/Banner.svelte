@@ -5,9 +5,12 @@
 
 	`variant` is only the visual meaning. `announcement` is chosen separately, by when the message
 	appears: `none` adds no live-region semantics, `polite` renders a `status` and `assertive` an
-	`alert`. When announced, the title names the live region through `aria-labelledby`. A live region
-	is announced reliably only when it exists before its content changes, so for a message that
-	appears after load, keep the Banner mounted with the announcement set and change what it contains.
+	`alert`. When announced, the title names the live region through `aria-labelledby`.
+	A live region is announced reliably only when it exists before its content changes.
+	Set `announcement` when the component mounts; changing it later is not a reliable way to announce what
+	is already there. For `polite`, mount the region empty, or with stable content, then change its
+	content. For `assertive`, a Banner inserted with its message is announced (the APG alert pattern), so
+	it can be mounted with its content.
 	The element stays mounted when `variant` or its content changes.
 
 	The `title` is a snippet so the consumer picks the heading level. Keep icons decorative unless

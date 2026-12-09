@@ -5,7 +5,7 @@
 	empties out is not announced by this component; announce that where the change happens.
 
 	The `title` is a snippet so the consumer picks the heading level. Use an illustration only when it
-	supports the message, and keep it decorative. Actions should help the user resolve the empty
+	supports the message, and keep it decorative: it is hidden from assistive technology, so anything informative belongs in `description`. Actions should help the user resolve the empty
 	condition.
 
 	Other attributes, events, attachments and `class` go to the root `<div>`. Structural CSS: none. A
@@ -28,7 +28,7 @@
 
 <div {...rest} data-ui-empty-state>
 	{#if illustration}
-		<div data-ui-empty-state-illustration>{@render illustration()}</div>
+		<div data-ui-empty-state-illustration aria-hidden="true">{@render illustration()}</div>
 	{/if}
 	<div data-ui-empty-state-content>
 		<div data-ui-empty-state-title>{@render title()}</div>

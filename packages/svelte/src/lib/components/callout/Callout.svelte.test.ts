@@ -102,10 +102,10 @@ test('follows a parent changing announcement, variant and icon after mount', asy
 	expect(element.querySelector('[data-ui-callout-icon]')).toBeNull();
 });
 
-test('forwards class, attributes, the accessible name and attachments to the root', async () => {
+test('forwards class, attributes and attachments to the root', async () => {
 	const onattach = vi.fn();
 	const screen = await render(CalloutTestHost, { announcement: 'polite', onattach });
-	const element = screen.getByRole('status', { name: 'Balance update' }).element();
+	const element = screen.getByRole('status').element();
 
 	expect(element).toBe(callout(screen));
 	expect(element).toHaveAttribute('id', 'balance-message');

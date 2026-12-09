@@ -35,7 +35,6 @@
 	icon={withIcon ? iconSnippet : undefined}
 	id="balance-message"
 	class="consumer-callout"
-	aria-label="Balance update"
 	{@attach capture}
 >
 	{message}

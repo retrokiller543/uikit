@@ -13,7 +13,7 @@ It is a plain `<div>` with no landmark, status or live-region semantics, so a li
 empties out is not announced by this component; announce that where the change happens.
 
 The `title` is a snippet so the consumer picks the heading level. Use an illustration only when it
-supports the message, and keep it decorative. Actions should help the user resolve the empty
+supports the message, and keep it decorative: it is hidden from assistive technology, so anything informative belongs in `description`. Actions should help the user resolve the empty
 condition.
 
 Other attributes, events, attachments and `class` go to the root `<div>`. Structural CSS: none. A
@@ -35,12 +35,12 @@ theme styles `[data-ui-empty-state]` and its parts.
 
 Props of `EmptyState`. Other attributes, `class` included, go to the root `<div>`.
 
-| Member          | Type      | Default | Description                                                                           |
-| --------------- | --------- | ------- | ------------------------------------------------------------------------------------- |
-| `title`         | `Snippet` |         | Visible title. Render the heading level that fits the page.                           |
-| `description?`  | `Snippet` |         | Optional supporting explanation.                                                      |
-| `illustration?` | `Snippet` |         | Optional illustration. Keep it decorative (`aria-hidden`) unless it adds information. |
-| `actions?`      | `Snippet` |         | Optional controls or links that help the user move past the empty condition.          |
+| Member          | Type      | Default | Description                                                                                                                  |
+| --------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | `Snippet` |         | Visible title. Render the heading level that fits the page.                                                                  |
+| `description?`  | `Snippet` |         | Optional supporting explanation.                                                                                             |
+| `illustration?` | `Snippet` |         | Optional illustration. It is decorative and hidden from assistive technology; anything informative belongs in `description`. |
+| `actions?`      | `Snippet` |         | Optional controls or links that help the user move past the empty condition.                                                 |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `title`.
 

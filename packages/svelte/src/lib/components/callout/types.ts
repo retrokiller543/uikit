@@ -10,13 +10,14 @@ export type CalloutAnnouncement = FeedbackAnnouncement;
 
 /**
  * Props of {@link Callout}. Other attributes, `class` included, go to the root `<div>`. The role
- * and live-region attributes belong to `announcement`, so they cannot be set directly.
+ * and live-region attributes belong to `announcement`, so they cannot be set directly, and a
+ * role-less div is not named, so `aria-label` and `aria-labelledby` are omitted too.
  */
 export type CalloutProps = Omit<
 	HTMLAttributes<HTMLDivElement>,
-	'children' | 'role' | 'aria-live' | 'aria-atomic'
+	'children' | 'role' | 'aria-label' | 'aria-labelledby' | 'aria-live' | 'aria-atomic'
 > & {
-	/** The concise message. */
+	/** The concise message, as phrasing content (text and inline elements). Paragraphs belong in `Banner`. */
 	children: Snippet;
 	/** Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information. */
 	icon?: Snippet;
