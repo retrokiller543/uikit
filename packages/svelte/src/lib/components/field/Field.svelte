@@ -6,7 +6,9 @@
 
 	Validation comes from `field` (a SvelteKit remote form field, or anything with an `issues()`
 	reader) or from `issues` (manually managed form data). The two are mutually exclusive and both
-	need an `errors` snippet, rendered only while there are issues.
+	need an `errors` snippet. Its container is always rendered as a polite live region so screen
+	readers announce issues that appear after mount; the snippet's content, and the control's
+	`aria-errormessage` and `aria-describedby` reference to it, exist only while there are issues.
 
 	The component ships no CSS. A theme styles `[data-ui-field]` and its parts, and the state
 	attributes `data-invalid`, `data-required` and `data-disabled`.
@@ -47,7 +49,8 @@
 	const descriptionId = $derived(description ? `${generatedId}-description` : undefined);
 	const currentIssues = $derived(field ? field.issues() : issues);
 	const invalid = $derived((currentIssues?.length ?? 0) > 0);
-	const errorId = $derived(invalid ? `${generatedId}-errors` : undefined);
+	const errorsId = `${generatedId}-errors`;
+	const errorId = $derived(invalid ? errorsId : undefined);
 	const describedBy = $derived(
 		[descriptionId, errorId].filter((id): id is string => id !== undefined).join(' ') || undefined
 	);
@@ -82,9 +85,11 @@
 		</div>
 	{/if}
 
-	{#if invalid && errors && currentIssues}
-		<div id={errorId} data-ui-field-errors aria-live="polite">
-			{@render errors(currentIssues)}
+	{#if errors}
+		<div id={errorsId} data-ui-field-errors aria-live="polite">
+			{#if invalid && currentIssues}
+				{@render errors(currentIssues)}
+			{/if}
 		</div>
 	{/if}
 </div>

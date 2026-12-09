@@ -8,10 +8,16 @@ The exports documented here come from `@tosic/uikit-svelte/switch`.
 
 ### Switch
 
-A labelled on/off switch: a native checkbox input with `role="switch"` and `aria-checked`, so it
-keeps focus, keyboard, validation, form submission (`name`, `value`) and reset, and screen
-readers announce it as a switch. Use `checked` with `bind:checked` for observed state, or
-`defaultChecked` for state the switch keeps itself; the two are mutually exclusive.
+A labelled on/off switch: a native checkbox input with `role="switch"`, so it keeps focus,
+keyboard, validation, form submission (`name`, `value`) and reset, and its native checkedness is
+what screen readers announce as on or off. Space toggles it; Enter does not. Use `checked` with
+`bind:checked` for observed state, or `defaultChecked` for state the switch keeps itself; the two
+are mutually exclusive.
+
+A switch inside a `<form>` is reset with it even without a `name`, so an immediate-action switch
+(one whose `onchange` applies a setting at once) belongs outside the form.
+
+The consumer's `class` is applied to the root element; every other attribute goes to the input.
 
 The component ships no CSS and no track or thumb element. A theme draws them on the input
 (`appearance: none` with a pseudo-element) from `[data-ui-switch-control]`, `data-state`
@@ -54,17 +60,17 @@ Also takes every member of `SwitchBaseProps`.
 
 ### SwitchChangeEvent
 
-The native change event of a `Switch`, with its input as `currentTarget`.
+The native change event of a `Switch`.
 
-| Member          | Type                  | Default | Description                                                                                                                                                                                                            |
-| --------------- | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `currentTarget` | `EventTarget \| null` |         | The **`currentTarget`** read-only property of the Event interface identifies the element to which the event handler has been attached. [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/currentTarget) |
+| Member          | Type               | Default | Description       |
+| --------------- | ------------------ | ------- | ----------------- |
+| `currentTarget` | `HTMLInputElement` |         | The switch input. |
 
 Also takes every member of `Event`.
 
 ### SwitchBaseProps
 
-Props shared by both ways of holding the checked state.
+Props shared by both ways of holding the checked state. `class` goes to the root element.
 
 | Member              | Type                                 | Default    | Description                                                                    |
 | ------------------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------ |
@@ -74,7 +80,7 @@ Props shared by both ways of holding the checked state.
 | `size?`             | `SwitchSize`                         | `'medium'` | Scale of the switch, exposed as `data-size` for themes.                        |
 | `onchange?`         | `(event: SwitchChangeEvent) => void` |            | Called with the native change event after the bindable state has been updated. |
 
-Also takes every member of `Omit< HTMLInputAttributes, \| 'type' \| 'role' \| 'children' \| 'size' \| 'checked' \| 'defaultChecked' \| 'onchange' \| 'aria-describedby' >`.
+Also takes every `HTMLInputAttributes` member except `type`, `role`, `children`, `size`, `checked`, `indeterminate`, `defaultChecked`, `onchange`, `aria-describedby`.
 
 ### SwitchSize
 

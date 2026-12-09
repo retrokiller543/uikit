@@ -1,9 +1,15 @@
 <!--
 	@component
-	A labelled on/off switch: a native checkbox input with `role="switch"` and `aria-checked`, so it
-	keeps focus, keyboard, validation, form submission (`name`, `value`) and reset, and screen
-	readers announce it as a switch. Use `checked` with `bind:checked` for observed state, or
-	`defaultChecked` for state the switch keeps itself; the two are mutually exclusive.
+	A labelled on/off switch: a native checkbox input with `role="switch"`, so it keeps focus,
+	keyboard, validation, form submission (`name`, `value`) and reset, and its native checkedness is
+	what screen readers announce as on or off. Space toggles it; Enter does not. Use `checked` with
+	`bind:checked` for observed state, or `defaultChecked` for state the switch keeps itself; the two
+	are mutually exclusive.
+
+	A switch inside a `<form>` is reset with it even without a `name`, so an immediate-action switch
+	(one whose `onchange` applies a setting at once) belongs outside the form.
+
+	The consumer's `class` is applied to the root element; every other attribute goes to the input.
 
 	The component ships no CSS and no track or thumb element. A theme draws them on the input
 	(`appearance: none` with a pseudo-element) from `[data-ui-switch-control]`, `data-state`
@@ -19,8 +25,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Attachment } from 'svelte/attachments';
-	import type { SwitchChangeEvent, SwitchProps } from './types.js';
+	import type { SwitchProps } from './types.js';
 
 	const uid = $props.id();
 	const generatedId = `ui-switch-${uid}`;
@@ -32,6 +37,7 @@
 		checked = $bindable(defaultChecked ?? false),
 		size = 'medium',
 		onchange,
+		class: className,
 		'aria-describedby': ariaDescribedby,
 		...inputProps
 	}: SwitchProps = $props();
@@ -43,23 +49,10 @@
 		[ariaDescribedby, descriptionId].filter((id): id is string => Boolean(id)).join(' ') ||
 			undefined
 	);
-
-	const synchronizeReset: Attachment<HTMLInputElement> = (element) => {
-		const form = element.form;
-		const reset = () => queueMicrotask(() => (checked = element.checked));
-
-		form?.addEventListener('reset', reset);
-
-		return () => form?.removeEventListener('reset', reset);
-	};
-
-	function handleChange(event: SwitchChangeEvent): void {
-		checked = event.currentTarget.checked;
-		onchange?.(event);
-	}
 </script>
 
 <div
+	class={className}
 	data-ui-switch
 	data-size={size}
 	data-state={checked ? 'checked' : 'unchecked'}
@@ -72,11 +65,9 @@
 		role="switch"
 		bind:checked
 		defaultChecked={initialChecked}
-		aria-checked={checked}
 		aria-describedby={describedBy}
 		data-ui-switch-control
-		onchange={handleChange}
-		{@attach synchronizeReset}
+		{onchange}
 	/>
 
 	<label for={controlId} data-ui-switch-label>{@render label()}</label>

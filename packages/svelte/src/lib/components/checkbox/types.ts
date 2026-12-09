@@ -1,10 +1,13 @@
 import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
 
-/** The native change event of a {@link Checkbox}, with its input as `currentTarget`. */
-export type CheckboxChangeEvent = Event & { currentTarget: HTMLInputElement };
+/** The native change event of a {@link Checkbox}. */
+export interface CheckboxChangeEvent extends Event {
+	/** The checkbox input. */
+	readonly currentTarget: HTMLInputElement;
+}
 
-/** Native input attributes a Checkbox forwards to its input. */
+/** Native input attributes a Checkbox forwards to its input; `class` goes to the root element. */
 type CheckboxNativeProps = Omit<
 	HTMLInputAttributes,
 	| 'type'
@@ -23,19 +26,25 @@ type CheckboxNameProps =
 	| {
 			/** Visible content associated with the checkbox. */
 			label: Snippet;
+			/** Accessible name used in addition to the label. */
 			'aria-label'?: string;
+			/** Id of an element that names the checkbox, in addition to the label. */
 			'aria-labelledby'?: string;
 	  }
 	| {
 			/** Omit the visible label when the control is named with ARIA. */
 			label?: never;
+			/** Accessible name, required without a visible label. */
 			'aria-label': string;
+			/** Id of an element that also names the checkbox. */
 			'aria-labelledby'?: string;
 	  }
 	| {
 			/** Omit the visible label when the control is named with ARIA. */
 			label?: never;
+			/** Not available with `aria-labelledby`; use one or the other. */
 			'aria-label'?: never;
+			/** Id of the element that names the checkbox, required without a visible label. */
 			'aria-labelledby': string;
 	  };
 
@@ -56,11 +65,13 @@ type CheckboxBaseProps = CheckboxNativeProps &
 export type CheckboxControlledProps = CheckboxBaseProps & {
 	/** Bindable checked state. Mutually exclusive with `defaultChecked`. @default false */
 	checked?: boolean;
+	/** Not available with `checked`; use one or the other. */
 	defaultChecked?: never;
 };
 
 /** {@link Checkbox} props with `defaultChecked`, for a checkbox that keeps its own state. */
 export type CheckboxDefaultProps = CheckboxBaseProps & {
+	/** Not available with `defaultChecked`; use one or the other. */
 	checked?: never;
 	/** Initial checked state, restored by a native form reset. @default false */
 	defaultChecked?: boolean;

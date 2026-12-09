@@ -2,7 +2,7 @@
 
 <!-- Generated from this package's TypeScript declarations and Storybook stories. Do not edit by hand. -->
 
-The exports documented here come from `@tosic/uikit-svelte/field`.
+The exports documented here come from `@tosic/uikit-svelte/field`, `@tosic/uikit-svelte/textarea`.
 
 ## API
 
@@ -14,7 +14,9 @@ them to the `control` snippet; spread them onto the control last so Field owns t
 
 Validation comes from `field` (a SvelteKit remote form field, or anything with an `issues()`
 reader) or from `issues` (manually managed form data). The two are mutually exclusive and both
-need an `errors` snippet, rendered only while there are issues.
+need an `errors` snippet. Its container is always rendered as a polite live region so screen
+readers announce issues that appear after mount; the snippet's content, and the control's
+`aria-errormessage` and `aria-describedby` reference to it, exist only while there are issues.
 
 The component ships no CSS. A theme styles `[data-ui-field]` and its parts, and the state
 attributes `data-invalid`, `data-required` and `data-disabled`.
@@ -40,7 +42,7 @@ attributes `data-invalid`, `data-required` and `data-disabled`.
 A native `<input>` that keeps every attribute, handler, attachment and the browser's form
 submission, and adds `bind:value`, `bind:checked` and `bind:files`. A `number` or `range` input
 binds a number (`undefined` while empty). SvelteKit remote form field props from `.as(...)` can
-be spread onto it. Inside a Field, spread the `control` props last.
+be spread onto it. A native form reset updates the bound values too. Inside a Field, spread the `control` props last.
 
 The component ships no CSS. A theme styles `[data-ui-input]`.
 
@@ -52,14 +54,28 @@ The component ships no CSS. A theme styles `[data-ui-input]`.
 
 **Props:** `InputProps`
 
+### Textarea
+
+A native `<textarea>` that keeps every attribute, handler, attachment and the browser's form
+submission, and adds `bind:value`. Inside a Field, spread the `control` props last.
+
+The component ships no CSS. A theme styles `[data-ui-textarea]`.
+
+**Example**
+
+```svelte
+<Textarea name="notes" rows={4} bind:value={notes} />
+```
+
+**Props:** `TextareaProps`
+
 ### FieldProps<Issue = FieldIssue>
 
 Props of `Field`. `field` and `issues` are mutually exclusive sources of validation.
 
-```ts
-type FieldProps<Issue = FieldIssue> = FieldBaseProps &
-	(FieldWithoutValidation | FieldWithSource<Issue> | FieldWithIssues<Issue>);
-```
+Also takes every member of `FieldBaseProps`.
+
+Takes exactly one of `FieldWithoutValidation` or `FieldWithSource<Issue>` or `FieldWithIssues<Issue>`.
 
 ### FieldIssue
 
@@ -83,7 +99,7 @@ Props every Field takes, whatever its validation source.
 | `required?`    | `boolean`                      | `false` | Marks the field and its control as required.                      |
 | `disabled?`    | `boolean`                      | `false` | Marks the field and its control as disabled.                      |
 
-Also takes every member of `Omit<HTMLAttributes<HTMLDivElement>, 'children'>`.
+Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`.
 
 ### FieldControlProps
 
@@ -139,6 +155,19 @@ A Field that shows issues passed in as data.
 ### InputProps
 
 Props of `Input`: every native input attribute, with `value`, `checked` and `files` bindable.
+
+Also takes every `HTMLInputAttributes` member except `children`.
+
+### TextareaProps
+
+Props of `Textarea`. Other attributes, `class` included, go to the `<textarea>`.
+
+| Member          | Type     | Default | Description                                                                       |
+| --------------- | -------- | ------- | --------------------------------------------------------------------------------- |
+| `value?`        | `string` |         | Current value. Bind with `bind:value`.                                            |
+| `defaultValue?` | `string` |         | Initial value of an unbound textarea, and the value a native form reset restores. |
+
+Also takes every `HTMLTextareaAttributes` member except `children`, `value`, `defaultValue`, `defaultvalue`.
 
 ## Examples
 
@@ -198,8 +227,21 @@ Props of `Input`: every native input attribute, with `value`, `checked` and `fil
 </div>
 ```
 
-### Other Stories
+### With a textarea
 
-Get the code of one of these stories with the npx storybook tools docs show-story tool and its story ID.
+```svelte
+<script>
+	import { Field } from '@tosic/uikit-svelte/field';
+	import { Textarea } from '@tosic/uikit-svelte/textarea';
+</script>
 
-- Input types (components-field--input-types)
+<div class="width">
+	<Field>
+		{#snippet label()}Notes{/snippet}
+		{#snippet control(props)}
+			<Textarea name="notes" rows={4} {...props} />
+		{/snippet}
+		{#snippet description()}Kept with the transaction.{/snippet}
+	</Field>
+</div>
+```

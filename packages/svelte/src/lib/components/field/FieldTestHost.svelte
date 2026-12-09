@@ -3,7 +3,7 @@
 	import Field from './Field.svelte';
 	import Input from './Input.svelte';
 
-	type Mode = 'plain' | 'manual' | 'remote' | 'types';
+	type Mode = 'plain' | 'manual' | 'remote' | 'types' | 'toggle' | 'reset';
 	type Props = {
 		mode?: Mode;
 		issues?: readonly FieldIssue[];
@@ -23,6 +23,7 @@
 	}: Props = $props();
 	let value = $state('Everyday account');
 	let agreed = $state(false);
+	let toggled = $state<readonly FieldIssue[]>([]);
 	let amount = $state<string | number | undefined>(undefined);
 
 	const field: FieldIssueSource = {
@@ -47,7 +48,22 @@
 	{/each}
 {/snippet}
 
-{#if mode === 'types'}
+{#if mode === 'reset'}
+	<form>
+		<Input aria-label="Name" bind:value />
+		<Input type="checkbox" aria-label="Agree" bind:checked={agreed} />
+		<button type="reset">Reset</button>
+	</form>
+	<output data-testid="reset-state">{value}:{agreed}</output>
+{:else if mode === 'toggle'}
+	<button
+		type="button"
+		onclick={() => (toggled = toggled.length ? [] : [{ message: 'Required.' }])}
+	>
+		Toggle
+	</button>
+	<Field issues={toggled} {label} {control} {errors} />
+{:else if mode === 'types'}
 	<label>Agree <Input type="checkbox" bind:checked={agreed} /></label>
 	<label>Amount <Input type="number" bind:value={amount} /></label>
 	<output data-testid="types-state">{agreed}:{amount}:{typeof amount}</output>

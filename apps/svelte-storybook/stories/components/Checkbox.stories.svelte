@@ -5,12 +5,7 @@
 	const { Story } = defineMeta({
 		title: 'Components/Checkbox',
 		component: Checkbox,
-		tags: ['autodocs'],
-		argTypes: {
-			disabled: { control: 'boolean' },
-			required: { control: 'boolean' },
-			indeterminate: { control: 'boolean' }
-		}
+		tags: ['autodocs']
 	});
 </script>
 

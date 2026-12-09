@@ -1,15 +1,12 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { Field, Input } from '@tosic/uikit-svelte/field';
+	import { Textarea } from '@tosic/uikit-svelte/textarea';
 
 	const { Story } = defineMeta({
 		title: 'Components/Field',
 		component: Field,
-		tags: ['autodocs'],
-		argTypes: {
-			required: { control: 'boolean' },
-			disabled: { control: 'boolean' }
-		}
+		tags: ['autodocs']
 	});
 </script>
 
@@ -51,11 +48,15 @@
 	</div>
 </Story>
 
-<Story name="Input types" asChild>
+<Story name="With a textarea" asChild>
 	<div class="width">
-		<Input type="email" placeholder="name@example.com" aria-label="Email" />
-		<Input type="number" value={42} aria-label="Amount" />
-		<Input value="Read only" readonly aria-label="Read only" />
+		<Field>
+			{#snippet label()}Notes{/snippet}
+			{#snippet control(props)}
+				<Textarea name="notes" rows={4} {...props} />
+			{/snippet}
+			{#snippet description()}Kept with the transaction.{/snippet}
+		</Field>
 	</div>
 </Story>
 

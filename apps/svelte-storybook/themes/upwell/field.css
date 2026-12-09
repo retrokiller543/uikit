@@ -11,7 +11,7 @@
 }
 
 [data-ui-field][data-required] [data-ui-field-label]::after {
-	content: ' *';
+	content: ' *' / '';
 	color: var(--tone-danger);
 }
 
@@ -75,4 +75,9 @@
 
 :is([data-ui-input], [data-ui-textarea])[readonly] {
 	background: var(--surface-sunken);
+}
+
+/* The live region stays mounted while valid; keep it from adding a row's gap. */
+[data-ui-field-errors]:empty {
+	margin-block-start: calc(var(--space-2) * -1);
 }

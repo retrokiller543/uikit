@@ -7,6 +7,8 @@
 	checkbox keeps itself; the two are mutually exclusive. Without a `label`, name the control with
 	`aria-label` or `aria-labelledby`.
 
+	The consumer's `class` is applied to the root element; every other attribute goes to the input.
+
 	The component ships no CSS. A theme styles `[data-ui-checkbox]`, its parts and `data-state`
 	(`checked`, `unchecked` or `indeterminate`).
 
@@ -20,8 +22,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Attachment } from 'svelte/attachments';
-	import type { CheckboxChangeEvent, CheckboxProps } from './types.js';
+	import type { CheckboxProps } from './types.js';
 
 	const uid = $props.id();
 	const generatedId = `ui-checkbox-${uid}`;
@@ -33,6 +34,7 @@
 		checked = $bindable(defaultChecked ?? false),
 		indeterminate = $bindable(false),
 		onchange,
+		class: className,
 		'aria-describedby': ariaDescribedby,
 		...inputProps
 	}: CheckboxProps = $props();
@@ -44,29 +46,10 @@
 		[ariaDescribedby, descriptionId].filter((id): id is string => Boolean(id)).join(' ') ||
 			undefined
 	);
-
-	const synchronizeReset: Attachment<HTMLInputElement> = (element) => {
-		const form = element.form;
-		const reset = () => {
-			queueMicrotask(() => {
-				checked = element.checked;
-				indeterminate = element.indeterminate;
-			});
-		};
-
-		form?.addEventListener('reset', reset);
-
-		return () => form?.removeEventListener('reset', reset);
-	};
-
-	function handleChange(event: CheckboxChangeEvent): void {
-		checked = event.currentTarget.checked;
-		indeterminate = event.currentTarget.indeterminate;
-		onchange?.(event);
-	}
 </script>
 
 <div
+	class={className}
 	data-ui-checkbox
 	data-state={indeterminate ? 'indeterminate' : checked ? 'checked' : 'unchecked'}
 	data-disabled={inputProps.disabled || undefined}
@@ -80,8 +63,7 @@
 		bind:indeterminate
 		aria-describedby={describedBy}
 		data-ui-checkbox-control
-		onchange={handleChange}
-		{@attach synchronizeReset}
+		{onchange}
 	/>
 
 	{#if label}

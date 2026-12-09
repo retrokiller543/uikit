@@ -82,3 +82,42 @@ test('binds checked, files and numbers on an Input', async () => {
 	await expect.element(screen.getByTestId('types-state')).toHaveTextContent('true:42:number');
 	expectContract(screen.getByRole('spinbutton', { name: 'Amount' }).element(), 'input');
 });
+
+test('announces issues that appear after mount and clears the wiring when valid again', async () => {
+	const screen = await render(FieldTestHost, { mode: 'toggle' });
+	const input = screen.getByRole('textbox', { name: 'Account name' });
+	const element = input.element();
+	const region = element.closest('[data-ui-field]')!.querySelector('[data-ui-field-errors]')!;
+
+	expect(region).toHaveAttribute('aria-live', 'polite');
+	expect(region).toBeEmptyDOMElement();
+	expect(element).not.toHaveAttribute('aria-invalid');
+
+	await screen.getByRole('button', { name: 'Toggle' }).click();
+
+	await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+	expect(element).toHaveAttribute('aria-errormessage', region.id);
+	expect(element.getAttribute('aria-describedby')).toBe(region.id);
+	expect(region).toHaveTextContent('Required.');
+
+	await screen.getByRole('button', { name: 'Toggle' }).click();
+
+	await expect.element(input).not.toHaveAttribute('aria-invalid');
+	expect(element).not.toHaveAttribute('aria-errormessage');
+	expect(element).not.toHaveAttribute('aria-describedby');
+	expect(region).toBeEmptyDOMElement();
+});
+
+test('updates bound Input values after a native form reset', async () => {
+	const screen = await render(FieldTestHost, { mode: 'reset' });
+	const name = screen.getByRole('textbox', { name: 'Name' });
+
+	await name.fill('Savings');
+	await screen.getByRole('checkbox', { name: 'Agree' }).click();
+	await expect.element(screen.getByTestId('reset-state')).toHaveTextContent('Savings:true');
+
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(name).toHaveValue('');
+	await expect.element(screen.getByTestId('reset-state')).toHaveTextContent(':false');
+});

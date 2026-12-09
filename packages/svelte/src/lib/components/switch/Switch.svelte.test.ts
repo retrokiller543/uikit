@@ -3,20 +3,19 @@ import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
 import SwitchTestHost from './SwitchTestHost.svelte';
 
-test('is a native checkbox with the switch role, aria-checked and bindable state', async () => {
+test('is a native checkbox with the switch role and bindable state', async () => {
 	const onchange = vi.fn();
 	const screen = await render(SwitchTestHost, { required: true, onchange });
 	const control = screen.getByRole('switch', { name: 'Notifications' });
 
 	expect(control.element().tagName).toBe('INPUT');
 	await expect.element(control).toHaveAttribute('type', 'checkbox');
-	await expect.element(control).toHaveAttribute('aria-checked', 'false');
+	await expect.element(control).not.toBeChecked();
 	await expect.element(control).toBeRequired();
 
 	await control.click();
 
 	await expect.element(control).toBeChecked();
-	await expect.element(control).toHaveAttribute('aria-checked', 'true');
 	await expect.element(screen.getByTestId('switch-state')).toHaveTextContent('checked');
 	expect(onchange).toHaveBeenCalledOnce();
 	expect([...new FormData(control.element().closest('form')!).entries()]).toEqual([

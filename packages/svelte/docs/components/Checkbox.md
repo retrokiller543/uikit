@@ -15,6 +15,8 @@ Use `checked` with `bind:checked` for observed state, or `defaultChecked` for st
 checkbox keeps itself; the two are mutually exclusive. Without a `label`, name the control with
 `aria-label` or `aria-labelledby`.
 
+The consumer's `class` is applied to the root element; every other attribute goes to the input.
+
 The component ships no CSS. A theme styles `[data-ui-checkbox]`, its parts and `data-state`
 (`checked`, `unchecked` or `indeterminate`).
 
@@ -41,24 +43,26 @@ type CheckboxProps = CheckboxControlledProps | CheckboxDefaultProps;
 
 `Checkbox` props with `checked`, for `bind:checked`.
 
-```ts
-type CheckboxControlledProps = CheckboxBaseProps & {
-	checked?: boolean;
-	defaultChecked?: never;
-};
-```
+| Member            | Type      | Default | Description                                                       |
+| ----------------- | --------- | ------- | ----------------------------------------------------------------- |
+| `checked?`        | `boolean` | `false` | Bindable checked state. Mutually exclusive with `defaultChecked`. |
+| `defaultChecked?` | `never`   |         | Not available with `checked`; use one or the other.               |
+
+Takes exactly one alternative of `CheckboxBaseProps`.
 
 ### CheckboxNativeProps
 
-Native input attributes a Checkbox forwards to its input.
+Native input attributes a Checkbox forwards to its input; `class` goes to the root element.
+
+Also takes every `HTMLInputAttributes` member except `type`, `role`, `children`, `checked`, `defaultChecked`, `onchange`, `aria-describedby`, `aria-label`, `aria-labelledby`.
 
 ### CheckboxChangeEvent
 
-The native change event of a `Checkbox`, with its input as `currentTarget`.
+The native change event of a `Checkbox`.
 
-| Member          | Type                  | Default | Description                                                                                                                                                                                                            |
-| --------------- | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `currentTarget` | `EventTarget \| null` |         | The **`currentTarget`** read-only property of the Event interface identifies the element to which the event handler has been attached. [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/currentTarget) |
+| Member          | Type               | Default | Description         |
+| --------------- | ------------------ | ------- | ------------------- |
+| `currentTarget` | `HTMLInputElement` |         | The checkbox input. |
 
 Also takes every member of `Event`.
 
@@ -66,49 +70,57 @@ Also takes every member of `Event`.
 
 Props shared by both ways of holding the checked state.
 
-```ts
-type CheckboxBaseProps = CheckboxNativeProps &
-	CheckboxNameProps & {
-		description?: Snippet;
-		'aria-describedby'?: string;
-		indeterminate?: boolean;
-		onchange?: (event: CheckboxChangeEvent) => void;
-	};
-```
+| Member              | Type                                   | Default | Description                                                                    |
+| ------------------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `description?`      | `Snippet`                              |         | Optional supporting content, referenced by the input's `aria-describedby`.     |
+| `aria-describedby?` | `string`                               |         | Extra description ids, merged with the generated one.                          |
+| `indeterminate?`    | `boolean`                              | `false` | The native mixed state. Bindable; user activation clears it.                   |
+| `onchange?`         | `(event: CheckboxChangeEvent) => void` |         | Called with the native change event after the bindable state has been updated. |
+
+Also takes every member of `CheckboxNativeProps`.
+
+Takes exactly one alternative of `CheckboxNameProps`.
 
 ### CheckboxNameProps
 
 How the checkbox is named: a visible `label`, or an ARIA name when there is none.
 
-```ts
-type CheckboxNameProps =
-	| {
-			label: Snippet;
-			'aria-label'?: string;
-			'aria-labelledby'?: string;
-	  }
-	| {
-			label?: never;
-			'aria-label': string;
-			'aria-labelledby'?: string;
-	  }
-	| {
-			label?: never;
-			'aria-label'?: never;
-			'aria-labelledby': string;
-	  };
-```
+Exactly one of these alternatives applies.
+
+**Alternative 1**
+
+| Member             | Type      | Default | Description                                                         |
+| ------------------ | --------- | ------- | ------------------------------------------------------------------- |
+| `label`            | `Snippet` |         | Visible content associated with the checkbox.                       |
+| `aria-label?`      | `string`  |         | Accessible name used in addition to the label.                      |
+| `aria-labelledby?` | `string`  |         | Id of an element that names the checkbox, in addition to the label. |
+
+**Alternative 2**
+
+| Member             | Type     | Default | Description                                                 |
+| ------------------ | -------- | ------- | ----------------------------------------------------------- |
+| `label?`           | `never`  |         | Omit the visible label when the control is named with ARIA. |
+| `aria-label`       | `string` |         | Accessible name, required without a visible label.          |
+| `aria-labelledby?` | `string` |         | Id of an element that also names the checkbox.              |
+
+**Alternative 3**
+
+| Member            | Type     | Default | Description                                                                  |
+| ----------------- | -------- | ------- | ---------------------------------------------------------------------------- |
+| `label?`          | `never`  |         | Omit the visible label when the control is named with ARIA.                  |
+| `aria-label?`     | `never`  |         | Not available with `aria-labelledby`; use one or the other.                  |
+| `aria-labelledby` | `string` |         | Id of the element that names the checkbox, required without a visible label. |
 
 ### CheckboxDefaultProps
 
 `Checkbox` props with `defaultChecked`, for a checkbox that keeps its own state.
 
-```ts
-type CheckboxDefaultProps = CheckboxBaseProps & {
-	checked?: never;
-	defaultChecked?: boolean;
-};
-```
+| Member            | Type      | Default | Description                                                |
+| ----------------- | --------- | ------- | ---------------------------------------------------------- |
+| `checked?`        | `never`   |         | Not available with `defaultChecked`; use one or the other. |
+| `defaultChecked?` | `boolean` | `false` | Initial checked state, restored by a native form reset.    |
+
+Takes exactly one alternative of `CheckboxBaseProps`.
 
 ## Examples
 
@@ -149,8 +161,14 @@ type CheckboxDefaultProps = CheckboxBaseProps & {
 <Checkbox indeterminate aria-label="Select all rows" />
 ```
 
-### Other Stories
+### Disabled
 
-Get the code of one of these stories with the npx storybook tools docs show-story tool and its story ID.
+```svelte
+<script>
+	import { Checkbox } from '@tosic/uikit-svelte/checkbox';
+</script>
 
-- Disabled (components-checkbox--disabled)
+<Checkbox disabled defaultChecked>
+	{#snippet label()}Managed by your administrator{/snippet}
+</Checkbox>
+```

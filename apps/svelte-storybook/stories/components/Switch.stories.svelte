@@ -5,11 +5,7 @@
 	const { Story } = defineMeta({
 		title: 'Components/Switch',
 		component: Switch,
-		tags: ['autodocs'],
-		argTypes: {
-			size: { control: 'inline-radio', options: ['small', 'medium', 'large'] },
-			disabled: { control: 'boolean' }
-		}
+		tags: ['autodocs']
 	});
 </script>
 

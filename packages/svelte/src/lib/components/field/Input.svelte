@@ -3,7 +3,7 @@
 	A native `<input>` that keeps every attribute, handler, attachment and the browser's form
 	submission, and adds `bind:value`, `bind:checked` and `bind:files`. A `number` or `range` input
 	binds a number (`undefined` while empty). SvelteKit remote form field props from `.as(...)` can
-	be spread onto it. Inside a Field, spread the `control` props last.
+	be spread onto it. A native form reset updates the bound values too. Inside a Field, spread the `control` props last.
 
 	The component ships no CSS. A theme styles `[data-ui-input]`.
 
@@ -13,6 +13,7 @@
 	```
 -->
 <script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
 	import type { InputProps } from './types.js';
 
 	let {
@@ -37,6 +38,18 @@
 		}
 	}
 
+	// A native form reset fires no input or change event, so re-read the element once the browser
+	// has restored it. Resolving `element.form` per event follows a changed `form` attribute.
+	const syncReset: Attachment<HTMLInputElement> = (element) => {
+		const reset = (event: Event) => {
+			if (event.target === element.form) setTimeout(() => update(element));
+		};
+
+		document.addEventListener('reset', reset);
+
+		return () => document.removeEventListener('reset', reset);
+	};
+
 	function handleInput(event: Event & { currentTarget: HTMLInputElement }): void {
 		update(event.currentTarget);
 		oninput?.(event);
@@ -50,6 +63,7 @@
 
 <input
 	{...rest}
+	{@attach syncReset}
 	{type}
 	{value}
 	{checked}

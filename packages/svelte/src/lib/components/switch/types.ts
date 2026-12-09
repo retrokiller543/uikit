@@ -4,10 +4,13 @@ import type { HTMLInputAttributes } from 'svelte/elements';
 /** How large a {@link Switch} is drawn, exposed as its `data-size`. */
 export type SwitchSize = 'small' | 'medium' | 'large';
 
-/** The native change event of a {@link Switch}, with its input as `currentTarget`. */
-export type SwitchChangeEvent = Event & { currentTarget: HTMLInputElement };
+/** The native change event of a {@link Switch}. */
+export interface SwitchChangeEvent extends Event {
+	/** The switch input. */
+	readonly currentTarget: HTMLInputElement;
+}
 
-/** Props shared by both ways of holding the checked state. */
+/** Props shared by both ways of holding the checked state. `class` goes to the root element. */
 type SwitchBaseProps = Omit<
 	HTMLInputAttributes,
 	| 'type'
@@ -15,6 +18,7 @@ type SwitchBaseProps = Omit<
 	| 'children'
 	| 'size'
 	| 'checked'
+	| 'indeterminate'
 	| 'defaultChecked'
 	| 'onchange'
 	| 'aria-describedby'

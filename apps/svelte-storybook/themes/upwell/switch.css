@@ -52,6 +52,26 @@
 	transform: translateX(calc(var(--_width) - var(--_height)));
 }
 
+[data-ui-switch-control]:dir(rtl):checked::before {
+	transform: translateX(calc(var(--_height) - var(--_width)));
+}
+
+@media (forced-colors: active) {
+	[data-ui-switch-control]::before {
+		background: CanvasText;
+		box-shadow: none;
+	}
+
+	[data-ui-switch-control]:checked {
+		border-color: Highlight;
+		background: Highlight;
+	}
+
+	[data-ui-switch-control]:checked::before {
+		background: HighlightText;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	[data-ui-switch-control],
 	[data-ui-switch-control]::before {

@@ -182,7 +182,7 @@ structural CSS) are reported back, not guessed silently.
       (Input lives in `field/`), contract files, stories, theme files, shared lists; reuse: uikit-old
       components of the same names; done when: Field wires `id`, `aria-describedby` (description and
       errors), `aria-errormessage` and `aria-invalid` into its `control` snippet; Checkbox supports
-      `indeterminate` and `bind:checked`; Switch is `role="switch"` with `aria-checked` and
+      `indeterminate` and `bind:checked`; Switch is `role="switch"` and
       `bind:checked`; Textarea and Input accept the Field control props; native form submission works
       for Checkbox (and Switch if uikit-old supported it); all pass `expectContract`; `just check test`
       passes.
@@ -207,3 +207,5 @@ structural CSS) are reported back, not guessed silently.
 - Layer split: Card moved to its own layer, `port/primitives-card`, stacked between actions and
   forms, because Button, Toggle and Card together came to ~1160 code lines (Button and Toggle ~690,
   Card ~470).
+- T4: Switch sets no `aria-checked`; ARIA in HTML forbids it on `input type=checkbox`, whose native
+  checkedness already exposes the state.
