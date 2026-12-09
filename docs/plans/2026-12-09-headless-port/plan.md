@@ -24,7 +24,7 @@ An app pays only for what it imports. This outranks porting convenience: when a 
 heavy, it is cut, made optional or rewritten small, never carried over as is.
 
 - **No runtime dependencies** in core or svelte. Third-party code is an optional peer behind its own
-  subpath (`@tosic/uikit-svelte/graph` for `@xyflow/svelte`), so apps that don't import it never
+  subpath (`/graph` for `@xyflow/svelte`, `/toast` for svelte-sonner, `/virtual` for TanStack), so apps that don't import it never
   install or bundle it.
 - **Tree-shakable by construction.** `sideEffects: false` (CSS files excepted), one subpath per
   component, no module-level work, no registries that pull siblings in.
@@ -32,14 +32,14 @@ heavy, it is cut, made optional or rewritten small, never carried over as is.
   only with that component; there is no all-components stylesheet.
 - **A size budget in CI.** `scripts/size.mjs` bundles each public entry alone (minified, brotli) and
   fails when one grows past its budget in `size-budget.json`. A PR that raises a budget says why.
-- **Heavy uikit-old pieces are re-decided, not ported:**
+- **Third-party pieces from uikit-old:**
 
-| Piece            | uikit-old                                         | Plan                                                                                                 |
-| ---------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Toasts           | svelte-sonner runtime dep + ~2,800 vendored lines | Small own Toast on core's floating/top-layer code; drop svelte-sonner                                |
-| Skeleton capture | boneyard-js runtime dep                           | Plain Skeleton only; capture becomes an opt-in subpath with boneyard as optional peer, or is dropped |
-| Virtualisation   | `@tanstack/svelte-virtual` optional peer          | Keep optional; consider the kit's own small windowing in core instead                                |
-| Graph            | `@xyflow/svelte` optional peer                    | Keep as an opt-in subpath                                                                            |
+| Piece            | uikit-old                                         | Decision                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Toasts           | svelte-sonner runtime dep + ~2,800 vendored lines | Kept for now. svelte-sonner becomes an optional peer behind `@tosic/uikit-svelte/toast`, so apps without toasts never install or bundle it. Replacing it with our own is a separate project, not part of this port |
+| Skeleton capture | boneyard-js runtime dep                           | Dropped: BoneyardSkeleton and `boneyard/vite` are not ported. The kit's own skeleton attachment and Skeleton stay                                                                                                  |
+| Virtualisation   | `@tanstack/svelte-virtual` optional peer          | Kept as an optional peer behind its subpath. Any own implementation waits until tests cover the virtual views well enough to compare before and after                                                              |
+| Graph            | `@xyflow/svelte` optional peer                    | Kept as an opt-in subpath                                                                                                                                                                                          |
 
 ## Merges
 
@@ -50,7 +50,7 @@ heavy, it is cut, made optional or rewritten small, never carried over as is.
 | Callout, Banner, QueryState                                      | InlineAlert, Alert, AsyncState            |
 | OptionCard                                                       | ChoiceCard, SelectableCard                |
 | Table, DataView, FilterBar, Pagination over one collection model | Table, DataTable, Collection/*, FilterBar |
-| Skeleton (+ optional boneyard subpath)                           | Skeleton, BoneyardSkeleton                |
+| Skeleton                                                         | Skeleton (BoneyardSkeleton dropped)       |
 | FileUploader                                                     | FileField, FilePicker, DropZone, FileList |
 | Accordion (Disclosure stays as the primitive)                    | Disclosure                                |
 | Sheet                                                            | Drawer                                    |
