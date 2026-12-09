@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "OptionCard",
+	"root": "data-ui-option-card",
+	"parts": {
+		"control": "data-ui-option-card-control",
+		"label": "data-ui-option-card-label",
+		"disabledReason": "data-ui-option-card-disabled-reason",
+		"actions": "data-ui-option-card-actions"
+	},
+	"state": {
+		"data-type": ["radio", "checkbox"],
+		"data-selection-target": ["surface", "control"],
+		"data-selected": "boolean",
+		"data-disabled": "boolean"
+	}
+}

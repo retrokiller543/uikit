@@ -142,7 +142,7 @@ None.
       `DataDrivenAuthoring`; done when: single and multiple selection, `required` single,
       bindable and default values, `aria-pressed` per item, typed `data` reaches the snippet and
       callback, and `just check test` passes.
-- [ ] **T3 — OptionCard** (headless, ship cost) — branch `port/choices-option-card`; files:
+- [x] **T3 — OptionCard** (headless, ship cost) — branch `port/choices-option-card`; files:
       `components/option-card/*` including `option-card.css`, contract, stories, theme, shared
       lists; reuse: Card parts and its link-mode stacking, Checkbox (reset, change event);
       done when: radio and checkbox cards, surface and control targets, `actions` clickable above

@@ -7,6 +7,7 @@ export * from './components/checkbox/index.js';
 export * from './components/checkbox-group/index.js';
 export * from './components/field/index.js';
 export * from './components/meter/index.js';
+export * from './components/option-card/index.js';
 export * from './components/progress-bar/index.js';
 export * from './components/radio-group/index.js';
 export * from './components/separator/index.js';

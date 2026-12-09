@@ -18,6 +18,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
+- `@tosic/uikit-svelte/option-card`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/radio-group`
 - `@tosic/uikit-svelte/separator`
@@ -108,6 +109,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `MeterProps`                         | type      | `@tosic/uikit-svelte/meter`          | [components/Meter](components/Meter.md#meterprops)                                                                                                    |
 | `ObserveIntersectionOptions`         | type      | `@tosic/uikit-svelte/attachments`    | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#observeintersectionoptions)                                                      |
 | `ObserveResizeOptions`               | type      | `@tosic/uikit-svelte/attachments`    | [attachments/ObserveResize](attachments/ObserveResize.md#observeresizeoptions)                                                                        |
+| `OptionCard`                         | component | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncard)                                                                                          |
+| `OptionCardChangeEvent`              | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncardchangeevent)                                                                               |
+| `OptionCardControlledProps`          | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncardcontrolledprops)                                                                           |
+| `OptionCardDefaultProps`             | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncarddefaultprops)                                                                              |
+| `OptionCardProps`                    | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncardprops)                                                                                     |
+| `OptionCardSelectionTarget`          | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncardselectiontarget)                                                                           |
+| `OptionCardType`                     | type      | `@tosic/uikit-svelte/option-card`    | [components/OptionCard](components/OptionCard.md#optioncardtype)                                                                                      |
 | `OrderController`                    | type      | `@tosic/uikit-svelte/attachments`    | [attachments/OrderController](attachments/OrderController.md#ordercontrollerid-extends-sortableid)                                                    |
 | `OrderControllerOptions`             | type      | `@tosic/uikit-svelte/attachments`    | [attachments/OrderController](attachments/OrderController.md#ordercontrolleroptionsid-extends-sortableid)                                             |
 | `OrderMutation`                      | type      | `@tosic/uikit-svelte/attachments`    | [attachments/OrderController](attachments/OrderController.md#ordermutationid-extends-sortableid)                                                      |
