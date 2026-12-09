@@ -1,0 +1,24 @@
+# Same recipes locally and in CI.
+
+default: check test
+
+install:
+    pnpm install
+
+check:
+    pnpm format:check
+    pnpm -r --if-present check
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets -- -D warnings
+
+test:
+    pnpm -r --if-present test
+    cargo test --workspace
+
+build:
+    pnpm -r --if-present build
+    cargo build --workspace
+
+format:
+    pnpm format
+    cargo fmt --all

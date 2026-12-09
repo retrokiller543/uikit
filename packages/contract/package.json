@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-contract",
+	"version": "0.0.0",
+	"description": "TypeScript types generated from contract/: class names, state attributes and token names a theme styles.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/contract"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

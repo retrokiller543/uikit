@@ -1,0 +1,9 @@
+[package]
+name = "gpui-gallery"
+version = "0.0.0"
+description = "Native gallery showing every gpui component."
+edition.workspace = true
+publish = false
+
+[lints]
+workspace = true

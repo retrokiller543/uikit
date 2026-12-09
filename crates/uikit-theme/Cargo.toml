@@ -1,0 +1,10 @@
+[package]
+name = "tosic-uikit-theme"
+version = "0.0.0"
+description = "Turns a design system's tokens.json into a Rust theme, for build.rs."
+edition.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-astro",
+	"version": "0.0.0",
+	"description": "Astro components rendering the contract's markup, with plain-JS controllers from core.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/astro"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

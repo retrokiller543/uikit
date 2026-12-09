@@ -1,0 +1,18 @@
+packages:
+  - packages/*
+  - apps/*
+
+catalog:
+  svelte: ^5.60.2
+  vite: ^8.4.2
+  typescript: ^7.0.2
+  vitest: ^5.1.2
+  '@vitest/browser-playwright': ^5.1.2
+  vitest-browser-svelte: ^3.1.0
+  playwright: ^1.65.2
+  '@sveltejs/vite-plugin-svelte': ^7.3.3
+  '@sveltejs/package': ^3.0.3
+  svelte-check: ^4.7.9
+  publint: ^0.3.25
+  '@types/node': ^26.6.11
+  astro: ^7.4.14

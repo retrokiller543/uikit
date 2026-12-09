@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-vite",
+	"version": "0.0.0",
+	"description": "Vite plugin that emits theme CSS through @tosic/uikit-theme.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/vite-plugin"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

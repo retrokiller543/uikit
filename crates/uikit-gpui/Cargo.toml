@@ -1,0 +1,10 @@
+[package]
+name = "tosic-uikit-gpui"
+version = "0.0.0"
+description = "gpui components and theme glue for the uikit contract."
+edition.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

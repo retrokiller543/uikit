@@ -1,0 +1,49 @@
+# Agent rules
+
+## Headless
+
+Components ship behaviour, accessibility and markup, never a look. Each component renders stable
+part classes and `data-*` state attributes listed in `contract/`; themes style those.
+
+The only CSS a package ships is structural: what the behaviour needs to work (positioning of a
+floating layer, hidden-until-ready, scroll containment, panel sizes, visually-hidden text). It lives
+in the `uikit-structure` cascade layer, below every theme layer, and contains no colour, spacing,
+typography, radius, shadow or timing values. A missing theme must leave a component usable, not
+pretty.
+
+## Collection component authoring
+
+When a component owns a collection, aim to support these authoring levels when they fit its semantics:
+
+1. Data-driven defaults: a collection prop produces the complete standard UI.
+2. Data-driven templates: the same collection remains the source of truth while typed snippets customize presentation.
+3. Manual composition: compound child components provide maximum structural and presentation control.
+
+Data-driven and manual composition modes must be mutually exclusive in the public prop type. Template snippets customize rendering, not collection ownership, identity, accessibility, keyboard behavior, or lifecycle. Manual composition may control structure but must still use the component's semantic children so the UI kit retains those invariants.
+
+Use the shared authoring types from `packages/svelte/src/lib/authoring.ts` rather than recreating the exclusivity union in each component. Prefer conventional names: `items` or `options` for data, a singular `item` or `option` snippet for rendering, and `children` for manual composition.
+
+Do not force this pattern onto singular primitives where a collection has no natural meaning.
+
+## Storybook
+
+Keep each public component in its own `*.stories.svelte` file under `apps/storybook`. Write story
+markup directly in that file so Docs source shows the real component API and so stories exercise
+the component without an extra wrapper. Do not create shared showcase stories that merge unrelated
+components, and do not hide examples in separate `*Demo.svelte` components unless a framework
+limitation makes an inline story impossible.
+
+## Generated API documentation
+
+Public component prose and examples belong in the component's `@component` comment. Public prop and
+attachment option descriptions belong on their TypeScript declarations. Regenerate the docs after
+changing either surface and never hand-edit generated files under `docs/components` or
+`docs/attachments/API.md`. `docs/` is harness-neutral package documentation, not an agent-specific
+command or prompt.
+
+## Workflow
+
+- Tools come from `mise.toml`; installs go through pnpm, shared versions through the catalog in
+  `pnpm-workspace.yaml`.
+- Run `just check test` before calling a change done; CI runs the same recipes.
+- The default branch is `master`.

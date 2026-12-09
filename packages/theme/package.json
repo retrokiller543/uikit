@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-theme",
+	"version": "0.0.0",
+	"description": "Turns a design system's tokens.json into theme CSS.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/theme"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

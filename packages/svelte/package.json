@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-svelte",
+	"version": "0.0.0",
+	"description": "Headless Svelte 5 components rendering the contract's markup, plus the structural stylesheet.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/svelte"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}

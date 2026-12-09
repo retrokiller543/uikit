@@ -1,0 +1,20 @@
+{
+	"name": "@tosic/uikit-core",
+	"version": "0.0.0",
+	"description": "Framework-free behaviour: floating layer, scroll lock, focus, shortcuts, sortable, collections, virtualisation.",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/retrokiller543/uikit.git",
+		"directory": "packages/core"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p ."
+	},
+	"devDependencies": {
+		"typescript": "catalog:"
+	}
+}
