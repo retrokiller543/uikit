@@ -2,7 +2,7 @@
 
 <!-- Generated from this package's TypeScript declarations and Storybook stories. Do not edit by hand. -->
 
-The exports documented here come from `@tosic/uikit-svelte/meter`.
+The exports documented here come from `@tosic/uikit-svelte/meter`, `@tosic/uikit-svelte`.
 
 ## API
 
@@ -29,37 +29,45 @@ the element. The theme paints the gauge through the browser's meter pseudo-eleme
 
 Props of `Meter`: one accessible name, a value, and optional range thresholds.
 
-```ts
-type MeterProps = NativeMeterProps &
-	AccessibleName & {
-		value: number;
-		min?: number;
-		max?: number;
-		low?: number;
-		high?: number;
-		optimum?: number;
-	};
-```
+| Member     | Type     | Default | Description                                          |
+| ---------- | -------- | ------- | ---------------------------------------------------- |
+| `value`    | `number` |         | Current scalar measurement represented by the gauge. |
+| `min?`     | `number` | `0`     | Lower bound of the measured range.                   |
+| `max?`     | `number` | `1`     | Upper bound of the measured range.                   |
+| `low?`     | `number` |         | Upper boundary of the native low range.              |
+| `high?`    | `number` |         | Lower boundary of the native high range.             |
+| `optimum?` | `number` |         | Value representing the optimum part of the range.    |
+
+Also takes every member of `NativeMeterProps`.
+
+Takes exactly one alternative of `AccessibleName`.
 
 ### NativeMeterProps
 
 Native meter attributes, minus those the component owns.
 
+Also takes every `HTMLMeterAttributes` member except `children`, `value`, `min`, `max`, `low`, `high`, `optimum`, `role`, `aria-hidden`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-label`, `aria-labelledby`.
+
 ### AccessibleName
 
-Exactly one way to name the element: a literal label or a reference to visible text.
+Exactly one way to name an element: a literal label or a reference to visible text. Giving both,
+or neither, is a type error.
 
-```ts
-type AccessibleName =
-	| {
-			'aria-label': string;
-			'aria-labelledby'?: never;
-	  }
-	| {
-			'aria-label'?: never;
-			'aria-labelledby': string;
-	  };
-```
+Exactly one of these alternatives applies.
+
+**Alternative 1**
+
+| Member             | Type     | Default | Description                                |
+| ------------------ | -------- | ------- | ------------------------------------------ |
+| `aria-label`       | `string` |         | Accessible name announced for the element. |
+| `aria-labelledby?` | `never`  |         | Not allowed together with `aria-label`.    |
+
+**Alternative 2**
+
+| Member            | Type     | Default | Description                                          |
+| ----------------- | -------- | ------- | ---------------------------------------------------- |
+| `aria-label?`     | `never`  |         | Not allowed together with `aria-labelledby`.         |
+| `aria-labelledby` | `string` |         | ID reference to visible text that names the element. |
 
 ## Examples
 

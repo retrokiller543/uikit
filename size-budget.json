@@ -17,7 +17,7 @@
 	"@tosic/uikit-core snapToGridInParent": 390,
 	"@tosic/uikit-svelte Badge": 370,
 	"@tosic/uikit-svelte Meter": 410,
-	"@tosic/uikit-svelte ProgressBar": 390,
+	"@tosic/uikit-svelte ProgressBar": 420,
 	"@tosic/uikit-svelte Separator": 360,
 	"@tosic/uikit-svelte Spinner": 630,
 	"@tosic/uikit-svelte autofocus": 280,

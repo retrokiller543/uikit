@@ -5,13 +5,13 @@
 	const { Story } = defineMeta({
 		title: 'Components/Meter',
 		component: Meter,
-		tags: ['autodocs'],
-		args: { 'aria-label': 'Monthly budget used', value: 72, min: 0, max: 100 },
-		argTypes: { value: { control: { type: 'range', min: 0, max: 100 } } }
+		tags: ['autodocs']
 	});
 </script>
 
-<Story name="Default" />
+<Story name="Default" asChild>
+	<Meter aria-label="Monthly budget used" value={72} min={0} max={100} />
+</Story>
 
 <Story name="Thresholds" asChild>
 	<div class="stack">

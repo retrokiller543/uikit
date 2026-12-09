@@ -5,12 +5,13 @@
 	const { Story } = defineMeta({
 		title: 'Components/Spinner',
 		component: Spinner,
-		tags: ['autodocs'],
-		argTypes: { label: { control: 'text' } }
+		tags: ['autodocs']
 	});
 </script>
 
-<Story name="Labelled" args={{ label: 'Saving transaction' }} />
+<Story name="Labelled" asChild>
+	<Spinner label="Saving transaction" />
+</Story>
 
 <Story name="Decorative" asChild>
 	<p class="row">Importing <Spinner /> <span>The words already say what is happening.</span></p>

@@ -195,3 +195,8 @@ structural CSS) are reported back, not guessed silently.
   and redundant ARIA on them is discouraged. The props types forbid `role` and `aria-value*`.
 - T2: Spinner needs structural CSS (`spinner.css`, the visually hidden label); the other three ship
   none.
+- Review (layer 1): ProgressBar re-creates its `<progress>` when switching between determinate and
+  indeterminate (`{#key}`, +23 B, budget 390 → 420); removing `value` from a live element left it
+  at 0%. Spinner treats `label=""` as decorative. The docs generator documents intersections that
+  contain unions and `Omit<…>` aliases, checks their members for descriptions, and shows every
+  story on a component page.

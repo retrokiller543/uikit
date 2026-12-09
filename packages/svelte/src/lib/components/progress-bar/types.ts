@@ -1,17 +1,5 @@
 import type { HTMLProgressAttributes } from 'svelte/elements';
-
-/** Exactly one way to name the element: a literal label or a reference to visible text. */
-type AccessibleName =
-	| {
-			/** Accessible name announced for the progress indicator. */
-			'aria-label': string;
-			'aria-labelledby'?: never;
-	  }
-	| {
-			'aria-label'?: never;
-			/** ID reference to visible text that names the progress indicator. */
-			'aria-labelledby': string;
-	  };
+import type { AccessibleName } from '../../utils/index.js';
 
 /** Native progress attributes, minus those the component owns. */
 type NativeProgressProps = Omit<
@@ -33,6 +21,9 @@ export type ProgressBarProps = NativeProgressProps &
 	AccessibleName & {
 		/** Current progress. Omit it to render the native indeterminate state. */
 		value?: number;
-		/** Upper bound for `value`. When omitted, the native default of 1 applies. */
+		/**
+		 * Upper bound for `value`.
+		 * @default 1
+		 */
 		max?: number;
 	};

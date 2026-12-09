@@ -1,17 +1,5 @@
 import type { HTMLMeterAttributes } from 'svelte/elements';
-
-/** Exactly one way to name the element: a literal label or a reference to visible text. */
-type AccessibleName =
-	| {
-			/** Accessible name announced for the gauge. */
-			'aria-label': string;
-			'aria-labelledby'?: never;
-	  }
-	| {
-			'aria-label'?: never;
-			/** ID reference to visible text that names the gauge. */
-			'aria-labelledby': string;
-	  };
+import type { AccessibleName } from '../../utils/index.js';
 
 /** Native meter attributes, minus those the component owns. */
 type NativeMeterProps = Omit<
@@ -37,9 +25,15 @@ export type MeterProps = NativeMeterProps &
 	AccessibleName & {
 		/** Current scalar measurement represented by the gauge. */
 		value: number;
-		/** Lower bound of the measured range. The native default is 0. */
+		/**
+		 * Lower bound of the measured range.
+		 * @default 0
+		 */
 		min?: number;
-		/** Upper bound of the measured range. The native default is 1. */
+		/**
+		 * Upper bound of the measured range.
+		 * @default 1
+		 */
 		max?: number;
 		/** Upper boundary of the native low range. */
 		low?: number;

@@ -45,3 +45,17 @@ test('keeps the label out of sight with structural CSS', async () => {
 	expect(box.width).toBeLessThanOrEqual(1);
 	expect(box.height).toBeLessThanOrEqual(1);
 });
+
+test('treats an empty label as decorative', async () => {
+	const screen = await render(SpinnerTestHost);
+
+	await screen.getByRole('button', { name: 'Add empty status' }).click();
+
+	const spinner = document.querySelector<HTMLElement>('[data-ui-spinner]')!;
+
+	expect(spinner).toHaveAttribute('aria-hidden', 'true');
+	expect(spinner).not.toHaveAttribute('role');
+	expect(spinner).toHaveAttribute('data-state', 'decorative');
+	expect(document.querySelectorAll('[role="status"]')).toHaveLength(0);
+	expect(spinner.querySelector('[data-ui-spinner-label]')).toBeNull();
+});

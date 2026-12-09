@@ -11,6 +11,6 @@ export type SpinnerProps = Omit<
 	| 'aria-live'
 	| 'aria-atomic'
 > & {
-	/** Status text announced by assistive technology. Omit it for a decorative spinner. */
+	/** Status text announced by assistive technology. Omit it, or pass an empty string, for a decorative spinner. */
 	label?: string;
 };

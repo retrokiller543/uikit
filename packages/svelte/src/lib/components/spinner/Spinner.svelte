@@ -1,8 +1,13 @@
 <!--
 	@component
 	A loading indicator. Without `label` it is decorative and hidden from assistive technology.
-	With `label` the root becomes one `status` region and the label is visually hidden text; do not
-	wrap it in another live region.
+	With a non-empty `label` the root becomes one `status` region and the label is visually hidden
+	text; do not wrap it in another live region. An empty `label` is decorative.
+
+	A status region inserted together with its text is not announced by every screen reader (NVDA
+	and JAWS may miss it), so where the announcement matters, announce through a live region
+	already on the page. The theme draws the indicator: unthemed, a labelled Spinner is still
+	announced but nothing is visible.
 
 	`role` and the ARIA naming and live attributes belong to the component. Other attributes, events,
 	attachments and `class` go to the root. The ring, its size and the rotation (including the
@@ -20,7 +25,7 @@
 
 	let { label, ...rest }: SpinnerProps = $props();
 
-	const labelled = $derived(label !== undefined);
+	const labelled = $derived(label !== undefined && label !== '');
 </script>
 
 <span

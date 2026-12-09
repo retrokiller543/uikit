@@ -21,15 +21,18 @@
 	let { value, max, ...rest }: ProgressBarProps = $props();
 </script>
 
-<progress
-	{...rest}
-	{value}
-	{max}
-	role={undefined}
-	aria-hidden={undefined}
-	aria-valuemin={undefined}
-	aria-valuemax={undefined}
-	aria-valuenow={undefined}
-	data-ui-progress-bar
-	data-state={value === undefined ? 'indeterminate' : 'determinate'}
-></progress>
+<!-- Each state gets its own element: removing `value` from a live <progress> would leave it at 0%. -->
+{#key value === undefined}
+	<progress
+		{...rest}
+		{value}
+		{max}
+		role={undefined}
+		aria-hidden={undefined}
+		aria-valuemin={undefined}
+		aria-valuemax={undefined}
+		aria-valuenow={undefined}
+		data-ui-progress-bar
+		data-state={value === undefined ? 'indeterminate' : 'determinate'}
+	></progress>
+{/key}

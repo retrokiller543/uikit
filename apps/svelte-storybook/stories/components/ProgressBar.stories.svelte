@@ -5,11 +5,14 @@
 	const { Story } = defineMeta({
 		title: 'Components/ProgressBar',
 		component: ProgressBar,
-		tags: ['autodocs'],
-		argTypes: { value: { control: { type: 'range', min: 0, max: 10 } } }
+		tags: ['autodocs']
 	});
 </script>
 
-<Story name="Determinate" args={{ 'aria-label': 'Uploading statements', value: 6, max: 10 }} />
+<Story name="Determinate" asChild>
+	<ProgressBar aria-label="Uploading statements" value={6} max={10} />
+</Story>
 
-<Story name="Indeterminate" args={{ 'aria-label': 'Syncing accounts' }} />
+<Story name="Indeterminate" asChild>
+	<ProgressBar aria-label="Syncing accounts" />
+</Story>

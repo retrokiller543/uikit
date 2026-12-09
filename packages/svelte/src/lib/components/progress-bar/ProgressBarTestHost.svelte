@@ -13,3 +13,4 @@
 	data-testid="progress"
 />
 <button type="button" onclick={() => (value = 4)}>Report progress</button>
+<button type="button" onclick={() => (value = undefined)}>Reset progress</button>

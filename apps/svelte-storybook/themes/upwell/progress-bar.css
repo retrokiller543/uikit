@@ -33,7 +33,10 @@
 	background-position: 30% 0;
 }
 
-[data-ui-progress-bar][data-state='indeterminate']::-webkit-progress-value,
+[data-ui-progress-bar][data-state='indeterminate']::-webkit-progress-value {
+	background: transparent;
+}
+
 [data-ui-progress-bar][data-state='indeterminate']::-moz-progress-bar {
 	background: transparent;
 }

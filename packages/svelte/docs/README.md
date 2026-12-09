@@ -21,6 +21,7 @@ Each page below documents one component or attachment: its signatures, option ta
 
 | Export                       | Kind      | Import from                        | Documented in                                                                                                                                         |
 | ---------------------------- | --------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AccessibleName`             | type      | `@tosic/uikit-svelte`              | [components/Meter](components/Meter.md#accessiblename)                                                                                                |
 | `AutofocusOptions`           | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Autofocus](attachments/Autofocus.md#autofocusoptions)                                                                                    |
 | `Badge`                      | component | `@tosic/uikit-svelte/badge`        | [components/Badge](components/Badge.md#badge)                                                                                                         |
 | `BadgeProps`                 | type      | `@tosic/uikit-svelte/badge`        | [components/Badge](components/Badge.md#badgeprops)                                                                                                    |

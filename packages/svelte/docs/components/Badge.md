@@ -34,7 +34,7 @@ Props of `Badge`. Other attributes, `class` included, go to the `<span>`.
 | `children` | `Snippet`      |             | Status or metadata content rendered inside the badge. |
 | `variant?` | `BadgeVariant` | `'neutral'` | The status the badge conveys.                         |
 
-Also takes every member of `Omit<HTMLAttributes<HTMLSpanElement>, 'children'>`.
+Also takes every `HTMLAttributes<HTMLSpanElement>` member except `children`.
 
 ### BadgeVariant
 
