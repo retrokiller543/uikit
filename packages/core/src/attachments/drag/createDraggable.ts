@@ -1,111 +1,12 @@
-import type { Attachment } from '../attachment.js';
-
-export type Point = { x: number; y: number };
-
-export type DragCoordinates = {
-	viewport: Point;
-	page: Point;
-	local?: Point;
-};
-
-export type DragSession<Data = unknown> = {
-	pointerId: number;
-	data: Data;
-	origin: Point;
-	previous: Point;
-	current: Point;
-	delta: Point;
-	totalDelta: Point;
-	startedAt: number;
-};
-
-export type DragEvent<Data = unknown> = {
-	data: Data;
-	session: DragSession<Data>;
-	coordinates: DragCoordinates;
-	rawMovement: Point;
-	movement: Point;
-	source: HTMLElement;
-	target: HTMLElement;
-	originalEvent: PointerEvent;
-};
-
-export type DragModifier<Data = unknown> = (context: {
-	session: DragSession<Data>;
-	proposed: Point;
-	targetRect: DOMRect;
-	surfaceRect?: DOMRect;
-}) => Point;
-
-export type DragActivation = {
-	distance: number;
-};
-
-export type DraggableOptions<Data = unknown> = {
-	data?: Data | (() => Data);
-	activation?: DragActivation | (() => DragActivation);
-	surface?: () => HTMLElement | undefined;
-	modifiers?: readonly DragModifier<Data>[];
-	disabled?: boolean | (() => boolean);
-	/** Pointer types allowed to begin this drag. All pointer types are allowed by default. */
-	pointerTypes?: readonly string[] | (() => readonly string[] | undefined);
-	/** Prevents native pointer focus while preserving the eventual click when no drag starts. */
-	preventFocusOnPointerDown?: boolean | (() => boolean);
-	onStart?: (event: DragEvent<Data>) => void;
-	onMove?: (event: DragEvent<Data>) => void;
-	onEnd?: (event: DragEvent<Data>) => void;
-	onCancel?: (event: DragEvent<Data>) => void;
-};
-
-export type DraggableController = {
-	target: Attachment<HTMLElement>;
-	/** Registers the manipulated element without making it a pointer source. */
-	targetOnly: Attachment<HTMLElement>;
-	handle: Attachment<HTMLElement>;
-	cancel(): void;
-	destroy(): void;
-};
-
-export function distance(pixels: number): DragActivation {
-	if (!Number.isFinite(pixels) || pixels < 0) {
-		throw new RangeError('Drag activation distance must be a non-negative finite number.');
-	}
-
-	return { distance: pixels };
-}
-
-export function restrictToAxis(axis: 'horizontal' | 'vertical'): DragModifier {
-	return ({ proposed }) =>
-		axis === 'horizontal' ? { x: proposed.x, y: 0 } : { x: 0, y: proposed.y };
-}
-
-export function snapToGrid(size: number | Point): DragModifier {
-	const grid = typeof size === 'number' ? { x: size, y: size } : size;
-
-	if (grid.x <= 0 || grid.y <= 0) throw new RangeError('Drag grid sizes must be positive.');
-
-	return ({ proposed }) => ({
-		x: Math.round(proposed.x / grid.x) * grid.x,
-		y: Math.round(proposed.y / grid.y) * grid.y
-	});
-}
-
-export function restrictToParent(): DragModifier {
-	return ({ proposed, targetRect, surfaceRect }) => {
-		if (!surfaceRect) return proposed;
-
-		return {
-			x: Math.min(
-				Math.max(proposed.x, surfaceRect.left - targetRect.left),
-				surfaceRect.right - targetRect.right
-			),
-			y: Math.min(
-				Math.max(proposed.y, surfaceRect.top - targetRect.top),
-				surfaceRect.bottom - targetRect.bottom
-			)
-		};
-	};
-}
+import type { Attachment } from '../../attachment.js';
+import type {
+	DragCoordinates,
+	DragEvent,
+	DragSession,
+	DraggableController,
+	DraggableOptions,
+	Point
+} from './types.js';
 
 function point(event: PointerEvent): Point {
 	return { x: event.clientX, y: event.clientY };
