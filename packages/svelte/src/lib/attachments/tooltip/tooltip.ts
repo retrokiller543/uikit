@@ -1,6 +1,7 @@
-import { createRawSnippet } from 'svelte';
+import { mount, unmount } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { createFloatingLayer, type FloatingLayerController } from '../../floating/index.js';
+import TooltipBody from './TooltipBody.svelte';
 import type { TooltipConfig, TooltipContent, TooltipOptions } from './types.js';
 
 const DEFAULT_OPEN_DELAY = 400;
@@ -37,24 +38,16 @@ function resolveOptions(
 		: contentOrOptions;
 }
 
-function asSnippet(content: TooltipContent) {
-	return typeof content === 'string'
-		? createRawSnippet(() => ({
-				render: () =>
-					`<span>${content.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</span>`
-			}))
-		: content;
-}
-
 /**
  * Attaches a tooltip to an element. It opens after `openDelay` when the element is hovered or
  * receives focus (including a focused descendant), and closes after `closeDelay` once the
  * pointer and focus have left both the trigger and the tooltip, so the pointer can move onto it.
- * Escape closes it until the next hover or focus change. While shown, the tooltip is mounted
- * outside the trigger with `role="tooltip"` and referenced from the trigger's `aria-describedby`
- * (existing ids are kept). Options are read once when the attachment runs, and an empty string
- * or `disabled: true` attaches nothing; recreate the attachment to change them. Detaching
- * removes the tooltip and listeners.
+ * Escape closes it until the next hover or focus change. While shown, the tooltip is a manual
+ * popover in the top layer, appended to the document body (or the trigger's open `<dialog>`), with
+ * `role="tooltip"`, `data-ui-floating-layer` and `data-kind="tooltip"`, and it is referenced from
+ * the trigger's `aria-describedby` (existing ids are kept). Options are read once when the
+ * attachment runs, and an empty string or `disabled: true` attaches nothing; recreate the
+ * attachment to change them. Detaching removes the tooltip and listeners.
  *
  * Pass the content directly with an optional config, or one options object.
  *
@@ -88,6 +81,8 @@ export function tooltip(
 		let openTimer: ReturnType<typeof setTimeout> | undefined;
 		let closeTimer: ReturnType<typeof setTimeout> | undefined;
 		let layer: FloatingLayerController | undefined;
+		let layerElement: HTMLElement | undefined;
+		let rendered: Record<string, unknown> | undefined;
 		let triggerHovered = false;
 		let layerHovered = false;
 		let focused = false;
@@ -113,7 +108,10 @@ export function tooltip(
 			removeDescription(element, id);
 			// A hidden layer gets no pointerleave, so its hover can't outlive it.
 			layerHovered = false;
-			layer?.hide();
+			layer?.destroy();
+			if (rendered) void unmount(rendered);
+			layerElement?.remove();
+			layer = layerElement = rendered = undefined;
 		};
 
 		const scheduleHide = () => {
@@ -122,7 +120,7 @@ export function tooltip(
 
 			clearOpenTimer();
 
-			if (!layer?.open || closeTimer !== undefined) return;
+			if (!layer || closeTimer !== undefined) return;
 
 			closeTimer = setTimeout(() => {
 				closeTimer = undefined;
@@ -134,39 +132,48 @@ export function tooltip(
 			clearOpenTimer();
 			clearCloseTimer();
 
-			if (dismissed) return;
+			if (dismissed || layer) return;
 
-			if (!layer) {
-				layer = createFloatingLayer({
-					anchor: element,
-					content: asSnippet(options.content),
-					id,
-					role: 'tooltip',
-					kind: 'tooltip',
-					placement: options.placement,
-					offset: options.offset,
-					viewportPadding: options.viewportPadding,
-					maxWidth: options.maxWidth,
-					interactive: true,
-					onPointerEnter: () => {
-						layerHovered = true;
-						clearCloseTimer();
-					},
-					onPointerLeave: () => {
-						layerHovered = false;
-						scheduleHide();
-					}
-				});
-			}
+			// Built outside any template, so it needs no place next to the trigger: it never takes
+			// focus. A modal dialog makes everything outside it inert, so it goes inside an open one.
+			layerElement = document.createElement('div');
+			layerElement.id = id;
+			layerElement.setAttribute('role', 'tooltip');
+			layerElement.dataset.uiFloatingLayer = '';
+			layerElement.dataset.kind = 'tooltip';
+			layerElement.innerHTML =
+				'<div data-ui-floating-content></div><span data-ui-floating-arrow aria-hidden="true"></span>';
+			layerElement.onpointerenter = () => {
+				layerHovered = true;
+				clearCloseTimer();
+			};
+			layerElement.onpointerleave = () => {
+				layerHovered = false;
+				scheduleHide();
+			};
 
-			layer.show();
+			const content = layerElement.firstChild as HTMLElement;
+
+			if (typeof options.content === 'string') content.textContent = options.content;
+			else rendered = mount(TooltipBody, { target: content, props: { content: options.content } });
+
+			(element.closest('dialog[open]') ?? document.body).append(layerElement);
+			layer = createFloatingLayer(layerElement);
+			layer.update({
+				anchor: element,
+				mode: 'manual',
+				placement: options.placement,
+				offset: options.offset,
+				viewportPadding: options.viewportPadding,
+				maxWidth: options.maxWidth
+			});
 			addDescription(element, id);
 		};
 
 		const scheduleShow = () => {
 			clearCloseTimer();
 
-			if (layer?.open || dismissed || openTimer !== undefined) return;
+			if (layer || dismissed || openTimer !== undefined) return;
 
 			openTimer = setTimeout(() => {
 				openTimer = undefined;
@@ -201,7 +208,7 @@ export function tooltip(
 		};
 
 		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape' || !layer?.open) return;
+			if (event.key !== 'Escape' || !layer) return;
 
 			dismissed = true;
 			hide();
@@ -219,11 +226,7 @@ export function tooltip(
 			element.removeEventListener('focusin', handleFocusIn);
 			element.removeEventListener('focusout', handleFocusOut);
 			document.removeEventListener('keydown', handleKeyDown);
-			clearOpenTimer();
-			clearCloseTimer();
-			removeDescription(element, id);
-			layer?.destroy();
-			layer = undefined;
+			hide();
 		};
 	};
 }

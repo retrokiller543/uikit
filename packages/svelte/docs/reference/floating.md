@@ -8,28 +8,67 @@ The exports documented here come from `@tosic/uikit-svelte/floating`.
 
 ### createFloatingLayer
 
-Creates an imperative, anchored floating layer for tooltips, popovers, menus and listboxes. The
-layer is mounted into `document.body` (or the anchor's enclosing open `<dialog>`) on `show()`,
-positioned with flip and viewport clamping, and re-positioned on window and visual viewport
-resize and scroll and when the anchor or layer resizes. It sets `data-placement` to the
-placement actually used and `data-ready` once first positioned. Owners wire `show`/`hide` to
-their own triggers and must call `destroy()` on cleanup.
+Turns an element into an anchored floating layer on the native Popover API, and returns its
+controller. Nothing is shown until `update` receives an anchor with `open` not `false`; the layer
+then enters the top layer, is positioned against the anchor with flip and viewport clamping, and
+follows window and visual viewport resize and scroll and size changes of the anchor and itself.
+It gets `data-placement` for the placement used and `data-ready` once positioned; a direct
+`[data-ui-floating-arrow]` child is moved to point at the anchor, and with `maxHeight` it gets
+`data-scroll` and its direct `[data-ui-floating-content]` child scrolls.
+
+When the browser closes the layer (Escape or light dismiss) `onDismiss` reports why. Whenever it
+closes with focus inside, focus returns to the anchor, unless an outside press closed it; a press
+on the anchor itself leaves the closing to the anchor's own click handler. The element is the
+caller's: render it in place, right after its trigger, so `'auto'` layers opened inside it keep
+it open. Components use the `floatingLayer` attachment; call this directly only for an
+element built imperatively, and call `destroy()` on cleanup.
 
 ```ts
-function createFloatingLayer(options: FloatingLayerOptions): FloatingLayerController;
+function createFloatingLayer(element: HTMLElement): FloatingLayerController;
 ```
 
 **Example**
 
 ```ts
-const layer = createFloatingLayer({
-	anchor: button,
-	content: menuSnippet,
-	role: 'menu',
-	placement: 'bottom'
-});
-button.addEventListener('click', () => (layer.open ? layer.hide() : layer.show()));
+const layer = createFloatingLayer(panel);
+layer.update({ anchor: button, placement: 'bottom', onDismiss: () => (open = false) });
 // later: layer.destroy();
+```
+
+### floatingLayer
+
+Attaches an anchored floating layer to an element the component renders in its own template,
+right after its trigger: the native popover that tooltips, popovers, menus and listboxes are
+built on. Pass a function returning the options; the layer shows and hides with `open`, and
+placement, offset and size options update in place while it is open. See
+`createFloatingLayer` for positioning, dismissal and focus return.
+
+The element carries the layer's markup: `data-ui-floating-layer`, a `data-kind` for themes, its
+role and ARIA, and optional `data-ui-floating-content` and `data-ui-floating-arrow` children.
+Rendering it in place keeps the tab order next to the trigger and keeps an enclosing `'auto'`
+layer open while this one is open.
+
+```ts
+function floatingLayer(options: () => FloatingLayerOptions): Attachment<HTMLElement>;
+```
+
+**Example**
+
+```svelte
+<button bind:this={trigger} onclick={() => (open = !open)}>Account</button>
+<div
+	role="dialog"
+	data-ui-floating-layer
+	data-kind="popover"
+	{@attach floatingLayer(() => ({
+		anchor: trigger,
+		open,
+		placement: 'bottom',
+		onDismiss: () => (open = false)
+	}))}
+>
+	<div data-ui-floating-content>Balance: $1,240</div>
+</div>
 ```
 
 ### computeFloatingPosition
@@ -67,38 +106,51 @@ function computeFloatingPosition(
 
 **Returns:** The layer's position, the placement used and, for side placements, an arrow offset.
 
+### FloatingLayerController
+
+Handle returned by `createFloatingLayer`.
+
+| Member       | Type                                      | Default | Description                                                                                                 |
+| ------------ | ----------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `update`     | `(options: FloatingLayerOptions) => void` |         | Applies new options: shows or hides the layer for `open`, and repositions it in place while it stays open.  |
+| `reposition` | `() => void`                              |         | Recomputes the position now. Called automatically on resize, scroll and size changes; needs an open layer.  |
+| `destroy`    | `() => void`                              |         | Hides the layer, returns focus as a close does and stops all listeners. The controller is inert afterwards. |
+
 ### FloatingLayerOptions
 
-Options for `createFloatingLayer`.
+Options for `floatingLayer` and `FloatingLayerController.update`.
 
-| Option                 | Type                             | Default                 | Description                                                                                                                                      |
-| ---------------------- | -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `anchor`               | `HTMLElement`                    |                         | Element the layer is positioned against.                                                                                                         |
-| `content`              | `Snippet`                        |                         | Snippet rendered inside the layer each time it is shown.                                                                                         |
-| `id?`                  | `string`                         | `a generated unique id` | DOM id of the layer element, for `aria-describedby`, `aria-controls` and similar.                                                                |
-| `role?`                | `AriaRole`                       |                         | ARIA role of the layer element, such as `'tooltip'`, `'dialog'` or `'listbox'`. No role by default.                                              |
-| `ariaLabel?`           | `string`                         |                         | Accessible name of the layer.                                                                                                                    |
-| `ariaLabelledby?`      | `string`                         |                         | Id of the element that names the layer.                                                                                                          |
-| `ariaMultiselectable?` | `boolean`                        | `false`                 | Sets `aria-multiselectable` on the layer; for a multi-select listbox.                                                                            |
-| `context?`             | `Map<unknown, unknown>`          |                         | Svelte context map made available to `content`, since the layer is mounted outside the anchor's component tree.                                  |
-| `kind?`                | `FloatingLayerKind`              | `'custom'`              | Category exposed as `data-kind` on the layer for theming.                                                                                        |
-| `placement?`           | `FloatingPlacement`              | `'top'`                 | Preferred side or corner. The layer flips or shifts to stay in the viewport.                                                                     |
-| `offset?`              | `number`                         | `8`                     | Distance between anchor and layer, in pixels. Negative values count as 0.                                                                        |
-| `viewportPadding?`     | `number`                         | `8`                     | Minimum distance from the viewport edge, in pixels. Negative values count as 0.                                                                  |
-| `maxWidth?`            | `number \| string`               | `'20rem'`               | Maximum layer width as a CSS length, or a number of pixels.                                                                                      |
-| `maxHeight?`           | `number \| string`               |                         | Maximum height of the dedicated floating content scroller. Omit for caller-owned scrolling.                                                      |
-| `matchAnchorWidth?`    | `boolean`                        |                         | Keeps the floating layer at least as wide as its anchor.                                                                                         |
-| `interactive?`         | `boolean`                        | `false`                 | Lets the pointer hit the layer: sets `data-interactive`, which turns structural `pointer-events` back on (layers ignore the pointer by default). |
-| `onPointerEnter?`      | `() => void`                     |                         | Called when the pointer enters the layer.                                                                                                        |
-| `onPointerLeave?`      | `() => void`                     |                         | Called when the pointer leaves the layer.                                                                                                        |
-| `onKeyDown?`           | `(event: KeyboardEvent) => void` |                         | Called for key presses that occur inside the layer.                                                                                              |
+| Option              | Type                                      | Default   | Description                                                                                                                                                             |
+| ------------------- | ----------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchor`            | `HTMLElement \| undefined`                |           | Element the layer is positioned against; focus returns to it when the layer closes with focus inside. The layer stays hidden while it is undefined.                     |
+| `open?`             | `boolean`                                 | `true`    | Whether the layer is shown.                                                                                                                                             |
+| `mode?`             | `FloatingLayerMode`                       | `'auto'`  | Popover API mode of the layer.                                                                                                                                          |
+| `placement?`        | `FloatingPlacement`                       | `'top'`   | Preferred side or corner. The layer flips or shifts to stay in the viewport.                                                                                            |
+| `offset?`           | `number`                                  | `8`       | Distance between anchor and layer, in pixels. Negative values count as 0.                                                                                               |
+| `viewportPadding?`  | `number`                                  | `8`       | Minimum distance from the viewport edge, in pixels. Negative values count as 0.                                                                                         |
+| `maxWidth?`         | `number \| string`                        | `'20rem'` | Maximum layer width as a CSS length, or a number of pixels. The viewport width minus its padding caps it too.                                                           |
+| `maxHeight?`        | `number \| string`                        |           | Maximum height of the layer's `data-ui-floating-content` child, which then scrolls; the viewport height minus its padding caps it too. Omit for caller-owned scrolling. |
+| `matchAnchorWidth?` | `boolean`                                 | `false`   | Keeps the layer at least as wide as its anchor.                                                                                                                         |
+| `onDismiss?`        | `(source: FloatingDismissSource) => void` |           | Called when the browser closed the layer (Escape or light dismiss) so the owner can sync its state. Not called when the owner closes it.                                |
 
-### FloatingLayerKind
+### FloatingDismissSource
 
-Semantic category of a floating layer, exposed as its `data-kind` for theming.
+What closed a layer that its owner did not close: Escape, or an outside press (light dismiss).
 
 ```ts
-type FloatingLayerKind = 'tooltip' | 'popover' | 'menu' | 'listbox' | 'custom';
+type FloatingDismissSource = 'escape' | 'outside';
+```
+
+### FloatingLayerMode
+
+How the layer uses the Popover API; written to its `popover` attribute. `'auto'` layers close on
+an outside press and on Escape (the browser closes the topmost one first, before an enclosing
+modal dialog), and stay open while a layer opened inside them is open. `'manual'` layers close
+only when their owner closes them: use it for tooltips, for a listbox whose combobox keeps focus
+and for a component that turns off both Escape and outside dismissal.
+
+```ts
+type FloatingLayerMode = 'auto' | 'manual';
 ```
 
 ### FloatingPlacement
@@ -124,19 +176,6 @@ Diagonal placement: outside the named corner of the anchor, touching neither axi
 ```ts
 type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 ```
-
-### FloatingLayerController
-
-Handle returned by `createFloatingLayer`.
-
-| Member       | Type                       | Default | Description                                                                                                  |
-| ------------ | -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
-| `element`    | `HTMLElement \| undefined` |         | The mounted layer element, or undefined while hidden.                                                        |
-| `open`       | `boolean`                  |         | True while the layer is mounted. Not reactive.                                                               |
-| `show`       | `() => void`               |         | Mounts and positions the layer. Does nothing if it is already open or destroyed.                             |
-| `hide`       | `() => void`               |         | Unmounts the layer and stops tracking the anchor. The controller can show it again.                          |
-| `reposition` | `() => void`               |         | Recomputes the position now. Called automatically on resize, scroll and size changes; needs a visible layer. |
-| `destroy`    | `() => void`               |         | Hides the layer and makes the controller permanently inert.                                                  |
 
 ### FloatingPosition
 

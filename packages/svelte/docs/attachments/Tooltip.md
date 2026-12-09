@@ -11,11 +11,12 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`, `@tosic
 Attaches a tooltip to an element. It opens after `openDelay` when the element is hovered or
 receives focus (including a focused descendant), and closes after `closeDelay` once the
 pointer and focus have left both the trigger and the tooltip, so the pointer can move onto it.
-Escape closes it until the next hover or focus change. While shown, the tooltip is mounted
-outside the trigger with `role="tooltip"` and referenced from the trigger's `aria-describedby`
-(existing ids are kept). Options are read once when the attachment runs, and an empty string
-or `disabled: true` attaches nothing; recreate the attachment to change them. Detaching
-removes the tooltip and listeners.
+Escape closes it until the next hover or focus change. While shown, the tooltip is a manual
+popover in the top layer, appended to the document body (or the trigger's open `<dialog>`), with
+`role="tooltip"`, `data-ui-floating-layer` and `data-kind="tooltip"`, and it is referenced from
+the trigger's `aria-describedby` (existing ids are kept). Options are read once when the
+attachment runs, and an empty string or `disabled: true` attaches nothing; recreate the
+attachment to change them. Detaching removes the tooltip and listeners.
 
 Pass the content directly with an optional config, or one options object.
 Attaches a tooltip configured entirely by one options object. See the string-or-snippet overload for behaviour.

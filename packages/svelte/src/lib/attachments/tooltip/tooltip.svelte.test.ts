@@ -114,7 +114,6 @@ test('renders rich snippet content in the shared floating layer', async () => {
 	const tooltip = screen.getByRole('tooltip');
 	await expect.element(tooltip).toHaveTextContent('Available balance$12,480.32');
 	await expect.element(tooltip).toHaveAttribute('data-kind', 'tooltip');
-	await expect.element(tooltip).toHaveAttribute('data-interactive', 'true');
 });
 
 test('does not attach behavior when disabled', async () => {
@@ -159,4 +158,21 @@ test('still opens from focus when the pointer passes over the trigger during the
 	leave(trigger);
 
 	await expect.element(screen.getByRole('tooltip')).toBeVisible();
+});
+
+test('shows on hover as a manual popover and hides on Escape', async () => {
+	const screen = await render(TooltipTestHost, { content: 'Hover context' });
+	const trigger = screen.getByRole('button', { name: 'Tooltip trigger' });
+
+	await userEvent.hover(trigger);
+
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+	expect(tooltip.element().getAttribute('popover')).toBe('manual');
+	expect(tooltip.element().matches(':popover-open')).toBe(true);
+	expect(tooltip.element()).toHaveAttribute('data-kind', 'tooltip');
+
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(tooltip).not.toBeInTheDocument();
 });

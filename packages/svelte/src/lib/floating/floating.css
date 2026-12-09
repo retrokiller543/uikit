@@ -1,32 +1,23 @@
 /*
- * Structural rules for the floating layer. The script positions the layer (left/top), sets
- * data-placement once it knows the final side, and sets data-ready after the first position.
- * Motion, surface, arrow shape and every per-kind look belong to the theme, which can target
- * [data-ui-floating-layer][data-kind='tooltip' | 'popover' | 'menu' | 'listbox' | 'custom'] and
- * [data-placement] (e.g. for an entrance direction).
+ * Structural rules for the floating layer, a native popover in the top layer. The script places it
+ * (left/top), sets data-placement once it knows the final side and data-ready once positioned.
+ * Only the browser's popover centring is undone here; its border and background stay, so an
+ * unthemed layer stays readable. Motion, surface, arrow shape and every per-kind look belong to
+ * the theme, which can target [data-ui-floating-layer][data-kind] and [data-placement].
  */
 @layer uikit-structure {
 	[data-ui-floating-layer] {
 		position: fixed;
-		z-index: var(--ui-floating-z-index, 1000);
-		top: 0;
-		left: 0;
+		inset: auto;
+		margin: 0;
 		box-sizing: border-box;
 		width: max-content;
-		max-width: min(var(--_floating-max-width), var(--_floating-available-width, 100vw));
-		pointer-events: none;
-		visibility: hidden;
+		max-width: min(var(--_floating-max-width, 20rem), var(--_floating-available-width, 100vw));
+		/* The arrow sits outside the box; the content child scrolls instead. */
+		overflow: visible;
 	}
 
-	[data-ui-floating-layer][data-ready] {
-		visibility: visible;
-	}
-
-	[data-ui-floating-layer][data-interactive] {
-		pointer-events: auto;
-	}
-
-	[data-ui-floating-content][data-scroll] {
+	[data-ui-floating-layer][data-scroll] > [data-ui-floating-content] {
 		max-height: min(var(--_floating-max-height), var(--_floating-available-height, 100dvh));
 		overflow: auto;
 		overscroll-behavior: contain;
