@@ -11,6 +11,14 @@ in the `uikit-structure` cascade layer, below every theme layer, and contains no
 typography, radius, shadow or timing values. A missing theme must leave a component usable, not
 pretty.
 
+## Ship cost
+
+Apps pay only for what they import, and that cost stays small. Core and svelte have no runtime
+dependencies; third-party code is an optional peer behind its own subpath. Keep everything
+tree-shakable (`sideEffects: false`, no module-level work, one subpath per component) and keep each
+component's structural CSS in its own file. `scripts/size.mjs` enforces a per-entry budget; a change
+that raises a budget explains why in its PR.
+
 ## Collection component authoring
 
 When a component owns a collection, aim to support these authoring levels when they fit its semantics:
