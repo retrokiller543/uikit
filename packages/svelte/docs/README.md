@@ -17,6 +17,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/card`
 - `@tosic/uikit-svelte/checkbox`
 - `@tosic/uikit-svelte/checkbox-group`
+- `@tosic/uikit-svelte/confirm-dialog`
 - `@tosic/uikit-svelte/dialog`
 - `@tosic/uikit-svelte/empty-state`
 - `@tosic/uikit-svelte/field`
@@ -90,16 +91,19 @@ Each page below documents one component or attachment: its signatures, option ta
 | `CollectionAuthoring`                | type      | `@tosic/uikit-svelte`                    | [reference/index](reference/index.md#collectionauthoringsource-extends-object-templates-extends-object--object-composedextras-extends-object--object) |
 | `CollectionItemState`                | type      | `@tosic/uikit-svelte`                    | [components/CheckboxGroup](components/CheckboxGroup.md#collectionitemstate)                                                                           |
 | `ComposedAuthoring`                  | type      | `@tosic/uikit-svelte`                    | [reference/index](reference/index.md#composedauthoringforbidden-extends-object-extras-extends-object--object)                                         |
+| `ConfirmDialog`                      | component | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialog)                                                                                 |
+| `ConfirmDialogInitialFocus`          | type      | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialoginitialfocus)                                                                     |
+| `ConfirmDialogProps`                 | type      | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialogprops)                                                                            |
 | `DataDrivenAuthoring`                | type      | `@tosic/uikit-svelte`                    | [components/CheckboxGroup](components/CheckboxGroup.md#datadrivenauthoringsource-extends-object-templates-extends-object--object)                     |
 | `Dialog`                             | component | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialog)                                                                                                      |
-| `DialogCloseEvent`                   | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogcloseevent)                                                                                            |
-| `DialogCloseRequestEvent`            | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogcloserequestevent)                                                                                     |
+| `DialogCloseEvent`                   | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogcloseevent)                                                                              |
+| `DialogCloseRequestEvent`            | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogcloserequestevent)                                                                       |
 | `DialogContentProps`                 | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogcontentprops)                                                                                          |
-| `DialogOpenChangeEvent`              | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogopenchangeevent)                                                                                       |
-| `DialogOpenChangeSource`             | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogopenchangesource)                                                                                      |
+| `DialogOpenChangeEvent`              | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogopenchangeevent)                                                                         |
+| `DialogOpenChangeSource`             | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogopenchangesource)                                                                        |
 | `DialogProps`                        | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogprops)                                                                                                 |
-| `DialogSize`                         | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogsize)                                                                                                  |
-| `DialogTriggerProps`                 | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogtriggerprops)                                                                                          |
+| `DialogSize`                         | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogsize)                                                                                    |
+| `DialogTriggerProps`                 | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogtriggerprops)                                                                            |
 | `DragActivation`                     | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#dragactivation)                                                                                      |
 | `DragCoordinates`                    | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#dragcoordinates)                                                                                     |
 | `DragEvent`                          | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#drageventdata--unknown)                                                                              |
