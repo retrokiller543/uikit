@@ -14,8 +14,10 @@ decision and says what follows from it. `confirmLabel` and `cancelLabel` are the
 text; `children` holds optional detail between the description and the actions.
 
 Focus starts on cancel, the safe choice, or on confirm with `initialFocus="confirm"`. Escape
-cancels; a backdrop click does not. Both buttons are `type="button"`, so a ConfirmDialog inside a
-`<form>` never submits it.
+cancels, with the return value `cancel` like the Cancel button; a backdrop click does not. The
+buttons are `type="button"`, so a ConfirmDialog inside a `<form>` never submits it, except that
+confirm submits in form mode (see `form`). Form mode can't be used when the ConfirmDialog sits
+inside another `<form>`: its buttons would be nested in it.
 
 `onconfirm` may return a promise. Until it settles the dialog stays open with `data-busy`, both
 buttons are `aria-disabled`, and Escape is ignored. When it resolves the dialog closes with the
@@ -50,62 +52,53 @@ The consumer's `class` and every other attribute go to the `<dialog>` element. T
 
 Props of `ConfirmDialog`.
 
-| Member            | Type                                       | Default    | Description                                                                                                                                                                                                                                                                     |
-| ----------------- | ------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onerror?`        | `(error: unknown) => void`                 |            | Called when `onconfirm` throws or rejects. Without it the error is rethrown from the click handler, which makes it an unhandled error.                                                                                                                                          |
-| `id?`             | `string`                                   |            | The dialog's id. Generated when omitted; related ids derive from it.                                                                                                                                                                                                            |
-| `onclose?`        | `(event: DialogCloseEvent) => void`        |            | Called once after the dialog closed.                                                                                                                                                                                                                                            |
-| `open?`           | `boolean`                                  | `false`    | Bindable open state. Set it to open or close the dialog from outside.                                                                                                                                                                                                           |
-| `trigger?`        | `Snippet<[DialogTriggerProps]>`            |            | Renders the control that opens the dialog, before the `<dialog>` element. Apply `{@attach attachment}` to a real button.                                                                                                                                                        |
-| `closeOnEscape?`  | `boolean`                                  | `true`     | Lets Escape close the dialog. When false, Escape is ignored.                                                                                                                                                                                                                    |
-| `restoreFocus?`   | `boolean`                                  | `true`     | Returns focus to the trigger, or to what had focus before opening, on close.                                                                                                                                                                                                    |
-| `preventScroll?`  | `boolean`                                  | `true`     | Locks document scrolling while open; nested dialogs share one lock.                                                                                                                                                                                                             |
-| `onopenchange?`   | `(event: DialogOpenChangeEvent) => void`   |            | Called after the dialog opened, or closed through a source the component saw.                                                                                                                                                                                                   |
-| `onrequestclose?` | `(event: DialogCloseRequestEvent) => void` |            | Called before an Escape, outside or `requestClose` close; `preventDefault()` keeps it open.                                                                                                                                                                                     |
-| `closeOnOutside?` | `never`                                    |            | Not available: a confirmation is never dismissed by a backdrop click.                                                                                                                                                                                                           |
-| `title`           | `SnippetOrLabel`                           |            | Required visible heading; it names the dialog.                                                                                                                                                                                                                                  |
-| `description`     | `SnippetOrLabel`                           |            | Required consequence of the decision; it describes the dialog through `aria-describedby`.                                                                                                                                                                                       |
-| `children?`       | `Snippet`                                  |            | Optional detail between the description and the actions.                                                                                                                                                                                                                        |
-| `confirmLabel`    | `SnippetOrLabel`                           |            | Text of the confirm button.                                                                                                                                                                                                                                                     |
-| `cancelLabel`     | `SnippetOrLabel`                           |            | Text of the cancel button.                                                                                                                                                                                                                                                      |
-| `initialFocus?`   | `ConfirmDialogInitialFocus`                | `'cancel'` | Which button gets focus on open.                                                                                                                                                                                                                                                |
-| `onconfirm?`      | `() => void \| Promise<void>`              |            | Called when the confirm button is clicked. The dialog closes with the return value `confirm` when it returns, or when the promise it returns resolves. While a promise is pending the dialog stays open and busy; if it rejects, the dialog stays open and `onerror` is called. |
-| `form?`           | `string`                                   |            | The id of a `<form method="dialog">` in `children`. The confirm button then submits that form: the browser validates it and closes the dialog with the return value `confirm`, and `onconfirm` is not called.                                                                   |
-| `size?`           | `DialogSize`                               | `'small'`  | Preset panel width, exposed as `data-size`.                                                                                                                                                                                                                                     |
+| Member            | Type                        | Default    | Description                                                                                                                                                                                                                                                  |
+| ----------------- | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `closeOnOutside?` | `never`                     |            | Not available: a confirmation is never dismissed by a backdrop click.                                                                                                                                                                                        |
+| `title`           | `SnippetOrLabel`            |            | Required visible heading; it names the dialog.                                                                                                                                                                                                               |
+| `description`     | `SnippetOrLabel`            |            | Required consequence of the decision; it describes the dialog through `aria-describedby`.                                                                                                                                                                    |
+| `children?`       | `Snippet`                   |            | Optional detail between the description and the actions.                                                                                                                                                                                                     |
+| `confirmLabel`    | `SnippetOrLabel`            |            | Text of the confirm button.                                                                                                                                                                                                                                  |
+| `cancelLabel`     | `SnippetOrLabel`            |            | Text of the cancel button.                                                                                                                                                                                                                                   |
+| `initialFocus?`   | `ConfirmDialogInitialFocus` | `'cancel'` | Which button gets focus on open; changing it takes effect the next time the dialog opens. An element with `autofocus` inside `children` comes first in tree order and wins.                                                                                  |
+| `onerror?`        | `(error: unknown) => void`  |            | Called when `onconfirm` throws or rejects. Without it the error is rethrown from the click handler, which makes it an unhandled promise rejection. Render the message in `children` as a live region (`role="alert"`) from here so the failure is announced. |
+| `size?`           | `DialogSize`                | `'small'`  | Preset panel width, exposed as `data-size`.                                                                                                                                                                                                                  |
 
-Also takes every member of `DialogNativeProps`.
+Also takes every member of `DialogNativeProps` and every `DialogBehaviorProps` member except `closeOnOutside`.
+
+Takes exactly one of `ConfirmDialogFormProps` or `ConfirmDialogHandlerProps`.
 
 ### DialogNativeProps
 
 Native dialog attributes a Dialog forwards to its `<dialog>`; `class` goes there too.
 
-Also takes every `HTMLAttributes<HTMLDialogElement>` member except `children`, `id`, `title`, `open`, `role`, `tabindex`, `closedby`, `onclose`, `oncancel`, `onclick`, `aria-label`, `aria-labelledby`, `aria-describedby`.
+Also takes every `HTMLAttributes<HTMLDialogElement>` member except `children`, `id`, `title`, `open`, `role`, `tabindex`, `closedby`, `onclose`, `oncancel`, `onclick`, `onkeydown`, `aria-label`, `aria-labelledby`, `aria-describedby`.
 
 ### DialogBehaviorProps
 
 Behaviour shared by Dialog and the components built on it.
 
-| Member            | Type                                       | Default | Description                                                                                                              |
-| ----------------- | ------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `id?`             | `string`                                   |         | The dialog's id. Generated when omitted; related ids derive from it.                                                     |
-| `trigger?`        | `Snippet<[DialogTriggerProps]>`            |         | Renders the control that opens the dialog, before the `<dialog>` element. Apply `{@attach attachment}` to a real button. |
-| `open?`           | `boolean`                                  | `false` | Bindable open state. Set it to open or close the dialog from outside.                                                    |
-| `closeOnEscape?`  | `boolean`                                  | `true`  | Lets Escape close the dialog. When false, Escape is ignored.                                                             |
-| `closeOnOutside?` | `boolean`                                  | `false` | Requests a close when the backdrop is clicked.                                                                           |
-| `restoreFocus?`   | `boolean`                                  | `true`  | Returns focus to the trigger, or to what had focus before opening, on close.                                             |
-| `preventScroll?`  | `boolean`                                  | `true`  | Locks document scrolling while open; nested dialogs share one lock.                                                      |
-| `onopenchange?`   | `(event: DialogOpenChangeEvent) => void`   |         | Called after the dialog opened, or closed through a source the component saw.                                            |
-| `onrequestclose?` | `(event: DialogCloseRequestEvent) => void` |         | Called before an Escape, outside or `requestClose` close; `preventDefault()` keeps it open.                              |
-| `onclose?`        | `(event: DialogCloseEvent) => void`        |         | Called once after the dialog closed.                                                                                     |
+| Member            | Type                                       | Default | Description                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id?`             | `string`                                   |         | The dialog's id. Generated when omitted; related ids derive from it.                                                                                                                                                                                                                                                          |
+| `trigger?`        | `Snippet<[DialogTriggerProps]>`            |         | Renders the control that opens the dialog, before the `<dialog>` element. Apply `{@attach attachment}` to a real button.                                                                                                                                                                                                      |
+| `open?`           | `boolean`                                  | `false` | Bindable open state. Set it to open or close the dialog from outside.                                                                                                                                                                                                                                                         |
+| `closeOnEscape?`  | `boolean`                                  | `true`  | Lets Escape close the dialog. When false, Escape is ignored.                                                                                                                                                                                                                                                                  |
+| `closeOnOutside?` | `boolean`                                  | `false` | Requests a close when the backdrop is clicked.                                                                                                                                                                                                                                                                                |
+| `restoreFocus?`   | `boolean`                                  | `true`  | Returns focus on close: to the trigger when one opened the dialog, otherwise to the element that had focus before opening. Focus an `onclose` handler sets is overwritten a tick later. When false, focus is left to the browser, which returns it to the element focused before opening; use `onclose` to move it elsewhere. |
+| `preventScroll?`  | `boolean`                                  | `true`  | Locks document scrolling while open; nested dialogs share one lock.                                                                                                                                                                                                                                                           |
+| `onopenchange?`   | `(event: DialogOpenChangeEvent) => void`   |         | Called after the dialog opened, or closed through a source the component saw.                                                                                                                                                                                                                                                 |
+| `onrequestclose?` | `(event: DialogCloseRequestEvent) => void` |         | Called before an Escape, outside or `requestClose` close; `preventDefault()` keeps it open.                                                                                                                                                                                                                                   |
+| `onclose?`        | `(event: DialogCloseEvent) => void`        |         | Called once after the dialog closed.                                                                                                                                                                                                                                                                                          |
 
 ### DialogTriggerProps
 
 What the `trigger` snippet receives.
 
-| Member       | Type                      | Default | Description                                                                                                                                                                                                                                                    |
-| ------------ | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `attachment` | `Attachment<HTMLElement>` |         | Attach to the one real button that opens the dialog with `{@attach attachment}`. It sets `aria-haspopup`, `aria-expanded` and `aria-controls`, gives the button an id when it has none, toggles the dialog on click, and returns focus to the button on close. |
-| `open`       | `boolean`                 |         | Whether the dialog is open.                                                                                                                                                                                                                                    |
+| Member       | Type                      | Default | Description                                                                                                                                                                                                                                                                                   |
+| ------------ | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `attachment` | `Attachment<HTMLElement>` |         | Attach to the one real button that opens the dialog with `{@attach attachment}`. It sets `aria-haspopup`, `aria-expanded` and `aria-controls`, gives the button an id when it has none, toggles the dialog on click, and returns focus to the button on close unless `restoreFocus` is false. |
+| `open`       | `boolean`                 |         | Whether the dialog is open.                                                                                                                                                                                                                                                                   |
 
 ### DialogOpenChangeEvent
 
@@ -171,6 +164,24 @@ Preset panel width, exposed as `data-size`.
 type DialogSize = 'small' | 'medium' | 'large' | 'full';
 ```
 
+### ConfirmDialogFormProps
+
+Form mode: the confirm button submits a `<form method="dialog">`.
+
+| Member       | Type     | Default | Description                                                                                                                                                                                                                                           |
+| ------------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onconfirm?` | `never`  |         | Not available together with `form`: the form's own submit closes the dialog.                                                                                                                                                                          |
+| `form`       | `string` |         | The id of a `<form method="dialog">` in `children`. The confirm button then submits that form: the browser validates it and closes the dialog with the return value `confirm`. Not usable when the ConfirmDialog is rendered inside another `<form>`. |
+
+### ConfirmDialogHandlerProps
+
+Handler mode: `onconfirm` decides when the dialog closes.
+
+| Member       | Type                          | Default | Description                                                                                                                                                                                                                                                                     |
+| ------------ | ----------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onconfirm?` | `() => void \| Promise<void>` |         | Called when the confirm button is clicked. The dialog closes with the return value `confirm` when it returns, or when the promise it returns resolves. While a promise is pending the dialog stays open and busy; if it rejects, the dialog stays open and `onerror` is called. |
+| `form?`      | `undefined`                   |         | Not available together with `onconfirm`: use `form` or `onconfirm`, not both.                                                                                                                                                                                                   |
+
 ## Examples
 
 ### Cancel has focus
@@ -227,6 +238,7 @@ type DialogSize = 'small' | 'medium' | 'large' | 'full';
 
 <script lang="ts">
 	let attempts = $state(0);
+	let failure = $state('');
 </script>
 
 <ConfirmDialog
@@ -234,10 +246,12 @@ type DialogSize = 'small' | 'medium' | 'large' | 'full';
 	cancelLabel="Cancel"
 	onconfirm={async () => {
 		attempts += 1;
+		failure = '';
 		await wait(1200);
 		if (attempts === 1) throw new Error('Network down');
 	}}
-	onerror={() => {}}
+	onerror={(error) => (failure = error instanceof Error ? error.message : 'Unknown error')}
+	onclose={() => (failure = '')}
 >
 	{#snippet trigger({ attachment })}
 		<button type="button" {@attach attachment}>Send payment</button>
@@ -245,6 +259,8 @@ type DialogSize = 'small' | 'medium' | 'large' | 'full';
 	{#snippet title()}Send 250 SEK?{/snippet}
 	{#snippet description()}The first attempt fails after a second; the dialog stays open and confirm
 		can be retried.{/snippet}
+	<!-- Mounted while empty, so assistive technology announces the text when it appears. -->
+	<p role="alert">{failure}</p>
 </ConfirmDialog>
 <p>Attempts: {attempts}</p>
 ```

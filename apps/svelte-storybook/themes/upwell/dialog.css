@@ -8,6 +8,18 @@
 	box-shadow: var(--shadow-popover);
 }
 
+:is([data-ui-dialog], [data-ui-confirm-dialog])[data-size='small'] {
+	inline-size: 26rem;
+}
+
+:is([data-ui-dialog], [data-ui-confirm-dialog])[data-size='medium'] {
+	inline-size: 36rem;
+}
+
+:is([data-ui-dialog], [data-ui-confirm-dialog])[data-size='large'] {
+	inline-size: 52rem;
+}
+
 :is([data-ui-dialog], [data-ui-confirm-dialog])::backdrop {
 	background: var(--scrim);
 }
@@ -54,8 +66,19 @@ button[data-ui-confirm-dialog-confirm] {
 	color: var(--on-accent);
 }
 
-button[data-ui-confirm-dialog-confirm]:hover:not(:disabled) {
+button[data-ui-confirm-dialog-confirm]:hover:not(:disabled, [aria-disabled='true']) {
 	background: var(--accent-hover);
+	border-color: transparent;
+}
+
+/* While busy the buttons keep their resting look; base.css's hover rule is (0,2,1). */
+button[data-ui-confirm-dialog-cancel][aria-disabled='true']:hover {
+	background: var(--surface);
+	border-color: var(--border-strong);
+}
+
+button[data-ui-confirm-dialog-confirm][aria-disabled='true']:hover {
+	background: var(--accent);
 	border-color: transparent;
 }
 

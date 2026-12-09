@@ -48,7 +48,8 @@ export interface DialogTriggerProps {
 	/**
 	 * Attach to the one real button that opens the dialog with `{@attach attachment}`. It sets
 	 * `aria-haspopup`, `aria-expanded` and `aria-controls`, gives the button an id when it has none,
-	 * toggles the dialog on click, and returns focus to the button on close.
+	 * toggles the dialog on click, and returns focus to the button on close unless `restoreFocus` is
+	 * false.
 	 */
 	attachment: Attachment<HTMLElement>;
 	/** Whether the dialog is open. */
@@ -76,6 +77,7 @@ export type DialogNativeProps = Omit<
 	| 'onclose'
 	| 'oncancel'
 	| 'onclick'
+	| 'onkeydown'
 	| 'aria-label'
 	| 'aria-labelledby'
 	| 'aria-describedby'
@@ -96,7 +98,12 @@ export type DialogBehaviorProps = {
 	closeOnEscape?: boolean;
 	/** Requests a close when the backdrop is clicked. @default false */
 	closeOnOutside?: boolean;
-	/** Returns focus to the trigger, or to what had focus before opening, on close. @default true */
+	/**
+	 * Returns focus on close: to the trigger when one opened the dialog, otherwise to the element
+	 * that had focus before opening. Focus an `onclose` handler sets is overwritten a tick later. When
+	 * false, focus is left to the browser, which returns it to the element focused before opening; use
+	 * `onclose` to move it elsewhere. @default true
+	 */
 	restoreFocus?: boolean;
 	/** Locks document scrolling while open; nested dialogs share one lock. @default true */
 	preventScroll?: boolean;

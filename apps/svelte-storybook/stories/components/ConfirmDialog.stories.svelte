@@ -14,6 +14,7 @@
 <script lang="ts">
 	let decision = $state('none yet');
 	let attempts = $state(0);
+	let failure = $state('');
 </script>
 
 <Story name="Cancel has focus" asChild>
@@ -51,10 +52,12 @@
 		cancelLabel="Cancel"
 		onconfirm={async () => {
 			attempts += 1;
+			failure = '';
 			await wait(1200);
 			if (attempts === 1) throw new Error('Network down');
 		}}
-		onerror={() => {}}
+		onerror={(error) => (failure = error instanceof Error ? error.message : 'Unknown error')}
+		onclose={() => (failure = '')}
 	>
 		{#snippet trigger({ attachment })}
 			<button type="button" {@attach attachment}>Send payment</button>
@@ -62,6 +65,8 @@
 		{#snippet title()}Send 250 SEK?{/snippet}
 		{#snippet description()}The first attempt fails after a second; the dialog stays open and
 			confirm can be retried.{/snippet}
+		<!-- Mounted while empty, so assistive technology announces the text when it appears. -->
+		<p role="alert">{failure}</p>
 	</ConfirmDialog>
 	<p>Attempts: {attempts}</p>
 </Story>

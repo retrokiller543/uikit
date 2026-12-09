@@ -22,6 +22,8 @@
 <button type="button" onclick={() => (open = true)}>Open externally</button>
 <button type="button" onclick={() => (open = false)}>Close externally</button>
 
+<input aria-label="Outside field" />
+
 <Dialog bind:open data-testid="dialog" class="custom" {...props} onrequestclose={request}>
 	{#snippet trigger({ attachment })}
 		<button type="button" {@attach attachment}>Edit account</button>
@@ -30,6 +32,7 @@
 	{#snippet description()}Change the account display name.{/snippet}
 	{#snippet body()}
 		<label>Account name <input value="Everyday account" /></label>
+		<div popover="auto" data-testid="inner-popover"><button type="button">In popover</button></div>
 		<form method="dialog">
 			<button value="native">Submit natively</button>
 		</form>

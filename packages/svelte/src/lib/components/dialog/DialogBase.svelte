@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import './dialog.css';
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { lockDocumentScroll } from '@tosic/uikit-core/overlays';
 	import type { DialogBaseProps } from './internal.js';
@@ -55,6 +55,8 @@
 	let pendingReturnValue = '';
 	let releaseScrollLock: (() => void) | undefined;
 	let destroyed = false;
+	// Set when a keydown already asked `onrequestclose` about Escape, so `cancel` doesn't ask twice.
+	let escapeAsked = false;
 
 	function emitOpenChange(nextOpen: boolean, source: DialogOpenChangeSource): void {
 		if (element) onopenchange?.({ open: nextOpen, source, dialog: element });
@@ -85,7 +87,21 @@
 
 		pendingSource = source;
 		pendingReturnValue = returnValue;
-		element.requestClose(returnValue);
+
+		const native: Omit<HTMLDialogElement, 'requestClose'> & {
+			requestClose?: (returnValue?: string) => void;
+		} = element;
+
+		if (typeof native.requestClose === 'function') native.requestClose(returnValue);
+		else if (element.dispatchEvent(new Event('cancel', { cancelable: true }))) {
+			element.close(returnValue);
+		}
+
+		// A veto leaves the dialog open; nothing may carry over into the next close.
+		if (element.open) {
+			pendingSource = undefined;
+			pendingReturnValue = '';
+		}
 	}
 
 	// Runs again when `open` changes, so the native dialog follows the bound state.
@@ -97,8 +113,13 @@
 
 			const active = node.ownerDocument.activeElement;
 
+			// Safari doesn't focus a clicked button, so the opener is the trigger, not the active element.
 			returnFocus =
-				active instanceof HTMLElement && active !== node.ownerDocument.body ? active : undefined;
+				source === 'trigger' && triggerElement
+					? triggerElement
+					: active instanceof HTMLElement && active !== node.ownerDocument.body
+						? active
+						: undefined;
 			node.returnValue = '';
 			try {
 				node.showModal();
@@ -108,7 +129,7 @@
 				throw error;
 			}
 			if (preventScroll) releaseScrollLock = lockDocumentScroll(node.ownerDocument);
-			if (source) emitOpenChange(true, source);
+			if (source) untrack(() => emitOpenChange(true, source));
 			pendingSource = undefined;
 		} else if (!isOpen && node.open) {
 			pendingSource ??= 'programmatic';
@@ -142,13 +163,13 @@
 		return claimAttributes(node, { 'aria-expanded': String(isOpen) });
 	});
 
-	function handleCancel(event: Event): void {
-		const source = pendingSource ?? 'escape';
+	// Asks `onrequestclose`; false when the close must not happen.
+	function allowClose(source: DialogOpenChangeSource, dialog: HTMLDialogElement): boolean {
 		let defaultPrevented = false;
 		const request: DialogCloseRequestEvent = {
 			source: source === 'outside' || source === 'escape' ? source : 'programmatic',
-			returnValue: pendingReturnValue,
-			dialog: event.currentTarget as HTMLDialogElement,
+			returnValue: source === 'escape' && kind === 'confirm-dialog' ? 'cancel' : pendingReturnValue,
+			dialog,
 			get defaultPrevented() {
 				return defaultPrevented;
 			},
@@ -159,19 +180,60 @@
 
 		onrequestclose?.(request);
 
-		if ((source === 'escape' && !closeOnEscape) || defaultPrevented) {
-			event.preventDefault();
-			pendingSource = undefined;
-			pendingReturnValue = '';
+		return !(source === 'escape' && !closeOnEscape) && !defaultPrevented;
+	}
+
+	// Chromium makes a second Escape without user activation in between uncancelable on `cancel`,
+	// so Escape is decided on keydown, where a prevented event never becomes a close request.
+	function handleKeydown(event: KeyboardEvent): void {
+		if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+		if (event.target instanceof Element && event.target.closest('dialog') !== event.currentTarget) {
+			return;
+		}
+
+		// An open popover inside the dialog takes this Escape through the browser's close-watcher stack.
+		const popover =
+			(event.target as Element | null)?.closest?.(':popover-open') ??
+			element?.querySelector(':popover-open:not([popover=manual])');
+
+		if (popover && element?.contains(popover)) return;
+
+		if (allowClose('escape', event.currentTarget as HTMLDialogElement)) {
+			escapeAsked = true;
+			setTimeout(() => (escapeAsked = false));
 		} else {
-			pendingSource = source;
+			event.preventDefault();
 		}
 	}
 
+	// Close requests that don't come from a key: `requestClose`, an outside click, a gesture.
+	function handleCancel(event: Event): void {
+		const dialog = event.currentTarget as HTMLDialogElement;
+		const source = pendingSource ?? 'escape';
+		const asked = escapeAsked;
+
+		escapeAsked = false;
+
+		if (!asked && !allowClose(source, dialog)) {
+			event.preventDefault();
+			pendingSource = undefined;
+			pendingReturnValue = '';
+			return;
+		}
+
+		pendingSource = source;
+	}
+
 	function handleClose(event: Event): void {
+		if (destroyed) return;
+
 		const dialog = event.currentTarget as HTMLDialogElement;
 		const source = pendingSource ?? 'native';
 		const wasOpen = isOpen;
+		const target = returnFocus?.isConnected ? returnFocus : triggerElement;
+
+		// Escape answers a confirmation the way its Cancel button does; the browser doesn't carry a value.
+		if (source === 'escape' && kind === 'confirm-dialog') dialog.returnValue = 'cancel';
 
 		open = false;
 		releaseScrollLock?.();
@@ -183,9 +245,9 @@
 		pendingSource = undefined;
 		pendingReturnValue = '';
 
-		if (restoreFocus && !destroyed) {
-			const target = returnFocus?.isConnected ? returnFocus : triggerElement;
+		returnFocus = undefined;
 
+		if (restoreFocus) {
 			void tick().then(() => target?.isConnected && target.focus());
 		}
 	}
@@ -237,6 +299,7 @@
 	data-size={size}
 	{...mark()}
 	{@attach sync}
+	onkeydown={handleKeydown}
 	oncancel={handleCancel}
 	onclose={handleClose}
 	onclick={handleClick}

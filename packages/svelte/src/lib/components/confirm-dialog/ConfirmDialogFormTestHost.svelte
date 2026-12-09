@@ -11,7 +11,7 @@
 	bind:open
 	form="remove-payment"
 	{onclose}
-	{onconfirm}
+	onconfirm={onconfirm as never}
 	confirmLabel="Remove payment"
 	cancelLabel="Keep payment"
 	title="Remove scheduled payment?"

@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import ConfirmDialogBareTestHost from './ConfirmDialogBareTestHost.svelte';
 import ConfirmDialogFormTestHost from './ConfirmDialogFormTestHost.svelte';
 import ConfirmDialogTestHost from './ConfirmDialogTestHost.svelte';
 
@@ -66,7 +67,9 @@ test('Escape cancels and a backdrop click does not', async () => {
 	await expect.element(screen.getByRole('alertdialog')).toBeVisible();
 	await userEvent.keyboard('{Escape}');
 	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
-	expect(onclose).toHaveBeenCalledWith(expect.objectContaining({ source: 'escape' }));
+	expect(onclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'escape', returnValue: 'cancel' })
+	);
 });
 
 test('confirm calls onconfirm and closes with the return value confirm', async () => {
@@ -160,4 +163,58 @@ test('confirm submits a native method=dialog form that validates first', async (
 		expect.objectContaining({ source: 'native', returnValue: 'confirm' })
 	);
 	expect(onconfirm).not.toHaveBeenCalled();
+});
+
+test('Escape stays ignored while busy, however often it is pressed', async () => {
+	const pending = deferred();
+	const screen = await render(ConfirmDialogTestHost, { onconfirm: () => pending.promise });
+
+	await screen.getByRole('button', { name: 'Delete account' }).click();
+	await screen.getByRole('button', { name: 'Delete permanently' }).click();
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await expect.element(screen.getByRole('alertdialog')).toBeVisible();
+
+	pending.resolve();
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+});
+
+test('a failure does not survive closing and reopening', async () => {
+	const onconfirm = vi.fn().mockRejectedValue(new Error('Server said no'));
+	const screen = await render(ConfirmDialogTestHost, { onconfirm, onerror: () => {} });
+	const trigger = screen.getByRole('button', { name: 'Delete account' });
+
+	await trigger.click();
+	await screen.getByRole('button', { name: 'Delete permanently' }).click();
+	await expect.element(screen.getByRole('alertdialog')).toHaveAttribute('data-failed');
+	await screen.getByRole('button', { name: 'Keep account' }).click();
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	await trigger.click();
+
+	await expect.element(screen.getByRole('alertdialog')).toBeVisible();
+	await expect.element(screen.getByRole('alertdialog')).not.toHaveAttribute('data-failed');
+});
+
+test('initialFocus follows the prop when it changes after mount', async () => {
+	const screen = await render(ConfirmDialogTestHost);
+	const trigger = screen.getByRole('button', { name: 'Delete account' });
+
+	await trigger.click();
+	await expect.element(screen.getByRole('button', { name: 'Keep account' })).toHaveFocus();
+	await screen.getByRole('button', { name: 'Keep account' }).click();
+	await screen.rerender({ initialFocus: 'confirm' });
+	await trigger.click();
+
+	await expect.element(screen.getByRole('button', { name: 'Delete permanently' })).toHaveFocus();
+});
+
+test('renders no body without children', async () => {
+	const screen = await render(ConfirmDialogBareTestHost);
+
+	await screen.getByRole('button', { name: 'Delete account' }).click();
+
+	expect(
+		screen.getByRole('alertdialog').element().querySelector('[data-ui-confirm-dialog-body]')
+	).toBeNull();
 });

@@ -21,3 +21,19 @@ test('requires a consequence and both labels, and never dismisses from the backd
 
 	expect([ok, undescribed, noCancel, outside, role]).toHaveLength(5);
 });
+
+test('form and onconfirm are mutually exclusive', () => {
+	const base = {
+		title: 'Delete?',
+		description: 'This is permanent.',
+		confirmLabel: 'Delete',
+		cancelLabel: 'Keep'
+	};
+
+	const handler: ConfirmDialogProps = { ...base, onconfirm: () => {} };
+	const form: ConfirmDialogProps = { ...base, form: 'reason' };
+	// @ts-expect-error a form submits itself, so `onconfirm` would never run
+	const both: ConfirmDialogProps = { ...base, form: 'reason', onconfirm: () => {} };
+
+	expect([handler, form, both]).toHaveLength(3);
+});

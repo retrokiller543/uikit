@@ -244,3 +244,108 @@ test('takes string labels and derives related ids from a supplied id', async () 
 	await expect.element(dialog).toHaveAttribute('aria-describedby', 'reconciliation-description');
 	await expect.element(screen.getByText('Match the statement.')).toBeVisible();
 });
+
+test('returns focus to the trigger even when clicking it does not focus it', async () => {
+	const screen = await render(DialogTestHost);
+	const trigger = screen.getByRole('button', { name: 'Edit account' });
+
+	(screen.getByLabelText('Outside field').element() as HTMLElement).focus();
+	// A scripted click doesn't focus the button, as in Safari.
+	(trigger.element() as HTMLElement).click();
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+	await screen.getByRole('button', { name: 'Cancel' }).click();
+
+	await expect.element(trigger).toHaveFocus();
+});
+
+test('Escape cannot bypass closeOnEscape or a veto, however often it is pressed', async () => {
+	const off = await render(DialogTestHost, { closeOnEscape: false });
+
+	await off.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await expect.element(off.getByRole('dialog')).toBeVisible();
+	await off.unmount();
+
+	const onrequestclose = vi.fn();
+	const vetoed = await render(DialogTestHost, { preventClose: true, onrequestclose });
+
+	await vetoed.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await expect.element(vetoed.getByRole('dialog')).toBeVisible();
+	expect(onrequestclose).toHaveBeenCalledTimes(3);
+});
+
+test('asks onrequestclose once for an Escape that closes', async () => {
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { onrequestclose });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	expect(onrequestclose).toHaveBeenCalledTimes(1);
+});
+
+test('requestClose falls back to a cancel event where the method is missing', async () => {
+	const onclose = vi.fn();
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { onclose, onrequestclose });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	Object.defineProperty(dialogOf(screen), 'requestClose', { value: undefined });
+	await screen.getByRole('button', { name: 'Request close' }).click();
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	expect(onrequestclose).toHaveBeenCalledTimes(1);
+	expect(onclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'programmatic', returnValue: 'requested' })
+	);
+});
+
+test('a vetoed requestClose leaves no source behind for the next close', async () => {
+	const onclose = vi.fn();
+	const screen = await render(DialogTestHost, { preventClose: true, onclose });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await screen.getByRole('button', { name: 'Request close' }).click();
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+	dialogOf(screen).close();
+
+	await expect.poll(() => onclose.mock.calls.length).toBe(1);
+	expect(onclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'native', returnValue: '' })
+	);
+});
+
+test('reports nothing after it was unmounted while open', async () => {
+	const onclose = vi.fn();
+	const onopenchange = vi.fn();
+	const screen = await render(DialogTestHost, { onclose, onopenchange });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	expect(onopenchange).toHaveBeenCalledTimes(1);
+	await screen.unmount();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+
+	expect(onclose).not.toHaveBeenCalled();
+	expect(onopenchange).toHaveBeenCalledTimes(1);
+});
+
+test('leaves Escape to an open popover inside the dialog', async () => {
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { closeOnEscape: false, onrequestclose });
+	const popover = screen.getByTestId('inner-popover').element() as HTMLElement;
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	popover.showPopover();
+	expect(popover.matches(':popover-open')).toBe(true);
+	await userEvent.keyboard('{Escape}');
+
+	expect(popover.matches(':popover-open')).toBe(false);
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+	expect(onrequestclose).not.toHaveBeenCalled();
+});
