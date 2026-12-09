@@ -5,13 +5,16 @@ export type KeyAction = 'pick' | 'drop' | 'cancel' | -1 | 1;
 
 /**
  * Maps a key to its sort action. Space and Enter pick up when nothing is picked and drop the item
- * that is; Escape cancels any pickup; the orientation's arrow keys step the picked item.
+ * that is; Escape cancels any pickup; the orientation's arrow keys step the picked item. In a
+ * horizontal list under right-to-left writing (`rtl`), ArrowRight steps back and ArrowLeft forward,
+ * matching the reversed visual order; vertical lists ignore `rtl`.
  */
 export function keyAction(
 	key: string,
 	orientation: SortableOrientation,
 	picking: boolean,
-	own: boolean
+	own: boolean,
+	rtl = false
 ): KeyAction | undefined {
 	const vertical = orientation === 'vertical';
 
@@ -21,10 +24,18 @@ export function keyAction(
 	}
 	if (key === 'Escape') return picking ? 'cancel' : undefined;
 	if (!picking || !own) return undefined;
-	if (key === (vertical ? 'ArrowUp' : 'ArrowLeft')) return -1;
-	if (key === (vertical ? 'ArrowDown' : 'ArrowRight')) return 1;
+	const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+	const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+
+	if (key === back) return -1;
+	if (key === forward) return 1;
 
 	return undefined;
+}
+
+/** Whether `element` is laid out right-to-left; read at call time so a live `dir` change counts. */
+export function rtl(element: Element): boolean {
+	return getComputedStyle(element).direction === 'rtl';
 }
 
 function restoreAttribute(element: HTMLElement, name: string, value: string | null): void {

@@ -3,7 +3,7 @@ import type { Attachment } from 'svelte/attachments';
 
 /** Stable identity of a sortable item. Must be unique within one sortable and not change when items reorder. */
 export type SortableId = string | number;
-/** Axis along which items are laid out; decides which arrow keys step an item and which axis auto-scroll follows. */
+/** Axis along which items are laid out; decides which arrow keys step an item (horizontal lists reverse them under right-to-left writing) and which axis auto-scroll follows. */
 export type SortableOrientation = 'horizontal' | 'vertical';
 /**
  * `linear` is a single row or column; `wrapped` is a multi-row layout such as CSS Grid or flex-wrap,
@@ -121,7 +121,7 @@ export type SortableVisualChange<Id extends SortableId> =
 export type SortableOptions<Id extends SortableId> = {
 	/** Supplies the ordered ids and applies moves. The sortable is disabled while `order.pending` is true. */
 	order: OrderController<Id>;
-	/** Axis of the list; also picks the arrow keys for keyboard sorting. @default 'vertical' */
+	/** Axis of the list; also picks the arrow keys for keyboard sorting; horizontal lists reverse Left and Right under `dir="rtl"`. @default 'vertical' */
 	orientation?: SortableOrientation | (() => SortableOrientation);
 	/** Uses two-dimensional collision and slot projection for wrapped rows such as CSS Grid. @default 'linear' */
 	layout?: SortableLayout | (() => SortableLayout);
