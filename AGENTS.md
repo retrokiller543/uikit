@@ -59,6 +59,10 @@ attachment option descriptions belong on their TypeScript declarations (`@defaul
 the generated docs are complete enough that a consumer never reads the source. `docs/` is
 harness-neutral package documentation, not an agent-specific command or prompt.
 
+The docs ship in the npm package so agents can find them in `node_modules` without being told:
+`packages/svelte/README.md` points at `docs/`, and every page must read correctly without the
+repository or Storybook at hand.
+
 ## Workflow
 
 - Tools come from `mise.toml`; installs go through pnpm, shared versions through the catalog in
