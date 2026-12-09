@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "RadioGroup",
+	"root": "data-ui-radio-group",
+	"parts": {
+		"legend": "data-ui-radio-group-legend",
+		"options": "data-ui-radio-group-options",
+		"option": "data-ui-radio-group-option",
+		"input": "data-ui-radio-group-input",
+		"label": "data-ui-radio-group-label",
+		"description": "data-ui-radio-group-description"
+	},
+	"state": {
+		"data-state": ["checked", "unchecked"],
+		"data-disabled": "boolean"
+	}
+}
