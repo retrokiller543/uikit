@@ -1,0 +1,15 @@
+/*
+ * upwell, a local test theme translated from upwell-rs/ui. It is not shipped: it exists to check
+ * how easy the headless markup is to style. Anything awkward here is a contract bug, fixed in the
+ * component, never worked around with !important or structural overrides.
+ *
+ * Declaring the layer order first puts the kit's structural CSS below every theme rule, however
+ * late a component's stylesheet loads.
+ */
+@layer uikit-structure, upwell;
+
+/* Generated from upwell-rs's tokens.json; copied verbatim, so re-vendoring is a plain copy. */
+@import './tokens.css';
+@import './base.css' layer(upwell);
+@import './floating.css' layer(upwell);
+@import './sortable.css' layer(upwell);

@@ -1,5 +1,26 @@
 {
 	"name": "@uikit-apps/storybook",
 	"private": true,
-	"type": "module"
+	"type": "module",
+	"scripts": {
+		"dev": "storybook dev -p 6006",
+		"build": "storybook build -o dist --quiet",
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@storybook/addon-a11y": "catalog:",
+		"@storybook/addon-docs": "catalog:",
+		"@storybook/svelte": "catalog:",
+		"@storybook/svelte-vite": "catalog:",
+		"@sveltejs/vite-plugin-svelte": "catalog:",
+		"@tosic/uikit-svelte": "workspace:*",
+		"@types/node": "catalog:",
+		"storybook": "catalog:",
+		"svelte": "catalog:",
+		"svelte-check": "catalog:",
+		"typescript": "catalog:ts6",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
 }
