@@ -178,19 +178,23 @@ type SortableVisual = 'default' | 'none';
 Reported to `onVisualChange`. `active` fires when a drag starts and on every update; `idle`
 fires once when it ends, with the last state, and says why it ended.
 
-```ts
-type SortableVisualChange<Id extends SortableId> =
-	| {
-			phase: 'active';
-			reason: 'start' | 'move' | 'preview';
-			state: SortableVisualState<Id>;
-	  }
-	| {
-			phase: 'idle';
-			reason: 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-detached';
-			previous: SortableVisualState<Id>;
-	  };
-```
+Exactly one of these alternatives applies.
+
+**Alternative 1**
+
+| Member   | Type                             | Default | Description                                                                                   |
+| -------- | -------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `phase`  | `'active'`                       |         | A drag is in progress.                                                                        |
+| `reason` | `'start' \| 'move' \| 'preview'` |         | `start` on pickup, `move` for pointer movement and auto-scroll, `preview` for keyboard steps. |
+| `state`  | `SortableVisualState<Id>`        |         | The drag as it is now.                                                                        |
+
+**Alternative 2**
+
+| Member     | Type                                                                      | Default | Description                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase`    | `'idle'`                                                                  |         | The drag has ended.                                                                                                                                                                 |
+| `reason`   | `'drop' \| 'cancel' \| 'destroyed' \| 'item-detached' \| 'zone-detached'` |         | `drop` on commit (fires before your mutation runs), `cancel` for Escape or `cancel()`, `destroyed`, or `item-detached` / `zone-detached` when the active item or zone left the DOM. |
+| `previous` | `SortableVisualState<Id>`                                                 |         | The last state of the drag that ended.                                                                                                                                              |
 
 ### SortableVisualState<Id extends SortableId>
 

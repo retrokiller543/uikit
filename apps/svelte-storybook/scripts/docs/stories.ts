@@ -111,13 +111,55 @@ export function cleanStorybookPage(markdown: string): string {
 		.trim();
 }
 
-/** Runs the Storybook CLI for one entry id; no dev server is needed. */
-export async function storybookPage(appRoot: string, id: string): Promise<string> {
-	const { stdout } = await run('pnpm', ['exec', 'storybook', 'tools', 'docs', 'show', '--id', id], {
+/**
+ * The `## Examples` section of a cleaned page and what follows it. Storybook's description and
+ * props block for a component repeat what the API section already documents.
+ */
+export function examplesOnly(markdown: string): string {
+	const start = markdown.search(/^## Examples$/m);
+
+	return start === -1 ? markdown : markdown.slice(start);
+}
+
+const OTHER_STORIES = /^### Other Stories\n[\s\S]*?(?=^## |(?![\s\S]))/m;
+
+/**
+ * Storybook's `docs show` writes only the first three stories and lists the rest by id. Replaces
+ * that list with each remaining story's own section, so a page carries every example.
+ */
+export async function inlineOtherStories(
+	markdown: string,
+	load: (storyId: string) => Promise<string>
+): Promise<string> {
+	const section = markdown.match(OTHER_STORIES)?.[0];
+	if (!section) return markdown;
+
+	const stories = [...section.matchAll(/^- (.+) \(([^()\s]+)\)$/gm)];
+	const parts = await Promise.all(
+		stories.map(async ([, name, id]) => `### ${name}\n\n${(await load(id)).trim()}`)
+	);
+
+	return markdown
+		.replace(section, `${parts.join('\n\n')}\n\n`)
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+}
+
+async function storybookTool(appRoot: string, args: string[]): Promise<string> {
+	const { stdout } = await run('pnpm', ['exec', 'storybook', 'tools', 'docs', ...args], {
 		cwd: appRoot,
 		env: { ...process.env, STORYBOOK_DISABLE_TELEMETRY: '1' },
 		maxBuffer: 16 * 1024 * 1024
 	});
 
-	return cleanStorybookPage(stdout);
+	return stdout;
+}
+
+/** Runs the Storybook CLI for one entry id, with every story inline; no dev server is needed. */
+export async function storybookPage(appRoot: string, id: string): Promise<string> {
+	const page = cleanStorybookPage(await storybookTool(appRoot, ['show', '--id', id]));
+
+	return inlineOtherStories(page, async (storyId) =>
+		cleanStorybookPage(await storybookTool(appRoot, ['show-story', '--storyId', storyId]))
+	);
 }

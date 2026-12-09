@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { createApi, type Doc } from './api.ts';
 import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
-import { listStories, storybookPage } from './stories.ts';
+import { examplesOnly, listStories, storybookPage } from './stories.ts';
 
 // Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
 // stories file plus a TypeScript-checker API section, reference pages for the exports no story
@@ -17,18 +17,22 @@ import { listStories, storybookPage } from './stories.ts';
 const appRoot = fileURLToPath(new URL('../..', import.meta.url));
 const packageRoot = join(appRoot, '../../packages/svelte');
 const docsRoot = join(packageRoot, 'docs');
-const lib = join(packageRoot, 'src/lib');
 const PACKAGE = '@tosic/uikit-svelte';
 const check = process.argv.includes('--check');
 const strict = process.argv.includes('--strict');
 
-// Most specific entry first; each export belongs to the first entry that exports it.
+// Every subpath in the package's exports, the root last: each export belongs to the first entry
+// that exports it, so it is documented under its most specific import path.
+const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8')) as {
+	exports: Record<string, { svelte: string }>;
+};
 const api = createApi({
-	entries: [
-		{ specifier: `${PACKAGE}/attachments`, file: join(lib, 'attachments/index.ts') },
-		{ specifier: `${PACKAGE}/floating`, file: join(lib, 'floating/index.ts') },
-		{ specifier: PACKAGE, file: join(lib, 'index.ts') }
-	]
+	entries: Object.entries(manifest.exports)
+		.sort(([a], [b]) => Number(a === '.') - Number(b === '.'))
+		.map(([path, target]) => ({
+			specifier: path === '.' ? PACKAGE : `${PACKAGE}/${path.slice(2)}`,
+			file: join(packageRoot, target.svelte)
+		}))
 });
 const stories = await listStories(join(appRoot, 'stories'));
 const markdown = await Promise.all(stories.map((story) => storybookPage(appRoot, story.id)));
@@ -59,9 +63,13 @@ function addPage(page: string, docs: Doc[], content: string) {
 stories.forEach((story, index) => {
 	const { values, types } = story.imports;
 	const docs = api.document({
-		functions: values.map((item) => item.name),
+		values: values.map((item) => item.name),
 		types: [...types, ...values].map((item) => item.name)
 	});
+	// A component page's description and props come from the API section; Storybook adds examples.
+	const storybook = docs.some((doc) => doc.kind === 'component')
+		? examplesOnly(markdown[index])
+		: markdown[index];
 
 	addPage(
 		story.page,
@@ -70,7 +78,7 @@ stories.forEach((story, index) => {
 			title: story.title.split('/').pop()!,
 			imports: importPaths(docs, [...new Set([...values, ...types].map((item) => item.specifier))]),
 			docs,
-			storybook: markdown[index]
+			storybook
 		})
 	);
 });
@@ -82,7 +90,7 @@ for (const entry of api.entries) {
 	if (names.length === 0) continue;
 
 	const docs = api.document({
-		functions: names.filter((name) => api.kind(name) === 'function'),
+		values: names.filter((name) => api.kind(name) !== 'type'),
 		types: names.filter((name) => api.kind(name) === 'type')
 	});
 	const name = entry.specifier === PACKAGE ? 'index' : entry.specifier.split('/').pop()!;

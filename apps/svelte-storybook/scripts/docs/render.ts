@@ -1,4 +1,13 @@
-import type { Doc, FunctionDoc, ObjectDoc } from './api.ts';
+import type {
+	ComponentDoc,
+	Doc,
+	FunctionDoc,
+	Inherited,
+	ObjectDoc,
+	OneOf,
+	Row,
+	UnionDoc
+} from './api.ts';
 
 // Markdown for the generated pages. Output is formatted by prettier afterwards, so this only has
 // to produce correct Markdown, not tidy tables.
@@ -59,21 +68,63 @@ function renderFunction(doc: FunctionDoc): string {
 	return parts.filter(Boolean).join('\n\n');
 }
 
-function renderObject(doc: ObjectDoc): string {
-	const rows = doc.rows.map(
-		(row) =>
-			`| ${code(row.name)} | ${code(row.type)} | ${code(row.defaultValue)} | ${cell(links(row.description))} |`
-	);
-	const table =
-		rows.length > 0
-			? [
-					`| ${doc.header} | Type | Default | Description |`,
-					'| --- | --- | --- | --- |',
-					...rows
-				].join('\n')
-			: '';
+function renderComponent(doc: ComponentDoc): string {
+	return [`### ${doc.heading}`, doc.description, doc.props ? `**Props:** ${code(doc.props)}` : '']
+		.filter(Boolean)
+		.join('\n\n');
+}
 
-	return [`### ${doc.heading}`, links(doc.description), table].filter(Boolean).join('\n\n');
+function table(header: string, rows: Row[]): string {
+	if (rows.length === 0) return '';
+
+	return [
+		`| ${header} | Type | Default | Description |`,
+		'| --- | --- | --- | --- |',
+		...rows.map(
+			(row) =>
+				`| ${code(row.name)} | ${code(row.type)} | ${code(row.defaultValue)} | ${cell(links(row.description))} |`
+		)
+	].join('\n');
+}
+
+const inheritedText = ({ type, except }: Inherited) =>
+	except.length > 0
+		? `every ${code(type)} member except ${except.map(code).join(', ')}`
+		: `every member of ${code(type)}`;
+
+const oneOfText = (item: OneOf) =>
+	'of' in item
+		? `exactly one alternative of ${code(item.of)}`
+		: `exactly one of ${item.among.map(code).join(' or ')}`;
+
+function renderObject(doc: ObjectDoc): string {
+	const inherits =
+		doc.inherits.length > 0 ? `Also takes ${doc.inherits.map(inheritedText).join(' and ')}.` : '';
+	const oneOf = (doc.oneOf ?? []).map((item) => `Takes ${oneOfText(item)}.`);
+
+	return [
+		`### ${doc.heading}`,
+		links(doc.description),
+		table(doc.header, doc.rows),
+		inherits,
+		...oneOf
+	]
+		.filter(Boolean)
+		.join('\n\n');
+}
+
+function renderUnion(doc: UnionDoc): string {
+	return [
+		`### ${doc.heading}`,
+		links(doc.description),
+		'Exactly one of these alternatives applies.',
+		...doc.alternatives.flatMap((rows, index) => [
+			`**Alternative ${index + 1}**`,
+			table('Member', rows)
+		])
+	]
+		.filter(Boolean)
+		.join('\n\n');
 }
 
 /** The body of an `## API` section. */
@@ -81,7 +132,9 @@ export function renderDocs(docs: Doc[]): string {
 	return docs
 		.map((doc) => {
 			if (doc.kind === 'function') return renderFunction(doc);
+			if (doc.kind === 'component') return renderComponent(doc);
 			if (doc.kind === 'object') return renderObject(doc);
+			if (doc.kind === 'union') return renderUnion(doc);
 
 			return [`### ${doc.heading}`, links(doc.description), '```ts\n' + doc.declaration + '\n```']
 				.filter(Boolean)
@@ -92,13 +145,16 @@ export function renderDocs(docs: Doc[]): string {
 
 /** Declarations and members that have no description: `Name` and `Name.member`. */
 export function findGaps(docs: Doc[]): string[] {
+	const members = (doc: Doc): Row[] =>
+		doc.kind === 'object' ? doc.rows : doc.kind === 'union' ? doc.alternatives.flat() : [];
+
 	return docs.flatMap((doc) => [
-		...(doc.description ? [] : [doc.name]),
-		...(doc.kind === 'object'
-			? doc.rows
-					.filter((row) => !row.description)
-					.map((row) => `${doc.name}.${row.name.replace(/\?$/, '')}`)
-			: [])
+		...new Set([
+			...(doc.description ? [] : [doc.name]),
+			...members(doc)
+				.filter((row) => !row.description)
+				.map((row) => `${doc.name}.${row.name.replace(/\?$/, '')}`)
+		])
 	]);
 }
 
@@ -144,7 +200,7 @@ export function renderReadme(entries: string[], exports: ReadmeExport[]): string
 	return [
 		'# @tosic/uikit-svelte API documentation',
 		GENERATED,
-		'Headless Svelte 5 UI kit. Components ship behaviour, accessibility and markup, never a look: they render stable part classes and `data-*` state attributes, and a theme styles those. The only CSS the package ships is structural.',
+		'Headless Svelte 5 UI kit. Components ship behaviour, accessibility and markup, never a look: they mark their root and parts with `data-ui-*` attributes and their state with `data-*` attributes, and a theme styles those. The only CSS the package ships is structural.',
 		'Each page below documents one component or attachment: its signatures, option tables, types and runnable examples. `reference/` holds the exports no example page covers.',
 		'## Import paths',
 		entries.map((path) => `- ${code(path)}`).join('\n'),

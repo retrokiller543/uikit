@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { cleanStorybookPage, parseStoryImports } from './stories.ts';
+import {
+	cleanStorybookPage,
+	examplesOnly,
+	inlineOtherStories,
+	parseStoryImports
+} from './stories.ts';
 
 const page = `# attachments-tooltip
 
@@ -42,6 +47,18 @@ describe('cleanStorybookPage', () => {
 	});
 });
 
+describe('examplesOnly', () => {
+	test('keeps the examples and drops the description and props before them', () => {
+		const markdown = 'Intro.\n\n## Props\n\n```\ntype P = {};\n```\n\n## Examples\n\n### One';
+
+		expect(examplesOnly(markdown)).toBe('## Examples\n\n### One');
+	});
+
+	test('returns a page without examples unchanged', () => {
+		expect(examplesOnly('Intro only.')).toBe('Intro only.');
+	});
+});
+
 describe('parseStoryImports', () => {
 	test('splits value and type imports from the package', () => {
 		const source = `<script module lang="ts">
@@ -59,5 +76,49 @@ describe('parseStoryImports', () => {
 			{ specifier: '@tosic/uikit-svelte/attachments', name: 'TooltipPlacement' },
 			{ specifier: '@tosic/uikit-svelte', name: 'FloatingSide' }
 		]);
+	});
+});
+
+describe('inlineOtherStories', () => {
+	const shown = `## Examples
+
+### One
+
+\`\`\`svelte
+<A />
+\`\`\`
+
+### Other Stories
+
+Get the code of one of these stories with the tool.
+
+- Loading (components-a--loading)
+- Link (components-a--link)
+
+## Props
+
+| a | b |`;
+
+	test('replaces the id list with each remaining story and keeps what follows', async () => {
+		const loaded: string[] = [];
+		const result = await inlineOtherStories(shown, async (id) => {
+			loaded.push(id);
+			return `\`\`\`svelte\n<${id} />\n\`\`\``;
+		});
+
+		expect(loaded).toEqual(['components-a--loading', 'components-a--link']);
+		expect(result).not.toContain('Other Stories');
+		expect(result).toContain('### Loading\n\n```svelte\n<components-a--loading />\n```');
+		expect(result).toContain('### Link\n\n```svelte\n<components-a--link />');
+		expect(result).toContain('## Props\n\n| a | b |');
+	});
+
+	test('handles a trailing list and a page without one', async () => {
+		const trailing = '### One\n\nx\n\n### Other Stories\n\nHint.\n\n- Two (a--two)\n';
+
+		expect(await inlineOtherStories(trailing, async () => 'body')).toBe(
+			'### One\n\nx\n\n### Two\n\nbody'
+		);
+		expect(await inlineOtherStories('### One', async () => 'unused')).toBe('### One');
 	});
 });
