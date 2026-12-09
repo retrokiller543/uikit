@@ -358,6 +358,7 @@
 			aria-required={required || undefined}
 			{placeholder}
 			{disabled}
+			{form}
 			value={text.text}
 			data-ui-combobox-text
 			onclick={(event) => text.click(event)}

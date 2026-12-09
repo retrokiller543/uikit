@@ -74,11 +74,14 @@ export class EditableText<Option extends ComboboxOption> {
 
 	/** Commits the typed text as the value, or clears the value when the field is empty. */
 	commit(): void {
+		const editing = this.editing;
 		const text = this.query;
 		const exact = this.#exact(text);
 
 		this.#host.setOpen(false);
 		this.revert();
+		// Untouched, the field still shows the value, which `query` knows nothing about.
+		if (!editing) return;
 		if (exact) this.#host.change(exact.value, exact, 'custom');
 		else if (text !== this.#host.committedText())
 			this.#host.change(text || undefined, undefined, 'custom');

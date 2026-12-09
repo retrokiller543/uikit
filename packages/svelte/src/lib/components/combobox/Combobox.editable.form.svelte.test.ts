@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import ComboboxEditableHost from './ComboboxEditableHost.svelte';
+import ComboboxEditableOutsideHost from './ComboboxEditableOutsideHost.svelte';
 
 const form = () => document.querySelector<HTMLFormElement>('#combobox-form')!;
 const submitted = () => [...new FormData(form()).entries()];
@@ -77,4 +78,14 @@ test('a disabled editable combobox submits nothing', async () => {
 
 	await expect.element(field(screen)).toBeDisabled();
 	expect(submitted()).toEqual([]);
+});
+
+test('the form attribute puts the text field in a form it is not inside', async () => {
+	await render(ComboboxEditableOutsideHost);
+	const input = document.querySelector<HTMLInputElement>('#outside')!;
+	const target = document.querySelector<HTMLFormElement>('#outside-form')!;
+
+	expect(input.form).toBe(target);
+	expect(input.hasAttribute('name')).toBe(false);
+	expect(document.querySelector<HTMLInputElement>('[data-ui-combobox-input]')!.form).toBe(target);
 });
