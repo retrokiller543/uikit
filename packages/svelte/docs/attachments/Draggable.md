@@ -251,7 +251,6 @@ type Attachment<T extends EventTarget = Element> = (element: T) => void | (() =>
 <script lang="ts">
 	import {
 		createDraggable,
-		restrictToParent,
 		snapToGrid,
 		type DraggableOptions
 	} from '@tosic/uikit-svelte/attachments';
@@ -272,7 +271,7 @@ type Attachment<T extends EventTarget = Element> = (element: T) => void | (() =>
 		});
 		return { card, drag };
 	}
-	const grid = movable({ modifiers: [restrictToParent(), snapToGrid(24)] });
+	const grid = movable({ modifiers: [snapToGrid(24)] });
 </script>
 
 <div class="surface grid">
