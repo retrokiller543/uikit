@@ -54,6 +54,13 @@
 		box-shadow: var(--shadow-popover);
 	}
 
+	/* Bridges the gap to the trigger so a slow pointer stays inside the card's region. */
+	.card::before {
+		content: '';
+		position: absolute;
+		inset: -8px 0 100%;
+	}
+
 	a {
 		color: var(--accent);
 	}

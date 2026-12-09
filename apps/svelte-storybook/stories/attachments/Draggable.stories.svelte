@@ -48,7 +48,7 @@
 	const free = movable();
 	const delayed = movable({ activation: distance(24), onStart: () => (started += 1) });
 	const axis = movable({ modifiers: [restrictToAxis('horizontal'), restrictToParent()] });
-	const grid = movable({ modifiers: [restrictToParent(), snapToGrid(24)] });
+	const grid = movable({ modifiers: [snapToGrid(24)] });
 	const bounded = movable({ modifiers: [restrictToParent()] });
 </script>
 

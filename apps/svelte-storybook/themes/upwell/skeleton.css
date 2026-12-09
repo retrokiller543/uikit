@@ -23,15 +23,17 @@
 	);
 }
 
-[data-ui-skeleton-root][data-ui-skeleton-animation='wave']
-	:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
-	background-size: 200% 100%;
-	animation: upwell-shimmer 1.4s ease-in-out infinite;
-}
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-skeleton-root][data-ui-skeleton-animation='wave']
+		:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
+		background-size: 200% 100%;
+		animation: upwell-shimmer 1.4s ease-in-out infinite;
+	}
 
-[data-ui-skeleton-root][data-ui-skeleton-animation='pulse']
-	:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
-	animation: upwell-pulse 1.4s ease-in-out infinite alternate;
+	[data-ui-skeleton-root][data-ui-skeleton-animation='pulse']
+		:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
+		animation: upwell-pulse 1.4s ease-in-out infinite alternate;
+	}
 }
 
 @keyframes upwell-shimmer {
@@ -46,11 +48,5 @@
 @keyframes upwell-pulse {
 	to {
 		opacity: 0.55;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	[data-ui-skeleton-root] * {
-		animation: none;
 	}
 }

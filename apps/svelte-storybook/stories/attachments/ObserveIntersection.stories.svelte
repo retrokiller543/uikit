@@ -37,7 +37,15 @@
 				Target
 			</div>
 			<p class="spacer">…</p>
-			<div class="target" {@attach observeIntersection(() => (seen = true), { once: true })}>
+			<div
+				class="target"
+				{@attach observeIntersection(
+					({ intersecting }) => {
+						if (intersecting) seen = true;
+					},
+					{ once: true }
+				)}
+			>
 				Lazy target
 			</div>
 		</div>
