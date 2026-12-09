@@ -121,3 +121,18 @@ test('updates bound Input values after a native form reset', async () => {
 	await expect.element(name).toHaveValue('');
 	await expect.element(screen.getByTestId('reset-state')).toHaveTextContent(':false');
 });
+
+test('wires a Select as the control of a Field', async () => {
+	const screen = await render(FieldTestHost, { mode: 'select' });
+	const select = screen.getByRole('combobox', { name: 'Account name' });
+	const element = select.element();
+	const describedBy = element.getAttribute('aria-describedby')?.split(' ') ?? [];
+
+	await expect.element(select).toHaveAttribute('aria-invalid', 'true');
+	await expect.element(select).toHaveAttribute('data-ui-select');
+	expect(element.id).not.toBe('');
+	expect(describedBy).toContain(element.getAttribute('aria-errormessage'));
+	expect(describedBy.map((id) => document.getElementById(id)?.textContent).join(' ')).toContain(
+		'Shown on statements.'
+	);
+});

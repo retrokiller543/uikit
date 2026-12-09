@@ -15,5 +15,8 @@ test('a Select takes options and groups, bound or default but not both', () => {
 	// @ts-expect-error A Select holds one value.
 	({ options: [], multiple: true }) satisfies SelectProps;
 
+	// @ts-expect-error A Select is a dropdown; there is no list-box size.
+	({ options: [], size: 4 }) satisfies SelectProps;
+
 	expect(grouped.defaultValue).toBe('sek');
 });

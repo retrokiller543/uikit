@@ -12,7 +12,7 @@
 	font: inherit;
 }
 
-[data-ui-select]:hover:not(:disabled) {
+[data-ui-select]:hover:not(:disabled, [aria-invalid='true']) {
 	border-color: var(--text-subtle);
 }
 
@@ -20,7 +20,7 @@
 	color: var(--text-subtle);
 }
 
-[data-ui-select] option {
+[data-ui-select] option:not(:disabled) {
 	color: var(--text);
 }
 

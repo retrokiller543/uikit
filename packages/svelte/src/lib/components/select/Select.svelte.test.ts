@@ -115,6 +115,64 @@ test('mounts with a bound undefined value', async () => {
 	await expect.element(screen.getByTestId('value')).toHaveTextContent('none');
 });
 
+test('selects the first enabled option without a placeholder and restores it on reset', async () => {
+	const screen = await render(SelectTestHost);
+	const select = screen.getByRole('combobox', { name: 'Currency' });
+
+	await expect.element(select).toHaveValue('sek');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('sek');
+
+	await select.selectOptions('eur');
+	await screen.getByRole('button', { name: 'Reset', exact: true }).click();
+
+	await expect.element(select).toHaveValue('sek');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('sek');
+});
+
+test('disables the placeholder only when required', async () => {
+	const required = await render(SelectTestHost, { placeholder: 'Pick one', required: true });
+	const first = required.getByRole('combobox').element() as HTMLSelectElement;
+	expect(first.options[0].disabled).toBe(true);
+	await required.unmount();
+
+	const screen = await render(SelectTestHost, { initial: 'sek', placeholder: 'Pick one' });
+	const select = screen.getByRole('combobox', { name: 'Currency' });
+	const element = select.element() as HTMLSelectElement;
+
+	expect(element.options[0].disabled).toBe(false);
+	await select.selectOptions('');
+
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('none');
+	await expect.element(select).toHaveAttribute('data-placeholder');
+	expect(element.checkValidity()).toBe(true);
+	expect(submitted()).toEqual([['currency', '']]);
+});
+
+test('resets a select that belongs to a form through its form attribute', async () => {
+	const screen = await render(SelectTestHost, { mode: 'external', initial: 'eur' });
+	const select = screen.getByRole('combobox');
+	const element = select.element() as HTMLSelectElement;
+
+	expect(element.form).toBe(form());
+	expect(form().contains(element)).toBe(false);
+	await select.selectOptions('sek');
+	await screen.getByRole('button', { name: 'Reset', exact: true }).click();
+
+	await expect.element(select).toHaveValue('eur');
+});
+
+test('ignores the reset of another form', async () => {
+	const screen = await render(SelectTestHost, { initial: 'sek' });
+	const select = screen.getByRole('combobox', { name: 'Currency' });
+
+	await select.selectOptions('eur');
+	await screen.getByRole('button', { name: 'Reset other' }).click();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+
+	await expect.element(select).toHaveValue('eur');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
+});
+
 test('keeps to its contract', async () => {
 	const screen = await render(SelectTestHost, { placeholder: 'Pick one' });
 

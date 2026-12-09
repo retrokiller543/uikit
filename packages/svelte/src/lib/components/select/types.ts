@@ -27,10 +27,16 @@ export type SelectOptionGroup<Value extends string = string> = {
 	disabled?: boolean;
 };
 
-/** Native `<select>` attributes, minus those the Select owns. */
+/** The native change event of a {@link Select}. */
+export interface SelectChangeEvent extends Event {
+	/** The select element. */
+	readonly currentTarget: HTMLSelectElement;
+}
+
+/** Native `<select>` attributes, minus those the Select owns. `multiple` and `size` are left out: a Select is a single-choice dropdown. */
 type SelectNativeProps = Omit<
 	HTMLSelectAttributes,
-	'children' | 'value' | 'defaultValue' | 'multiple'
+	'children' | 'value' | 'defaultValue' | 'multiple' | 'size' | 'onchange'
 >;
 
 /** Props every {@link Select} takes, however it holds its value. */
@@ -40,10 +46,13 @@ type SelectBaseProps<Value extends string> = SelectNativeProps &
 		options: readonly (SelectOption<Value> | SelectOptionGroup<Value>)[];
 	}> & {
 		/**
-		 * Text of a disabled, empty first option, selected while there is no value. With `required`,
-		 * the form does not submit while it is selected.
+		 * Text of an empty first option, selected while there is no value. With `required` it is
+		 * disabled and the form does not submit while it is selected; otherwise it stays selectable
+		 * so users can clear the choice, and it submits an empty value.
 		 */
 		placeholder?: string;
+		/** Called with the native change event after `value` has been updated. */
+		onchange?: (event: SelectChangeEvent) => void;
 	};
 
 /** {@link Select} props with `value`, for `bind:value`. */

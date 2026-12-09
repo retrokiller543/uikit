@@ -21,7 +21,9 @@ export function createTypeDocumenter(ctx: Context) {
 
 		const type = checker.getDeclaredTypeOfSymbol(symbol);
 		const objectish = (t: ts.Type): boolean =>
-			t.isIntersection() ? t.types.every(objectish) : !!(t.flags & ts.TypeFlags.Object);
+			t.isIntersection()
+				? t.types.every(objectish)
+				: !!(t.flags & (ts.TypeFlags.Object | ts.TypeFlags.NonPrimitive));
 
 		return objectish(type) && type.getCallSignatures().length === 0;
 	}

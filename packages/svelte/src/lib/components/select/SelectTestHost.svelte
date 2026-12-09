@@ -4,7 +4,7 @@
 	import type { SelectOption, SelectOptionGroup } from './types.js';
 
 	type Props = {
-		mode?: 'bound' | 'default';
+		mode?: 'bound' | 'default' | 'external';
 		initial?: string;
 		placeholder?: string;
 		required?: boolean;
@@ -39,9 +39,9 @@
 			{placeholder}
 			{required}
 			bind:value
-			onchange={(event) => onchange?.(event.currentTarget.value)}
+			onchange={() => onchange?.(value ?? '')}
 		/>
-	{:else}
+	{:else if mode === 'default'}
 		<Select
 			id="currency"
 			name="currency"
@@ -52,6 +52,12 @@
 		/>
 	{/if}
 	<button type="reset">Reset</button>
+</form>
+{#if mode === 'external'}
+	<Select name="currency" form="select-form" {options} defaultValue={initial} />
+{/if}
+<form id="other-form">
+	<button type="reset">Reset other</button>
 </form>
 
 <output data-testid="value">{value ?? 'none'}</output>

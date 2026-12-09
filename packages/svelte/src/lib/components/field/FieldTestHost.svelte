@@ -2,8 +2,9 @@
 	import type { FieldControlProps, FieldIssue, FieldIssueSource } from './types.js';
 	import Field from './Field.svelte';
 	import Input from './Input.svelte';
+	import Select from '../select/Select.svelte';
 
-	type Mode = 'plain' | 'manual' | 'remote' | 'types' | 'toggle' | 'reset';
+	type Mode = 'plain' | 'manual' | 'remote' | 'types' | 'toggle' | 'reset' | 'select';
 	type Props = {
 		mode?: Mode;
 		issues?: readonly FieldIssue[];
@@ -48,7 +49,19 @@
 	{/each}
 {/snippet}
 
-{#if mode === 'reset'}
+{#snippet selectControl(props: FieldControlProps)}
+	<Select name="name" options={[{ value: 'a', label: 'Alpha' }]} {...props} />
+{/snippet}
+
+{#if mode === 'select'}
+	<Field
+		issues={[{ message: 'Pick one.' }]}
+		{label}
+		control={selectControl}
+		{errors}
+		description={fieldDescription}
+	/>
+{:else if mode === 'reset'}
 	<form>
 		<Input aria-label="Name" bind:value />
 		<Input type="checkbox" aria-label="Agree" bind:checked={agreed} />
