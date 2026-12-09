@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { createDraggable, distance, restrictToAxis, snapToGrid } from './drag.js';
+import { createDraggable, distance, restrictToAxis, snapToGrid } from './index.js';
 
 function cleanup(result: void | (() => void)): void {
 	if (typeof result === 'function') result();
