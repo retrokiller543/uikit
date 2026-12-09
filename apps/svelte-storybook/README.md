@@ -1,11 +1,12 @@
-# storybook
+# svelte-storybook
 
-Stories for the kit's public API, one `*.stories.svelte` file per component or attachment, written
-with the Svelte CSF built into Storybook 11's Svelte framework.
+Stories for the Svelte package's public API, one `*.stories.svelte` file per component or
+attachment, written with the Svelte CSF built into Storybook 11's Svelte framework. Each framework
+gets its own `apps/<framework>-storybook`; see the Storybook section of `AGENTS.md`.
 
 ```sh
-pnpm --filter @uikit-apps/storybook dev    # http://localhost:6006
-pnpm --filter @uikit-apps/storybook build  # static site in dist/
+pnpm --filter @uikit-apps/svelte-storybook dev    # http://localhost:6006
+pnpm --filter @uikit-apps/svelte-storybook build  # static site in dist/
 ```
 
 ## Themes

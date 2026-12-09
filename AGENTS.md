@@ -35,11 +35,16 @@ Do not force this pattern onto singular primitives where a collection has no nat
 
 ## Storybook
 
-Keep each public component in its own `*.stories.svelte` file under `apps/storybook`. Write story
-markup directly in that file so Docs source shows the real component API and so stories exercise
-the component without an extra wrapper. Do not create shared showcase stories that merge unrelated
-components, and do not hide examples in separate `*Demo.svelte` components unless a framework
-limitation makes an inline story impossible.
+Each framework has its own Storybook app, `apps/<framework>-storybook` (`svelte-storybook` now,
+`astro-storybook` next, more later), because a Storybook instance runs one framework. They load the
+same test themes; one instance composes the others through Storybook `refs`, so review happens in
+one sidebar.
+
+Keep each public component in its own stories file, `*.stories.svelte` under
+`apps/svelte-storybook`. Write story markup directly in that file so Docs source shows the real
+component API and so stories exercise the component without an extra wrapper. Do not create shared
+showcase stories that merge unrelated components, and do not hide examples in separate
+`*Demo.svelte` components unless a framework limitation makes an inline story impossible.
 
 ## Generated API documentation
 

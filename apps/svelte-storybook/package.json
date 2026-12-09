@@ -1,5 +1,5 @@
 {
-	"name": "@uikit-apps/storybook",
+	"name": "@uikit-apps/svelte-storybook",
 	"private": true,
 	"type": "module",
 	"scripts": {

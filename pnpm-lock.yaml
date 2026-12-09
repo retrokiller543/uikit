@@ -261,7 +261,7 @@ importers:
 
   apps/astro-playground: {}
 
-  apps/storybook:
+  apps/svelte-storybook:
     devDependencies:
       '@storybook/addon-a11y':
         specifier: 'catalog:'

@@ -15,7 +15,7 @@ behaviour, accessibility and markup only. upwell is a local test theme, not a ta
 - **Framework-free code goes to core.** Attachments are plain `(element) => cleanup` functions and
   move to `@tosic/uikit-core` with their own `Attachment` type; the Svelte package re-exports them.
   Only code that needs Svelte (snippets, runes, `svelte/reactivity`) stays in `@tosic/uikit-svelte`.
-- **Styleability test.** `apps/storybook` gets a local upwell theme translated from upwell-rs/ui
+- **Styleability test.** `apps/svelte-storybook` gets a local upwell theme translated from upwell-rs/ui
   `bundle.css`. Anything that is awkward to style there is a contract bug, fixed in the component.
 
 ## Ship cost
