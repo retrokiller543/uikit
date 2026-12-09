@@ -8,13 +8,47 @@
 		"url": "git+https://github.com/retrokiller543/uikit.git",
 		"directory": "packages/core"
 	},
+	"sideEffects": false,
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./attachments": "./src/attachments/index.ts",
+		"./floating": "./src/floating/index.ts",
+		"./overlays": "./src/overlays/index.ts"
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.test.*"
+	],
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"./attachments": {
+				"types": "./dist/attachments/index.d.ts",
+				"default": "./dist/attachments/index.js"
+			},
+			"./floating": {
+				"types": "./dist/floating/index.d.ts",
+				"default": "./dist/floating/index.js"
+			},
+			"./overlays": {
+				"types": "./dist/overlays/index.d.ts",
+				"default": "./dist/overlays/index.js"
+			}
+		}
 	},
 	"scripts": {
-		"check": "tsc -p ."
+		"build": "tsc -p tsconfig.build.json",
+		"check": "tsc -p .",
+		"test": "vitest run"
 	},
 	"devDependencies": {
-		"typescript": "catalog:"
+		"@vitest/browser-playwright": "catalog:",
+		"playwright": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }
