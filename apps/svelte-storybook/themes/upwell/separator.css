@@ -1,0 +1,17 @@
+/* Separator: a hairline in the border colour. The layout around it owns the spacing. */
+[data-ui-separator] {
+	width: 100%;
+	height: 0;
+	margin: 0;
+	border: 0;
+	border-block-start: 1px solid var(--border);
+}
+
+[data-ui-separator][data-orientation='vertical'] {
+	align-self: stretch;
+	width: 0;
+	height: auto;
+	min-height: 1em;
+	border-block-start: 0;
+	border-inline-start: 1px solid var(--border);
+}

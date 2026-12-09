@@ -2,8 +2,12 @@
 
 ## Headless
 
-Components ship behaviour, accessibility and markup, never a look. Each component renders stable
-part classes and `data-*` state attributes listed in `contract/`; themes style those.
+Components ship behaviour, accessibility and markup, never a look. Each component marks its root
+with `data-ui-<component>` and its parts with `data-ui-<component>-<part>`, and puts its state in
+plain `data-*` attributes (`data-variant`, `data-orientation`, …). All of them are listed in the
+component's `contract/components/<component>.json`, and its tests call `expectContract` so the
+markup can't drift from it; themes style those attributes. A component sets no class of its own:
+`class` belongs to the consumer and reaches the root element with the other attributes.
 
 The only CSS a package ships is structural: what the behaviour needs to work (positioning of a
 floating layer, hidden-until-ready, scroll containment, panel sizes, visually-hidden text). It lives

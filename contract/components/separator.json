@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Separator",
+	"root": "data-ui-separator",
+	"parts": {},
+	"state": {
+		"data-orientation": ["horizontal", "vertical"]
+	}
+}

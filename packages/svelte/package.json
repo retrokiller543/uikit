@@ -23,13 +23,18 @@
 		"./floating": {
 			"types": "./src/lib/floating/index.ts",
 			"svelte": "./src/lib/floating/index.ts"
+		},
+		"./separator": {
+			"types": "./src/lib/components/separator/index.ts",
+			"svelte": "./src/lib/components/separator/index.ts"
 		}
 	},
 	"files": [
 		"dist",
 		"docs",
 		"!dist/**/*.test.*",
-		"!dist/**/*Host.svelte"
+		"!dist/**/*Host.svelte*",
+		"!dist/test"
 	],
 	"publishConfig": {
 		"access": "public",
@@ -45,6 +50,10 @@
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",
 				"svelte": "./dist/floating/index.js"
+			},
+			"./separator": {
+				"types": "./dist/components/separator/index.d.ts",
+				"svelte": "./dist/components/separator/index.js"
 			}
 		}
 	},
