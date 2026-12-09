@@ -9,6 +9,7 @@
 		withIcon?: boolean;
 		withActions?: boolean;
 		heading?: string;
+		headingLevel?: 2 | 3 | 4 | 5 | 6;
 		onattach?: (element: HTMLDivElement) => void;
 	};
 
@@ -18,6 +19,7 @@
 		withIcon = true,
 		withActions = true,
 		heading = 'Bank connection needs attention',
+		headingLevel,
 		onattach
 	}: Props = $props();
 
@@ -40,10 +42,11 @@
 	{announcement}
 	icon={withIcon ? iconSnippet : undefined}
 	actions={withActions ? actionsSnippet : undefined}
+	title={heading}
+	{headingLevel}
 	id="connection-banner"
 	class="consumer-banner"
 	{@attach capture}
 >
-	{#snippet title()}<h3>{heading}</h3>{/snippet}
 	<p>Reconnect the account to continue importing transactions.</p>
 </Banner>

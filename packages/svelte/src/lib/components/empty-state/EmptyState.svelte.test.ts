@@ -36,6 +36,16 @@ test('renders a consumer-level heading with the optional parts', async () => {
 	expectContract(element, 'empty-state', { ignore });
 });
 
+test('renders the title heading at the requested level', async () => {
+	const screen = await render(EmptyStateTestHost, { headingLevel: 5 });
+	const heading = emptyState(screen).querySelector('[data-ui-empty-state-title]')!;
+
+	expect(heading.tagName).toBe('H5');
+	await expect
+		.element(screen.getByRole('heading', { level: 5, name: 'No transactions yet' }))
+		.toBeInTheDocument();
+});
+
 test('adds no landmark, status or live-region semantics', async () => {
 	const screen = await render(EmptyStateTestHost);
 	const element = emptyState(screen);

@@ -14,6 +14,9 @@ test('the title is required and role, live region and name belong to the compone
 		id: 'banner'
 	} satisfies BannerProps;
 
+	({ title: 'Heading', children: snippet, headingLevel: 6 }) satisfies BannerProps;
+	// @ts-expect-error There is no h1 title level.
+	({ title: 'Heading', children: snippet, headingLevel: 1 }) satisfies BannerProps;
 	// @ts-expect-error The title is required.
 	({ children: snippet }) satisfies BannerProps;
 	// @ts-expect-error The role is derived from announcement.

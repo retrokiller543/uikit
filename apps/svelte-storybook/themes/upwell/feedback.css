@@ -92,10 +92,11 @@
 }
 
 [data-ui-banner-title] {
+	margin: 0;
+	font-size: inherit;
 	font-weight: 650;
 }
 
-[data-ui-banner-title] > :is(h1, h2, h3, h4, h5, h6),
 [data-ui-banner-body] > * {
 	margin: 0;
 }

@@ -22,7 +22,7 @@ test('renders the title, body, icon and actions in their parts', async () => {
 	expect(element).toHaveAttribute('data-variant', 'neutral');
 	expect(element).toHaveAttribute('data-announcement', 'none');
 	expect(element).toHaveAttribute('data-has-icon', '');
-	expect(element.querySelector('[data-ui-banner-title] h3')).toHaveTextContent(
+	expect(element.querySelector('h2[data-ui-banner-title]')).toHaveTextContent(
 		'Bank connection needs attention'
 	);
 	expect(element.querySelector('[data-ui-banner-body]')).toHaveTextContent(
@@ -71,6 +71,18 @@ test('adds only the requested announcement and names an announced banner by its 
 		expectContract(element, 'banner', { ignore });
 		screen.unmount();
 	}
+});
+
+test('renders the heading at the requested level and it names the region', async () => {
+	const screen = await render(BannerTestHost, { announcement: 'polite', headingLevel: 4 });
+	const element = banner(screen);
+	const heading = element.querySelector<HTMLElement>('[data-ui-banner-title]')!;
+
+	expect(heading.tagName).toBe('H4');
+	expect(element.getAttribute('aria-labelledby')).toBe(heading.id);
+	await expect
+		.element(screen.getByRole('heading', { level: 4, name: 'Bank connection needs attention' }))
+		.toBeInTheDocument();
 });
 
 test('exposes every variant independently of the announcement', async () => {

@@ -4,10 +4,11 @@
 
 	type Props = {
 		full?: boolean;
+		headingLevel?: 2 | 3 | 4 | 5 | 6;
 		onattach?: (element: HTMLDivElement) => void;
 	};
 
-	let { full = true, onattach }: Props = $props();
+	let { full = true, headingLevel, onattach }: Props = $props();
 
 	const capture: Attachment<HTMLDivElement> = (element) => {
 		element.dataset.attached = '';
@@ -28,9 +29,9 @@
 	illustration={full ? illustration : undefined}
 	description={full ? description : undefined}
 	actions={full ? actions : undefined}
+	title="No transactions yet"
+	{headingLevel}
 	id="transaction-empty-state"
 	class="consumer-empty-state"
 	{@attach capture}
->
-	{#snippet title()}<h2>No transactions yet</h2>{/snippet}
-</EmptyState>
+></EmptyState>

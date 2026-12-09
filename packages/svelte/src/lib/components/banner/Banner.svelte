@@ -13,8 +13,9 @@
 	it can be mounted with its content.
 	The element stays mounted when `variant` or its content changes.
 
-	The `title` is a snippet so the consumer picks the heading level. Keep icons decorative unless
-	they say something the text does not. Put buttons and links in `actions`.
+	The component renders the title heading itself: `title` is a string or a snippet of phrasing
+	content, and `headingLevel` picks the `<h2>` to `<h6>` element, so the level fits the page. Keep
+	icons decorative unless they say something the text does not. Put buttons and links in `actions`.
 
 	Other attributes, events, attachments and `class` go to the root `<div>`. Structural CSS: none. A
 	theme styles `[data-ui-banner]`, its parts, `data-variant`, `data-announcement` and
@@ -22,8 +23,7 @@
 
 	@example
 	```svelte
-	<Banner variant="warning" announcement="polite">
-		{#snippet title()}<h2>Bank connection needs attention</h2>{/snippet}
+	<Banner variant="warning" announcement="polite" title="Bank connection needs attention" headingLevel={3}>
 		{#snippet icon()}<WarningIcon aria-hidden="true" />{/snippet}
 		<p>Reconnect the account to continue importing transactions.</p>
 		{#snippet actions()}<button type="button">Reconnect</button>{/snippet}
@@ -39,6 +39,7 @@
 
 	let {
 		title,
+		headingLevel = 2,
 		children,
 		icon,
 		actions,
@@ -61,7 +62,9 @@
 		<div data-ui-banner-icon>{@render icon()}</div>
 	{/if}
 	<div data-ui-banner-content>
-		<div id={titleId} data-ui-banner-title>{@render title()}</div>
+		<svelte:element this={`h${headingLevel}`} id={titleId} data-ui-banner-title>
+			{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
+		</svelte:element>
 		<div data-ui-banner-body>{@render children()}</div>
 		{#if actions}
 			<div data-ui-banner-actions>{@render actions()}</div>

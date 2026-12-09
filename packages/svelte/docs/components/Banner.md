@@ -21,8 +21,9 @@ content. For `assertive`, a Banner inserted with its message is announced (the A
 it can be mounted with its content.
 The element stays mounted when `variant` or its content changes.
 
-The `title` is a snippet so the consumer picks the heading level. Keep icons decorative unless
-they say something the text does not. Put buttons and links in `actions`.
+The component renders the title heading itself: `title` is a string or a snippet of phrasing
+content, and `headingLevel` picks the `<h2>` to `<h6>` element, so the level fits the page. Keep
+icons decorative unless they say something the text does not. Put buttons and links in `actions`.
 
 Other attributes, events, attachments and `class` go to the root `<div>`. Structural CSS: none. A
 theme styles `[data-ui-banner]`, its parts, `data-variant`, `data-announcement` and
@@ -31,8 +32,12 @@ theme styles `[data-ui-banner]`, its parts, `data-variant`, `data-announcement` 
 **Example**
 
 ```svelte
-<Banner variant="warning" announcement="polite">
-	{#snippet title()}<h2>Bank connection needs attention</h2>{/snippet}
+<Banner
+	variant="warning"
+	announcement="polite"
+	title="Bank connection needs attention"
+	headingLevel={3}
+>
 	{#snippet icon()}<WarningIcon aria-hidden="true" />{/snippet}
 	<p>Reconnect the account to continue importing transactions.</p>
 	{#snippet actions()}<button type="button">Reconnect</button>{/snippet}
@@ -47,16 +52,25 @@ Props of `Banner`. Other attributes, `class` included, go to the root `<div>`. T
 live-region attributes and accessible name belong to `announcement` and `title`, so they cannot
 be set directly.
 
-| Member          | Type                 | Default     | Description                                                                               |
-| --------------- | -------------------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `title`         | `Snippet`            |             | Visible title. Render the heading level that fits the page; it names an announced Banner. |
-| `children`      | `Snippet`            |             | The explanatory content.                                                                  |
-| `icon?`         | `Snippet`            |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information.     |
-| `actions?`      | `Snippet`            |             | Optional controls or links that belong to the message.                                    |
-| `variant?`      | `BannerVariant`      | `'neutral'` | Visual treatment, independent of `announcement`.                                          |
-| `announcement?` | `BannerAnnouncement` | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.      |
+| Member          | Type                    | Default     | Description                                                                                                                                      |
+| --------------- | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`         | `SnippetOrLabel`        |             | Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only. It names an announced Banner. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `2`         | Level of the title heading, `<h2>` to `<h6>`.                                                                                                    |
+| `children`      | `Snippet`               |             | The explanatory content.                                                                                                                         |
+| `icon?`         | `Snippet`               |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information.                                                            |
+| `actions?`      | `Snippet`               |             | Optional controls or links that belong to the message.                                                                                           |
+| `variant?`      | `BannerVariant`         | `'neutral'` | Visual treatment, independent of `announcement`.                                                                                                 |
+| `announcement?` | `BannerAnnouncement`    | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.                                                             |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `title`, `role`, `aria-label`, `aria-labelledby`, `aria-live`, `aria-atomic`.
+
+### SnippetOrLabel
+
+A prop that takes either a plain string label or a snippet for custom content.
+
+```ts
+type SnippetOrLabel = Snippet | string;
+```
 
 ### BannerVariant
 
@@ -99,8 +113,7 @@ type FeedbackAnnouncement = 'none' | 'polite' | 'assertive';
 	import { Banner } from '@tosic/uikit-svelte/banner';
 </script>
 
-<Banner variant="info">
-	{#snippet title()}<h2>Scheduled maintenance</h2>{/snippet}
+<Banner variant="info" title="Scheduled maintenance">
 	<p>Imports are paused on Sunday between 02:00 and 03:00.</p>
 </Banner>
 ```
@@ -112,8 +125,12 @@ type FeedbackAnnouncement = 'none' | 'polite' | 'assertive';
 	import { Banner } from '@tosic/uikit-svelte/banner';
 </script>
 
-<Banner variant="warning" announcement="polite">
-	{#snippet title()}<h2>Bank connection needs attention</h2>{/snippet}
+<Banner
+	variant="warning"
+	announcement="polite"
+	headingLevel={3}
+	title="Bank connection needs attention"
+>
 	{#snippet icon()}
 		<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
 			<path
@@ -140,7 +157,7 @@ type FeedbackAnnouncement = 'none' | 'polite' | 'assertive';
 </script>
 
 <Banner variant="danger" announcement="assertive">
-	{#snippet title()}<h2>Payment failed</h2>{/snippet}
+	{#snippet title()}Payment <em>failed</em>{/snippet}
 	<p>The card was declined. Update the payment method to keep the plan active.</p>
 </Banner>
 ```

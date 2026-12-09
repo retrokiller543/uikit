@@ -10,15 +10,18 @@
 </script>
 
 <Story name="Titled" asChild>
-	<Banner variant="info">
-		{#snippet title()}<h2>Scheduled maintenance</h2>{/snippet}
+	<Banner variant="info" title="Scheduled maintenance">
 		<p>Imports are paused on Sunday between 02:00 and 03:00.</p>
 	</Banner>
 </Story>
 
 <Story name="Announced with actions" asChild>
-	<Banner variant="warning" announcement="polite">
-		{#snippet title()}<h2>Bank connection needs attention</h2>{/snippet}
+	<Banner
+		variant="warning"
+		announcement="polite"
+		headingLevel={3}
+		title="Bank connection needs attention"
+	>
 		{#snippet icon()}
 			<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
 				<path
@@ -39,7 +42,7 @@
 
 <Story name="Assertive" asChild>
 	<Banner variant="danger" announcement="assertive">
-		{#snippet title()}<h2>Payment failed</h2>{/snippet}
+		{#snippet title()}Payment <em>failed</em>{/snippet}
 		<p>The card was declined. Update the payment method to keep the plan active.</p>
 	</Banner>
 </Story>
