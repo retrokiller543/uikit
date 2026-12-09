@@ -1,36 +1,22 @@
-import { matchesQuery, type ListboxModel } from './listbox.svelte.js';
-import type { ComboboxCustomSource, ComboboxOption } from './types.js';
+import type { ComboboxCore, ComboboxSelection } from './core.svelte.js';
+import { matchesQuery } from './listbox.svelte.js';
+import type { ComboboxOption } from './types.js';
 
 type Handler = 'onclick' | 'oninput' | 'onkeydown' | 'onblur' | 'oncompositionend';
 
 /** What an {@link EditableText} reads from and does to its combobox. Every member is read lazily. */
 export type EditableHost<Option extends ComboboxOption> = {
-	listbox: ListboxModel<Option>;
+	core: ComboboxCore<Option>;
+	selection: ComboboxSelection<Option>;
 	/** Every option, filtered or not. */
 	options: () => readonly Option[];
-	/** The text of the selected value, which the field shows while the user is not typing. */
-	committedText: () => string;
 	/** The consumer's `filter`, if any. */
 	filter: () => ((option: Option, query: string) => boolean) | undefined;
 	/** Whether the typed text is the value. */
 	custom: () => boolean;
 	disabled: () => boolean;
-	/** Whether the listbox is shown. */
-	expanded: () => boolean;
-	/** Whether `open` asks for the listbox, shown or not: it stays hidden while no option matches. */
-	requested: () => boolean;
 	/** The consumer's own handlers, which run first. */
 	handlers: () => Partial<Record<Handler, unknown>>;
-	setOpen: (open: boolean) => void;
-	/** Opens the listbox after `place` ran. */
-	show: (place: () => void) => void;
-	commit: (option: Option, source: 'keyboard') => void;
-	change: (
-		next: string | undefined,
-		option: Option | undefined,
-		source: ComboboxCustomSource
-	) => void;
-	reveal: () => void;
 };
 
 /**
@@ -53,7 +39,7 @@ export class EditableText<Option extends ComboboxOption> {
 
 	/** What the field shows. */
 	get text(): string {
-		return this.editing ? this.query : this.#host.committedText();
+		return this.editing ? this.query : this.#host.selection.committedText;
 	}
 
 	/** The listbox filter: while typing, the consumer's or the default match. */
@@ -77,14 +63,14 @@ export class EditableText<Option extends ComboboxOption> {
 		const editing = this.editing;
 		const text = this.query;
 		const exact = this.#exact(text);
+		const { core, selection } = this.#host;
 
-		this.#host.setOpen(false);
+		core.close();
 		this.revert();
 		// Untouched, the field still shows the value, which `query` knows nothing about.
 		if (!editing) return;
-		if (exact) this.#host.change(exact.value, exact, 'custom');
-		else if (text !== this.#host.committedText())
-			this.#host.change(text || undefined, undefined, 'custom');
+		if (exact) selection.commitText(exact.value, exact);
+		else if (text !== selection.committedText) selection.commitText(text || undefined);
 	}
 
 	input(event: Event & { currentTarget: HTMLInputElement }): void {
@@ -100,22 +86,23 @@ export class EditableText<Option extends ComboboxOption> {
 	}
 
 	#type(text: string): void {
-		const host = this.#host;
+		const { core } = this.#host;
 
 		this.query = text;
 		this.editing = true;
 		this.#moved = false;
-		host.show(() => {
-			host.listbox.deactivate();
+		core.show(() => {
+			core.listbox.deactivate();
 			// The first match is active so Enter takes it; custom text stays Enter's to commit.
-			if (!host.custom()) host.listbox.first();
+			if (!this.#host.custom()) core.listbox.first();
 		});
 	}
 
 	click(event: MouseEvent): void {
+		const { core } = this.#host;
+
 		this.#call('onclick', event);
-		if (!event.defaultPrevented && !this.#host.disabled() && !this.#host.expanded())
-			this.#host.show(() => {});
+		if (!event.defaultPrevented && !this.#host.disabled() && !core.expanded) core.show(() => {});
 	}
 
 	keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
@@ -123,39 +110,39 @@ export class EditableText<Option extends ComboboxOption> {
 		if (event.defaultPrevented || this.#host.disabled()) return;
 		if (event.isComposing || event.keyCode === 229) return;
 
-		const host = this.#host;
+		const { core, selection, custom } = this.#host;
 		const { key, altKey } = event;
-		const expanded = host.expanded();
-		const active = host.listbox.active;
+		const { expanded, listbox } = core;
+		const active = listbox.active;
 
 		if (key === 'ArrowDown' || key === 'ArrowUp') {
 			this.#moved ||= !altKey;
-			if (expanded) host.listbox.move(key === 'ArrowDown' ? 1 : -1);
-			else if (altKey) host.show(() => {});
-			else if (key === 'ArrowDown') host.show(() => host.listbox.selectedOrFirst());
-			else host.show(() => host.listbox.selectedOrLast());
+			if (expanded) listbox.move(key === 'ArrowDown' ? 1 : -1);
+			else if (altKey) core.show(() => {});
+			else if (key === 'ArrowDown') core.show(() => listbox.selectedOrFirst());
+			else core.show(() => listbox.selectedOrLast());
 		} else if (key === 'Tab') {
 			// Leaving the field then settles the text in `blur`.
-			if (expanded && this.#moved && active) host.commit(active, 'keyboard');
+			if (expanded && this.#moved && active) selection.pick(active, 'keyboard');
 			return;
 		} else if (key === 'Enter') {
 			// Closed, Enter belongs to the form, which a custom value must reach first.
-			if (!expanded) return host.custom() ? this.commit() : undefined;
-			if (active) host.commit(active, 'keyboard');
-			else if (host.custom()) this.commit();
-			else host.setOpen(false);
+			if (!expanded) return custom() ? this.commit() : undefined;
+			if (active) selection.pick(active, 'keyboard');
+			else if (custom()) this.commit();
+			else core.close();
 		} else if (key === 'Escape') {
-			if (expanded || host.requested()) host.setOpen(false);
+			if (expanded || core.requested) core.close();
 			else if (!event.currentTarget.value) return;
 			else {
-				host.setOpen(false);
+				core.close();
 				this.query = '';
 				this.revert();
-				host.change(undefined, undefined, 'clear');
+				selection.clear();
 			}
 		} else return;
 		event.preventDefault();
-		host.reveal();
+		core.reveal();
 	}
 
 	/**
@@ -168,9 +155,9 @@ export class EditableText<Option extends ComboboxOption> {
 		const exact = this.editing ? this.#exact(this.query) : undefined;
 
 		if (this.editing && this.#host.custom()) this.commit();
-		else if (exact) this.#host.commit(exact, 'keyboard');
+		else if (exact) this.#host.selection.pick(exact, 'keyboard');
 		else {
-			this.#host.setOpen(false);
+			this.#host.core.close();
 			this.revert();
 		}
 	}

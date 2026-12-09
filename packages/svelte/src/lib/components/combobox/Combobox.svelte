@@ -70,23 +70,25 @@
 -->
 <script lang="ts" generics="Value extends string = string, Data = unknown">
 	import './combobox.css';
-	import { onDestroy, tick, untrack } from 'svelte';
-	import type { Attachment } from 'svelte/attachments';
+	import { untrack, type Snippet } from 'svelte';
 	import type { HTMLButtonAttributes, HTMLInputAttributes } from 'svelte/elements';
-	import { floatingLayer } from '../../floating/index.js';
 	import { onFormReset } from '../../utils/form-reset.js';
 	import ComboboxListbox from './ComboboxListbox.svelte';
+	import { ComboboxCore } from './core.svelte.js';
 	import { EditableText } from './editable.svelte.js';
-	import { ListboxModel } from './listbox.svelte.js';
+	import { SelectOnlyTrigger } from './select-only.svelte.js';
+	import { SingleSelection } from './single.svelte.js';
 	import type {
-		ComboboxCustomSource,
-		ComboboxChangeSource,
+		ComboboxChange,
+		ComboboxCustomChange,
 		ComboboxOption,
+		ComboboxOptionState,
 		ComboboxProps
 	} from './types.js';
 
+	type Option = ComboboxOption<Value, Data>;
+
 	const uid = $props.id();
-	const listboxId = `ui-combobox-${uid}-listbox`;
 
 	let {
 		options,
@@ -113,236 +115,79 @@
 		...rest
 	}: ComboboxProps<Value, Data> = $props();
 
-	// The select-only trigger's own handlers; an editable field's go through `EditableText`.
-	const button = $derived({ onclick, onkeydown, onblur, oninput, oncompositionend } as Pick<
-		HTMLButtonAttributes,
-		'onclick' | 'onkeydown' | 'onblur' | 'oninput' | 'oncompositionend'
-	>);
-
 	// `$bindable(defaultValue)` would reject a parent that binds `undefined` while nothing is selected.
 	const initialValue = untrack(() => defaultValue);
 	if (initialValue !== undefined) value = initialValue;
 	const resetValue = untrack(() => value);
 
-	const selectedOption = $derived(options.find((entry) => entry.value === value));
-	const committedText = $derived(selectedOption?.label ?? (allowCustomValue ? (value ?? '') : ''));
-	const listbox: ListboxModel<ComboboxOption<Value, Data>> = new ListboxModel<
-		ComboboxOption<Value, Data>
-	>({
-		id: listboxId,
+	// This component is the glue between the modes: the core, a selection and a trigger behaviour.
+	const core: ComboboxCore<Option> = new ComboboxCore<Option>({
+		id: `ui-combobox-${uid}-listbox`,
 		options: () => options,
 		filter: () => text.filter(),
-		isSelected: (candidate) => candidate === value
+		isSelected: (candidate) => selection.isSelected(candidate),
+		open: () => open,
+		setOpen: (next) => (open = next),
+		disabled: () => disabled,
+		placeOnOpen: () => !editable
 	});
-	const text: EditableText<ComboboxOption<Value, Data>> = new EditableText({
-		listbox,
+	const selection: SingleSelection<Option> = new SingleSelection<Option>({
+		core,
 		options: () => options,
-		committedText: () => committedText,
-		filter: () =>
-			filter as ((entry: ComboboxOption<Value, Data>, query: string) => boolean) | undefined,
+		value: () => value,
+		setValue: (next) => (value = next as Value | undefined),
+		custom: () => allowCustomValue,
+		revert: () => text.revert(),
+		onvaluechange: () => onvaluechange as ((change: ComboboxChange) => void) | undefined,
+		oncustomchange: () => oncustomchange as ((change: ComboboxCustomChange) => void) | undefined
+	});
+	const text: EditableText<Option> = new EditableText<Option>({
+		core,
+		selection,
+		options: () => options,
+		filter: () => filter as ((entry: Option, query: string) => boolean) | undefined,
 		custom: () => allowCustomValue,
 		disabled: () => disabled,
-		expanded: () => expanded,
-		requested: () => Boolean(open),
-		handlers: () => ({ onclick, oninput, onkeydown, onblur, oncompositionend }),
-		setOpen: (next) => (open = next),
-		show,
-		commit,
-		change,
-		reveal
+		handlers: () => ({ onclick, oninput, onkeydown, onblur, oncompositionend })
 	});
-	// Nothing to show is not an expanded popup, whatever `open` says.
-	const expanded = $derived(Boolean(open) && !disabled && listbox.options.length > 0);
-	let trigger = $state<HTMLButtonElement | HTMLInputElement>();
-	let hidden: HTMLInputElement | undefined;
-	let listboxElement: HTMLElement | undefined;
-	let listboxName = $state<string>();
-	let placed = false;
-
-	onDestroy(() => listbox.destroy());
-
-	function reveal(): void {
-		void tick().then(() => {
-			const activeId = listbox.activeId;
-			if (activeId)
-				trigger?.ownerDocument.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-		});
-	}
-
-	function show(place: () => void): void {
-		place();
-		placed = true;
-		open = true;
-		reveal();
-	}
-
-	function change(
-		next: string | undefined,
-		entry: ComboboxOption<Value, Data> | undefined,
-		source: ComboboxCustomSource
-	): void {
-		const previousValue = value;
-		if (next === previousValue) return;
-
-		value = next as typeof value;
-		// An Enter that submits the form reads the input before the next render.
-		if (hidden) hidden.value = next ?? '';
-		if (allowCustomValue) oncustomchange?.({ value: next, previousValue, option: entry, source });
-		// A select-only or strict combobox only reports the options the user chose.
-		else if (entry)
-			onvaluechange?.({
-				value: entry.value,
-				previousValue: previousValue as Value | undefined,
-				option: entry,
-				source: source as ComboboxChangeSource
-			});
-		void tick().then(() => {
-			hidden?.dispatchEvent(new Event('input', { bubbles: true }));
-			hidden?.dispatchEvent(new Event('change', { bubbles: true }));
-		});
-	}
-
-	function commit(entry: ComboboxOption<Value, Data>, source: 'pointer' | 'keyboard'): void {
-		if (entry.disabled) return;
-		open = false;
-		text.revert();
-		change(entry.value, entry, source);
-	}
-
-	function commitActive(): void {
-		const active = listbox.active;
-		if (active) commit(active, 'keyboard');
-		else open = false;
-	}
-
-	function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
-		button.onclick?.(event);
-		if (event.defaultPrevented || disabled) return;
-		if (expanded) open = false;
-		else {
-			// Safari does not focus a clicked button.
-			event.currentTarget.focus();
-			show(() => listbox.selectedOrFirst());
-		}
-	}
-
-	function handleKeydown(
-		event: KeyboardEvent & { currentTarget: EventTarget & HTMLButtonElement }
-	) {
-		button.onkeydown?.(event);
-		if (event.defaultPrevented || disabled) return;
-
-		const { key, altKey, ctrlKey, metaKey } = event;
-		const printable = key.length === 1 && !altKey && !ctrlKey && !metaKey;
-
-		if (!expanded) {
-			if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(key))
-				show(() => listbox.selectedOrFirst());
-			else if (key === 'Home') show(() => listbox.first());
-			else if (key === 'End') show(() => listbox.last());
-			else if (printable) {
-				show(() => {
-					listbox.selectedOrFirst();
-					listbox.typeahead(key);
-				});
-			} else return;
-			event.preventDefault();
-			return;
-		}
-
-		if (key === 'Tab') return commitActive();
-		if (altKey && key === 'ArrowUp') commitActive();
-		else if (key === 'ArrowDown') listbox.move(1);
-		else if (key === 'ArrowUp') listbox.move(-1);
-		else if (key === 'PageDown') listbox.move(10);
-		else if (key === 'PageUp') listbox.move(-10);
-		else if (key === 'Home') listbox.first();
-		else if (key === 'End') listbox.last();
-		else if (key === 'Escape') open = false;
-		else if (key === ' ' && listbox.searching) listbox.typeahead(key);
-		else if (key === 'Enter' || key === ' ') commitActive();
-		else if (printable) listbox.typeahead(key);
-		else return;
-		event.preventDefault();
-		reveal();
-	}
-
-	function handleBlur(event: FocusEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
-		button.onblur?.(event);
-		open = false;
-	}
-
-	function inLabel(target: EventTarget | null): boolean {
-		return target instanceof Node && [...(trigger?.labels ?? [])].some((l) => l.contains(target));
-	}
-
-	// A label forwards its click to the trigger, which toggles the listbox itself. Pressing it must
-	// neither count as outside nor take focus away, or the forwarded click would reopen it.
-	function handleLabelPress(event: MouseEvent): void {
-		if (expanded && inLabel(event.target)) event.preventDefault();
-	}
-
-	function handleOutsidePress(event: PointerEvent): void {
-		if (!expanded || !(event.target instanceof Node)) return;
-		if (trigger?.contains(event.target) || listboxElement?.contains(event.target)) return;
-		if (!inLabel(event.target)) open = false;
-	}
-
-	// A `<label for>` names the button only, so the listbox copies its text.
-	function labelText(element: HTMLButtonElement | HTMLInputElement): string | undefined {
-		const labels = [...(element.labels ?? [])].map((label) => label.textContent?.trim());
-
-		return labels.filter(Boolean).join(' ') || undefined;
-	}
-
-	const captureTrigger: Attachment<HTMLButtonElement | HTMLInputElement> = (element) => {
-		trigger = element;
-	};
-
-	const listboxLabel = $derived(
-		rest['aria-labelledby'] ? undefined : (rest['aria-label'] ?? listboxName)
-	);
-
-	// Runs for every way the listbox opens, a bound `open` included: names it from the label as it
-	// is now and, when `show()` did not, places the active option the same way.
-	$effect.pre(() => {
-		if (!expanded) {
-			placed = false;
-			return;
-		}
-		untrack(() => {
-			if (!placed && !editable) listbox.selectedOrFirst();
-			placed = true;
-			listboxName = trigger && labelText(trigger);
-		});
+	const trigger = new SelectOnlyTrigger<Option>({
+		core,
+		selection,
+		disabled: () => disabled,
+		handlers: () =>
+			({ onclick, onkeydown, onblur }) as Pick<
+				HTMLButtonAttributes,
+				'onclick' | 'onkeydown' | 'onblur'
+			>
 	});
 
 	// Options that arrive or leave while the user types can drop the active first match.
 	$effect.pre(() => {
-		if (editable && !allowCustomValue && text.editing && expanded && listbox.activeIndex < 0)
-			untrack(() => listbox.first());
+		if (
+			editable &&
+			!allowCustomValue &&
+			text.editing &&
+			core.expanded &&
+			core.listbox.activeIndex < 0
+		)
+			untrack(() => core.listbox.first());
 	});
 
-	$effect(() => {
-		if (disabled && open) open = false;
-	});
-
-	const captureHidden: Attachment<HTMLInputElement> = (element) => {
-		hidden = element;
-	};
-
-	const syncReset = onFormReset<HTMLInputElement>((element) => {
+	const syncReset = onFormReset<HTMLInputElement>((input) => {
 		text.revert();
-		value = (element.value || undefined) as typeof value;
+		value = (input.value || undefined) as Value | undefined;
 	});
 </script>
 
-<svelte:document onpointerdown={handleOutsidePress} onmousedown={handleLabelPress} />
+<svelte:document
+	onpointerdown={(event) => core.pressOutside(event)}
+	onmousedown={(event) => core.pressLabel(event)}
+/>
 
 <div
 	class={className}
 	data-ui-combobox
-	data-open={expanded || undefined}
+	data-open={core.expanded || undefined}
 	data-disabled={disabled || undefined}
 >
 	{#if editable}
@@ -352,9 +197,9 @@
 			role="combobox"
 			autocomplete="off"
 			aria-autocomplete="list"
-			aria-expanded={expanded}
-			aria-controls={listboxId}
-			aria-activedescendant={expanded ? listbox.activeId : undefined}
+			aria-expanded={core.expanded}
+			aria-controls={core.listbox.id}
+			aria-activedescendant={core.expanded ? core.listbox.activeId : undefined}
 			aria-required={required || undefined}
 			{placeholder}
 			{disabled}
@@ -366,60 +211,38 @@
 			oncompositionend={(event) => text.compositionend(event)}
 			onkeydown={(event) => text.keydown(event)}
 			onblur={(event) => text.blur(event)}
-			{@attach captureTrigger}
+			{@attach core.captureTrigger}
 		/>
 	{:else}
 		<button
 			{...rest as HTMLButtonAttributes}
-			oninput={button.oninput}
-			oncompositionend={button.oncompositionend}
+			oninput={oninput as HTMLButtonAttributes['oninput']}
+			oncompositionend={oncompositionend as HTMLButtonAttributes['oncompositionend']}
 			type="button"
 			role="combobox"
-			aria-expanded={expanded}
-			aria-controls={listboxId}
-			aria-activedescendant={expanded ? listbox.activeId : undefined}
+			aria-expanded={core.expanded}
+			aria-controls={core.listbox.id}
+			aria-activedescendant={core.expanded ? core.listbox.activeId : undefined}
 			aria-required={required || undefined}
 			{disabled}
 			data-ui-combobox-trigger
-			onclick={handleClick}
-			onkeydown={handleKeydown}
-			onblur={handleBlur}
-			{@attach captureTrigger}
+			onclick={(event) => trigger.click(event)}
+			onkeydown={(event) => trigger.keydown(event)}
+			onblur={(event) => trigger.blur(event)}
+			{@attach core.captureTrigger}
 		>
-			<span data-ui-combobox-value data-placeholder={!selectedOption || undefined}>
-				{selectedOption?.label ?? placeholder ?? ''}
+			<span data-ui-combobox-value data-placeholder={!selection.selected || undefined}>
+				{selection.selected?.label ?? placeholder ?? ''}
 			</span>
 		</button>
 	{/if}
-	<!-- Pressing an option or the scrollbar must not take focus from the combobox. -->
-	<!-- svelte-ignore a11y_no_static_element_interactions, a11y_interactive_supports_focus -->
-	<div
-		bind:this={listboxElement}
-		id={listboxId}
-		role="listbox"
-		popover="manual"
-		aria-labelledby={rest['aria-labelledby'] ?? undefined}
-		aria-label={listboxLabel}
-		data-ui-floating-layer
-		data-kind="listbox"
-		data-ui-combobox-listbox
-		onmousedown={(event) => event.preventDefault()}
-		{@attach floatingLayer(() => ({
-			anchor: trigger,
-			open: expanded,
-			mode: 'manual',
-			placement: 'bottom',
-			matchAnchorWidth: true
-		}))}
-	>
-		{#if expanded}
-			<ComboboxListbox
-				model={listbox}
-				content={option}
-				onselect={(entry) => commit(entry, 'pointer')}
-			/>
-		{/if}
-	</div>
+	<ComboboxListbox
+		{core}
+		content={option as Snippet<[Option, ComboboxOptionState]> | undefined}
+		labelledby={rest['aria-labelledby']}
+		label={rest['aria-label']}
+		onselect={(entry) => selection.pick(entry, 'pointer')}
+	/>
 	<input
 		data-ui-combobox-input
 		tabindex="-1"
@@ -431,8 +254,8 @@
 		{disabled}
 		value={value ?? ''}
 		defaultValue={resetValue ?? ''}
-		onfocus={() => trigger?.focus()}
-		{@attach captureHidden}
+		onfocus={() => core.trigger?.focus()}
+		{@attach core.captureCarrier}
 		{@attach syncReset}
 	/>
 </div>
