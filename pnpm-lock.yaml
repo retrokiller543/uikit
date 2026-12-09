@@ -189,6 +189,9 @@ catalogs:
     '@storybook/addon-docs':
       specifier: ^11.0.3
       version: 11.0.3
+    '@storybook/addon-vitest':
+      specifier: ^11.0.3
+      version: 11.0.3
     '@storybook/svelte':
       specifier: ^11.0.3
       version: 11.0.3
@@ -272,6 +275,9 @@ importers:
       '@storybook/addon-docs':
         specifier: 'catalog:'
         version: 11.0.3(@types/react@19.3.3)(storybook@11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))
+      '@storybook/addon-vitest':
+        specifier: 'catalog:'
+        version: 11.0.3(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2))(react@19.3.1)(storybook@11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(vitest@5.1.2)
       '@storybook/svelte':
         specifier: 'catalog:'
         version: 11.0.3(storybook@11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(svelte@5.60.2)(typescript@6.0.3)
@@ -287,6 +293,12 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)
+      playwright:
+        specifier: 'catalog:'
+        version: 1.65.2
       prettier:
         specifier: 'catalog:'
         version: 3.10.2
@@ -931,6 +943,21 @@ packages:
       storybook: ^11.0.3
     peerDependenciesMeta:
       '@types/react':
+        optional: true
+
+  '@storybook/addon-vitest@11.0.3':
+    resolution: {integrity: sha512-5DK8e6TyLspquHsDfx7FqIxn4nN+z0AcyRM7+Xjs8Y57E8h628Y0gKEfkY/EUk+OgVbDksogCWsuQNaxeEdSEQ==}
+    peerDependencies:
+      '@vitest/browser': ^4.0.0 || ^5.0.0
+      '@vitest/browser-playwright': ^4.0.0 || ^5.0.0
+      storybook: ^11.0.3
+      vitest: ^4.0.0 || ^5.0.0
+    peerDependenciesMeta:
+      '@vitest/browser':
+        optional: true
+      '@vitest/browser-playwright':
+        optional: true
+      vitest:
         optional: true
 
   '@storybook/builder-vite@11.0.3':
@@ -1999,6 +2026,17 @@ snapshots:
       unplugin: 2.3.11
     optionalDependencies:
       '@types/react': 19.3.3
+
+  '@storybook/addon-vitest@11.0.3(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2))(react@19.3.1)(storybook@11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(vitest@5.1.2)':
+    dependencies:
+      '@storybook/icons': 2.2.0(react@19.3.1)
+      storybook: 11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1)
+    optionalDependencies:
+      '@vitest/browser': 5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))
+    transitivePeerDependencies:
+      - react
 
   '@storybook/builder-vite@11.0.3(storybook@11.0.3(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))':
     dependencies:
