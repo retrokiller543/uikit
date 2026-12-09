@@ -10,7 +10,7 @@
 		"size:update": "node scripts/size.mjs --update"
 	},
 	"devDependencies": {
-		"prettier": "^3.10.2",
+		"prettier": "catalog:",
 		"prettier-plugin-svelte": "^4.2.0",
 		"typescript": "catalog:",
 		"vite": "catalog:",

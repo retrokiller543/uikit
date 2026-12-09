@@ -1,0 +1,168 @@
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
+import { createApi, type Doc } from './api.ts';
+import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
+import { listStories, storybookPage } from './stories.ts';
+
+// Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
+// stories file plus a TypeScript-checker API section, reference pages for the exports no story
+// covers, and an index.
+//
+//   node scripts/docs/main.ts            write docs (removes files it no longer produces)
+//   node scripts/docs/main.ts --check    exit 1 when docs are stale, write nothing
+//   node scripts/docs/main.ts --strict   also exit 1 when a declaration or member has no description
+
+const appRoot = fileURLToPath(new URL('../..', import.meta.url));
+const packageRoot = join(appRoot, '../../packages/svelte');
+const docsRoot = join(packageRoot, 'docs');
+const lib = join(packageRoot, 'src/lib');
+const PACKAGE = '@tosic/uikit-svelte';
+const check = process.argv.includes('--check');
+const strict = process.argv.includes('--strict');
+
+// Most specific entry first; each export belongs to the first entry that exports it.
+const api = createApi({
+	entries: [
+		{ specifier: `${PACKAGE}/attachments`, file: join(lib, 'attachments/index.ts') },
+		{ specifier: `${PACKAGE}/floating`, file: join(lib, 'floating/index.ts') },
+		{ specifier: PACKAGE, file: join(lib, 'index.ts') }
+	]
+});
+const stories = await listStories(join(appRoot, 'stories'));
+const markdown = await Promise.all(stories.map((story) => storybookPage(appRoot, story.id)));
+
+const pages = new Map<string, string>();
+const located = new Map<string, Location>();
+const documented: Doc[] = [];
+
+/** Import paths of the public exports a page documents, most specific entry first. */
+function importPaths(docs: Doc[], fallback: string[] = []): string[] {
+	const used = new Set(docs.flatMap((doc) => api.home.get(doc.name)?.specifier ?? []));
+	const paths = api.entries.map((entry) => entry.specifier).filter((path) => used.has(path));
+
+	return paths.length > 0 ? paths : fallback;
+}
+
+function addPage(page: string, docs: Doc[], content: string) {
+	pages.set(page, content);
+	documented.push(...docs);
+
+	for (const doc of docs) {
+		if (api.home.has(doc.name) && !located.has(doc.name)) {
+			located.set(doc.name, { page, heading: doc.heading });
+		}
+	}
+}
+
+stories.forEach((story, index) => {
+	const { values, types } = story.imports;
+	const docs = api.document({
+		functions: values.map((item) => item.name),
+		types: [...types, ...values].map((item) => item.name)
+	});
+
+	addPage(
+		story.page,
+		docs,
+		renderPage({
+			title: story.title.split('/').pop()!,
+			imports: importPaths(docs, [...new Set([...values, ...types].map((item) => item.specifier))]),
+			docs,
+			storybook: markdown[index]
+		})
+	);
+});
+
+for (const entry of api.entries) {
+	const names = [...entry.exports.keys()].filter(
+		(name) => api.home.get(name) === entry && !located.has(name) && api.kind(name)
+	);
+	if (names.length === 0) continue;
+
+	const docs = api.document({
+		functions: names.filter((name) => api.kind(name) === 'function'),
+		types: names.filter((name) => api.kind(name) === 'type')
+	});
+	const name = entry.specifier === PACKAGE ? 'index' : entry.specifier.split('/').pop()!;
+
+	addPage(
+		`reference/${name}.md`,
+		docs,
+		renderPage({
+			title: `Reference: ${entry.specifier}`,
+			imports: [entry.specifier],
+			docs
+		})
+	);
+}
+
+const exports: ReadmeExport[] = [...api.home].map(([name, entry]) => {
+	const at = located.get(name);
+	if (!at) throw new Error(`Export ${name} is not documented on any page`);
+
+	return { name, kind: api.kind(name) ?? 'type', from: entry.specifier, at };
+});
+
+pages.set(
+	'README.md',
+	renderReadme(
+		[PACKAGE, ...api.entries.map((entry) => entry.specifier).filter((path) => path !== PACKAGE)],
+		exports
+	)
+);
+
+const output = new Map<string, string>();
+
+for (const [page, content] of pages) {
+	const path = join(docsRoot, page);
+	output.set(page, await format(content, { ...(await resolveConfig(path)), filepath: path }));
+}
+
+const existing = new Map<string, string>();
+
+for (const file of await readdir(docsRoot, { recursive: true, withFileTypes: true }).catch(
+	() => []
+)) {
+	if (!file.isFile()) continue;
+
+	const path = join(file.parentPath, file.name);
+	existing.set(relative(docsRoot, path), await readFile(path, 'utf8'));
+}
+
+if (check) {
+	const problems = [
+		...[...output].flatMap(([page, content]) =>
+			!existing.has(page)
+				? [`missing: ${page}`]
+				: existing.get(page) !== content
+					? [`stale: ${page}`]
+					: []
+		),
+		...[...existing.keys()].filter((page) => !output.has(page)).map((page) => `extra: ${page}`)
+	];
+
+	if (problems.length > 0) {
+		console.error(
+			`packages/svelte/docs is out of date, run \`just docs\`:\n${problems.join('\n')}`
+		);
+		process.exit(1);
+	}
+} else {
+	await rm(docsRoot, { recursive: true, force: true });
+
+	for (const [page, content] of output) {
+		await mkdir(dirname(join(docsRoot, page)), { recursive: true });
+		await writeFile(join(docsRoot, page), content);
+	}
+	console.log(`Wrote ${output.size} files to packages/svelte/docs`);
+}
+
+const gaps = [...new Set(findGaps(documented))];
+
+if (gaps.length > 0 && (!check || strict)) {
+	console.error(`${gaps.length} documented declarations or members have no description:`);
+	console.error(gaps.map((gap) => `  ${gap}`).join('\n'));
+	if (strict) process.exit(1);
+}

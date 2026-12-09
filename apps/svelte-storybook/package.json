@@ -5,7 +5,8 @@
 	"scripts": {
 		"dev": "storybook dev -p 6006",
 		"build": "storybook build -o dist --quiet",
-		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"docs": "node scripts/docs/main.ts",
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/docs/main.ts --check",
 		"test": "vitest run"
 	},
 	"devDependencies": {
@@ -16,6 +17,7 @@
 		"@sveltejs/vite-plugin-svelte": "catalog:",
 		"@tosic/uikit-svelte": "workspace:*",
 		"@types/node": "catalog:",
+		"prettier": "catalog:",
 		"storybook": "catalog:",
 		"svelte": "catalog:",
 		"svelte-check": "catalog:",

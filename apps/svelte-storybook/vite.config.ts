@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [svelte()],
 	test: {
-		include: ['stories/**/*.test.ts'],
+		include: ['stories/**/*.test.ts', 'scripts/docs/*.test.ts'],
 		testTimeout: 30_000
 	}
 });
