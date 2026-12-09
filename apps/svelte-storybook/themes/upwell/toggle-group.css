@@ -6,7 +6,7 @@
 	gap: var(--space-2);
 }
 
-[data-ui-toggle-group-item][data-state='on'] {
+[data-ui-toggle-group] [data-ui-toggle-group-item][data-state='on'] {
 	background: var(--accent-surface);
 	border-color: var(--accent);
 	color: var(--accent);
@@ -62,14 +62,9 @@
 	flex: 1 1 0;
 }
 
-[data-ui-toggle-group][data-disabled] [data-ui-toggle-group-item] {
-	opacity: 0.4;
-	cursor: default;
-}
-
 /* Forced colors drop backgrounds: pressed items use the system selection colours instead. */
 @media (forced-colors: active) {
-	[data-ui-toggle-group-item][data-state='on'] {
+	[data-ui-toggle-group] [data-ui-toggle-group-item][data-state='on'] {
 		background: Highlight;
 		border-color: Highlight;
 		color: HighlightText;

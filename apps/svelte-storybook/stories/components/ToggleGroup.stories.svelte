@@ -96,7 +96,7 @@
 		<ToggleGroup
 			type="single"
 			segmented
-			aria-label="Density"
+			aria-label="Text alignment"
 			options={alignments}
 			defaultValue="start"
 		/>
@@ -105,7 +105,7 @@
 			segmented
 			fullWidth
 			size="large"
-			aria-label="Density, full width"
+			aria-label="Text alignment, full width"
 			options={alignments}
 			defaultValue="end"
 		/>

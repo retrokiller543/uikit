@@ -24,10 +24,6 @@
 			return disabled;
 		}
 	};
-
-	$effect.pre(() => {
-		if (option.value.trim() === '') throw new Error('ToggleGroup option values must be non-empty.');
-	});
 </script>
 
 <button

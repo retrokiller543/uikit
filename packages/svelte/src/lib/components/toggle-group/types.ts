@@ -79,7 +79,6 @@ type ToggleGroupTemplates<Value extends string, Data> = {
 
 /** Props every {@link ToggleGroup} takes, however it selects. */
 type ToggleGroupBaseProps<Value extends string, Data> = NativeGroupProps &
-	AccessibleName &
 	DataDrivenAuthoring<ToggleGroupSource<Value, Data>, ToggleGroupTemplates<Value, Data>> & {
 		/**
 		 * Disables every button and keeps the selection.
@@ -111,7 +110,8 @@ export type ToggleGroupSingleControlledProps<
 	/** Selects at most one button. */
 	type: 'single';
 	/**
-	 * Keeps one button selected: pressing the selected button does not clear it.
+	 * Once a button is selected, pressing it again does not clear it. Does not select one initially;
+	 * set `defaultValue` or `value`.
 	 * @default false
 	 */
 	required?: boolean;
@@ -131,7 +131,8 @@ export type ToggleGroupSingleDefaultProps<
 	/** Selects at most one button. */
 	type: 'single';
 	/**
-	 * Keeps one button selected: pressing the selected button does not clear it.
+	 * Once a button is selected, pressing it again does not clear it. Does not select one initially;
+	 * set `defaultValue` or `value`.
 	 * @default false
 	 */
 	required?: boolean;
@@ -184,11 +185,13 @@ export type ToggleGroupMultipleDefaultProps<
  * Props of {@link ToggleGroup}: `type` picks single or multiple selection, `options` is the data,
  * and `value` is bound or `defaultValue` set, not both.
  */
-export type ToggleGroupProps<Value extends string = string, Data = unknown> =
+export type ToggleGroupProps<Value extends string = string, Data = unknown> = (
 	| ToggleGroupSingleControlledProps<Value, Data>
 	| ToggleGroupSingleDefaultProps<Value, Data>
 	| ToggleGroupMultipleControlledProps<Value, Data>
-	| ToggleGroupMultipleDefaultProps<Value, Data>;
+	| ToggleGroupMultipleDefaultProps<Value, Data>
+) &
+	AccessibleName;
 
 /** What a button reads from its group: the selection logic, kept apart from the markup. */
 export type ToggleGroupModel<Value extends string = string, Data = unknown> = {

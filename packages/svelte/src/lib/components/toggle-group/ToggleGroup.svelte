@@ -8,11 +8,17 @@
 	`onvaluechange` receives the new and previous value, the option (with its `data`) and whether
 	the pointer or the keyboard did it.
 
+	A `value` that is not in `options` presses no button; in `multiple` it stays in the array.
+	Single mode suits toolbar-style choices. For a form choice where exclusivity must be announced,
+	use RadioGroup.
+
 	Keep each button's accessible name constant: `aria-pressed` announces the state, so the `option`
 	snippet may change an `aria-hidden` cue from `state.selected`, never the label.
 
-	The component ships no CSS. A theme styles `[data-ui-toggle-group]` with `data-type`,
-	`data-size`, `data-segmented`, `data-full-width` and `data-disabled`, and each
+	The component ships no CSS, so without a theme pressed and unpressed buttons look alike: show a
+	cue such as an `aria-hidden` check in the `option` snippet. A theme styles
+	`[data-ui-toggle-group]` with `data-type`, `data-size`, `data-segmented`, `data-full-width` and
+	`data-disabled`, and each
 	`[data-ui-toggle-group-item]` with `data-state="on" | "off"` and `data-disabled`.
 
 	@example
@@ -36,6 +42,7 @@
 	```
 -->
 <script lang="ts" generics="Value extends string = string, Data = unknown">
+	import { untrack } from 'svelte';
 	import ToggleGroupItem from './ToggleGroupItem.svelte';
 	import type {
 		ToggleGroupChangeSource,
@@ -49,7 +56,7 @@
 		options,
 		option,
 		defaultValue,
-		value = $bindable(defaultValue ?? (type === 'multiple' ? [] : undefined)),
+		value = $bindable(),
 		disabled = false,
 		required = false,
 		size = 'medium',
@@ -58,6 +65,16 @@
 		onvaluechange,
 		...rest
 	}: ToggleGroupProps<Value, Data> = $props();
+
+	// `$bindable(defaultValue)` would reject a parent that binds `undefined` while nothing is selected.
+	const initialValue = untrack(() => defaultValue);
+	if (initialValue !== undefined) value = initialValue as typeof value;
+
+	$effect.pre(() => {
+		for (const item of options) {
+			if (item.value.trim() === '') throw new Error('ToggleGroup option values must be non-empty.');
+		}
+	});
 
 	type Selection = Value | undefined | readonly Value[];
 
@@ -79,8 +96,8 @@
 		select(item: ToggleGroupOption<Value, Data>, event, button) {
 			if (group.disabled || item.disabled) return;
 
-			const previousValue = value as Selection;
-			const current = selected(previousValue);
+			const current = selected(value as Selection);
+			const previousValue = type === 'multiple' ? [...current] : (value as Selection);
 			const pressed = current.includes(item.value);
 			let next: Selection;
 

@@ -199,3 +199,30 @@ test('rejects an empty option value', async () => {
 		render(ToggleGroupTestHost, { options: [{ value: ' ', label: 'Blank', data: { hint: '' } }] })
 	).rejects.toThrow('non-empty');
 });
+
+test('mounts with a bound undefined value in single mode', async () => {
+	const screen = await render(ToggleGroupTestHost, { bound: true, value: undefined });
+
+	expect(screen.getByRole('button', { name: /Alpha/ }).element()).toBeTruthy();
+	await screen.getByRole('button', { name: /Alpha/ }).click();
+	await expect.element(screen.getByTestId('bound')).toHaveTextContent('"a"');
+});
+
+test('mounts with a bound undefined value in multiple mode and reports plain arrays', async () => {
+	const onvaluechange = vi.fn();
+	const screen = await render(ToggleGroupTestHost, {
+		type: 'multiple',
+		bound: true,
+		value: undefined,
+		onvaluechange
+	});
+
+	await screen.getByRole('button', { name: /Alpha/ }).click();
+	await screen.getByRole('button', { name: /Beta/ }).click();
+	await expect.element(screen.getByTestId('bound')).toHaveTextContent('["a","b"]');
+	const [first, second] = onvaluechange.mock.calls.map(([change]) => change);
+	expect(first.previousValue).toEqual([]);
+	expect(second.previousValue).toEqual(['a']);
+	expect(Array.isArray(second.previousValue)).toBe(true);
+	expect(second.previousValue).not.toBe(second.value);
+});
