@@ -1,34 +1,32 @@
 /*
- * Structural rules for an option card: the native input is stretched over the card in surface
- * mode, actions are layered above it so they stay clickable, and the label is visually hidden.
- * Surface, spacing, selected look and the focus indication belong to the theme.
+ * Structural rules for an option card. In surface mode the label is stretched over the card by
+ * positioning so the whole card toggles the visible native input, and the actions are layered above
+ * it. The label text is visually hidden. Surface, spacing, selected look and the focus indication
+ * belong to the theme.
  */
 @layer uikit-structure {
-	[data-ui-option-card] {
+	[data-ui-option-card][data-selection-target='surface'] {
 		position: relative;
 	}
 
-	[data-ui-option-card-control] {
+	[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-control] {
 		position: absolute;
-		z-index: 2;
 		inset-block-start: 0;
 		inset-inline-start: 0;
 	}
 
-	[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-control] {
+	[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-label] {
+		position: absolute;
+		z-index: 1;
 		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
 	}
 
-	[data-ui-option-card-actions] {
+	[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-actions] {
 		position: relative;
-		z-index: 3;
+		z-index: 2;
 	}
 
-	[data-ui-option-card-label] {
+	[data-ui-option-card-label-text] {
 		position: absolute;
 		width: 1px;
 		height: 1px;

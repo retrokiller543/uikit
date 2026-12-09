@@ -36,7 +36,7 @@
 			{#snippet label()}Travel insurance{/snippet}
 			{#snippet header()}<h3>Travel insurance</h3>{/snippet}
 			{#snippet body()}Covers cancellations and lost luggage.{/snippet}
-			{#snippet footer()}<button type="button">Read the terms</button>{/snippet}
+			{#snippet actions()}<button type="button">Read the terms</button>{/snippet}
 		</OptionCard>
 	</div>
 </Story>

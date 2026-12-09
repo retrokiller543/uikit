@@ -1,5 +1,8 @@
 /* OptionCard: the inner card is the surface; the root's state restyles it. */
 [data-ui-option-card] {
+	--option-card-control: 1.125rem;
+
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
@@ -7,22 +10,24 @@
 
 [data-ui-option-card] > [data-ui-card] {
 	flex: 1 1 auto;
+	/* Room for the input in the corner, so it never overlaps media or body. */
+	padding-block-start: calc(var(--option-card-control) + 2 * var(--space-3));
 }
 
-[data-ui-option-card][data-selection-target='surface']:not([data-disabled]) > [data-ui-card] {
-	cursor: pointer;
-}
-
-[data-ui-option-card][data-selection-target='control'] > [data-ui-option-card-control] {
-	width: 1.125rem;
-	height: 1.125rem;
+[data-ui-option-card] > [data-ui-option-card-control] {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	width: var(--option-card-control);
+	height: var(--option-card-control);
 	margin: var(--space-3);
 	accent-color: var(--accent);
-	cursor: pointer;
 }
 
-[data-ui-option-card][data-selection-target='control'] [data-ui-card-header] {
-	padding-inline-start: calc(var(--card-padding) + 1.125rem + var(--space-3));
+/* The disabled rule below overrides these. */
+[data-ui-option-card] > [data-ui-option-card-control],
+[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-label] {
+	cursor: pointer;
 }
 
 [data-ui-option-card][data-selected] > [data-ui-card] {
@@ -49,14 +54,18 @@
 	padding: var(--space-3) var(--space-4) 0;
 }
 
-/* Dimming by opacity would fail contrast, so a disabled card uses muted colours instead. */
-[data-ui-option-card][data-disabled] > [data-ui-card] {
+/* Dimming by opacity would fail contrast, so a disabled card uses muted colours instead. A card
+   whose input is disabled natively, such as inside a disabled fieldset, counts as disabled. */
+[data-ui-option-card]:is([data-disabled], :has(> [data-ui-option-card-control]:disabled))
+	> [data-ui-card] {
 	border-style: dashed;
+	border-color: var(--border);
 	background: var(--surface-raised);
 	color: var(--text-muted);
 }
 
-[data-ui-option-card][data-disabled] [data-ui-option-card-control] {
+[data-ui-option-card]:is([data-disabled], :has(> [data-ui-option-card-control]:disabled))
+	> :is([data-ui-option-card-control], [data-ui-option-card-label]) {
 	cursor: not-allowed;
 }
 
@@ -64,8 +73,5 @@
 @media (forced-colors: active) {
 	[data-ui-option-card][data-selected] > [data-ui-card] {
 		border: 3px solid Highlight;
-		forced-color-adjust: none;
-		color: CanvasText;
-		background: Canvas;
 	}
 }

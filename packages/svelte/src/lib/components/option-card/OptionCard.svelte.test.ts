@@ -7,6 +7,10 @@ import OptionCardTestHost from './OptionCardTestHost.svelte';
 const rootOf = (control: { element(): Element }) =>
 	control.element().closest('[data-ui-option-card]')!;
 
+// The stretched label covers the input in surface mode, so a pointer reaches the card through it.
+const toggle = (control: { element(): Element }) =>
+	userEvent.click(rootOf(control).querySelector('[data-ui-option-card-label]')!);
+
 test('renders a checkbox card in surface mode and keeps to its contract', async () => {
 	const onchange = vi.fn((event: Event) => (event.currentTarget as HTMLInputElement).checked);
 	const screen = await render(OptionCardTestHost, { onchange });
@@ -24,12 +28,13 @@ test('renders a checkbox card in surface mode and keeps to its contract', async 
 	expect(control.element()).not.toHaveAttribute('aria-checked');
 	expectContract(root, 'option-card');
 
-	// The surface input covers the card, so a pointer over the body lands on the input.
+	// The stretched label covers the card, so a pointer over the body lands on it and toggles.
 	const body = root.querySelector('[data-ui-card-body]')!.getBoundingClientRect();
-	expect(document.elementFromPoint(body.x + body.width / 2, body.y + body.height / 2)).toBe(
-		control.element()
-	);
-	await control.click();
+	const label = root.querySelector('[data-ui-option-card-label]');
+	expect(document.elementFromPoint(body.x + body.width / 2, body.y + body.height / 2)).toBe(label);
+	expect(control.element().getBoundingClientRect().width).toBeGreaterThan(0);
+	expect(getComputedStyle(control.element()).opacity).toBe('1');
+	await toggle(control);
 	await expect.element(control).toBeChecked();
 	expect(root).toHaveAttribute('data-selected');
 	expect(onchange).toHaveReturnedWith(true);
@@ -46,6 +51,8 @@ test('with a control target the input is a visible control that alone toggles', 
 	expect(root).toHaveAttribute('data-selection-target', 'control');
 	expect(box.width).toBeGreaterThan(0);
 	expect(getComputedStyle(control.element()).opacity).toBe('1');
+	expect(getComputedStyle(control.element()).position).toBe('static');
+	expect(getComputedStyle(rootOf(control).querySelector('label')!).position).not.toBe('absolute');
 
 	await control.click();
 	await expect.element(control).toBeChecked();
@@ -72,7 +79,7 @@ test('radio cards sharing a name select exclusively and keep arrow keys', async 
 	const annual = screen.getByRole('radio', { name: 'Annual plan' });
 
 	await expect.element(screen.getByRole('group', { name: 'Plan' })).toBeVisible();
-	await monthly.click();
+	await toggle(monthly);
 	await expect.element(monthly).toBeChecked();
 	expect(rootOf(monthly)).toHaveAttribute('data-selected');
 
@@ -93,11 +100,24 @@ test('a radio card reflects being unchecked by a sibling after a bound start', a
 	const monthly = screen.getByRole('radio', { name: 'Monthly plan' });
 
 	await expect.element(screen.getByRole('radio', { name: 'Annual plan' })).toBeChecked();
-	await monthly.click();
+	await toggle(monthly);
 
 	expect(rootOf(screen.getByRole('radio', { name: 'Annual plan' }))).not.toHaveAttribute(
 		'data-selected'
 	);
+});
+
+test('a radio card set from code unchecks its sibling and both report it', async () => {
+	const screen = await render(OptionCardTestHost, { pair: true });
+	const first = screen.getByRole('radio', { name: 'First plan' });
+
+	await expect.element(first).toBeChecked();
+	await screen.getByRole('button', { name: 'Select second' }).click();
+
+	await expect.element(screen.getByRole('radio', { name: 'Second plan' })).toBeChecked();
+	await expect.element(first).not.toBeChecked();
+	await expect.element(screen.getByTestId('pair')).toHaveTextContent('false/true');
+	expect(rootOf(first)).not.toHaveAttribute('data-selected');
 });
 
 test('references a visible disabled reason and blocks activation', async () => {
@@ -122,7 +142,7 @@ test.each(['checkbox', 'radio'] as const)('a %s card is restored by form reset',
 
 	await expect.element(control).toBeChecked();
 	if (type === 'checkbox') {
-		await control.click();
+		await toggle(control);
 		await expect.element(control).not.toBeChecked();
 	} else {
 		await screen.getByRole('button', { name: 'Toggle externally' }).click();
@@ -138,11 +158,26 @@ test('a default-selected card without a binding restores on reset', async () => 
 	const screen = await render(OptionCardTestHost, { bound: false, defaultSelected: true });
 	const control = screen.getByRole('checkbox', { name: 'Annual plan' });
 
-	await control.click();
+	await toggle(control);
 	await expect.element(control).not.toBeChecked();
 	await screen.getByRole('button', { name: 'Reset' }).click();
 
 	await expect.element(control).toBeChecked();
+});
+
+test('an unbound radio card restores on reset', async () => {
+	const screen = await render(OptionCardTestHost, {
+		type: 'radio',
+		bound: false,
+		defaultSelected: true
+	});
+	const control = screen.getByRole('radio', { name: 'Annual plan' });
+
+	(control.element() as HTMLInputElement).checked = false;
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(control).toBeChecked();
+	expect(rootOf(control)).toHaveAttribute('data-selected');
 });
 
 test('follows props that change after mount', async () => {

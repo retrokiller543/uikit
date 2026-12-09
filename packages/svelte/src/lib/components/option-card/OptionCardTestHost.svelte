@@ -11,6 +11,7 @@
 		type?: OptionCardType;
 		selectionTarget?: OptionCardSelectionTarget;
 		set?: boolean;
+		pair?: boolean;
 		defaultSelected?: boolean;
 		bound?: boolean;
 		disabled?: boolean;
@@ -23,6 +24,7 @@
 		type = 'checkbox',
 		selectionTarget,
 		set = false,
+		pair = false,
 		defaultSelected = false,
 		bound = true,
 		disabled = false,
@@ -33,13 +35,26 @@
 	let selected = $state(untrack(() => defaultSelected));
 	let isDisabled = $state(untrack(() => disabled));
 	let name = $state('plan');
+	let first = $state(true);
+	let second = $state(false);
 </script>
 
 <form id="card-form">
 	<button type="reset">Reset</button>
 </form>
 
-{#if set}
+{#if pair}
+	<OptionCard type="radio" name="pair" value="a" bind:selected={first}>
+		{#snippet label()}First plan{/snippet}
+		{#snippet body()}First{/snippet}
+	</OptionCard>
+	<OptionCard type="radio" name="pair" value="b" bind:selected={second}>
+		{#snippet label()}Second plan{/snippet}
+		{#snippet body()}Second{/snippet}
+	</OptionCard>
+	<output data-testid="pair">{first}/{second}</output>
+	<button type="button" onclick={() => (second = true)}>Select second</button>
+{:else if set}
 	<fieldset>
 		<legend>Plan</legend>
 		<OptionCard {type} {name} value="monthly" {selectionTarget} {onchange}>

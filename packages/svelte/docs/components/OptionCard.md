@@ -17,17 +17,23 @@ observed state, or `defaultSelected` for state the card keeps itself; the two ar
 exclusive.
 
 The `label` names the input and is visually hidden: it should contain the visible heading text
-(WCAG 2.5.3) and no interactive content. With `selectionTarget="surface"` (the default) the input
-is stretched over the card, so by pointer only `actions` is clickable as its own control; put
-buttons and links there, never in the other parts. With `selectionTarget="control"` the input
-stays a visible checkbox or radio and only it toggles the choice. A `disabledReason` stays visible
+(WCAG 2.5.3 label in name) and no interactive content. With `selectionTarget="surface"` (the
+default) the native input stays visible and the `<label>` is stretched over the card, so the whole
+card toggles it and by pointer only `actions` is clickable as its own control; put buttons and
+links there, never in the other parts. With `selectionTarget="control"` the input stays in flow
+as a visible checkbox or radio and only it toggles the choice. A `disabledReason` stays visible
 and is referenced by the input's `aria-describedby`.
+
+`onchange` is called for the user's own change of this card. It is not called when another radio
+of the same name unchecks this card, although `selected` and `data-selected` still update.
+`data-disabled` follows the `disabled` prop only: a `<fieldset disabled>` disables the input
+natively without setting it, so a theme should also match `:has(> [data-ui-option-card-control]:disabled)`.
 
 The consumer's `class` is applied to the root element; every other attribute goes to the input.
 `variant` and `size` go to the inner card.
 
-Structural CSS only: the stretched input, the layering of `actions` and the visually hidden
-label. A theme draws everything else from `[data-ui-option-card]`, its parts, `data-type`,
+Structural CSS only: the stretched label, the layering of `actions` and the visually hidden
+label text. A theme draws everything else from `[data-ui-option-card]`, its parts, `data-type`,
 `data-selection-target`, `data-selected` and `data-disabled`, and shows focus with
 `:has(:focus-visible)`.
 
@@ -66,13 +72,13 @@ type OptionCardProps = OptionCardControlledProps | OptionCardDefaultProps;
 | `media?`            | `Snippet`                                |              | Optional media before the header, in the card's media part.                                                                                                                                                                  |
 | `header?`           | `Snippet`                                |              | Optional leading content, in the card's header part.                                                                                                                                                                         |
 | `footer?`           | `Snippet`                                |              | Optional trailing content, in the card's footer part.                                                                                                                                                                        |
-| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the input covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
-| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the input over the whole card; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                                                 |
+| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the label covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
+| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the label over the whole card, so it toggles the visible input; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                |
 | `disabledReason?`   | `Snippet`                                |              | Why the choice is unavailable. It stays visible and is referenced by the input's `aria-describedby`.                                                                                                                         |
 | `variant?`          | `CardVariant`                            | `'outlined'` | Surface treatment of the inner card, exposed as its `data-variant`.                                                                                                                                                          |
 | `size?`             | `CardSize`                               | `'medium'`   | Padding scale of the inner card, exposed as its `data-size`.                                                                                                                                                                 |
 | `aria-describedby?` | `string`                                 |              | Extra description ids, merged with the generated one for `disabledReason`.                                                                                                                                                   |
-| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated.                                                                                                                                               |
+| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated. Not called when another radio of the same name unchecks this card; `selected` still updates.                                                  |
 | `selected?`         | `boolean`                                | `false`      | Bindable selected state. Mutually exclusive with `defaultSelected`.                                                                                                                                                          |
 | `defaultSelected?`  | `never`                                  |              | Not available with `selected`; use one or the other.                                                                                                                                                                         |
 
@@ -114,13 +120,13 @@ Props shared by both ways of holding the selected state.
 | `media?`            | `Snippet`                                |              | Optional media before the header, in the card's media part.                                                                                                                                                                  |
 | `header?`           | `Snippet`                                |              | Optional leading content, in the card's header part.                                                                                                                                                                         |
 | `footer?`           | `Snippet`                                |              | Optional trailing content, in the card's footer part.                                                                                                                                                                        |
-| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the input covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
-| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the input over the whole card; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                                                 |
+| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the label covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
+| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the label over the whole card, so it toggles the visible input; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                |
 | `disabledReason?`   | `Snippet`                                |              | Why the choice is unavailable. It stays visible and is referenced by the input's `aria-describedby`.                                                                                                                         |
 | `variant?`          | `CardVariant`                            | `'outlined'` | Surface treatment of the inner card, exposed as its `data-variant`.                                                                                                                                                          |
 | `size?`             | `CardSize`                               | `'medium'`   | Padding scale of the inner card, exposed as its `data-size`.                                                                                                                                                                 |
 | `aria-describedby?` | `string`                                 |              | Extra description ids, merged with the generated one for `disabledReason`.                                                                                                                                                   |
-| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated.                                                                                                                                               |
+| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated. Not called when another radio of the same name unchecks this card; `selected` still updates.                                                  |
 
 Also takes every member of `OptionCardNativeProps`.
 
@@ -160,13 +166,13 @@ type CardSize = 'small' | 'medium' | 'large';
 | `media?`            | `Snippet`                                |              | Optional media before the header, in the card's media part.                                                                                                                                                                  |
 | `header?`           | `Snippet`                                |              | Optional leading content, in the card's header part.                                                                                                                                                                         |
 | `footer?`           | `Snippet`                                |              | Optional trailing content, in the card's footer part.                                                                                                                                                                        |
-| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the input covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
-| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the input over the whole card; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                                                 |
+| `actions?`          | `Snippet`                                |              | Interactive content kept above the input and outside the label, such as buttons or links. In surface mode the label covers the header, body, footer and media, so by pointer only `actions` is clickable as its own control. |
+| `selectionTarget?`  | `OptionCardSelectionTarget`              | `'surface'`  | `surface` stretches the label over the whole card, so it toggles the visible input; `control` shows the input as a dedicated checkbox or radio that alone toggles the choice.                                                |
 | `disabledReason?`   | `Snippet`                                |              | Why the choice is unavailable. It stays visible and is referenced by the input's `aria-describedby`.                                                                                                                         |
 | `variant?`          | `CardVariant`                            | `'outlined'` | Surface treatment of the inner card, exposed as its `data-variant`.                                                                                                                                                          |
 | `size?`             | `CardSize`                               | `'medium'`   | Padding scale of the inner card, exposed as its `data-size`.                                                                                                                                                                 |
 | `aria-describedby?` | `string`                                 |              | Extra description ids, merged with the generated one for `disabledReason`.                                                                                                                                                   |
-| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated.                                                                                                                                               |
+| `onchange?`         | `(event: OptionCardChangeEvent) => void` |              | Called with the native change event after the bindable state has been updated. Not called when another radio of the same name unchecks this card; `selected` still updates.                                                  |
 | `selected?`         | `never`                                  |              | Not available with `defaultSelected`; use one or the other.                                                                                                                                                                  |
 | `defaultSelected?`  | `boolean`                                | `false`      | Initial selected state, restored by a native form reset.                                                                                                                                                                     |
 
@@ -209,7 +215,7 @@ Also takes every member of `OptionCardBaseProps`.
 		{#snippet label()}Travel insurance{/snippet}
 		{#snippet header()}<h3>Travel insurance</h3>{/snippet}
 		{#snippet body()}Covers cancellations and lost luggage.{/snippet}
-		{#snippet footer()}<button type="button">Read the terms</button>{/snippet}
+		{#snippet actions()}<button type="button">Read the terms</button>{/snippet}
 	</OptionCard>
 </div>
 ```

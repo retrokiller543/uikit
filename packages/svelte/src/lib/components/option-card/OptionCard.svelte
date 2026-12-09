@@ -9,17 +9,23 @@
 	exclusive.
 
 	The `label` names the input and is visually hidden: it should contain the visible heading text
-	(WCAG 2.5.3) and no interactive content. With `selectionTarget="surface"` (the default) the input
-	is stretched over the card, so by pointer only `actions` is clickable as its own control; put
-	buttons and links there, never in the other parts. With `selectionTarget="control"` the input
-	stays a visible checkbox or radio and only it toggles the choice. A `disabledReason` stays visible
+	(WCAG 2.5.3 label in name) and no interactive content. With `selectionTarget="surface"` (the
+	default) the native input stays visible and the `<label>` is stretched over the card, so the whole
+	card toggles it and by pointer only `actions` is clickable as its own control; put buttons and
+	links there, never in the other parts. With `selectionTarget="control"` the input stays in flow
+	as a visible checkbox or radio and only it toggles the choice. A `disabledReason` stays visible
 	and is referenced by the input's `aria-describedby`.
+
+	`onchange` is called for the user's own change of this card. It is not called when another radio
+	of the same name unchecks this card, although `selected` and `data-selected` still update.
+	`data-disabled` follows the `disabled` prop only: a `<fieldset disabled>` disables the input
+	natively without setting it, so a theme should also match `:has(> [data-ui-option-card-control]:disabled)`.
 
 	The consumer's `class` is applied to the root element; every other attribute goes to the input.
 	`variant` and `size` go to the inner card.
 
-	Structural CSS only: the stretched input, the layering of `actions` and the visually hidden
-	label. A theme draws everything else from `[data-ui-option-card]`, its parts, `data-type`,
+	Structural CSS only: the stretched label, the layering of `actions` and the visually hidden
+	label text. A theme draws everything else from `[data-ui-option-card]`, its parts, `data-type`,
 	`data-selection-target`, `data-selected` and `data-disabled`, and shows focus with
 	`:has(:focus-visible)`.
 
@@ -38,8 +44,10 @@
 <script lang="ts">
 	import './option-card.css';
 	import { untrack } from 'svelte';
-	import { Card } from '../card/index.js';
-	import { syncRadioSelection } from './radio-sync.js';
+	import CardBody from '../card/CardBody.svelte';
+	import CardFooter from '../card/CardFooter.svelte';
+	import CardHeader from '../card/CardHeader.svelte';
+	import { announceSelection, syncSelection } from './radio-sync.js';
 	import type { OptionCardChangeEvent, OptionCardProps } from './types.js';
 
 	const uid = $props.id();
@@ -71,11 +79,17 @@
 	const describedBy = $derived(
 		[ariaDescribedby, reasonId].filter((id): id is string => Boolean(id)).join(' ') || undefined
 	);
-	function handleRadioChange(event: OptionCardChangeEvent): void {
+	function handleChange(event: OptionCardChangeEvent): void {
 		selected = event.currentTarget.checked;
 		onchange?.(event);
 	}
-	const syncRadio = syncRadioSelection((value) => (selected = value));
+	const sync = syncSelection((value) => (selected = value));
+	let input: HTMLInputElement | undefined = $state();
+
+	// Setting a radio from code makes the browser uncheck its siblings without telling them.
+	$effect(() => {
+		if (type === 'radio' && selected) announceSelection(input!);
+	});
 </script>
 
 <div
@@ -86,33 +100,28 @@
 	data-selected={selected || undefined}
 	data-disabled={inputProps.disabled || undefined}
 >
-	{#if type === 'checkbox'}
-		<input
-			{...inputProps}
-			id={controlId}
-			type="checkbox"
-			bind:checked={selected}
-			defaultChecked={initialSelected}
-			aria-describedby={describedBy}
-			data-ui-option-card-control
-			{onchange}
-		/>
-	{:else}
-		<input
-			{...inputProps}
-			id={controlId}
-			type="radio"
-			checked={selected}
-			defaultChecked={initialSelected}
-			aria-describedby={describedBy}
-			data-ui-option-card-control
-			onchange={handleRadioChange}
-			{@attach syncRadio}
-		/>
-	{/if}
+	<input
+		{...inputProps}
+		id={controlId}
+		{type}
+		checked={selected}
+		defaultChecked={initialSelected}
+		aria-describedby={describedBy}
+		data-ui-option-card-control
+		onchange={handleChange}
+		bind:this={input}
+		{@attach sync}
+	/>
 
-	<Card {variant} {size} {media} {header} {body} {footer} />
-	<label for={controlId} data-ui-option-card-label>{@render label()}</label>
+	<div data-ui-card data-variant={variant} data-size={size}>
+		{#if media}<div data-ui-card-media>{@render media()}</div>{/if}
+		{#if header}<CardHeader>{@render header()}</CardHeader>{/if}
+		<CardBody>{@render body()}</CardBody>
+		{#if footer}<CardFooter>{@render footer()}</CardFooter>{/if}
+	</div>
+	<label for={controlId} data-ui-option-card-label>
+		<span data-ui-option-card-label-text>{@render label()}</span>
+	</label>
 	{#if disabledReason}
 		<span id={reasonId} data-ui-option-card-disabled-reason>{@render disabledReason()}</span>
 	{/if}

@@ -148,7 +148,7 @@ None.
       done when: radio and checkbox cards, surface and control targets, `actions` clickable above
       a surface input, disabled reason referenced by `aria-describedby`, reset restores
       `defaultSelected`, and `just check test` passes.
-- [ ] **Review** — `workflow:review` passes on each layer.
+- [x] **Review** — `workflow:review` passes on each layer.
 
 ## Deviations
 

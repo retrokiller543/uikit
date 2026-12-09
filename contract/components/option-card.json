@@ -5,6 +5,7 @@
 	"parts": {
 		"control": "data-ui-option-card-control",
 		"label": "data-ui-option-card-label",
+		"labelText": "data-ui-option-card-label-text",
 		"disabledReason": "data-ui-option-card-disabled-reason",
 		"actions": "data-ui-option-card-actions"
 	},

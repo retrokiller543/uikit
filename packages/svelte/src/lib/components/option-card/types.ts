@@ -48,12 +48,12 @@ type OptionCardBaseProps = OptionCardNativeProps & {
 	footer?: Snippet;
 	/**
 	 * Interactive content kept above the input and outside the label, such as buttons or links. In
-	 * surface mode the input covers the header, body, footer and media, so by pointer only `actions`
+	 * surface mode the label covers the header, body, footer and media, so by pointer only `actions`
 	 * is clickable as its own control.
 	 */
 	actions?: Snippet;
 	/**
-	 * `surface` stretches the input over the whole card; `control` shows the input as a dedicated
+	 * `surface` stretches the label over the whole card, so it toggles the visible input; `control` shows the input as a dedicated
 	 * checkbox or radio that alone toggles the choice.
 	 * @default 'surface'
 	 */
@@ -66,7 +66,10 @@ type OptionCardBaseProps = OptionCardNativeProps & {
 	size?: CardSize;
 	/** Extra description ids, merged with the generated one for `disabledReason`. */
 	'aria-describedby'?: string;
-	/** Called with the native change event after the bindable state has been updated. */
+	/**
+	 * Called with the native change event after the bindable state has been updated. Not called when
+	 * another radio of the same name unchecks this card; `selected` still updates.
+	 */
 	onchange?: (event: OptionCardChangeEvent) => void;
 };
 
