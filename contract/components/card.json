@@ -1,0 +1,19 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Card",
+	"root": "data-ui-card",
+	"parts": {
+		"header": "data-ui-card-header",
+		"body": "data-ui-card-body",
+		"footer": "data-ui-card-footer",
+		"media": "data-ui-card-media",
+		"link": "data-ui-card-link",
+		"linkLabel": "data-ui-card-link-label",
+		"actions": "data-ui-card-actions"
+	},
+	"state": {
+		"data-variant": ["outlined", "elevated"],
+		"data-size": ["small", "medium", "large"],
+		"data-linked": "boolean"
+	}
+}
