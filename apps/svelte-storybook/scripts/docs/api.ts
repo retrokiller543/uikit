@@ -177,6 +177,18 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 		return chosen.flatMap((declaration) => checker.getSignatureFromDeclaration(declaration) ?? []);
 	}
 
+	/** The written types of a signature; the body is implementation and never documented. */
+	function signatureSyntax(signature: ts.Signature): ts.Node[] {
+		const declaration = signature.declaration;
+		if (!declaration || !ts.isFunctionDeclaration(declaration)) return [];
+
+		return [
+			...(declaration.typeParameters ?? []),
+			...declaration.parameters.flatMap((parameter) => parameter.type ?? []),
+			...(declaration.type ? [declaration.type] : [])
+		];
+	}
+
 	function tagsOf(symbol: ts.Symbol): Tag[] {
 		return symbol
 			.getJsDocTags(checker)
@@ -309,7 +321,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 						signature.getReturnType(),
 						...(signature.getTypeParameters() ?? [])
 					]),
-					signaturesOf(symbol).flatMap((signature) => signature.declaration ?? [])
+					signaturesOf(symbol).flatMap(signatureSyntax)
 				);
 			}
 			reach(typeRoots.map((symbol) => checker.getDeclaredTypeOfSymbol(symbol)));

@@ -131,6 +131,9 @@ for (const file of await readdir(docsRoot, { recursive: true, withFileTypes: tru
 	existing.set(relative(docsRoot, path), await readFile(path, 'utf8'));
 }
 
+const gaps = [...new Set(findGaps(documented))];
+let failed = false;
+
 if (check) {
 	const problems = [
 		...[...output].flatMap(([page, content]) =>
@@ -147,7 +150,7 @@ if (check) {
 		console.error(
 			`packages/svelte/docs is out of date, run \`just docs\`:\n${problems.join('\n')}`
 		);
-		process.exit(1);
+		failed = true;
 	}
 } else {
 	await rm(docsRoot, { recursive: true, force: true });
@@ -159,10 +162,10 @@ if (check) {
 	console.log(`Wrote ${output.size} files to packages/svelte/docs`);
 }
 
-const gaps = [...new Set(findGaps(documented))];
-
 if (gaps.length > 0 && (!check || strict)) {
 	console.error(`${gaps.length} documented declarations or members have no description:`);
 	console.error(gaps.map((gap) => `  ${gap}`).join('\n'));
-	if (strict) process.exit(1);
+	if (strict) failed = true;
 }
+
+if (failed) process.exit(1);

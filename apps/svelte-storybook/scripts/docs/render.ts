@@ -19,8 +19,21 @@ export function slug(heading: string): string {
 const cell = (text: string) => text.replace(/\|/g, '\\|');
 const code = (text: string) => (text ? `\`${cell(text)}\`` : '');
 
+/** Replaces `{@link name text}` style inline tags with code, since Markdown has no such link. */
+const links = (text: string) =>
+	text.replace(/\{@(?:link|linkcode|linkplain)\s+([^}]*)\}/g, (_, body: string) => {
+		const [target, label] = body.includes('|') ? body.split(/\|(.*)/s) : body.split(/\s+(.*)/s);
+		return `\`${(label || target).trim()}\``;
+	});
+
+const SVELTE_FENCE = '```';
+
+function fenceExample(text: string): string {
+	return text.includes(SVELTE_FENCE) ? text : `${SVELTE_FENCE}svelte\n${text}\n${SVELTE_FENCE}`;
+}
+
 function renderFunction(doc: FunctionDoc): string {
-	const parts = [`### ${doc.heading}`, doc.description];
+	const parts = [`### ${doc.heading}`, links(doc.description)];
 
 	parts.push(['```ts', ...doc.signatures, '```'].join('\n'));
 
@@ -29,18 +42,18 @@ function renderFunction(doc: FunctionDoc): string {
 		parts.push(
 			[
 				'**Parameters**',
-				...params.map((tag) => `- ${code(tag.param ?? '')} ${tag.text}`.trim())
+				...params.map((tag) => `- ${code(tag.param ?? '')} ${links(tag.text)}`.trim())
 			].join('\n\n')
 		);
 	}
 	for (const tag of doc.tags.filter((tag) => tag.name === 'returns')) {
-		parts.push(`**Returns:** ${tag.text}`);
+		parts.push(`**Returns:** ${links(tag.text)}`);
 	}
 	for (const tag of doc.tags.filter((tag) => tag.name === 'example')) {
-		parts.push(`**Example**\n\n${tag.text}`);
+		parts.push(`**Example**\n\n${fenceExample(tag.text.trim())}`);
 	}
 	for (const tag of doc.tags.filter((tag) => tag.name === 'deprecated')) {
-		parts.push(`**Deprecated:** ${tag.text}`.trim());
+		parts.push(`**Deprecated:** ${links(tag.text)}`.trim());
 	}
 
 	return parts.filter(Boolean).join('\n\n');
@@ -49,7 +62,7 @@ function renderFunction(doc: FunctionDoc): string {
 function renderObject(doc: ObjectDoc): string {
 	const rows = doc.rows.map(
 		(row) =>
-			`| ${code(row.name)} | ${code(row.type)} | ${code(row.defaultValue)} | ${cell(row.description)} |`
+			`| ${code(row.name)} | ${code(row.type)} | ${code(row.defaultValue)} | ${cell(links(row.description))} |`
 	);
 	const table =
 		rows.length > 0
@@ -60,7 +73,7 @@ function renderObject(doc: ObjectDoc): string {
 				].join('\n')
 			: '';
 
-	return [`### ${doc.heading}`, doc.description, table].filter(Boolean).join('\n\n');
+	return [`### ${doc.heading}`, links(doc.description), table].filter(Boolean).join('\n\n');
 }
 
 /** The body of an `## API` section. */
@@ -70,7 +83,7 @@ export function renderDocs(docs: Doc[]): string {
 			if (doc.kind === 'function') return renderFunction(doc);
 			if (doc.kind === 'object') return renderObject(doc);
 
-			return [`### ${doc.heading}`, doc.description, '```ts\n' + doc.declaration + '\n```']
+			return [`### ${doc.heading}`, links(doc.description), '```ts\n' + doc.declaration + '\n```']
 				.filter(Boolean)
 				.join('\n\n');
 		})

@@ -46,13 +46,6 @@ Structurally identical to Svelte's `Attachment`, so every core attachment can be
 type Attachment<T extends EventTarget = Element> = (element: T) => void | (() => void);
 ```
 
-### Region
-
-| Member    | Type      | Default | Description |
-| --------- | --------- | ------- | ----------- |
-| `pointer` | `boolean` |         |             |
-| `focus`   | `boolean` |         |             |
-
 ## Examples
 
 ### Trigger and content handoff

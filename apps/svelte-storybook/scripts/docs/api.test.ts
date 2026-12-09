@@ -120,4 +120,41 @@ describe('createApi', () => {
 			declaration: `type Direction = 'asc' | 'desc';`
 		});
 	});
+
+	test('leaves types used only inside a function body undocumented', () => {
+		const code = `${source}
+type Hidden = { secret: number };
+export function peek(options: OrderOptions): Result {
+	const hidden: Hidden = { secret: options.items.length };
+	return { count: hidden.secret };
+}
+`;
+
+		const docs = createDocs(code, ['peek']);
+
+		expect(docs.map((doc) => doc.name)).not.toContain('Hidden');
+		expect(docs.map((doc) => doc.name)).toContain('OrderOptions');
+	});
+
+	test('documents a non-exported type that a signature declares', () => {
+		const code = `${source}
+type Shown = { value: number };
+export function show(input: Shown): void {}
+`;
+
+		const docs = createDocs(code, ['show']);
+
+		expect(docs.map((doc) => doc.name)).toContain('Shown');
+	});
 });
+
+function createDocs(code: string, functions: string[]) {
+	const file = '/virtual/index.ts';
+	const api = createApi({
+		entries: [{ specifier: 'pkg', file }],
+		host: memoryHost({ [file]: code }),
+		isOwn: (name) => name.startsWith('/virtual/')
+	});
+
+	return api.document({ functions, types: [] });
+}
