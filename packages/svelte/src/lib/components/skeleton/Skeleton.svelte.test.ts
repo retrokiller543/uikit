@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
 import Skeleton from './Skeleton.svelte';
-import SkeletonText from './SkeletonText.svelte';
+import SkeletonLines from './SkeletonLines.svelte';
 import SkeletonTestHost from './SkeletonTestHost.svelte';
 
 const ignore = ['data-testid'];
@@ -48,29 +48,30 @@ test('a block is rounded and full width by default', async () => {
 	expect(element.getBoundingClientRect().width).toBeGreaterThan(100);
 });
 
-test('a text group draws its lines and shortens the last one only when there are several', async () => {
-	await render(SkeletonText, { lines: 3.8, width: '50%', lastLineWidth: 40 });
-	const group = document.querySelector<HTMLElement>('[data-ui-skeleton-text-group]')!;
+test('a lines group draws its lines and shortens the last one only when there are several', async () => {
+	await render(SkeletonLines, { lines: 3.8, width: '50%', lastLineWidth: 40 });
+	const group = document.querySelector<HTMLElement>('[data-ui-skeleton-lines]')!;
 	const widths = lines(group).map((line) => line.style.getPropertyValue('--ui-skeleton-width'));
 
 	expect(group).toHaveAttribute('aria-hidden', 'true');
+	expectContract(group, 'skeleton-lines');
 	expect(group.style.getPropertyValue('--ui-skeleton-width')).toBe('50%');
 	expect(widths).toEqual(['100%', '100%', '40px']);
 	for (const line of lines(group)) expectContract(line, 'skeleton');
 });
 
-test('a text group keeps at least one full-width line', async () => {
-	const screen = await render(SkeletonText, { lines: 0 });
-	const group = screen.container.querySelector('[data-ui-skeleton-text-group]')!;
+test('a lines group keeps at least one full-width line', async () => {
+	const screen = await render(SkeletonLines, { lines: 0 });
+	const group = screen.container.querySelector('[data-ui-skeleton-lines]')!;
 
 	expect(lines(group).map((l) => l.style.getPropertyValue('--ui-skeleton-width'))).toEqual([
 		'100%'
 	]);
 });
 
-test('a text group follows lines changing after mount', async () => {
-	const screen = await render(SkeletonText, { lines: 1 });
-	const group = screen.container.querySelector('[data-ui-skeleton-text-group]')!;
+test('a lines group follows lines changing after mount', async () => {
+	const screen = await render(SkeletonLines, { lines: 1 });
+	const group = screen.container.querySelector('[data-ui-skeleton-lines]')!;
 
 	await screen.rerender({ lines: 4 });
 	expect(lines(group)).toHaveLength(4);
@@ -88,13 +89,11 @@ test('fills generated placeholders from a template, keeping geometry when secure
 
 	for (const card of generated) {
 		expect(card.style.getPropertyValue('--ui-skeleton-placeholder-height')).toBe('5rem');
-		expect(card.querySelectorAll('[data-ui-skeleton-text-group]')).toHaveLength(2);
+		expect(card.querySelectorAll('[data-ui-skeleton-lines]')).toHaveLength(2);
 		expect(card.querySelectorAll('[data-ui-skeleton]')).toHaveLength(4);
 	}
 
-	const [title, paragraph] = generated[0].querySelectorAll<HTMLElement>(
-		'[data-ui-skeleton-text-group]'
-	);
+	const [title, paragraph] = generated[0].querySelectorAll<HTMLElement>('[data-ui-skeleton-lines]');
 	const circle = generated[0].querySelector<HTMLElement>('[data-shape="circle"]')!;
 
 	expect(title.style.getPropertyValue('--ui-skeleton-width')).toBe('64%');

@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { ErrorNavigator } from '@tosic/uikit-core/attachments';
 import type { DataDrivenAuthoring } from '../../authoring.js';
+import type { SnippetOrLabel } from '../../utils/index.js';
 import type { FieldIssue } from '../field/types.js';
 
 /** One problem listed by a {@link ValidationSummary}: a {@link FieldIssue} that says where to go. */
@@ -29,7 +30,7 @@ export interface ValidationSummaryNavigateEvent {
 /** Native `<section>` attributes, minus those the summary owns. */
 type NativeSummaryProps = Omit<
 	HTMLAttributes<HTMLElement>,
-	'children' | 'title' | 'role' | 'tabindex' | 'aria-labelledby' | 'aria-describedby'
+	'children' | 'title' | 'role' | 'tabindex' | 'aria-label' | 'aria-labelledby' | 'aria-describedby'
 >;
 
 /** The data a {@link ValidationSummary} renders. */
@@ -51,9 +52,10 @@ type ValidationSummaryTemplates = {
 export type ValidationSummaryProps = NativeSummaryProps &
 	DataDrivenAuthoring<ValidationSummarySource, ValidationSummaryTemplates> & {
 		/**
-		 * Visible heading. Unset, it counts the issues in English: "There are 2 problems".
+		 * Visible heading: text, or a snippet for rich content. Unset, it counts the issues in
+		 * English: "There are 2 problems". It names the alert.
 		 */
-		title?: string;
+		title?: SnippetOrLabel;
 		/**
 		 * Instruction between the heading and the list.
 		 * @default 'Review the fields below and correct the highlighted issues.'

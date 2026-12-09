@@ -24,8 +24,10 @@
 
 	function submit(event: SubmitEvent): void {
 		event.preventDefault();
-		submitted = true;
-		queueMicrotask(() => navigator.focusSummary());
+		// The first failed submit inserts the alert, which is announced: do not also focus it, or it is
+		// read twice. A later failed submit changes nothing in the DOM, so focus the summary then.
+		if (submitted) navigator.focusSummary();
+		else submitted = true;
 	}
 </script>
 

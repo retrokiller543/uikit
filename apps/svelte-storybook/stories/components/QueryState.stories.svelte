@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { QueryState, type QueryStatus } from '@tosic/uikit-svelte/query-state';
-	import { Skeleton, SkeletonText } from '@tosic/uikit-svelte/skeleton';
+	import { Skeleton, SkeletonLines } from '@tosic/uikit-svelte/skeleton';
 
 	const { Story } = defineMeta({
 		title: 'Components/QueryState',
@@ -30,7 +30,7 @@
 		</div>
 		<QueryState
 			state={current}
-			label="Accounts"
+			aria-label="Accounts"
 			pendingCount={2}
 			errorAnnouncement="Accounts failed to load"
 			completeAnnouncement="Accounts loaded"
@@ -40,7 +40,7 @@
 				{#each { length: count } as _, index (index)}
 					<div class="item">
 						<Skeleton width={40} height={40} shape="circle" />
-						<SkeletonText lines={2} width="60%" />
+						<SkeletonLines lines={2} width="60%" />
 					</div>
 				{/each}
 			{/snippet}
@@ -63,7 +63,7 @@
 		>
 			{retained === 'ready' ? 'Refresh' : 'Finish refresh'}
 		</button>
-		<QueryState state={retained} label="Account name" retainStale>
+		<QueryState state={retained} aria-label="Account name" retainStale>
 			{#snippet refreshing()}<small>Updating...</small>{/snippet}
 			<label>Name <input bind:value={draft} /></label>
 		</QueryState>

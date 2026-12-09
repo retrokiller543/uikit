@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "SkeletonLines",
+	"root": "data-ui-skeleton-lines",
+	"parts": {
+		"static": "data-ui-skeleton-static"
+	},
+	"state": {}
+}

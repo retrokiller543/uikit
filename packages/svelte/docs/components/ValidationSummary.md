@@ -62,6 +62,11 @@ it next to a Field's inline errors, not instead of them. It renders nothing for 
 an inserted `role="alert"` is spoken. After a failed submit the form may call
 `navigator.focusSummary()`.
 
+The alert is assertive and atomic, so every change to `issues` while it is shown is read out
+again in full. Change `issues` on submit, not on every keystroke. The list updates in place, so
+rebuilding equal issue objects does not re-insert the items. Moving focus to the summary reads
+it too: either let the insertion announce it or call `focusSummary()`, not both.
+
 Pass `createErrorNavigator()` as `navigator` to scroll to a target and focus its control. Without
 one, links keep native fragment navigation. A `targetId` may name a control, a label or a Field;
 hidden tabs, dialogs and wizard steps are not revealed. `onnavigate` reports every activation.
@@ -229,7 +234,7 @@ Props of `ValidationSummary`. Other attributes, `class` included, go to the root
 | `issues`        | `readonly ValidationSummaryIssue[]`               |                                                                 | The problems, in order. Nothing renders while this is empty.                                                                                                           |
 | `issue?`        | `Snippet<[ValidationSummaryIssue]>`               |                                                                 | Renders the content of one issue's link in place of its label and message. It sits inside an `<a>`, so it must not contain interactive content.                        |
 | `children?`     | `never`                                           |                                                                 | Not available: the data source owns the structure.                                                                                                                     |
-| `title?`        | `string`                                          |                                                                 | Visible heading. Unset, it counts the issues in English: "There are 2 problems".                                                                                       |
+| `title?`        | `SnippetOrLabel`                                  |                                                                 | Visible heading: text, or a snippet for rich content. Unset, it counts the issues in English: "There are 2 problems". It names the alert.                              |
 | `context?`      | `string`                                          | `'Review the fields below and correct the highlighted issues.'` | Instruction between the heading and the list.                                                                                                                          |
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6`                           | `2`                                                             | Level of the heading.                                                                                                                                                  |
 | `navigator?`    | `ErrorNavigator`                                  |                                                                 | Controller that scrolls to and focuses a link's target, and lets the form focus the summary after a failed submit. Without it a link keeps native fragment navigation. |
@@ -241,7 +246,7 @@ Also takes every member of `NativeSummaryProps`.
 
 Native `<section>` attributes, minus those the summary owns.
 
-Also takes every `HTMLAttributes<HTMLElement>` member except `children`, `title`, `role`, `tabindex`, `aria-labelledby`, `aria-describedby`.
+Also takes every `HTMLAttributes<HTMLElement>` member except `children`, `title`, `role`, `tabindex`, `aria-label`, `aria-labelledby`, `aria-describedby`.
 
 ### DataDrivenAuthoring<Source extends object, Templates extends object = object>
 
@@ -281,6 +286,14 @@ How a `ValidationSummary` lets a consumer customize its links.
 | -------- | ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `issue?` | `Snippet<[ValidationSummaryIssue]>` |         | Renders the content of one issue's link in place of its label and message. It sits inside an `<a>`, so it must not contain interactive content. |
 
+### SnippetOrLabel
+
+A prop that takes either a plain string label or a snippet for custom content.
+
+```ts
+type SnippetOrLabel = Snippet | string;
+```
+
 ### ValidationSummaryNavigateEvent
 
 What `onnavigate` reports when an issue link is activated.
@@ -313,8 +326,10 @@ What `onnavigate` reports when an issue link is activated.
 	let navigated = $state<string>();
 	function submit(event: SubmitEvent): void {
 		event.preventDefault();
-		submitted = true;
-		queueMicrotask(() => navigator.focusSummary());
+		// The first failed submit inserts the alert, which is announced: do not also focus it, or it is
+		// read twice. A later failed submit changes nothing in the DOM, so focus the summary then.
+		if (submitted) navigator.focusSummary();
+		else submitted = true;
 	}
 </script>
 

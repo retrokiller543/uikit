@@ -15,8 +15,12 @@ test('keeps data-driven authoring and the alert semantics', () => {
 		issues: [],
 		headingLevel: 3,
 		id: 'errors',
-		'aria-label': 'Errors'
+		title: 'Errors'
 	}) satisfies ValidationSummaryProps;
+	({ issues: [], title: {} as Snippet }) satisfies ValidationSummaryProps;
+
+	// @ts-expect-error The heading always names the alert.
+	({ issues: [], 'aria-label': 'Errors' }) satisfies ValidationSummaryProps;
 
 	// @ts-expect-error The summary owns its alert role.
 	({ issues: [], role: 'status' }) satisfies ValidationSummaryProps;

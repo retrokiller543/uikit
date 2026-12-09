@@ -2,7 +2,7 @@
 	@component
 	One decorative loading block with explicit geometry. Use it inside a region carrying the
 	`skeleton` attachment when the loading layout needs a non-text shape such as an avatar,
-	thumbnail, control or chart; `SkeletonText` covers text. Numbers are pixel lengths; strings may
+	thumbnail, control or chart; `SkeletonLines` covers text. Numbers are pixel lengths; strings may
 	be any CSS length. Match `width`, `height` and `minWidth` to the loaded element to prevent
 	layout shift.
 

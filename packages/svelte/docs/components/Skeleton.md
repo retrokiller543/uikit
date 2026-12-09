@@ -10,7 +10,7 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`, `@tosic
 
 One decorative loading block with explicit geometry. Use it inside a region carrying the
 `skeleton` attachment when the loading layout needs a non-text shape such as an avatar,
-thumbnail, control or chart; `SkeletonText` covers text. Numbers are pixel lengths; strings may
+thumbnail, control or chart; `SkeletonLines` covers text. Numbers are pixel lengths; strings may
 be any CSS length. Match `width`, `height` and `minWidth` to the loaded element to prevent
 layout shift.
 
@@ -36,7 +36,7 @@ go to the root `<span>`.
 
 **Props:** `SkeletonProps`
 
-### SkeletonText
+### SkeletonLines
 
 Decorative loading lines for a heading or a short passage. Use it inside a region carrying the
 `skeleton` attachment when an explicit loading template needs text-shaped geometry; use
@@ -55,10 +55,10 @@ container. `class` and other attributes go to the root `<span>`.
 **Example**
 
 ```svelte
-<SkeletonText lines={2} width="72%" lastLineWidth="84%" />
+<SkeletonLines lines={2} width="72%" lastLineWidth="84%" />
 ```
 
-**Props:** `SkeletonTextProps`
+**Props:** `SkeletonLinesProps`
 
 ### skeleton
 
@@ -189,9 +189,9 @@ The shape of a `Skeleton` block, exposed as `data-shape`.
 type SkeletonShape = 'rectangle' | 'rounded' | 'circle';
 ```
 
-### SkeletonTextProps
+### SkeletonLinesProps
 
-Props of `SkeletonText`. Other attributes, `class` included, go to the root `<span>`.
+Props of `SkeletonLines`. Other attributes, `class` included, go to the root `<span>`.
 
 | Member           | Type             | Default  | Description                                                           |
 | ---------------- | ---------------- | -------- | --------------------------------------------------------------------- |
@@ -221,12 +221,12 @@ Also takes every member of `NativeSkeletonProps`.
 
 ```svelte
 <script>
-	import { SkeletonText } from '@tosic/uikit-svelte/skeleton';
+	import { SkeletonLines } from '@tosic/uikit-svelte/skeleton';
 </script>
 
 <div class="column">
-	<SkeletonText width="40%" />
-	<SkeletonText lines={3} lastLineWidth="52%" />
+	<SkeletonLines width="40%" />
+	<SkeletonLines lines={3} lastLineWidth="52%" />
 </div>
 ```
 
@@ -234,7 +234,7 @@ Also takes every member of `NativeSkeletonProps`.
 
 ```svelte
 <script lang="ts">
-	import { Skeleton, SkeletonText } from '@tosic/uikit-svelte/skeleton';
+	import { Skeleton, SkeletonLines } from '@tosic/uikit-svelte/skeleton';
 
 	import { skeleton } from '@tosic/uikit-svelte/attachments';
 
@@ -252,7 +252,7 @@ Also takes every member of `NativeSkeletonProps`.
 		<template data-ui-skeleton-template>
 			<article class="item">
 				<Skeleton width={40} height={40} shape="circle" />
-				<SkeletonText lines={2} width="70%" />
+				<SkeletonLines lines={2} width="70%" />
 			</article>
 		</template>
 		{#if !loading}

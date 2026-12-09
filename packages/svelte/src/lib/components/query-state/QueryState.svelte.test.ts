@@ -59,10 +59,10 @@ test('pending defaults to three rows and clamps the count to one', async () => {
 	await expect.element(screen.getByTestId('pending')).toHaveTextContent('rows x1');
 });
 
-test('initial shows the pending template without being busy', async () => {
+test('initial shows the pending template and is busy', async () => {
 	await render(QueryStateTestHost, { initial: 'initial' });
 
-	expect(region()).toHaveAttribute('aria-busy', 'false');
+	expect(region()).toHaveAttribute('aria-busy', 'true');
 	expect(region().querySelector('[data-ui-query-state-pending]')).not.toBeNull();
 });
 
@@ -152,10 +152,49 @@ test('announces politely on error and on completion, from a region mounted befor
 
 	await screen.getByRole('button', { name: 'ready', exact: true }).click();
 	expect(live).toHaveTextContent('Import complete');
+	await screen.getByRole('button', { name: 'pending', exact: true }).click();
+	await screen.getByRole('button', { name: 'empty', exact: true }).click();
+	expect(live).toHaveTextContent('Import complete');
 	expect(live.getBoundingClientRect().width).toBeLessThanOrEqual(1);
 });
 
 test('survives a bound undefined optional prop', async () => {
 	await render(QueryStateTestHost, { initial: 'ready', pendingKind: undefined });
 	expect(region()).toHaveAttribute('data-state', 'ready');
+});
+
+test('without a name it is a plain busy-aware div, not a landmark', async () => {
+	const screen = await render(QueryStateTestHost, { named: false, initial: 'pending' });
+
+	expect(region()).not.toHaveAttribute('role');
+	expect(region()).not.toHaveAttribute('aria-label');
+	expect(region()).toHaveAttribute('aria-busy', 'true');
+	expect(screen.getByRole('region').all()).toHaveLength(0);
+	expectContract(region(), 'query-state', { ignore });
+});
+
+test('a retry that had focus hands it to the region when the button unmounts', async () => {
+	const screen = await render(QueryStateTestHost, { initial: 'error', retryTo: 'pending' });
+	const retry = screen.getByRole('button', { name: 'Try again' });
+
+	await retry.click();
+
+	await expect.element(screen.getByTestId('pending')).toBeInTheDocument();
+	expect(region()).toHaveAttribute('tabindex', '-1');
+	expect(document.activeElement).toBe(region());
+});
+
+test('focus is left alone when the retry button did not have it', async () => {
+	const screen = await render(QueryStateTestHost, { initial: 'error', retryTo: 'pending' });
+	const toReady = screen.getByRole('button', { name: 'ready', exact: true });
+
+	// Activate retry without focusing it, then move focus to another control before the state changes.
+	screen
+		.getByRole('button', { name: 'Try again' })
+		.element()
+		.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+	(toReady.element() as HTMLElement).focus();
+
+	await expect.element(screen.getByTestId('pending')).toBeInTheDocument();
+	expect(document.activeElement).toBe(toReady.element());
 });

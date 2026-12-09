@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
@@ -144,4 +145,24 @@ test('focusSummary moves focus to the summary on request only', async () => {
 	await screen.getByRole('button', { name: 'Focus summary' }).click();
 
 	expect(document.activeElement).toBe(screen.getByRole('alert').element());
+});
+
+test('rebuilt but equal issues keep the same list items, so the alert is not re-announced', async () => {
+	const screen = await render(ValidationSummary, { issues: issues.map((item) => ({ ...item })) });
+	const before = [...document.querySelectorAll('[data-ui-validation-summary-issue]')];
+
+	await screen.rerender({ issues: issues.map((item) => ({ ...item })) });
+	const after = [...document.querySelectorAll('[data-ui-validation-summary-issue]')];
+
+	expect(after).toHaveLength(2);
+	expect(after[0]).toBe(before[0]);
+	expect(after[1]).toBe(before[1]);
+});
+
+test('a snippet title renders inside the heading that names the alert', async () => {
+	const title = createRawSnippet(() => ({ render: () => '<em>Fix these</em>' }));
+	const screen = await render(ValidationSummary, { issues, title, headingLevel: 3 });
+
+	await expect.element(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Fix these');
+	await expect.element(screen.getByRole('alert', { name: 'Fix these' })).toBeInTheDocument();
 });

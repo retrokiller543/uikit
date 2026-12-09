@@ -28,8 +28,8 @@ export type SkeletonProps = NativeSkeletonProps & {
 	shape?: SkeletonShape;
 };
 
-/** Props of {@link SkeletonText}. Other attributes, `class` included, go to the root `<span>`. */
-export type SkeletonTextProps = NativeSkeletonProps & {
+/** Props of {@link SkeletonLines}. Other attributes, `class` included, go to the root `<span>`. */
+export type SkeletonLinesProps = NativeSkeletonProps & {
 	/**
 	 * Number of lines, floored and clamped to at least one.
 	 * @default 1

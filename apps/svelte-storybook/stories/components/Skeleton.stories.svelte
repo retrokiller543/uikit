@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
-	import { Skeleton, SkeletonText } from '@tosic/uikit-svelte/skeleton';
+	import { Skeleton, SkeletonLines } from '@tosic/uikit-svelte/skeleton';
 
 	const { Story } = defineMeta({
 		title: 'Components/Skeleton',
@@ -25,8 +25,8 @@
 
 <Story name="Text" asChild>
 	<div class="column">
-		<SkeletonText width="40%" />
-		<SkeletonText lines={3} lastLineWidth="52%" />
+		<SkeletonLines width="40%" />
+		<SkeletonLines lines={3} lastLineWidth="52%" />
 	</div>
 </Story>
 
@@ -42,7 +42,7 @@
 			<template data-ui-skeleton-template>
 				<article class="item">
 					<Skeleton width={40} height={40} shape="circle" />
-					<SkeletonText lines={2} width="70%" />
+					<SkeletonLines lines={2} width="70%" />
 				</article>
 			</template>
 			{#if !loading}

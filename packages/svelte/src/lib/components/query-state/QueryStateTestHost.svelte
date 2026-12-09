@@ -10,6 +10,8 @@
 		pendingCount?: number;
 		retryLabel?: string;
 		withRetry?: boolean;
+		retryTo?: QueryStatus;
+		named?: boolean;
 	};
 
 	let {
@@ -18,7 +20,9 @@
 		pendingKind,
 		pendingCount,
 		retryLabel,
-		withRetry = true
+		withRetry = true,
+		retryTo,
+		named = true
 	}: Props = $props();
 
 	let status = $state<QueryStatus>(untrack(() => initial));
@@ -32,14 +36,19 @@
 
 <QueryState
 	state={status}
-	label="Account import"
+	{...(named ? { 'aria-label': 'Account import' } : {}) as { 'aria-label': string }}
 	{retainStale}
 	{pendingKind}
 	{pendingCount}
 	{retryLabel}
 	errorAnnouncement="Import failed"
 	completeAnnouncement="Import complete"
-	onretry={withRetry ? () => (retries += 1) : undefined}
+	onretry={withRetry
+		? () => {
+				retries += 1;
+				if (retryTo) status = retryTo;
+			}
+		: undefined}
 	class="custom-region"
 >
 	{#snippet pending(geometry)}

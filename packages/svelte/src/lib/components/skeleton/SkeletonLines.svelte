@@ -16,25 +16,27 @@
 
 	@example
 	```svelte
-	<SkeletonText lines={2} width="72%" lastLineWidth="84%" />
+	<SkeletonLines lines={2} width="72%" lastLineWidth="84%" />
 	```
 -->
 <script lang="ts">
 	import './skeleton.css';
 	import Skeleton from './Skeleton.svelte';
-	import type { SkeletonTextProps } from './types.js';
+	import type { SkeletonLinesProps } from './types.js';
 
-	let { lines = 1, width, lastLineWidth = '68%', ...rest }: SkeletonTextProps = $props();
+	let { lines = 1, width, lastLineWidth = '68%', ...rest }: SkeletonLinesProps = $props();
 
 	const count = $derived(Math.max(1, Math.floor(lines)));
 	const indexes = $derived(Array.from({ length: count }, (_, index) => index));
 </script>
 
+<!-- The data-ui-* attributes are written as empty strings on purpose: the skeleton attachment's
+	secure mode keeps a `data-ui-*` attribute only when its value is empty. -->
 <span
 	{...rest}
 	aria-hidden="true"
 	data-ui-skeleton-static=""
-	data-ui-skeleton-text-group=""
+	data-ui-skeleton-lines=""
 	style:--ui-skeleton-width={typeof width === 'number' ? `${width}px` : width}
 >
 	{#each indexes as index (index)}
