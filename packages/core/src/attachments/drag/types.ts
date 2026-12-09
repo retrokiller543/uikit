@@ -108,11 +108,11 @@ export type DraggableOptions<Data = unknown> = {
 
 /** Handle returned by {@link createDraggable}. Attach `target` (and optionally `handle`) to elements with `{@attach}`. */
 export type DraggableController = {
-	/** Registers the element being dragged and marks it `data-ui-draggable`. With no `handle` attached the whole target starts drags, except from interactive descendants such as buttons and inputs. While dragging it gets `data-ui-dragging`. Only one target is tracked at a time. */
+	/** Registers the element being dragged and marks it `data-ui-draggable`. With no `handle` attached the whole target starts drags, except from interactive descendants such as buttons and inputs. While it is a pointer source it gets inline `touch-action: none` (restored when it stops being one), so touch drags are not claimed by scrolling or zooming. While dragging it gets `data-ui-dragging`. Only one target is tracked at a time. */
 	target: Attachment<HTMLElement>;
 	/** Registers the manipulated element without making it a pointer source. */
 	targetOnly: Attachment<HTMLElement>;
-	/** Registers an element that starts drags (marked `data-ui-drag-handle`). While at least one handle is attached the target itself no longer starts drags. Handles may be attached before or after the target. */
+	/** Registers an element that starts drags (marked `data-ui-drag-handle`). While at least one handle is attached the target itself no longer starts drags. Handles may be attached before or after the target. A handle gets inline `touch-action: none` while attached, so it cannot be used to scroll or zoom by touch. */
 	handle: Attachment<HTMLElement>;
 	/** Silently abandons a drag in progress: clears dragging state and releases pointer capture without calling `onEnd` or `onCancel`. Does nothing when idle. */
 	cancel(): void;

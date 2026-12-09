@@ -72,3 +72,54 @@ test('target regains pointer drags after its last handle is removed', () => {
 	cleanup(detachTarget);
 	drag.destroy();
 });
+
+test('target gets touch-action none and its previous inline value back on cleanup', () => {
+	const element = document.createElement('div');
+	element.style.touchAction = 'pan-y';
+	const drag = createDraggable({});
+	const detach = drag.target(element);
+
+	expect(element.style.touchAction).toBe('none');
+
+	cleanup(detach);
+	expect(element.style.touchAction).toBe('pan-y');
+	drag.destroy();
+});
+
+test('handle has touch-action none while the target does not', () => {
+	const element = document.createElement('div');
+	const handle = document.createElement('div');
+	const drag = createDraggable({});
+	const detachTarget = drag.target(element);
+	const detachHandle = drag.handle(handle);
+
+	expect(handle.style.touchAction).toBe('none');
+	expect(element.style.touchAction).toBe('');
+
+	cleanup(detachHandle);
+	expect(handle.style.touchAction).toBe('');
+	cleanup(detachTarget);
+	drag.destroy();
+});
+
+test('removing the last handle moves touch-action back to a target but not a targetOnly target', () => {
+	const element = document.createElement('div');
+	const only = document.createElement('div');
+	const handle = document.createElement('div');
+	const drag = createDraggable({});
+	const detachTarget = drag.target(element);
+	const detachHandle = drag.handle(handle);
+
+	cleanup(detachHandle);
+	expect(element.style.touchAction).toBe('none');
+	cleanup(detachTarget);
+	expect(element.style.touchAction).toBe('');
+
+	const detachOnly = drag.targetOnly(only);
+	const detachHandle2 = drag.handle(handle);
+	cleanup(detachHandle2);
+	expect(only.style.touchAction).toBe('');
+
+	cleanup(detachOnly);
+	drag.destroy();
+});
