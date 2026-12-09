@@ -8,7 +8,7 @@
 			docs: {
 				description: {
 					component:
-						'`createDraggable` reports pointer movement for `drag.target` (or a separate `drag.handle`) and leaves positioning to the application. Modifiers shape the movement: `distance(px)` delays activation, `restrictToAxis`, `snapToGrid` and `restrictToParent` constrain it.'
+						'`createDraggable` reports pointer movement for `drag.target` (or a separate `drag.handle`) and leaves positioning to the application. Modifiers shape the movement: `distance(px)` delays activation, `restrictToAxis`, `snapToGrid` and `restrictToParent` constrain it. To snap inside the parent, use `snapToGridInParent(size)` rather than chaining the two.'
 				}
 			}
 		}
@@ -22,6 +22,7 @@
 		restrictToAxis,
 		restrictToParent,
 		snapToGrid,
+		snapToGridInParent,
 		type DraggableOptions
 	} from '@tosic/uikit-svelte/attachments';
 
@@ -50,6 +51,7 @@
 	const axis = movable({ modifiers: [restrictToAxis('horizontal'), restrictToParent()] });
 	const grid = movable({ modifiers: [snapToGrid(24)] });
 	const bounded = movable({ modifiers: [restrictToParent()] });
+	const boundedGrid = movable({ modifiers: [snapToGridInParent(24)] });
 </script>
 
 <Story name="Free" asChild>
@@ -98,6 +100,18 @@
 			{@attach bounded.drag.target}
 		>
 			Cannot leave
+		</div>
+	</div>
+</Story>
+
+<Story name="Snap within parent" asChild>
+	<div class="surface grid">
+		<div
+			class="card"
+			style:translate="{boundedGrid.card.x}px {boundedGrid.card.y}px"
+			{@attach boundedGrid.drag.target}
+		>
+			{boundedGrid.card.x}, {boundedGrid.card.y}
 		</div>
 	</div>
 </Story>

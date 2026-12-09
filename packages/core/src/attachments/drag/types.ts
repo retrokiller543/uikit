@@ -86,7 +86,7 @@ export type DraggableOptions<Data = unknown> = {
 	data?: Data | (() => Data);
 	/** Distance the pointer must travel before a drag starts, from `distance()`. A function is read at each pointer move before the drag starts. @default distance(5) */
 	activation?: DragActivation | (() => DragActivation);
-	/** Returns the element that defines the drag area. It supplies `coordinates.local` and the bounds for `restrictToParent`; when it returns nothing the target's parent element is used for bounds and `local` is omitted. */
+	/** Returns the element that defines the drag area. It supplies `coordinates.local` and the bounds for `restrictToParent` and `snapToGridInParent`; when it returns nothing the target's parent element is used for bounds and `local` is omitted. */
 	surface?: () => HTMLElement | undefined;
 	/** Modifiers applied in order to compute `DragEvent.movement` from the raw movement. @default [] */
 	modifiers?: readonly DragModifier<Data>[];
