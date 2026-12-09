@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "ProgressBar",
+	"root": "data-ui-progress-bar",
+	"parts": {},
+	"state": {
+		"data-state": ["determinate", "indeterminate"]
+	}
+}

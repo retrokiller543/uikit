@@ -162,7 +162,7 @@ structural CSS) are reported back, not guessed silently.
       decorative with `aria-hidden` as uikit-old did) with `data-orientation`, `expectContract` passes
       for it and fails in its own test for an unlisted attribute and for a value outside an enum,
       `just docs` writes `docs/components/Separator.md`, `just check test` passes.
-- [ ] **T2 — Spinner, Badge, Meter, ProgressBar** (headless, ship cost, docs, Storybook) — depends
+- [x] **T2 — Spinner, Badge, Meter, ProgressBar** (headless, ship cost, docs, Storybook) — depends
       on: T1; files: `components/{spinner,badge,meter,progress-bar}/*`, their contract files, stories,
       theme files, and the shared lists; reuse: T1's pattern, uikit-old components of the same names;
       done when: Meter and ProgressBar expose `role="meter"`/`role="progressbar"` with
@@ -187,3 +187,11 @@ structural CSS) are reported back, not guessed silently.
       for Checkbox (and Switch if uikit-old supported it); all pass `expectContract`; `just check test`
       passes.
 - [ ] **Review** — `workflow:review` passes on each layer before its PR opens.
+
+## Deviations
+
+- T2: Meter and ProgressBar render native `<meter>` and `<progress>` (as uikit-old did) instead of
+  explicit `role` and `aria-value*` attributes; the native elements expose the same roles and values,
+  and redundant ARIA on them is discouraged. The props types forbid `role` and `aria-value*`.
+- T2: Spinner needs structural CSS (`spinner.css`, the visually hidden label); the other three ship
+  none.

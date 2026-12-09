@@ -1,0 +1,44 @@
+/* Meter: the browser's gauge, painted through its pseudo-elements. Tone follows the threshold. */
+[data-ui-meter] {
+	width: 100%;
+	height: 8px;
+	appearance: none;
+	background: none;
+	border: 0;
+	vertical-align: middle;
+}
+
+[data-ui-meter]::-webkit-meter-bar {
+	background: var(--surface-sunken);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: none;
+}
+
+[data-ui-meter]::-webkit-meter-optimum-value {
+	background: var(--tone-success);
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-meter]::-webkit-meter-suboptimum-value {
+	background: var(--tone-warning);
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-meter]::-webkit-meter-even-less-good-value {
+	background: var(--tone-danger);
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-meter]::-moz-meter-bar {
+	background: var(--tone-success);
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-meter]:-moz-meter-sub-optimum::-moz-meter-bar {
+	background: var(--tone-warning);
+}
+
+[data-ui-meter]:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+	background: var(--tone-danger);
+}

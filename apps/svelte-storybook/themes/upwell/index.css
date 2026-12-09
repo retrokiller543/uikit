@@ -15,3 +15,7 @@
 @import './sortable.css' layer(upwell);
 @import './skeleton.css' layer(upwell);
 @import './separator.css' layer(upwell);
+@import './spinner.css' layer(upwell);
+@import './badge.css' layer(upwell);
+@import './meter.css' layer(upwell);
+@import './progress-bar.css' layer(upwell);
