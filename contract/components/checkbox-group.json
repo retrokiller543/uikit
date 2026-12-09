@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "CheckboxGroup",
+	"root": "data-ui-checkbox-group",
+	"parts": {
+		"legend": "data-ui-checkbox-group-legend",
+		"options": "data-ui-checkbox-group-options",
+		"option": "data-ui-checkbox-group-option",
+		"input": "data-ui-checkbox-group-input",
+		"label": "data-ui-checkbox-group-label",
+		"description": "data-ui-checkbox-group-description"
+	},
+	"state": {
+		"data-state": ["checked", "unchecked"],
+		"data-disabled": "boolean"
+	}
+}

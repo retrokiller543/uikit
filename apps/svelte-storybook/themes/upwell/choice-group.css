@@ -1,0 +1,63 @@
+/* RadioGroup and CheckboxGroup: a fieldset of native inputs, each with its label beside it. */
+:is([data-ui-radio-group], [data-ui-checkbox-group]) {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+:is([data-ui-radio-group-legend], [data-ui-checkbox-group-legend]) {
+	padding: 0;
+	margin-bottom: var(--space-2);
+	font-weight: 600;
+}
+
+:is([data-ui-radio-group-options], [data-ui-checkbox-group-options]) {
+	display: grid;
+	gap: var(--space-3);
+}
+
+:is([data-ui-radio-group-option], [data-ui-checkbox-group-option]) {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	column-gap: var(--space-3);
+	row-gap: var(--space-1);
+}
+
+:is([data-ui-radio-group-input], [data-ui-checkbox-group-input]) {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	width: 1.125rem;
+	height: 1.125rem;
+	margin: 2px 0 0;
+	accent-color: var(--accent);
+	cursor: pointer;
+}
+
+:is([data-ui-radio-group-label], [data-ui-checkbox-group-label]) {
+	grid-column: 2;
+	min-width: 0;
+	cursor: pointer;
+}
+
+:is([data-ui-radio-group-description], [data-ui-checkbox-group-description]) {
+	grid-column: 2;
+	min-width: 0;
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+:is([data-ui-radio-group-option], [data-ui-checkbox-group-option])[data-disabled] {
+	opacity: 0.5;
+}
+
+:is([data-ui-radio-group-option], [data-ui-checkbox-group-option])[data-disabled]
+	:is(
+		[data-ui-radio-group-input],
+		[data-ui-checkbox-group-input],
+		[data-ui-radio-group-label],
+		[data-ui-checkbox-group-label]
+	) {
+	cursor: not-allowed;
+}

@@ -129,7 +129,7 @@ None.
 
 ## Tasks
 
-- [ ] **T1 — RadioGroup and CheckboxGroup** (headless, ship cost, collection authoring) — branch
+- [x] **T1 — RadioGroup and CheckboxGroup** (headless, ship cost, collection authoring) — branch
       `port/choices-groups`; files: `components/{radio-group,checkbox-group}/*`, their contracts,
       stories, theme files, shared lists; reuse: Checkbox (description wiring, change event type),
       Input (reset handling), `DataDrivenAuthoring`, `SelectableItemState`, `SnippetOrLabel`;
@@ -149,3 +149,9 @@ None.
       a surface input, disabled reason referenced by `aria-describedby`, reset restores
       `defaultSelected`, and `just check test` passes.
 - [ ] **Review** — `workflow:review` passes on each layer.
+
+## Deviations
+
+- T1: a required CheckboxGroup means at least one option is checked: each input is `required`
+  only while nothing is checked. uikit-old made every checkbox required, which forced all of them.
+- T1: one upwell theme file, `choice-group.css`, styles both groups.

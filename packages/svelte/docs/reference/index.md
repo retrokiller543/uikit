@@ -6,17 +6,6 @@ The exports documented here come from `@tosic/uikit-svelte`.
 
 ## API
 
-### DataDrivenAuthoring<Source extends object, Templates extends object = object>
-
-Data owns collection structure; optional snippets customize its presentation.
-
-```ts
-type DataDrivenAuthoring<Source extends object, Templates extends object = object> = Source &
-	Templates & {
-		children?: never;
-	};
-```
-
 ### ComposedAuthoring<Forbidden extends object, Extras extends object = object>
 
 Children own collection structure; data sources and their renderers are unavailable.
@@ -42,21 +31,13 @@ type CollectionAuthoring<
 > = DataDrivenAuthoring<Source, Templates> | ComposedAuthoring<Source & Templates, ComposedExtras>;
 ```
 
-### CollectionItemState
+### DataDrivenAuthoring<Source extends object, Templates extends object = object>
 
-State a collection item snippet receives about the item it renders.
+Data owns collection structure; optional snippets customize its presentation.
 
-| Member     | Type      | Default | Description                                                   |
-| ---------- | --------- | ------- | ------------------------------------------------------------- |
-| `active`   | `boolean` |         | True when this is the collection's active (highlighted) item. |
-| `disabled` | `boolean` |         | True when the item cannot be activated or selected.           |
-
-### SelectableItemState
-
-State for items of a selectable collection: the collection state plus whether the item is selected.
-
-| Member     | Type      | Default | Description                                                   |
-| ---------- | --------- | ------- | ------------------------------------------------------------- |
-| `active`   | `boolean` |         | True when this is the collection's active (highlighted) item. |
-| `disabled` | `boolean` |         | True when the item cannot be activated or selected.           |
-| `selected` | `boolean` |         | True when the item is part of the current selection.          |
+```ts
+type DataDrivenAuthoring<Source extends object, Templates extends object = object> = Source &
+	Templates & {
+		children?: never;
+	};
+```
