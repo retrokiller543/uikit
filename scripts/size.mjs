@@ -37,9 +37,9 @@ async function bundle(source, external) {
 		}
 	});
 	const chunks = (Array.isArray(output) ? output : [output]).flatMap((o) => o.output);
+	// JS plus any CSS the export pulls in: both ship to the app.
 	const code = chunks
-		.filter((c) => c.type === 'chunk')
-		.map((c) => c.code)
+		.map((c) => (c.type === 'chunk' ? c.code : c.fileName.endsWith('.css') ? c.source : ''))
 		.join('\n');
 	const exports = chunks.flatMap((c) => (c.type === 'chunk' && c.isEntry ? c.exports : []));
 	const brotli = brotliCompressSync(code, {

@@ -1,0 +1,62 @@
+/*
+ * Structural rules for the skeleton attachment: hide the real content and keep it out of reach
+ * while loading. The look (fill colour, radius, pulse or wave motion) belongs to the theme.
+ *
+ * These rules sit in the lowest layer, yet must beat component styles, so they use !important.
+ * An !important rule in a lower layer also beats every theme's !important, so paint that a theme
+ * must control goes through custom properties instead:
+ *   --ui-skeleton-fill   fill of a skeleton block or text run (default: transparent)
+ *   --ui-skeleton-sheen  background-image over the fill, e.g. a wave gradient (default: none)
+ */
+@layer uikit-structure {
+	[data-ui-skeleton-root] [data-ui-skeleton-block],
+	[data-ui-skeleton-root][data-ui-skeleton-block],
+	[data-ui-skeleton-root] [data-ui-skeleton-text],
+	[data-ui-skeleton-root]
+		[data-ui-skeleton-generated]:not(:has([data-ui-skeleton-block], [data-ui-skeleton-text])) {
+		color: transparent !important;
+		background-color: var(--ui-skeleton-fill, transparent) !important;
+		background-image: var(--ui-skeleton-sheen, none) !important;
+		caret-color: transparent !important;
+		text-shadow: none !important;
+		-webkit-text-fill-color: transparent !important;
+		user-select: none !important;
+	}
+
+	[data-ui-skeleton-root] [data-ui-skeleton-block],
+	[data-ui-skeleton-root][data-ui-skeleton-block] {
+		border-color: transparent !important;
+		box-shadow: none !important;
+		pointer-events: none !important;
+	}
+
+	[data-ui-skeleton-root] [data-ui-skeleton-block] > *,
+	[data-ui-skeleton-root][data-ui-skeleton-block] > * {
+		visibility: hidden !important;
+	}
+
+	[data-ui-skeleton-root] :is(img, video)[data-ui-skeleton-block] {
+		object-position: 99999px 99999px !important;
+	}
+
+	[data-ui-skeleton-root] :is(canvas, svg)[data-ui-skeleton-block] {
+		content-visibility: hidden;
+	}
+
+	[data-ui-skeleton-root] [data-ui-skeleton-text] {
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+	}
+
+	/* Generated placeholders reserve the loaded item's size so the reveal doesn't shift layout. */
+	[data-ui-skeleton-root] [data-ui-skeleton-generated] {
+		height: var(--ui-skeleton-placeholder-height);
+		min-height: var(--ui-skeleton-placeholder-height);
+		overflow: hidden;
+	}
+
+	[data-ui-skeleton-root] [data-ui-skeleton-generated] [data-ui-skeleton-text] {
+		display: inline-block;
+		min-height: 1lh;
+	}
+}
