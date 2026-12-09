@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Toggle",
+	"root": "data-ui-toggle",
+	"parts": {},
+	"state": {
+		"data-state": ["on", "off"]
+	}
+}

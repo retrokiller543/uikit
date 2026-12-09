@@ -1,0 +1,6 @@
+/* Toggle: pressed is the data-state="on" look. */
+[data-ui-toggle][data-state='on'] {
+	background: var(--accent-surface);
+	border-color: var(--accent);
+	color: var(--accent);
+}

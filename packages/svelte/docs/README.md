@@ -11,21 +11,30 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte`
 - `@tosic/uikit-svelte/attachments`
 - `@tosic/uikit-svelte/badge`
+- `@tosic/uikit-svelte/button`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/separator`
 - `@tosic/uikit-svelte/spinner`
+- `@tosic/uikit-svelte/toggle`
 
 ## Exports
 
 | Export                       | Kind      | Import from                        | Documented in                                                                                                                                         |
 | ---------------------------- | --------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AccessibleName`             | type      | `@tosic/uikit-svelte`              | [components/Meter](components/Meter.md#accessiblename)                                                                                                |
+| `ActionButtonProps`          | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#actionbuttonprops)                                                                                           |
 | `AutofocusOptions`           | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Autofocus](attachments/Autofocus.md#autofocusoptions)                                                                                    |
 | `Badge`                      | component | `@tosic/uikit-svelte/badge`        | [components/Badge](components/Badge.md#badge)                                                                                                         |
 | `BadgeProps`                 | type      | `@tosic/uikit-svelte/badge`        | [components/Badge](components/Badge.md#badgeprops)                                                                                                    |
 | `BadgeVariant`               | type      | `@tosic/uikit-svelte/badge`        | [components/Badge](components/Badge.md#badgevariant)                                                                                                  |
+| `Button`                     | component | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#button)                                                                                                      |
+| `ButtonIconPlacement`        | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttoniconplacement)                                                                                         |
+| `ButtonProps`                | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonprops)                                                                                                 |
+| `ButtonShape`                | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonshape)                                                                                                 |
+| `ButtonSize`                 | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonsize)                                                                                                  |
+| `ButtonVariant`              | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonvariant)                                                                                               |
 | `CollectionAuthoring`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionauthoringsource-extends-object-templates-extends-object--object-composedextras-extends-object--object) |
 | `CollectionItemState`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionitemstate)                                                                                             |
 | `ComposedAuthoring`          | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#composedauthoringforbidden-extends-object-extras-extends-object--object)                                         |
@@ -51,6 +60,7 @@ Each page below documents one component or attachment: its signatures, option ta
 | `HoverIntentController`      | type      | `@tosic/uikit-svelte/attachments`  | [attachments/HoverIntent](attachments/HoverIntent.md#hoverintentcontroller)                                                                           |
 | `HoverIntentOptions`         | type      | `@tosic/uikit-svelte/attachments`  | [attachments/HoverIntent](attachments/HoverIntent.md#hoverintentoptions)                                                                              |
 | `IntersectionObservation`    | type      | `@tosic/uikit-svelte/attachments`  | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#intersectionobservation)                                                         |
+| `LinkButtonProps`            | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#linkbuttonprops)                                                                                             |
 | `Meter`                      | component | `@tosic/uikit-svelte/meter`        | [components/Meter](components/Meter.md#meter)                                                                                                         |
 | `MeterProps`                 | type      | `@tosic/uikit-svelte/meter`        | [components/Meter](components/Meter.md#meterprops)                                                                                                    |
 | `ObserveIntersectionOptions` | type      | `@tosic/uikit-svelte/attachments`  | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#observeintersectionoptions)                                                      |
@@ -73,7 +83,7 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SkeletonLength`             | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Skeleton](attachments/Skeleton.md#skeletonlength)                                                                                        |
 | `SkeletonOptions`            | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Skeleton](attachments/Skeleton.md#skeletonoptions)                                                                                       |
 | `SkeletonPromiseOptions`     | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Skeleton](attachments/Skeleton.md#skeletonpromiseoptions)                                                                                |
-| `SnippetOrLabel`             | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#snippetorlabel)                                                                                                  |
+| `SnippetOrLabel`             | type      | `@tosic/uikit-svelte`              | [components/Button](components/Button.md#snippetorlabel)                                                                                              |
 | `SortableAutoScrollOptions`  | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Sortable](attachments/Sortable.md#sortableautoscrolloptions)                                                                             |
 | `SortableController`         | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Sortable](attachments/Sortable.md#sortablecontrollerid-extends-sortableid)                                                               |
 | `SortableHandleOptions`      | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Sortable](attachments/Sortable.md#sortablehandleoptions)                                                                                 |
@@ -88,6 +98,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SortableVisualState`        | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Sortable](attachments/Sortable.md#sortablevisualstateid-extends-sortableid)                                                              |
 | `Spinner`                    | component | `@tosic/uikit-svelte/spinner`      | [components/Spinner](components/Spinner.md#spinner)                                                                                                   |
 | `SpinnerProps`               | type      | `@tosic/uikit-svelte/spinner`      | [components/Spinner](components/Spinner.md#spinnerprops)                                                                                              |
+| `Toggle`                     | component | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#toggle)                                                                                                      |
+| `ToggleChange`               | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglechange)                                                                                                |
+| `ToggleChangeSource`         | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglechangesource)                                                                                          |
+| `ToggleControlledProps`      | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglecontrolledprops)                                                                                       |
+| `ToggleDefaultProps`         | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#toggledefaultprops)                                                                                          |
+| `ToggleProps`                | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#toggleprops)                                                                                                 |
+| `ToggleState`                | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglestate)                                                                                                 |
 | `TooltipConfig`              | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Tooltip](attachments/Tooltip.md#tooltipconfig)                                                                                           |
 | `TooltipContent`             | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Tooltip](attachments/Tooltip.md#tooltipcontent)                                                                                          |
 | `TooltipOptions`             | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Tooltip](attachments/Tooltip.md#tooltipoptions)                                                                                          |

@@ -19,3 +19,5 @@
 @import './badge.css' layer(upwell);
 @import './meter.css' layer(upwell);
 @import './progress-bar.css' layer(upwell);
+@import './button.css' layer(upwell);
+@import './toggle.css' layer(upwell);

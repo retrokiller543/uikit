@@ -60,11 +60,3 @@ State for items of a selectable collection: the collection state plus whether th
 | `active`   | `boolean` |         | True when this is the collection's active (highlighted) item. |
 | `disabled` | `boolean` |         | True when the item cannot be activated or selected.           |
 | `selected` | `boolean` |         | True when the item is part of the current selection.          |
-
-### SnippetOrLabel
-
-A prop that takes either a plain string label or a snippet for custom content.
-
-```ts
-type SnippetOrLabel = Snippet | string;
-```

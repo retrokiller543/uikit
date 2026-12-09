@@ -169,7 +169,7 @@ structural CSS) are reported back, not guessed silently.
       `aria-valuenow/min/max` (ProgressBar's indeterminate state omits `aria-valuenow`), Spinner has an
       accessible label, all pass `expectContract`, stories pass the a11y test, `just check test`
       passes. Layer 1 ends here: open the PR.
-- [ ] **T3 — Button, Toggle, Card** (headless, ship cost, docs, Storybook) — depends on: T1; branch
+- [x] **T3 — Button, Toggle, Card** (headless, ship cost, docs, Storybook) — depends on: T1; branch
       `port/primitives-actions`; files: `components/{button,toggle,card}/*` (Card's header/body/footer
       parts as in uikit-old), contract files, stories, theme files, shared lists; reuse: uikit-old
       `Button`, `Toggle`, `Card`, `CardLink`; done when: Button renders `<button>` or, with `href`, `<a>`
@@ -200,3 +200,10 @@ structural CSS) are reported back, not guessed silently.
   at 0%. Spinner treats `label=""` as decorative. The docs generator documents intersections that
   contain unions and `Omit<…>` aliases, checks their members for descriptions, and shows every
   story on a component page.
+- Review (layer 2): a loading Button sets `aria-disabled` and swallows clicks instead of setting
+  native `disabled`, so keyboard focus stays on it; Button types require a name (`label`,
+  `aria-label` or `aria-labelledby`). Toggle labels stay constant across states (APG). In a linked
+  Card only `actions` is clickable by pointer; the corner radius of the link is the theme's.
+- Layer split: Card moved to its own layer, `port/primitives-card`, stacked between actions and
+  forms, because Button, Toggle and Card together came to ~1160 code lines (Button and Toggle ~690,
+  Card ~470).
