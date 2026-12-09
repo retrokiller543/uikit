@@ -1,4 +1,7 @@
 {
 	"extends": "../../tsconfig.base.json",
-	"include": ["src"]
+	"compilerOptions": {
+		"types": ["svelte", "vitest/browser"]
+	},
+	"include": ["src", "vitest.config.ts", "svelte.config.js"]
 }

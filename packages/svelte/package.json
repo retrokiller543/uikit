@@ -8,13 +8,65 @@
 		"url": "git+https://github.com/retrokiller543/uikit.git",
 		"directory": "packages/svelte"
 	},
+	"sideEffects": [
+		"**/*.css"
+	],
 	"exports": {
-		".": "./src/index.ts"
+		".": {
+			"types": "./src/lib/index.ts",
+			"svelte": "./src/lib/index.ts"
+		},
+		"./attachments": {
+			"types": "./src/lib/attachments/index.ts",
+			"svelte": "./src/lib/attachments/index.ts"
+		},
+		"./floating": {
+			"types": "./src/lib/floating/index.ts",
+			"svelte": "./src/lib/floating/index.ts"
+		}
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.test.*",
+		"!dist/**/*Host.svelte"
+	],
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"svelte": "./dist/index.js"
+			},
+			"./attachments": {
+				"types": "./dist/attachments/index.d.ts",
+				"svelte": "./dist/attachments/index.js"
+			},
+			"./floating": {
+				"types": "./dist/floating/index.d.ts",
+				"svelte": "./dist/floating/index.js"
+			}
+		}
 	},
 	"scripts": {
-		"check": "tsc -p ."
+		"build": "svelte-package --input src/lib --output dist",
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@tosic/uikit-core": "workspace:*"
+	},
+	"peerDependencies": {
+		"svelte": "^5.60.0"
 	},
 	"devDependencies": {
-		"typescript": "catalog:"
+		"@sveltejs/package": "catalog:",
+		"@sveltejs/vite-plugin-svelte": "catalog:",
+		"@vitest/browser-playwright": "catalog:",
+		"playwright": "catalog:",
+		"svelte": "catalog:",
+		"svelte-check": "catalog:",
+		"typescript": "catalog:ts6",
+		"vitest": "catalog:",
+		"vitest-browser-svelte": "catalog:"
 	}
 }

@@ -7,10 +7,13 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { brotliCompressSync, constants } from 'node:zlib';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build } from 'vite';
 
 const BUDGET_FILE = new URL('../size-budget.json', import.meta.url);
-const PACKAGES = ['core'];
+const PACKAGES = ['core', 'svelte'];
+// The kit's own packages may depend on each other; everything else must be an optional peer.
+const KIT_PACKAGE = /^@tosic\/uikit-/;
 const HEADROOM = 1.05;
 const update = process.argv.includes('--update');
 
@@ -23,6 +26,7 @@ async function bundle(source, external) {
 		logLevel: 'silent',
 		root: new URL('..', import.meta.url).pathname,
 		plugins: [
+			svelte({ configFile: false, compilerOptions: { experimental: { async: true } } }),
 			{
 				name: 'size-entry',
 				resolveId: (id) => (id.endsWith(VIRTUAL) ? RESOLVED : null),
@@ -56,15 +60,17 @@ for (const dir of PACKAGES) {
 	const manifest = JSON.parse(
 		await readFile(new URL(`../packages/${dir}/package.json`, import.meta.url), 'utf8')
 	);
-	if (Object.keys(manifest.dependencies ?? {}).length > 0) {
-		failures.push(`${manifest.name} declares runtime dependencies; use optional peers instead`);
+	const thirdParty = Object.keys(manifest.dependencies ?? {}).filter((d) => !KIT_PACKAGE.test(d));
+	if (thirdParty.length > 0) {
+		failures.push(`${manifest.name} depends on ${thirdParty.join(', ')}; use optional peers`);
 	}
 	const peers = Object.keys(manifest.peerDependencies ?? {});
 	const external = (id) => peers.some((peer) => id === peer || id.startsWith(`${peer}/`));
 
 	for (const subpath of Object.keys(manifest.exports)) {
-		const file = new URL(`../packages/${dir}/${manifest.exports[subpath]}`, import.meta.url)
-			.pathname;
+		const target = manifest.exports[subpath];
+		const source = typeof target === 'string' ? target : (target.svelte ?? target.default);
+		const file = new URL(`../packages/${dir}/${source}`, import.meta.url).pathname;
 		const { exports } = await bundle(`export * from '${file}';`, external);
 		for (const name of exports.sort()) {
 			// One budget per name: the largest size across every entry that exports it, so a barrel

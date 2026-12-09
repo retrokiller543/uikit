@@ -13,5 +13,21 @@
 	"@tosic/uikit-core restrictToParent": 190,
 	"@tosic/uikit-core shortcut": 770,
 	"@tosic/uikit-core skeleton": 2780,
-	"@tosic/uikit-core snapToGrid": 230
+	"@tosic/uikit-core snapToGrid": 230,
+	"@tosic/uikit-svelte autofocus": 280,
+	"@tosic/uikit-svelte computeFloatingPosition": 770,
+	"@tosic/uikit-svelte createDraggable": 1690,
+	"@tosic/uikit-svelte createErrorNavigator": 880,
+	"@tosic/uikit-svelte createFloatingLayer": 2310,
+	"@tosic/uikit-svelte createHoverIntent": 660,
+	"@tosic/uikit-svelte distance": 170,
+	"@tosic/uikit-svelte focusWithin": 310,
+	"@tosic/uikit-svelte observeIntersection": 430,
+	"@tosic/uikit-svelte observeResize": 530,
+	"@tosic/uikit-svelte restrictToAxis": 140,
+	"@tosic/uikit-svelte restrictToParent": 190,
+	"@tosic/uikit-svelte shortcut": 770,
+	"@tosic/uikit-svelte skeleton": 2780,
+	"@tosic/uikit-svelte snapToGrid": 230,
+	"@tosic/uikit-svelte tooltip": 3030
 }

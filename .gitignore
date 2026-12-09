@@ -4,7 +4,7 @@ dist/
 storybook-static/
 coverage/
 target/
-.vitest-attachments/
+.vitest/
 __screenshots__/
 *.tsbuildinfo
 .DS_Store

@@ -1,0 +1,38 @@
+/*
+ * Structural rules for the floating layer. The script positions the layer (left/top), sets
+ * data-placement once it knows the final side, and sets data-ready after the first position.
+ * Motion, surface, arrow shape and every per-kind look belong to the theme, which can target
+ * [data-ui-floating-layer][data-kind='tooltip' | 'popover' | 'menu' | 'listbox' | 'custom'] and
+ * [data-placement] (e.g. for an entrance direction).
+ */
+@layer uikit-structure {
+	[data-ui-floating-layer] {
+		position: fixed;
+		z-index: var(--ui-floating-z-index, 1000);
+		top: 0;
+		left: 0;
+		box-sizing: border-box;
+		width: max-content;
+		max-width: min(var(--_floating-max-width), calc(100vw - 1rem));
+		pointer-events: none;
+		visibility: hidden;
+	}
+
+	[data-ui-floating-layer][data-ready] {
+		visibility: visible;
+	}
+
+	[data-ui-floating-layer][data-interactive] {
+		pointer-events: auto;
+	}
+
+	[data-ui-floating-content][data-scroll] {
+		max-height: min(var(--_floating-max-height), var(--_floating-available-height, 100dvh));
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	[data-ui-floating-arrow] {
+		position: absolute;
+	}
+}
