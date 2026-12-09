@@ -1,0 +1,45 @@
+/* Badge: a pill in a tone's surface and ink. Status never rests on colour alone: the text says it. */
+[data-ui-badge] {
+	--_ink: var(--text);
+	--_surface: var(--surface-sunken);
+
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: 0 var(--space-2);
+	color: var(--_ink);
+	background: var(--_surface);
+	border: 1px solid color-mix(in srgb, var(--_ink) 25%, transparent);
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+[data-ui-badge][data-variant='accent'] {
+	--_ink: var(--accent);
+	--_surface: var(--accent-surface);
+}
+
+[data-ui-badge][data-variant='info'] {
+	--_ink: var(--tone-info);
+	--_surface: var(--tone-info-surface);
+}
+
+[data-ui-badge][data-variant='success'] {
+	--_ink: var(--tone-success);
+	--_surface: var(--tone-success-surface);
+}
+
+[data-ui-badge][data-variant='warning'] {
+	--_ink: var(--tone-warning);
+	--_surface: var(--tone-warning-surface);
+}
+
+[data-ui-badge][data-variant='danger'] {
+	--_ink: var(--tone-danger);
+	--_surface: var(--tone-danger-surface);
+}

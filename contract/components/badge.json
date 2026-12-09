@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Badge",
+	"root": "data-ui-badge",
+	"parts": {},
+	"state": {
+		"data-variant": ["neutral", "accent", "info", "success", "warning", "danger"]
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Spinner",
+	"root": "data-ui-spinner",
+	"parts": {
+		"indicator": "data-ui-spinner-indicator",
+		"label": "data-ui-spinner-label"
+	},
+	"state": {
+		"data-state": ["labelled", "decorative"]
+	}
+}

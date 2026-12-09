@@ -1,0 +1,7 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Meter",
+	"root": "data-ui-meter",
+	"parts": {},
+	"state": {}
+}

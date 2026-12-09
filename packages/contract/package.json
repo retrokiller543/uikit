@@ -1,7 +1,7 @@
 {
 	"name": "@tosic/uikit-contract",
 	"version": "0.0.0",
-	"description": "TypeScript types generated from contract/: class names, state attributes and token names a theme styles.",
+	"description": "TypeScript types generated from contract/: part attributes, state attributes and token names a theme styles.",
 	"type": "module",
 	"repository": {
 		"type": "git",

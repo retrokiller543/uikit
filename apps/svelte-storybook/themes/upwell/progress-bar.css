@@ -1,0 +1,57 @@
+/* ProgressBar: the browser's progress bar, painted through its pseudo-elements. The indeterminate
+   state slides a band along the track; reduced motion holds it still. */
+[data-ui-progress-bar] {
+	width: 100%;
+	height: 8px;
+	overflow: hidden;
+	appearance: none;
+	background-color: var(--surface-sunken);
+	border: 0;
+	border-radius: 999px;
+	vertical-align: middle;
+}
+
+[data-ui-progress-bar]::-webkit-progress-bar {
+	background: transparent;
+	border-radius: inherit;
+}
+
+[data-ui-progress-bar]::-webkit-progress-value {
+	background: var(--accent);
+	border-radius: inherit;
+}
+
+[data-ui-progress-bar]::-moz-progress-bar {
+	background: var(--accent);
+	border-radius: inherit;
+}
+
+[data-ui-progress-bar][data-state='indeterminate'] {
+	background-image: linear-gradient(90deg, transparent, var(--accent) 35% 65%, transparent);
+	background-repeat: no-repeat;
+	background-size: 40% 100%;
+	background-position: 30% 0;
+}
+
+[data-ui-progress-bar][data-state='indeterminate']::-webkit-progress-value {
+	background: transparent;
+}
+
+[data-ui-progress-bar][data-state='indeterminate']::-moz-progress-bar {
+	background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-progress-bar][data-state='indeterminate'] {
+		animation: upwell-indeterminate 1.4s ease-in-out infinite;
+	}
+}
+
+@keyframes upwell-indeterminate {
+	from {
+		background-position: -70% 0;
+	}
+	to {
+		background-position: 170% 0;
+	}
+}

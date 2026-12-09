@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIndexer } from '@storybook/svelte/internal/svelte-csf/indexer';
@@ -8,6 +8,9 @@ import { describe, expect, test } from 'vitest';
 // file here catches that in `just test`.
 const storiesRoot = fileURLToPath(new URL('.', import.meta.url));
 const indexer = createIndexer();
+const manifest = JSON.parse(
+	await readFile(new URL('../../../packages/svelte/package.json', import.meta.url), 'utf8')
+) as { exports: Record<string, { svelte: string }> };
 
 const stories = (await readdir(storiesRoot, { recursive: true }))
 	.filter((path) => path.endsWith('.stories.svelte'))
@@ -38,6 +41,19 @@ describe('stories', () => {
 					'Tooltip'
 				].map((name) => `attachments/${name}.stories.svelte`)
 			)
+		);
+	});
+
+	test('cover every component subpath', () => {
+		const pascal = (kebab: string) =>
+			kebab.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
+		const components = Object.values(manifest.exports).flatMap(
+			({ svelte }) => /\/components\/([^/]+)\/index\.ts$/.exec(svelte)?.[1] ?? []
+		);
+
+		expect(components).not.toHaveLength(0);
+		expect(stories).toEqual(
+			expect.arrayContaining(components.map((dir) => `components/${pascal(dir)}.stories.svelte`))
 		);
 	});
 
