@@ -20,7 +20,8 @@ const docs: Doc[] = [
 		rows: [
 			{ name: 'id?', type: 'string | number', defaultValue: "'a'", description: 'The id.' },
 			{ name: 'flag', type: 'boolean', defaultValue: '', description: '' }
-		]
+		],
+		inherits: []
 	}
 ];
 
@@ -92,7 +93,8 @@ describe('renderDocs links', () => {
 				heading: 'O',
 				description: text,
 				header: 'Member',
-				rows: [{ name: 'x', type: 'string', defaultValue: '', description: text }]
+				rows: [{ name: 'x', type: 'string', defaultValue: '', description: text }],
+				inherits: []
 			}
 		]);
 
@@ -104,11 +106,95 @@ describe('renderDocs links', () => {
 	});
 });
 
+describe('renderDocs components', () => {
+	test('renders a component with its description and props type', () => {
+		const markdown = renderDocs([
+			{
+				kind: 'component',
+				name: 'Rule',
+				heading: 'Rule',
+				description: 'Draws a rule.',
+				props: 'RuleProps'
+			}
+		]);
+
+		expect(markdown).toBe('### Rule\n\nDraws a rule.\n\n**Props:** `RuleProps`');
+	});
+
+	test('names the types whose members an object takes without listing them', () => {
+		const markdown = renderDocs([
+			{
+				kind: 'object',
+				name: 'RuleProps',
+				heading: 'RuleProps',
+				description: 'Props.',
+				header: 'Member',
+				rows: [],
+				inherits: [{ type: 'HTMLAttributes<HTMLHRElement>', except: [] }]
+			}
+		]);
+
+		expect(markdown).toContain('Also takes every member of `HTMLAttributes<HTMLHRElement>`.');
+	});
+});
+
 describe('findGaps', () => {
 	test('reports undocumented declarations and members', () => {
 		const gaps = findGaps(docs);
 
 		expect(gaps).toEqual(['OrderOptions', 'OrderOptions.flag']);
+	});
+
+	test('reports a component without an @component description', () => {
+		const gaps = findGaps([{ kind: 'component', name: 'Rule', heading: 'Rule', description: '' }]);
+
+		expect(gaps).toEqual(['Rule']);
+	});
+});
+
+describe('renderDocs unions and intersections', () => {
+	const union: Doc = {
+		kind: 'union',
+		name: 'Name',
+		heading: 'Name',
+		description: 'Exactly one name.',
+		alternatives: [
+			[{ name: 'label', type: 'string', defaultValue: '', description: 'A label.' }],
+			[{ name: 'ref?', type: 'never', defaultValue: '', description: '' }]
+		]
+	};
+
+	test('renders one table per alternative', () => {
+		const markdown = renderDocs([union]);
+
+		expect(markdown).toContain('**Alternative 1**');
+		expect(markdown).toContain('**Alternative 2**');
+		expect(markdown).toContain('| `label` | `string` |  | A label. |');
+	});
+
+	test('says which parts an object is combined with', () => {
+		const markdown = renderDocs([
+			{
+				kind: 'object',
+				name: 'GaugeProps',
+				heading: 'GaugeProps',
+				description: 'Props.',
+				header: 'Member',
+				rows: [],
+				inherits: [{ type: 'HTMLMeterAttributes', except: ['value', 'min'] }],
+				oneOf: [{ of: 'Name' }, { among: ['Focused', 'Composed'] }]
+			}
+		]);
+
+		expect(markdown).toContain(
+			'Also takes every `HTMLMeterAttributes` member except `value`, `min`.'
+		);
+		expect(markdown).toContain('Takes exactly one alternative of `Name`.');
+		expect(markdown).toContain('Takes exactly one of `Focused` or `Composed`.');
+	});
+
+	test('findGaps reports an undescribed member inside an alternative', () => {
+		expect(findGaps([union])).toEqual(['Name.ref']);
 	});
 });
 

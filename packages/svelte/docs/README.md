@@ -2,7 +2,7 @@
 
 <!-- Generated from this package's TypeScript declarations and Storybook stories. Do not edit by hand. -->
 
-Headless Svelte 5 UI kit. Components ship behaviour, accessibility and markup, never a look: they render stable part classes and `data-*` state attributes, and a theme styles those. The only CSS the package ships is structural.
+Headless Svelte 5 UI kit. Components ship behaviour, accessibility and markup, never a look: they mark their root and parts with `data-ui-*` attributes and their state with `data-*` attributes, and a theme styles those. The only CSS the package ships is structural.
 
 Each page below documents one component or attachment: its signatures, option tables, types and runnable examples. `reference/` holds the exports no example page covers.
 

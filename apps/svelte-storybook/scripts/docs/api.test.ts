@@ -40,6 +40,9 @@ function memoryHost(files: Record<string, string>): ts.CompilerHost {
 	return {
 		...base,
 		fileExists: (file) => file in files || base.fileExists(file),
+		directoryExists: (dir) =>
+			Object.keys(files).some((file) => file.startsWith(`${dir}/`)) ||
+			(base.directoryExists?.(dir) ?? false),
 		readFile: (file) => files[file] ?? base.readFile(file),
 		getSourceFile: (file, ...rest) =>
 			file in files
@@ -56,7 +59,7 @@ function documentOrder() {
 		isOwn: (name) => name.startsWith('/virtual/')
 	});
 
-	return api.document({ functions: ['order'], types: [] });
+	return api.document({ values: ['order'], types: [] });
 }
 
 describe('createApi', () => {
@@ -148,7 +151,7 @@ export function show(input: Shown): void {}
 	});
 });
 
-function createDocs(code: string, functions: string[]) {
+function createDocs(code: string, values: string[]) {
 	const file = '/virtual/index.ts';
 	const api = createApi({
 		entries: [{ specifier: 'pkg', file }],
@@ -156,5 +159,133 @@ function createDocs(code: string, functions: string[]) {
 		isOwn: (name) => name.startsWith('/virtual/')
 	});
 
-	return api.document({ functions, types: [] });
+	return api.document({ values, types: [] });
 }
+
+describe('createApi components', () => {
+	const files = {
+		'/virtual/index.ts': `export { default as Rule } from './Rule.svelte';
+export type { RuleProps } from './types.ts';`,
+		'/virtual/types.ts': `import type { Foreign } from '/other/foreign.ts';
+/** Props of Rule. */
+export type RuleProps = Omit<Foreign, 'hidden'> & {
+	/** Own prop. @default 'x' */
+	own?: string;
+};`,
+		'/other/foreign.ts': `export type Foreign = { title?: string; hidden?: boolean };`,
+		'/virtual/Rule.svelte': `<!--
+	@component
+	Draws a rule.
+
+	@example
+	\`\`\`svelte
+	<Rule />
+	\`\`\`
+-->
+<hr />`
+	};
+	const api = createApi({
+		entries: [{ specifier: 'pkg', file: '/virtual/index.ts' }],
+		host: memoryHost(files),
+		isOwn: (name) => name.startsWith('/virtual/')
+	});
+
+	test('recognises an export re-exported from a .svelte file as a component', () => {
+		expect(api.kind('Rule')).toBe('component');
+		expect(api.kind('RuleProps')).toBe('type');
+	});
+
+	test('documents a component with its @component text and props type', () => {
+		const [rule, props] = api.document({ values: ['Rule'], types: [] });
+
+		expect(rule).toEqual({
+			kind: 'component',
+			name: 'Rule',
+			heading: 'Rule',
+			description: 'Draws a rule.\n\n**Example**\n\n```svelte\n<Rule />\n```',
+			props: 'RuleProps'
+		});
+		expect(props).toMatchObject({ kind: 'object', name: 'RuleProps' });
+	});
+
+	test('lists own props and names the foreign type instead of its members', () => {
+		const props = api.document({ values: [], types: ['RuleProps'] })[0];
+
+		expect(props).toMatchObject({
+			kind: 'object',
+			rows: [{ name: 'own?', defaultValue: "'x'", description: 'Own prop.' }],
+			inherits: [{ type: 'Foreign', except: ['hidden'] }]
+		});
+	});
+});
+
+describe('createApi intersections with unions', () => {
+	const files = {
+		'/virtual/index.ts': `export type { GaugeProps } from './types.ts';`,
+		'/virtual/types.ts': `import type { Foreign } from '/other/foreign.ts';
+type Native = Omit<Foreign, 'hidden' | 'id'>;
+/** Exactly one name. */
+type Name =
+	| {
+			/** A literal label. */
+			label: string;
+			ref?: never;
+	  }
+	| {
+			label?: never;
+			/** A reference. */
+			ref: string;
+	  };
+/** Props of a gauge. */
+export type GaugeProps = Native &
+	Name & {
+		/** Current value. @default 0 */
+		value?: number;
+	};`,
+		'/other/foreign.ts': `export type Foreign = { title?: string; hidden?: boolean; id?: string };`
+	};
+	const api = createApi({
+		entries: [{ specifier: 'pkg', file: '/virtual/index.ts' }],
+		host: memoryHost(files),
+		isOwn: (name) => name.startsWith('/virtual/')
+	});
+	const docs = api.document({ values: [], types: ['GaugeProps'] });
+
+	test('tables the literal part and lists the named and exclusive parts', () => {
+		expect(docs[0]).toMatchObject({
+			kind: 'object',
+			name: 'GaugeProps',
+			rows: [{ name: 'value?', defaultValue: '0', description: 'Current value.' }],
+			inherits: [{ type: 'Native', except: [] }],
+			oneOf: [{ of: 'Name' }]
+		});
+	});
+
+	test('documents the union alias with one table per alternative', () => {
+		const name = docs.find((doc) => doc.name === 'Name');
+
+		expect(name).toMatchObject({
+			kind: 'union',
+			alternatives: [
+				[
+					{ name: 'label', description: 'A literal label.' },
+					{ name: 'ref?', type: 'never', description: '' }
+				],
+				[
+					{ name: 'label?', type: 'never', description: '' },
+					{ name: 'ref', description: 'A reference.' }
+				]
+			]
+		});
+	});
+
+	test('says what an Omit alias contains', () => {
+		const native = docs.find((doc) => doc.name === 'Native');
+
+		expect(native).toMatchObject({
+			kind: 'object',
+			rows: [],
+			inherits: [{ type: 'Foreign', except: ['hidden', 'id'] }]
+		});
+	});
+});

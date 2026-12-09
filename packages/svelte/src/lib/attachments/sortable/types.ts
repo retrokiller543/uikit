@@ -102,18 +102,22 @@ export type SortableVisualState<Id extends SortableId> = {
  */
 export type SortableVisualChange<Id extends SortableId> =
 	| {
+			/** A drag is in progress. */
 			phase: 'active';
 			/** `start` on pickup, `move` for pointer movement and auto-scroll, `preview` for keyboard steps. */
 			reason: 'start' | 'move' | 'preview';
+			/** The drag as it is now. */
 			state: SortableVisualState<Id>;
 	  }
 	| {
+			/** The drag has ended. */
 			phase: 'idle';
 			/**
 			 * `drop` on commit (fires before your mutation runs), `cancel` for Escape or `cancel()`,
 			 * `destroyed`, or `item-detached` / `zone-detached` when the active item or zone left the DOM.
 			 */
 			reason: 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-detached';
+			/** The last state of the drag that ended. */
 			previous: SortableVisualState<Id>;
 	  };
 
