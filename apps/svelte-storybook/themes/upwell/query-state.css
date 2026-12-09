@@ -1,0 +1,20 @@
+/* QueryState: the error message and its retry button stack; the rest is the content's own look. */
+[data-ui-query-state-error] {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-3);
+	color: var(--tone-danger);
+}
+
+[data-ui-query-state-error] > :where(p) {
+	margin: 0;
+}
+
+[data-ui-query-state-empty] {
+	color: var(--text-muted);
+}
+
+[data-ui-query-state-pending] {
+	display: grid;
+	gap: var(--space-3);
+}

@@ -1,0 +1,19 @@
+/*
+ * Structural rules for Skeleton: a block takes the geometry its props set, and a text group
+ * stacks its lines. Fill, radius, line height and gap belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-skeleton] {
+		display: block;
+		inline-size: var(--ui-skeleton-width, 100%);
+		block-size: var(--ui-skeleton-height);
+		min-inline-size: var(--ui-skeleton-min-width, 0);
+		max-inline-size: 100%;
+	}
+
+	[data-ui-skeleton-text-group] {
+		display: grid;
+		inline-size: var(--ui-skeleton-width, 100%);
+		max-inline-size: 100%;
+	}
+}

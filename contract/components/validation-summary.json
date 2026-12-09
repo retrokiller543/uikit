@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "ValidationSummary",
+	"root": "data-ui-validation-summary",
+	"parts": {
+		"title": "data-ui-validation-summary-title",
+		"context": "data-ui-validation-summary-context",
+		"issues": "data-ui-validation-summary-issues",
+		"issue": "data-ui-validation-summary-issue",
+		"link": "data-ui-validation-summary-link",
+		"label": "data-ui-validation-summary-label"
+	},
+	"state": {
+		"data-issue-count": "string"
+	}
+}
