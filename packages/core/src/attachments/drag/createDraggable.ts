@@ -57,6 +57,7 @@ export function createDraggable<Data = unknown>(
 	options: DraggableOptions<Data> = {}
 ): DraggableController {
 	let target: HTMLElement | undefined;
+	let targetPointer = false;
 	let activeSource: HTMLElement | undefined;
 	let pendingEvent: PointerEvent | undefined;
 	let session: DragSession<Data> | undefined;
@@ -279,6 +280,7 @@ export function createDraggable<Data = unknown>(
 
 	function attachTarget(element: HTMLElement, pointer: boolean): () => void {
 		target = element;
+		targetPointer = pointer;
 		element.setAttribute('data-ui-draggable', '');
 
 		if (pointer && handles.size === 0) cleanupSources.set(element, attachSource(element));
@@ -288,7 +290,10 @@ export function createDraggable<Data = unknown>(
 			cleanupSources.delete(element);
 			element.removeAttribute('data-ui-draggable');
 
-			if (target === element) target = undefined;
+			if (target === element) {
+				target = undefined;
+				targetPointer = false;
+			}
 		};
 	}
 
@@ -312,7 +317,7 @@ export function createDraggable<Data = unknown>(
 			handles.delete(element);
 			element.removeAttribute('data-ui-drag-handle');
 
-			if (target && handles.size === 0 && !cleanupSources.has(target)) {
+			if (target && targetPointer && handles.size === 0 && !cleanupSources.has(target)) {
 				cleanupSources.set(target, attachSource(target));
 			}
 		};
