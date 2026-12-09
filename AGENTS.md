@@ -25,13 +25,21 @@ that raises a budget explains why in its PR.
 
 ## Collection component authoring
 
-When a component owns a collection, aim to support these authoring levels when they fit its semantics:
+A component that owns a collection supports the first two authoring levels; the third is added only
+where it is needed:
 
 1. Data-driven defaults: a collection prop produces the complete standard UI.
 2. Data-driven templates: the same collection remains the source of truth while typed snippets customize presentation.
 3. Manual composition: compound child components provide maximum structural and presentation control.
 
-Data-driven and manual composition modes must be mutually exclusive in the public prop type. Template snippets customize rendering, not collection ownership, identity, accessibility, keyboard behavior, or lifecycle. Manual composition may control structure but must still use the component's semantic children so the UI kit retains those invariants.
+Levels 1 and 2 cover most apps, so build those. Add level 3 only for a concrete need that they
+cannot express, filed as an issue first: discovering children at runtime (registration, DOM order,
+identity, SSR) costs bytes and tests in every consumer. Keep internals ready for it instead: drive
+the behaviour (keyboard, selection, identity, ARIA wiring) from the collection model rather than
+from the data prop, so that adding level 3 later is glue that feeds the same model and changes no
+existing API.
+
+When level 3 exists, data-driven and manual composition modes must be mutually exclusive in the public prop type. Template snippets customize rendering, not collection ownership, identity, accessibility, keyboard behavior, or lifecycle. Manual composition may control structure but must still use the component's semantic children so the UI kit retains those invariants.
 
 Use the shared authoring types from `packages/svelte/src/lib/authoring.ts` rather than recreating the exclusivity union in each component. Prefer conventional names: `items` or `options` for data, a singular `item` or `option` snippet for rendering, and `children` for manual composition.
 
