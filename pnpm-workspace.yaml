@@ -16,10 +16,20 @@ catalog:
   publint: ^0.3.25
   '@types/node': ^26.6.11
   astro: ^7.4.14
+  storybook: ^11.0.3
+  '@storybook/svelte-vite': ^11.0.3
+  '@storybook/svelte': ^11.0.3
+  '@storybook/addon-a11y': ^11.0.3
+  '@storybook/addon-docs': ^11.0.3
 
 # svelte-check and svelte-package need TypeScript's JS API, which TypeScript 7 (native) doesn't
-# ship; svelte-check's peer range is ^5 || ^6. Move packages/svelte back to the default catalog
-# once that changes.
+# ship; svelte-check's peer range is ^5 || ^6. Move packages/svelte and apps/svelte-storybook back to the
+# default catalog once that changes.
 catalogs:
   ts6:
     typescript: ^6.0.3
+
+# Install scripts stay off unless listed as true. esbuild's only checks and links its platform
+# binary, which pnpm installs as an optional dependency anyway.
+allowBuilds:
+  esbuild: false

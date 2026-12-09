@@ -1,0 +1,48 @@
+/*
+ * Sortable motion. The kit applies each item's offset and lifts the dragged one; easing, scale,
+ * shadow and cursors are the theme's.
+ */
+[data-ui-sortable-zone] {
+	--ui-sortable-item-cursor: grab;
+	--ui-sortable-handle-cursor: grab;
+}
+
+[data-ui-sortable-zone] [data-ui-drag-source-active] {
+	--ui-sortable-active-source-cursor: grabbing;
+}
+
+[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-item] {
+	transition:
+		translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-dragging] {
+	scale: 1.02;
+	box-shadow: var(--shadow-popover);
+	will-change: translate, scale;
+}
+
+/* Under the pointer the item follows it directly; only the lift animates. */
+[data-ui-sortable-zone][data-ui-sortable-input='pointer'] [data-ui-sortable-dragging] {
+	transition-property: scale, box-shadow;
+}
+
+[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-displaced] {
+	will-change: translate;
+}
+
+[data-ui-sortable-target] {
+	border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-item] {
+		transition: none;
+	}
+
+	[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-dragging] {
+		scale: 1;
+	}
+}

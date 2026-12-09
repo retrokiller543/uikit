@@ -1,0 +1,29 @@
+/* Floating layers: tooltip so far; popover and menu kinds arrive with their components. */
+[data-ui-floating-layer] {
+	opacity: 0;
+	transition: opacity 120ms ease;
+}
+
+[data-ui-floating-layer][data-ready] {
+	opacity: 1;
+}
+
+[data-ui-floating-layer][data-kind='tooltip'] {
+	padding: 5px var(--space-2);
+	border-radius: 6px;
+	background: var(--text);
+	color: var(--surface);
+	font: 500 12px/16px var(--font-sans);
+	box-shadow: var(--shadow-sm);
+}
+
+/* upwell's tooltip has no arrow. */
+[data-ui-floating-layer][data-kind='tooltip'] [data-ui-floating-arrow] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-ui-floating-layer] {
+		transition: none;
+	}
+}
