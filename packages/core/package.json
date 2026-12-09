@@ -8,7 +8,9 @@
 		"url": "git+https://github.com/retrokiller543/uikit.git",
 		"directory": "packages/core"
 	},
-	"sideEffects": false,
+	"sideEffects": [
+		"**/*.css"
+	],
 	"exports": {
 		".": "./src/index.ts",
 		"./attachments": "./src/attachments/index.ts",
@@ -41,7 +43,7 @@
 		}
 	},
 	"scripts": {
-		"build": "tsc -p tsconfig.build.json",
+		"build": "tsc -p tsconfig.build.json && node ../../scripts/copy-assets.mjs",
 		"check": "tsc -p .",
 		"test": "vitest run"
 	},
