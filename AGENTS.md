@@ -56,7 +56,9 @@ files in that directory. `just check` fails when the docs are stale or when a do
 or member has no description.
 
 `pnpm install` points `core.hooksPath` at `.githooks` (or run `just hooks`); its pre-commit hook
-runs `just docs` and stages `packages/svelte/docs` whenever a commit touches a docs input.
+runs `just docs` and stages `packages/svelte/docs` whenever a commit touches a docs input. It refuses a
+commit whose docs inputs have unstaged changes, and a path-limited commit (`-o`, or paths after `--`) that
+touches one; stage with `git add` and commit without a pathspec.
 
 Public component prose and examples belong in the component's `@component` comment. Public prop and
 attachment option descriptions belong on their TypeScript declarations (`@default` for defaults), so
