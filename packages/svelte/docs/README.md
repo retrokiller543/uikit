@@ -17,6 +17,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/card`
 - `@tosic/uikit-svelte/checkbox`
 - `@tosic/uikit-svelte/checkbox-group`
+- `@tosic/uikit-svelte/combobox`
 - `@tosic/uikit-svelte/confirm-dialog`
 - `@tosic/uikit-svelte/dialog`
 - `@tosic/uikit-svelte/empty-state`
@@ -94,6 +95,15 @@ Each page below documents one component or attachment: its signatures, option ta
 | `CheckboxProps`                      | type      | `@tosic/uikit-svelte/checkbox`           | [components/Checkbox](components/Checkbox.md#checkboxprops)                                                                                           |
 | `CollectionAuthoring`                | type      | `@tosic/uikit-svelte`                    | [reference/index](reference/index.md#collectionauthoringsource-extends-object-templates-extends-object--object-composedextras-extends-object--object) |
 | `CollectionItemState`                | type      | `@tosic/uikit-svelte`                    | [components/CheckboxGroup](components/CheckboxGroup.md#collectionitemstate)                                                                           |
+| `Combobox`                           | component | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#combobox)                                                                                                |
+| `ComboboxChange`                     | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxchangevalue-extends-string--string-data--unknown)                                                |
+| `ComboboxChangeSource`               | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxchangesource)                                                                                    |
+| `ComboboxControlledValue`            | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxcontrolledvaluevalue)                                                                            |
+| `ComboboxDefaultValue`               | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxdefaultvaluevalue)                                                                               |
+| `ComboboxOption`                     | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxoptionvalue-extends-string--string-data--unknown)                                                |
+| `ComboboxOptionState`                | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxoptionstate)                                                                                     |
+| `ComboboxProps`                      | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxpropsvalue-extends-string--string-data--unknown)                                                 |
+| `ComboboxSelectOnlyProps`            | type      | `@tosic/uikit-svelte/combobox`           | [components/Combobox](components/Combobox.md#comboboxselectonlypropsvalue-extends-string--string-data--unknown)                                       |
 | `ComposedAuthoring`                  | type      | `@tosic/uikit-svelte`                    | [reference/index](reference/index.md#composedauthoringforbidden-extends-object-extras-extends-object--object)                                         |
 | `ConfirmDialog`                      | component | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialog)                                                                                 |
 | `ConfirmDialogInitialFocus`          | type      | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialoginitialfocus)                                                                     |
