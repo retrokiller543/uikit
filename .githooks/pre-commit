@@ -32,10 +32,10 @@ if ! git diff --quiet -- $inputs; then
 	echo "Stage those changes, or set them aside (for example with git stash), then commit again." >&2
 	exit 1
 fi
-# The generator replaces packages/svelte/docs wholesale, which would delete untracked files there.
-untracked=$(git ls-files --others --exclude-standard -- packages/svelte/docs)
+# The generator replaces packages/svelte/docs wholesale, which would delete untracked and ignored files there.
+untracked=$(git ls-files --others -- packages/svelte/docs)
 if [ -n "$untracked" ]; then
-	echo "pre-commit: regenerating docs would delete these untracked files:" >&2
+	echo "pre-commit: regenerating docs would delete these untracked or ignored files:" >&2
 	printf '%s\n' "$untracked" | sed 's/^/  /' >&2
 	echo "Move them out of packages/svelte/docs (it holds generated files only), then commit again." >&2
 	exit 1
