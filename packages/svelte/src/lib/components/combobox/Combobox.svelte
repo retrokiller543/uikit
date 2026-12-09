@@ -161,6 +161,8 @@
 			>
 	});
 
+	core.connect();
+
 	// Options that arrive or leave while the user types can drop the active first match.
 	$effect.pre(() => {
 		if (

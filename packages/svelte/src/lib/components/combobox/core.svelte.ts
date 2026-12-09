@@ -81,9 +81,16 @@ export class ComboboxCore<Option extends ComboboxOption> {
 		});
 
 		onDestroy(() => this.listbox.destroy());
+	}
 
+	/**
+	 * Registers the open placement and disabled effects. Call it during component init, once the
+	 * selection and the mode handler exist: `$effect.pre` runs at once and reads the options filter.
+	 */
+	connect(): void {
 		// Runs for every way the listbox opens, a bound `open` included: names it from the label as
 		// it is now and, when `show()` did not, places the active option the same way.
+		const config = this.#config;
 		$effect.pre(() => {
 			if (!this.expanded) {
 				this.#placed = false;
