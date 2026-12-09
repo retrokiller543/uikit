@@ -1,0 +1,13 @@
+/*
+ * Structural rules for a menu. The menu is the floating layer itself, with no content wrapper, so
+ * it scrolls when it is taller than the space the layer has. Spacing, surface and item looks
+ * belong to the theme.
+ */
+@layer uikit-structure {
+	/* Two attributes outrank the floating layer's `overflow: visible` (the arrow's allowance). */
+	[data-ui-menu][data-ui-floating-layer] {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		max-height: var(--_floating-available-height, 100dvh);
+	}
+}

@@ -30,6 +30,7 @@
 	"@tosic/uikit-svelte EmptyState": 720,
 	"@tosic/uikit-svelte Field": 930,
 	"@tosic/uikit-svelte Input": 590,
+	"@tosic/uikit-svelte Menu": 5100,
 	"@tosic/uikit-svelte Meter": 410,
 	"@tosic/uikit-svelte OptionCard": 1820,
 	"@tosic/uikit-svelte Popover": 3740,

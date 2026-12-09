@@ -22,6 +22,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/empty-state`
 - `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/floating`
+- `@tosic/uikit-svelte/menu`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/option-card`
 - `@tosic/uikit-svelte/popover`
@@ -140,6 +141,18 @@ Each page below documents one component or attachment: its signatures, option ta
 | `InputProps`                         | type      | `@tosic/uikit-svelte/field`              | [components/Field](components/Field.md#inputprops)                                                                                                    |
 | `IntersectionObservation`            | type      | `@tosic/uikit-svelte/attachments`        | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#intersectionobservation)                                                         |
 | `LinkButtonProps`                    | type      | `@tosic/uikit-svelte/button`             | [components/Button](components/Button.md#linkbuttonprops)                                                                                             |
+| `Menu`                               | component | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menu)                                                                                                            |
+| `MenuEntry`                          | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuentryitem-extends-menuitem--menuitem)                                                                        |
+| `MenuGroup`                          | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menugroupitem-extends-menuitem--menuitem)                                                                        |
+| `MenuItem`                           | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuitem)                                                                                                        |
+| `MenuItemState`                      | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuitemstate)                                                                                                   |
+| `MenuOpenChangeEvent`                | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuopenchangeevent)                                                                                             |
+| `MenuOpenChangeSource`               | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuopenchangesource)                                                                                            |
+| `MenuProps`                          | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menupropsitem-extends-menuitem--menuitem)                                                                        |
+| `MenuSelectEvent`                    | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuselecteventitem-extends-menuitem--menuitem)                                                                  |
+| `MenuSelectSource`                   | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuselectsource)                                                                                                |
+| `MenuSeparator`                      | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menuseparator)                                                                                                   |
+| `MenuTriggerState`                   | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menutriggerstate)                                                                                                |
 | `Meter`                              | component | `@tosic/uikit-svelte/meter`              | [components/Meter](components/Meter.md#meter)                                                                                                         |
 | `MeterProps`                         | type      | `@tosic/uikit-svelte/meter`              | [components/Meter](components/Meter.md#meterprops)                                                                                                    |
 | `ObserveIntersectionOptions`         | type      | `@tosic/uikit-svelte/attachments`        | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#observeintersectionoptions)                                                      |

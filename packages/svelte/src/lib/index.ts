@@ -11,6 +11,7 @@ export * from './components/confirm-dialog/index.js';
 export * from './components/dialog/index.js';
 export * from './components/empty-state/index.js';
 export * from './components/field/index.js';
+export * from './components/menu/index.js';
 export * from './components/meter/index.js';
 export * from './components/option-card/index.js';
 export * from './components/popover/index.js';

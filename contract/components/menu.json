@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Menu",
+	"root": "data-ui-menu",
+	"parts": {
+		"group": "data-ui-menu-group",
+		"groupLabel": "data-ui-menu-group-label",
+		"separator": "data-ui-menu-separator",
+		"item": "data-ui-menu-item",
+		"itemLabel": "data-ui-menu-item-label"
+	},
+	"state": {
+		"data-variant": ["default", "danger"],
+		"data-disabled": "boolean",
+		"data-active": "boolean"
+	}
+}
