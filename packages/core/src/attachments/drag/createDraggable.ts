@@ -260,6 +260,10 @@ export function createDraggable<Data = unknown>(
 		const cancelPointer = (event: PointerEvent) => finish(event, true);
 		const lostCapture = (event: PointerEvent) => finish(event, true);
 
+		const touchAction = element.style.getPropertyValue('touch-action');
+		const touchActionPriority = element.style.getPropertyPriority('touch-action');
+
+		element.style.setProperty('touch-action', 'none');
 		element.addEventListener('pointerdown', down);
 		element.addEventListener('pointermove', move);
 		element.addEventListener('pointerup', up);
@@ -272,6 +276,9 @@ export function createDraggable<Data = unknown>(
 			element.removeEventListener('pointerup', up);
 			element.removeEventListener('pointercancel', cancelPointer);
 			element.removeEventListener('lostpointercapture', lostCapture);
+
+			if (touchAction) element.style.setProperty('touch-action', touchAction, touchActionPriority);
+			else element.style.removeProperty('touch-action');
 
 			if (activeSource === element && lastEvent) finish(lastEvent, true);
 			else if (activeSource === element) reset();
