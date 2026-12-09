@@ -1,0 +1,51 @@
+/* Checkbox and Switch: the native input stays the control; the label sits beside it. */
+:is([data-ui-checkbox], [data-ui-switch]) {
+	display: grid;
+	width: fit-content;
+	max-width: 100%;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	column-gap: var(--space-3);
+	row-gap: var(--space-1);
+}
+
+:is([data-ui-checkbox-control], [data-ui-switch-control]) {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+
+:is([data-ui-checkbox-label], [data-ui-switch-label]) {
+	grid-column: 2;
+	min-width: 0;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+:is([data-ui-checkbox-description], [data-ui-switch-description]) {
+	grid-column: 2;
+	min-width: 0;
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+:is([data-ui-checkbox], [data-ui-switch])[data-disabled] {
+	opacity: 0.5;
+}
+
+:is([data-ui-checkbox], [data-ui-switch])[data-disabled]
+	:is(
+		[data-ui-checkbox-control],
+		[data-ui-switch-control],
+		[data-ui-checkbox-label],
+		[data-ui-switch-label]
+	) {
+	cursor: not-allowed;
+}
+
+[data-ui-checkbox-control] {
+	width: 1.125rem;
+	height: 1.125rem;
+	margin: 2px 0 0;
+	accent-color: var(--accent);
+	cursor: pointer;
+}

@@ -1,0 +1,80 @@
+/* Switch: the native input drawn as a track, its thumb a pseudo-element. */
+[data-ui-switch] {
+	--_width: 2.5rem;
+	--_height: 1.5rem;
+	--_inset: 3px;
+}
+
+[data-ui-switch][data-size='small'] {
+	--_width: 2rem;
+	--_height: 1.25rem;
+}
+
+[data-ui-switch][data-size='large'] {
+	--_width: 3rem;
+	--_height: 1.75rem;
+}
+
+[data-ui-switch-control] {
+	position: relative;
+	box-sizing: border-box;
+	width: var(--_width);
+	height: var(--_height);
+	margin: 0;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-full);
+	background: var(--surface-sunken);
+	appearance: none;
+	cursor: pointer;
+	transition:
+		background-color 120ms ease,
+		border-color 120ms ease;
+}
+
+[data-ui-switch-control]::before {
+	content: '';
+	position: absolute;
+	inset-block: calc(var(--_inset) - 1px);
+	inset-inline-start: calc(var(--_inset) - 1px);
+	aspect-ratio: 1;
+	border-radius: var(--radius-full);
+	background: var(--surface);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+	transition: transform 120ms ease;
+}
+
+[data-ui-switch-control]:checked {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+
+[data-ui-switch-control]:checked::before {
+	transform: translateX(calc(var(--_width) - var(--_height)));
+}
+
+[data-ui-switch-control]:dir(rtl):checked::before {
+	transform: translateX(calc(var(--_height) - var(--_width)));
+}
+
+@media (forced-colors: active) {
+	[data-ui-switch-control]::before {
+		background: CanvasText;
+		box-shadow: none;
+	}
+
+	[data-ui-switch-control]:checked {
+		border-color: Highlight;
+		background: Highlight;
+	}
+
+	[data-ui-switch-control]:checked::before {
+		background: HighlightText;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-ui-switch-control],
+	[data-ui-switch-control]::before {
+		transition: none;
+	}
+}

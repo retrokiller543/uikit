@@ -32,6 +32,14 @@
 			"types": "./src/lib/components/card/index.ts",
 			"svelte": "./src/lib/components/card/index.ts"
 		},
+		"./checkbox": {
+			"types": "./src/lib/components/checkbox/index.ts",
+			"svelte": "./src/lib/components/checkbox/index.ts"
+		},
+		"./field": {
+			"types": "./src/lib/components/field/index.ts",
+			"svelte": "./src/lib/components/field/index.ts"
+		},
 		"./floating": {
 			"types": "./src/lib/floating/index.ts",
 			"svelte": "./src/lib/floating/index.ts"
@@ -51,6 +59,14 @@
 		"./spinner": {
 			"types": "./src/lib/components/spinner/index.ts",
 			"svelte": "./src/lib/components/spinner/index.ts"
+		},
+		"./switch": {
+			"types": "./src/lib/components/switch/index.ts",
+			"svelte": "./src/lib/components/switch/index.ts"
+		},
+		"./textarea": {
+			"types": "./src/lib/components/textarea/index.ts",
+			"svelte": "./src/lib/components/textarea/index.ts"
 		},
 		"./toggle": {
 			"types": "./src/lib/components/toggle/index.ts",
@@ -87,6 +103,14 @@
 				"types": "./dist/components/card/index.d.ts",
 				"svelte": "./dist/components/card/index.js"
 			},
+			"./checkbox": {
+				"types": "./dist/components/checkbox/index.d.ts",
+				"svelte": "./dist/components/checkbox/index.js"
+			},
+			"./field": {
+				"types": "./dist/components/field/index.d.ts",
+				"svelte": "./dist/components/field/index.js"
+			},
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",
 				"svelte": "./dist/floating/index.js"
@@ -106,6 +130,14 @@
 			"./spinner": {
 				"types": "./dist/components/spinner/index.d.ts",
 				"svelte": "./dist/components/spinner/index.js"
+			},
+			"./switch": {
+				"types": "./dist/components/switch/index.d.ts",
+				"svelte": "./dist/components/switch/index.js"
+			},
+			"./textarea": {
+				"types": "./dist/components/textarea/index.d.ts",
+				"svelte": "./dist/components/textarea/index.js"
 			},
 			"./toggle": {
 				"types": "./dist/components/toggle/index.d.ts",

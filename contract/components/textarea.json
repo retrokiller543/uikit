@@ -1,0 +1,7 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Textarea",
+	"root": "data-ui-textarea",
+	"parts": {},
+	"state": {}
+}

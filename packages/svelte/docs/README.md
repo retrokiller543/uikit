@@ -13,11 +13,15 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/badge`
 - `@tosic/uikit-svelte/button`
 - `@tosic/uikit-svelte/card`
+- `@tosic/uikit-svelte/checkbox`
+- `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/separator`
 - `@tosic/uikit-svelte/spinner`
+- `@tosic/uikit-svelte/switch`
+- `@tosic/uikit-svelte/textarea`
 - `@tosic/uikit-svelte/toggle`
 
 ## Exports
@@ -52,6 +56,11 @@ Each page below documents one component or attachment: its signatures, option ta
 | `CardProps`                  | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardprops)                                                                                                       |
 | `CardSize`                   | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardsize)                                                                                                        |
 | `CardVariant`                | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardvariant)                                                                                                     |
+| `Checkbox`                   | component | `@tosic/uikit-svelte/checkbox`     | [components/Checkbox](components/Checkbox.md#checkbox)                                                                                                |
+| `CheckboxChangeEvent`        | type      | `@tosic/uikit-svelte/checkbox`     | [components/Checkbox](components/Checkbox.md#checkboxchangeevent)                                                                                     |
+| `CheckboxControlledProps`    | type      | `@tosic/uikit-svelte/checkbox`     | [components/Checkbox](components/Checkbox.md#checkboxcontrolledprops)                                                                                 |
+| `CheckboxDefaultProps`       | type      | `@tosic/uikit-svelte/checkbox`     | [components/Checkbox](components/Checkbox.md#checkboxdefaultprops)                                                                                    |
+| `CheckboxProps`              | type      | `@tosic/uikit-svelte/checkbox`     | [components/Checkbox](components/Checkbox.md#checkboxprops)                                                                                           |
 | `CollectionAuthoring`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionauthoringsource-extends-object-templates-extends-object--object-composedextras-extends-object--object) |
 | `CollectionItemState`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionitemstate)                                                                                             |
 | `ComposedAuthoring`          | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#composedauthoringforbidden-extends-object-extras-extends-object--object)                                         |
@@ -65,6 +74,11 @@ Each page below documents one component or attachment: its signatures, option ta
 | `DraggableOptions`           | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Draggable](attachments/Draggable.md#draggableoptionsdata--unknown)                                                                       |
 | `ErrorNavigator`             | type      | `@tosic/uikit-svelte/attachments`  | [attachments/ErrorNavigator](attachments/ErrorNavigator.md#errornavigator)                                                                            |
 | `ErrorNavigatorOptions`      | type      | `@tosic/uikit-svelte/attachments`  | [attachments/ErrorNavigator](attachments/ErrorNavigator.md#errornavigatoroptions)                                                                     |
+| `Field`                      | component | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#field)                                                                                                         |
+| `FieldControlProps`          | type      | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#fieldcontrolprops)                                                                                             |
+| `FieldIssue`                 | type      | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#fieldissue)                                                                                                    |
+| `FieldIssueSource`           | type      | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#fieldissuesourceissue--fieldissue)                                                                             |
+| `FieldProps`                 | type      | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#fieldpropsissue--fieldissue)                                                                                   |
 | `FloatingCorner`             | type      | `@tosic/uikit-svelte/floating`     | [attachments/Tooltip](attachments/Tooltip.md#floatingcorner)                                                                                          |
 | `FloatingLayerController`    | type      | `@tosic/uikit-svelte/floating`     | [reference/floating](reference/floating.md#floatinglayercontroller)                                                                                   |
 | `FloatingLayerKind`          | type      | `@tosic/uikit-svelte/floating`     | [reference/floating](reference/floating.md#floatinglayerkind)                                                                                         |
@@ -76,6 +90,8 @@ Each page below documents one component or attachment: its signatures, option ta
 | `FocusWithinOptions`         | type      | `@tosic/uikit-svelte/attachments`  | [attachments/FocusWithin](attachments/FocusWithin.md#focuswithinoptions)                                                                              |
 | `HoverIntentController`      | type      | `@tosic/uikit-svelte/attachments`  | [attachments/HoverIntent](attachments/HoverIntent.md#hoverintentcontroller)                                                                           |
 | `HoverIntentOptions`         | type      | `@tosic/uikit-svelte/attachments`  | [attachments/HoverIntent](attachments/HoverIntent.md#hoverintentoptions)                                                                              |
+| `Input`                      | component | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#input)                                                                                                         |
+| `InputProps`                 | type      | `@tosic/uikit-svelte/field`        | [components/Field](components/Field.md#inputprops)                                                                                                    |
 | `IntersectionObservation`    | type      | `@tosic/uikit-svelte/attachments`  | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#intersectionobservation)                                                         |
 | `LinkButtonProps`            | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#linkbuttonprops)                                                                                             |
 | `Meter`                      | component | `@tosic/uikit-svelte/meter`        | [components/Meter](components/Meter.md#meter)                                                                                                         |
@@ -115,6 +131,14 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SortableVisualState`        | type      | `@tosic/uikit-svelte/attachments`  | [attachments/Sortable](attachments/Sortable.md#sortablevisualstateid-extends-sortableid)                                                              |
 | `Spinner`                    | component | `@tosic/uikit-svelte/spinner`      | [components/Spinner](components/Spinner.md#spinner)                                                                                                   |
 | `SpinnerProps`               | type      | `@tosic/uikit-svelte/spinner`      | [components/Spinner](components/Spinner.md#spinnerprops)                                                                                              |
+| `Switch`                     | component | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switch)                                                                                                      |
+| `SwitchChangeEvent`          | type      | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switchchangeevent)                                                                                           |
+| `SwitchControlledProps`      | type      | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switchcontrolledprops)                                                                                       |
+| `SwitchDefaultProps`         | type      | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switchdefaultprops)                                                                                          |
+| `SwitchProps`                | type      | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switchprops)                                                                                                 |
+| `SwitchSize`                 | type      | `@tosic/uikit-svelte/switch`       | [components/Switch](components/Switch.md#switchsize)                                                                                                  |
+| `Textarea`                   | component | `@tosic/uikit-svelte/textarea`     | [components/Field](components/Field.md#textarea)                                                                                                      |
+| `TextareaProps`              | type      | `@tosic/uikit-svelte/textarea`     | [components/Field](components/Field.md#textareaprops)                                                                                                 |
 | `Toggle`                     | component | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#toggle)                                                                                                      |
 | `ToggleChange`               | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglechange)                                                                                                |
 | `ToggleChangeSource`         | type      | `@tosic/uikit-svelte/toggle`       | [components/Toggle](components/Toggle.md#togglechangesource)                                                                                          |

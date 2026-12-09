@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Field",
+	"root": "data-ui-field",
+	"parts": {
+		"label": "data-ui-field-label",
+		"control": "data-ui-field-control",
+		"description": "data-ui-field-description",
+		"errors": "data-ui-field-errors"
+	},
+	"state": {
+		"data-invalid": "boolean",
+		"data-required": "boolean",
+		"data-disabled": "boolean"
+	}
+}

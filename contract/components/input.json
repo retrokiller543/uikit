@@ -1,0 +1,7 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Input",
+	"root": "data-ui-input",
+	"parts": {},
+	"state": {}
+}
