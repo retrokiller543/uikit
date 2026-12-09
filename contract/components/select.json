@@ -1,0 +1,11 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Select",
+	"root": "data-ui-select",
+	"parts": {
+		"placeholder": "data-ui-select-placeholder"
+	},
+	"state": {
+		"data-placeholder": "boolean"
+	}
+}

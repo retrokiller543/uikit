@@ -1,0 +1,41 @@
+/* Select: a native select in the Input look. The browser keeps drawing its own arrow and popup. */
+[data-ui-select] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-md);
+	padding-inline: var(--space-3);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}
+
+[data-ui-select]:hover:not(:disabled) {
+	border-color: var(--text-subtle);
+}
+
+[data-ui-select][data-placeholder] {
+	color: var(--text-subtle);
+}
+
+[data-ui-select] option {
+	color: var(--text);
+}
+
+[data-ui-select][aria-invalid='true'] {
+	border-color: var(--tone-danger);
+}
+
+[data-ui-select]:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* Forced colors flatten border colours: an invalid select keeps a heavier border instead. */
+@media (forced-colors: active) {
+	[data-ui-select][aria-invalid='true'] {
+		border-width: 2px;
+	}
+}

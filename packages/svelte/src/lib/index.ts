@@ -18,6 +18,7 @@ export * from './components/popover/index.js';
 export * from './components/progress-bar/index.js';
 export * from './components/query-state/index.js';
 export * from './components/radio-group/index.js';
+export * from './components/select/index.js';
 export * from './components/separator/index.js';
 export * from './components/sheet/index.js';
 export * from './components/skeleton/index.js';
