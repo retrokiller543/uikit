@@ -1,7 +1,12 @@
 import type { Attachment } from '../attachment.js';
 
+/**
+ * Where a shortcut listens. `'focus-within'` only sees key presses while focus is inside the
+ * attached element; `'document'` listens on the whole owning document.
+ */
 export type ShortcutScope = 'focus-within' | 'document';
 
+/** Options for {@link shortcut}. */
 export type ShortcutOptions = {
 	/** Listens on the attached subtree or the owning document. @default 'focus-within' */
 	scope?: ShortcutScope;
@@ -11,8 +16,11 @@ export type ShortcutOptions = {
 	repeat?: boolean;
 	/** Prevents the matched browser action. @default true */
 	preventDefault?: boolean;
+	/** Stops the matched event from propagating further. @default false */
 	stopPropagation?: boolean;
+	/** Listens in the capture phase instead of the bubble phase. @default false */
 	capture?: boolean;
+	/** Skips the attachment when true. Read when the element mounts. @default false */
 	disabled?: boolean;
 };
 
@@ -105,6 +113,22 @@ function matches(event: KeyboardEvent, shortcut: ParsedShortcut): boolean {
 	);
 }
 
+/**
+ * Runs `handler` when the key combination is pressed.
+ *
+ * `keys` is a `+`-separated combination such as `'mod+k'` or `'shift+?'`. Modifiers are `alt`,
+ * `ctrl`, `meta` and `shift` (aliases `option`, `control`, `cmd`, `command`), plus `mod`, which
+ * means Cmd on Apple platforms and Ctrl elsewhere. Exactly one non-modifier key is required, matched
+ * case-insensitively against `event.key` (aliases: `esc`, `space`, `return`). Modifiers must match
+ * exactly, so `'k'` does not fire for Ctrl+K. Events already default-prevented are ignored. The
+ * combination is parsed immediately and throws on an invalid string.
+ *
+ * @param keys Key combination, e.g. `'mod+shift+p'`.
+ * @param handler Called with the `keydown` event.
+ *
+ * @example
+ * <div {@attach shortcut('mod+k', openPalette, { scope: 'document' })} />
+ */
 export function shortcut(
 	keys: string,
 	handler: (event: KeyboardEvent) => void,

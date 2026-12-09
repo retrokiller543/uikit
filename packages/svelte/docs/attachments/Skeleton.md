@@ -8,6 +8,24 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`.
 
 ### skeleton
 
+Replaces an element's content with a loading skeleton while it is attached.
+
+It marks text and replaced elements (inputs, images, media and so on) inside the root with
+`data-ui-skeleton-text` and `data-ui-skeleton-block` for the theme to paint, sets
+`data-ui-skeleton-root` and `data-ui-skeleton-animation` on the root, and by default sets
+`aria-busy` and `inert`. Cleanup (or the promise settling, see below) removes everything it
+added and restores the previous attribute values, so the content shows again unchanged.
+
+Pass a promise, either as `options.promise` or as the first argument of the second overload, to
+remove the skeleton automatically one task after it settles; rejection counts as settled too.
+Otherwise remove it by unmounting the element or re-running the attachment, typically by
+attaching it conditionally while loading.
+
+Use `expectedCount` with a `placeholderTemplate` (or a direct `template[data-ui-skeleton-template]`)
+to generate placeholder rows before data exists. With `secure: true` the original children are
+detached from the DOM so sensitive content is not readable while loading; it requires a
+container root (not inputs, images, media, iframes, svg and similar) and throws otherwise.
+
 ```ts
 function skeleton(options?: SkeletonOptions | undefined): Attachment<HTMLElement>;
 function skeleton(
@@ -16,7 +34,15 @@ function skeleton(
 ): Attachment<HTMLElement>;
 ```
 
+**Example**
+
+```svelte
+<ul {@attach skeleton({ expectedCount: 5, placeholderHeight: '3rem' })}>...</ul>
+```
+
 ### SkeletonOptions
+
+Options for `skeleton`.
 
 | Option                 | Type                   | Default     | Description                                                                                    |
 | ---------------------- | ---------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
@@ -33,15 +59,19 @@ function skeleton(
 | `placeholderHeight?`   | `SkeletonLength`       | `'2.75rem'` | Reserved block size for generated rows. Match the loaded item size for seamless reveal.        |
 | `inert?`               | `boolean`              | `true`      | Removes the loading subtree from interaction and sequential focus.                             |
 | `busy?`                | `boolean`              | `true`      | Sets aria-busy while the attachment is active.                                                 |
-| `disabled?`            | `boolean`              |             |                                                                                                |
+| `disabled?`            | `boolean`              | `false`     | Skips the attachment when true, leaving the content untouched. Read when the element mounts.   |
 
 ### SkeletonAnimation
+
+Motion of the loading placeholder: a pulsing fade, a sweeping highlight, or none.
 
 ```ts
 type SkeletonAnimation = 'pulse' | 'wave' | 'none';
 ```
 
 ### SkeletonLength
+
+A CSS length: a number of pixels or any CSS length string such as `'2rem'`.
 
 ```ts
 type SkeletonLength = number | string;
@@ -60,6 +90,8 @@ type Attachment<T extends EventTarget = Element> = (element: T) => void | (() =>
 
 ### SkeletonPromiseOptions
 
+Options for the `skeleton(promise, options)` form: every `SkeletonOptions` field except `promise`.
+
 | Option                 | Type                | Default     | Description                                                                                    |
 | ---------------------- | ------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
 | `animation?`           | `SkeletonAnimation` | `'wave'`    | Skeleton motion treatment.                                                                     |
@@ -74,7 +106,7 @@ type Attachment<T extends EventTarget = Element> = (element: T) => void | (() =>
 | `placeholderHeight?`   | `SkeletonLength`    | `'2.75rem'` | Reserved block size for generated rows. Match the loaded item size for seamless reveal.        |
 | `inert?`               | `boolean`           | `true`      | Removes the loading subtree from interaction and sequential focus.                             |
 | `busy?`                | `boolean`           | `true`      | Sets aria-busy while the attachment is active.                                                 |
-| `disabled?`            | `boolean`           |             |                                                                                                |
+| `disabled?`            | `boolean`           | `false`     | Skips the attachment when true, leaving the content untouched. Read when the element mounts.   |
 
 ## Examples
 

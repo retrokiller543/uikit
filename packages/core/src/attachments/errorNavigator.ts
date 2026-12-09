@@ -1,5 +1,6 @@
 import type { Attachment } from '../attachment.js';
 
+/** Options for {@link createErrorNavigator}. They are passed to `scrollIntoView` and read once. */
 export type ErrorNavigatorOptions = {
 	/** Scroll animation used when revealing the summary or a target. @default 'auto' */
 	scrollBehavior?: ScrollBehavior;
@@ -9,6 +10,7 @@ export type ErrorNavigatorOptions = {
 	scrollInline?: ScrollLogicalPosition;
 };
 
+/** Controller returned by {@link createErrorNavigator}. */
 export type ErrorNavigator = {
 	/** Attach to the validation summary element. */
 	summary: Attachment<HTMLElement>;
@@ -111,6 +113,17 @@ function focusTarget(element: HTMLElement): boolean {
 	return true;
 }
 
+/**
+ * Creates a controller for jumping from a form's validation summary to the invalid fields.
+ *
+ * Attach `summary` to the summary element, then call `focusSummary()` after a failed submit and
+ * `navigate(id)` when a summary link is activated. `navigate` looks the id up in the document,
+ * scrolls the element into view and focuses it, or, when it is not itself focusable, its first
+ * visible enabled interactive descendant (a `<label>` resolves to its `for` control; a
+ * `[data-ui-field]` ancestor is searched as a last resort). A non-focusable target receives a
+ * temporary `tabindex="-1"` that is removed on blur. Both methods return a boolean and never throw
+ * when nothing can be focused, so they are safe to call before mount or during SSR.
+ */
 export function createErrorNavigator(options: ErrorNavigatorOptions = {}): ErrorNavigator {
 	let summaryElement: HTMLElement | undefined;
 

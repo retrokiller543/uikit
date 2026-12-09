@@ -21,6 +21,28 @@ import { reserveRootSize, restoreSecureRoot, stashRootAttributes } from './secur
 import type { SkeletonOptions, SkeletonPromiseOptions } from './types.js';
 import './skeleton.css';
 
+/**
+ * Replaces an element's content with a loading skeleton while it is attached.
+ *
+ * It marks text and replaced elements (inputs, images, media and so on) inside the root with
+ * `data-ui-skeleton-text` and `data-ui-skeleton-block` for the theme to paint, sets
+ * `data-ui-skeleton-root` and `data-ui-skeleton-animation` on the root, and by default sets
+ * `aria-busy` and `inert`. Cleanup (or the promise settling, see below) removes everything it
+ * added and restores the previous attribute values, so the content shows again unchanged.
+ *
+ * Pass a promise, either as `options.promise` or as the first argument of the second overload, to
+ * remove the skeleton automatically one task after it settles; rejection counts as settled too.
+ * Otherwise remove it by unmounting the element or re-running the attachment, typically by
+ * attaching it conditionally while loading.
+ *
+ * Use `expectedCount` with a `placeholderTemplate` (or a direct `template[data-ui-skeleton-template]`)
+ * to generate placeholder rows before data exists. With `secure: true` the original children are
+ * detached from the DOM so sensitive content is not readable while loading; it requires a
+ * container root (not inputs, images, media, iframes, svg and similar) and throws otherwise.
+ *
+ * @example
+ * <ul {@attach skeleton({ expectedCount: 5, placeholderHeight: '3rem' })}>...</ul>
+ */
 export function skeleton(options?: SkeletonOptions): Attachment<HTMLElement>;
 export function skeleton(
 	promise: PromiseLike<unknown>,

@@ -16,6 +16,21 @@ function resolveTarget(anchor: HTMLElement): HTMLElement {
 	return dialog ?? anchor.ownerDocument.body;
 }
 
+/**
+ * Creates an imperative, anchored floating layer for tooltips, popovers, menus and listboxes. The
+ * layer is mounted into `document.body` (or the anchor's enclosing open `<dialog>`) on `show()`,
+ * positioned with flip and viewport clamping, and re-positioned on window and visual viewport
+ * resize and scroll and when the anchor or layer resizes. It sets `data-placement` to the
+ * placement actually used and `data-ready` once first positioned. Owners wire `show`/`hide` to
+ * their own triggers and must call `destroy()` on cleanup.
+ *
+ * @example
+ * ```ts
+ * const layer = createFloatingLayer({ anchor: button, content: menuSnippet, role: 'menu', placement: 'bottom' });
+ * button.addEventListener('click', () => (layer.open ? layer.hide() : layer.show()));
+ * // later: layer.destroy();
+ * ```
+ */
 export function createFloatingLayer(options: FloatingLayerOptions): FloatingLayerController {
 	const id = options.id ?? `ui-floating-layer-${++floatingLayerId}`;
 	const placement = options.placement ?? 'top';

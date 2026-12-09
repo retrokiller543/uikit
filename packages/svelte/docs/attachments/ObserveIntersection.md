@@ -8,6 +8,14 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`.
 
 ### observeIntersection
 
+Calls `callback` whenever the element's visibility crosses a threshold. The browser delivers an
+initial observation shortly after mount, so the callback also reports the starting state.
+
+One callback runs per observer entry (more than one can arrive in a batch). With `once`, the
+element stops being observed after the first intersecting entry. Throws when
+`IntersectionObserver` is unavailable, so only attach it in the browser. Cleanup disconnects
+the observer.
+
 ```ts
 function observeIntersection(
 	callback: (observation: IntersectionObservation) => void,
@@ -15,29 +23,41 @@ function observeIntersection(
 ): Attachment<Element>;
 ```
 
+**Example**
+
+```svelte
+<div {@attach observeIntersection(({ intersecting }) => intersecting && load(), { once: true })} />
+```
+
 ### IntersectionObservation
 
-| Member               | Type                        | Default | Description |
-| -------------------- | --------------------------- | ------- | ----------- |
-| `target`             | `Element`                   |         |             |
-| `intersecting`       | `boolean`                   |         |             |
-| `ratio`              | `number`                    |         |             |
-| `boundingClientRect` | `DOMRectReadOnly`           |         |             |
-| `intersectionRect`   | `DOMRectReadOnly`           |         |             |
-| `rootBounds`         | `DOMRectReadOnly \| null`   |         |             |
-| `time`               | `number`                    |         |             |
-| `entry`              | `IntersectionObserverEntry` |         |             |
+A simplified view of one `IntersectionObserverEntry`, passed to the `observeIntersection` callback.
+
+| Member               | Type                        | Default | Description                                                                                          |
+| -------------------- | --------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `target`             | `Element`                   |         | The observed element.                                                                                |
+| `intersecting`       | `boolean`                   |         | True while the target intersects the root (`entry.isIntersecting`).                                  |
+| `ratio`              | `number`                    |         | Fraction of the target that is visible, from 0 to 1 (`entry.intersectionRatio`).                     |
+| `boundingClientRect` | `DOMRectReadOnly`           |         | Bounding rectangle of the target in viewport coordinates.                                            |
+| `intersectionRect`   | `DOMRectReadOnly`           |         | The visible part of the target.                                                                      |
+| `rootBounds`         | `DOMRectReadOnly \| null`   |         | Rectangle of the root, or null when the root is in another origin's frame.                           |
+| `time`               | `number`                    |         | Timestamp of the observation in milliseconds, relative to the document's time origin (`entry.time`). |
+| `entry`              | `IntersectionObserverEntry` |         | The raw browser entry, for anything not exposed above.                                               |
 
 ### ObserveIntersectionOptions
 
-| Option          | Type                          | Default | Description                                         |
-| --------------- | ----------------------------- | ------- | --------------------------------------------------- |
-| `root?`         | `Element \| Document \| null` |         |                                                     |
-| `rootMargin?`   | `string`                      |         |                                                     |
-| `scrollMargin?` | `string`                      |         |                                                     |
-| `threshold?`    | `number \| number[]`          |         |                                                     |
-| `once?`         | `boolean`                     | `false` | Stops observing after the first intersecting entry. |
-| `disabled?`     | `boolean`                     |         |                                                     |
+Options for `observeIntersection`: the standard `IntersectionObserverInit` fields (`root`,
+`rootMargin`, `threshold`) plus the extras below. `delay` and `trackVisibility` are passed
+through when set, where the browser supports them.
+
+| Option          | Type                          | Default                | Description                                                                                                                 |
+| --------------- | ----------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `root?`         | `Element \| Document \| null` | `the browser viewport` | Element or document used as the viewport for visibility.                                                                    |
+| `rootMargin?`   | `string`                      | `'0px'`                | Margin around the root, as in CSS (e.g. `'100px 0px'`), growing or shrinking the area counted as visible.                   |
+| `scrollMargin?` | `string`                      |                        | Margin applied to scrolling containers between the target and the root, as in CSS. Only passed to browsers that support it. |
+| `threshold?`    | `number \| number[]`          | `0`                    | Visible ratio, or list of ratios, from 0 to 1 at which the callback fires.                                                  |
+| `once?`         | `boolean`                     | `false`                | Stops observing after the first intersecting entry.                                                                         |
+| `disabled?`     | `boolean`                     | `false`                | Skips the attachment when true. Read when the element mounts.                                                               |
 
 ### Attachment<T extends EventTarget = Element>
 

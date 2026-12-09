@@ -46,7 +46,26 @@ function asSnippet(content: TooltipContent) {
 		: content;
 }
 
+/**
+ * Attaches a tooltip to an element. It opens after `openDelay` when the element is hovered or
+ * receives focus (including a focused descendant), and closes after `closeDelay` once the
+ * pointer and focus have left both the trigger and the tooltip, so the pointer can move onto it.
+ * Escape closes it until the next hover or focus change. While shown, the tooltip is mounted
+ * outside the trigger with `role="tooltip"` and referenced from the trigger's `aria-describedby`
+ * (existing ids are kept). Options are read once when the attachment runs, and an empty string
+ * or `disabled: true` attaches nothing; recreate the attachment to change them. Detaching
+ * removes the tooltip and listeners.
+ *
+ * Pass the content directly with an optional config, or one options object.
+ *
+ * @example
+ * ```svelte
+ * <button {@attach tooltip('Save changes', { placement: 'bottom' })}>Save</button>
+ * <button {@attach tooltip({ content: richSnippet, openDelay: 0 })}>Help</button>
+ * ```
+ */
 export function tooltip(content: TooltipContent, config?: TooltipConfig): Attachment<HTMLElement>;
+/** Attaches a tooltip configured entirely by one options object. See the string-or-snippet overload for behaviour. */
 export function tooltip(options: TooltipOptions): Attachment<HTMLElement>;
 export function tooltip(
 	contentOrOptions: TooltipContent | TooltipOptions,

@@ -1,19 +1,30 @@
 import type { Attachment } from '../attachment.js';
 
+/** Size report passed to the {@link observeResize} callback. All sizes are CSS pixels for the observed `box`. */
 export type ResizeObservation = {
+	/** The observed element. */
 	target: Element;
+	/** Physical width. In vertical writing modes this is the block size. */
 	width: number;
+	/** Physical height. In vertical writing modes this is the inline size. */
 	height: number;
+	/** Size along the inline axis (the text direction), regardless of writing mode. */
 	inlineSize: number;
+	/** Size along the block axis, regardless of writing mode. */
 	blockSize: number;
+	/** The box model that was measured, as passed in the options. */
 	box: ResizeObserverBoxOptions;
+	/** The raw browser entry. Absent on the synchronous `immediate` report. */
 	entry?: ResizeObserverEntry;
 };
 
+/** Options for {@link observeResize}. */
 export type ObserveResizeOptions = {
+	/** Which box to measure: `'content-box'`, `'border-box'` or `'device-pixel-content-box'`. @default 'content-box' */
 	box?: ResizeObserverBoxOptions;
 	/** Reports the current bounding rectangle synchronously before observing. @default false */
 	immediate?: boolean;
+	/** Skips the attachment when true. Read when the element mounts. @default false */
 	disabled?: boolean;
 };
 
@@ -42,6 +53,17 @@ function physicalSize(
 		: { width: size.inlineSize, height: size.blockSize };
 }
 
+/**
+ * Calls `callback` with the element's size now and whenever it changes.
+ *
+ * The browser reports the initial size shortly after mount, so `immediate` is only needed to get
+ * a synchronous first value (taken from `getBoundingClientRect()`, so it ignores `box` and includes transforms).
+ * Throws when `ResizeObserver` is unavailable, so only attach it in the
+ * browser. Cleanup disconnects the observer.
+ *
+ * @example
+ * <div {@attach observeResize(({ width }) => (w = width))} />
+ */
 export function observeResize(
 	callback: (observation: ResizeObservation) => void,
 	options: ObserveResizeOptions = {}

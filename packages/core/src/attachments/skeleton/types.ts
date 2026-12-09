@@ -1,6 +1,9 @@
+/** Motion of the loading placeholder: a pulsing fade, a sweeping highlight, or none. */
 export type SkeletonAnimation = 'pulse' | 'wave' | 'none';
+/** A CSS length: a number of pixels or any CSS length string such as `'2rem'`. */
 export type SkeletonLength = number | string;
 
+/** Options for {@link skeleton}. */
 export type SkeletonOptions = {
 	/** Skeleton motion treatment. @default 'wave' */
 	animation?: SkeletonAnimation;
@@ -28,7 +31,9 @@ export type SkeletonOptions = {
 	inert?: boolean;
 	/** Sets aria-busy while the attachment is active. @default true */
 	busy?: boolean;
+	/** Skips the attachment when true, leaving the content untouched. Read when the element mounts. @default false */
 	disabled?: boolean;
 };
 
+/** Options for the `skeleton(promise, options)` form: every {@link SkeletonOptions} field except `promise`. */
 export type SkeletonPromiseOptions = Omit<SkeletonOptions, 'promise'>;

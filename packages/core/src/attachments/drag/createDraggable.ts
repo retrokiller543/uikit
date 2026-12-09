@@ -39,6 +39,20 @@ function startsFromInteractiveDescendant(event: PointerEvent, source: HTMLElemen
 	return false;
 }
 
+/**
+ * Creates a pointer-driven drag controller. Attach `controller.target` to the element to move and
+ * optionally `controller.handle` to the element(s) that start the drag, then apply
+ * `event.movement` to the target in `onMove`. The controller only reports movement and sets
+ * state attributes (`data-ui-draggable`, `data-ui-dragging`, `data-ui-drag-handle`,
+ * `data-ui-drag-source-active`); it never moves anything itself.
+ *
+ * Only the primary button starts a drag. The pointer is captured for the drag, and the click
+ * following a completed drag is suppressed. Call `destroy()` when finished.
+ *
+ * @example
+ * const drag = createDraggable({ onMove: (e) => (offset = e.movement) });
+ * // <div {@attach drag.target} style:translate="{offset.x}px {offset.y}px">...</div>
+ */
 export function createDraggable<Data = unknown>(
 	options: DraggableOptions<Data> = {}
 ): DraggableController {

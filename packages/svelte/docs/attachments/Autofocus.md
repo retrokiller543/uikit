@@ -8,18 +8,33 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`.
 
 ### autofocus
 
+Focuses the element it is attached to shortly after it mounts.
+
+Focus is deferred (a microtask, or `delay` milliseconds) and skipped if the element was
+detached or the attachment cleaned up in the meantime. Cleanup cancels a pending focus; it does
+not restore previous focus. The element must be focusable (a native control or one with
+`tabindex`).
+
 ```ts
 function autofocus(options?: AutofocusOptions): Attachment<HTMLElement>;
 ```
 
+**Example**
+
+```svelte
+<input {@attach autofocus({ select: true })} />
+```
+
 ### AutofocusOptions
 
-| Option           | Type      | Default | Description                                          |
-| ---------------- | --------- | ------- | ---------------------------------------------------- |
-| `select?`        | `boolean` | `false` | Selects text after focusing inputs or textareas.     |
-| `preventScroll?` | `boolean` | `true`  | Prevents focus from scrolling the element into view. |
-| `delay?`         | `number`  | `0`     | Delay before focusing. Zero defers to a microtask.   |
-| `disabled?`      | `boolean` |         |                                                      |
+Options for `autofocus`.
+
+| Option           | Type      | Default | Description                                                                                                                                                                             |
+| ---------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `select?`        | `boolean` | `false` | Selects text after focusing inputs or textareas.                                                                                                                                        |
+| `preventScroll?` | `boolean` | `true`  | Prevents focus from scrolling the element into view.                                                                                                                                    |
+| `delay?`         | `number`  | `0`     | Delay before focusing. Zero defers to a microtask.                                                                                                                                      |
+| `disabled?`      | `boolean` |         | Skips the attachment entirely when true: nothing is focused and no timer is scheduled. Read when the element mounts, so changing it later has no effect on an already attached element. |
 
 ### Attachment<T extends EventTarget = Element>
 

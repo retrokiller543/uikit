@@ -8,6 +8,18 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`, `@tosic
 
 ### tooltip
 
+Attaches a tooltip to an element. It opens after `openDelay` when the element is hovered or
+receives focus (including a focused descendant), and closes after `closeDelay` once the
+pointer and focus have left both the trigger and the tooltip, so the pointer can move onto it.
+Escape closes it until the next hover or focus change. While shown, the tooltip is mounted
+outside the trigger with `role="tooltip"` and referenced from the trigger's `aria-describedby`
+(existing ids are kept). Options are read once when the attachment runs, and an empty string
+or `disabled: true` attaches nothing; recreate the attachment to change them. Detaching
+removes the tooltip and listeners.
+
+Pass the content directly with an optional config, or one options object.
+Attaches a tooltip configured entirely by one options object. See the string-or-snippet overload for behaviour.
+
 ```ts
 function tooltip(
 	content: TooltipContent,
@@ -16,13 +28,24 @@ function tooltip(
 function tooltip(options: TooltipOptions): Attachment<HTMLElement>;
 ```
 
+**Example**
+
+```svelte
+<button {@attach tooltip('Save changes', { placement: 'bottom' })}>Save</button>
+<button {@attach tooltip({ content: richSnippet, openDelay: 0 })}>Help</button>
+```
+
 ### TooltipContent
+
+Tooltip body: a plain string (rendered as escaped text) or a snippet for rich, non-interactive content.
 
 ```ts
 type TooltipContent = string | Snippet;
 ```
 
 ### TooltipConfig
+
+Every `TooltipOptions` field except `content`, for the `tooltip(content, config)` form.
 
 | Member             | Type               | Default   | Description                                                                             |
 | ------------------ | ------------------ | --------- | --------------------------------------------------------------------------------------- |
@@ -35,6 +58,8 @@ type TooltipContent = string | Snippet;
 | `maxWidth?`        | `number \| string` | `'20rem'` | Maximum tooltip width as a CSS length or pixel value.                                   |
 
 ### TooltipOptions
+
+Full options object accepted by `tooltip`.
 
 | Option             | Type               | Default   | Description                                                                             |
 | ------------------ | ------------------ | --------- | --------------------------------------------------------------------------------------- |
@@ -49,11 +74,15 @@ type TooltipContent = string | Snippet;
 
 ### TooltipPlacement
 
+Preferred side or corner of the trigger the tooltip appears on.
+
 ```ts
 type TooltipPlacement = FloatingPlacement;
 ```
 
 ### FloatingPlacement
+
+A side or a corner placement relative to the anchor.
 
 ```ts
 type FloatingPlacement = FloatingSide | FloatingCorner;
@@ -61,11 +90,15 @@ type FloatingPlacement = FloatingSide | FloatingCorner;
 
 ### FloatingSide
 
+Edge of the anchor a layer is placed against.
+
 ```ts
 type FloatingSide = 'top' | 'right' | 'bottom' | 'left';
 ```
 
 ### FloatingCorner
+
+Diagonal placement: outside the named corner of the anchor, touching neither axis centre.
 
 ```ts
 type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
