@@ -1,0 +1,18 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Button",
+	"root": "data-ui-button",
+	"parts": {
+		"label": "data-ui-button-label",
+		"icon": "data-ui-button-icon",
+		"spinner": "data-ui-button-spinner"
+	},
+	"state": {
+		"data-variant": ["primary", "secondary", "tertiary", "danger", "ghost"],
+		"data-size": ["small", "medium", "large"],
+		"data-shape": ["default", "square", "circle"],
+		"data-icon-only": "boolean",
+		"data-full-width": "boolean",
+		"data-loading": "boolean"
+	}
+}
