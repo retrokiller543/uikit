@@ -1,0 +1,246 @@
+import { expect, test, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import { expectContract } from '../../test/contract.js';
+import DialogFailureTestHost from './DialogFailureTestHost.svelte';
+import DialogLabelTestHost from './DialogLabelTestHost.svelte';
+import DialogTestHost from './DialogTestHost.svelte';
+
+const ignore = ['data-testid'];
+const dialogOf = (screen: { getByRole(role: string): { element(): Element } }) =>
+	screen.getByRole('dialog').element() as HTMLDialogElement;
+
+test('opens as a named, described native modal that keeps to its contract', async () => {
+	const screen = await render(DialogTestHost);
+	const trigger = screen.getByRole('button', { name: 'Edit account' });
+
+	await expect.element(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+	await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+	await trigger.click();
+
+	const dialog = screen.getByRole('dialog', { name: 'Edit account' });
+	const description = screen.getByText('Change the account display name.');
+
+	await expect.element(dialog).toBeVisible();
+	await expect.element(dialog).toHaveAttribute('aria-describedby', description.element().id);
+	await expect.element(dialog).toHaveAttribute('data-size', 'medium');
+	await expect.element(dialog).toHaveClass('custom', { exact: true });
+	await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(trigger).toHaveAttribute('aria-controls', dialog.element().id);
+	expect(dialog.element().matches(':modal')).toBe(true);
+	expect(dialog.element().hasAttribute('role')).toBe(false);
+	expectContract(dialog.element(), 'dialog', { ignore });
+});
+
+test('opens and closes from the trigger, an external bound change and Close', async () => {
+	const onopenchange = vi.fn();
+	const onclose = vi.fn();
+	const screen = await render(DialogTestHost, { onopenchange, onclose });
+	const trigger = screen.getByRole('button', { name: 'Edit account' });
+	const state = screen.getByTestId('state');
+
+	await trigger.click();
+	await expect.element(state).toHaveTextContent('open');
+	expect(onopenchange).toHaveBeenLastCalledWith(
+		expect.objectContaining({ open: true, source: 'trigger' })
+	);
+	(trigger.element() as HTMLElement).click();
+	await expect.element(state).toHaveTextContent('closed');
+	expect(onopenchange).toHaveBeenLastCalledWith(
+		expect.objectContaining({ open: false, source: 'trigger' })
+	);
+
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	await expect.element(screen.getByRole('dialog', { name: 'Edit account' })).toBeVisible();
+	(screen.getByRole('button', { name: 'Close externally' }).element() as HTMLElement).click();
+	await expect.element(state).toHaveTextContent('closed');
+	await expect.poll(() => onclose.mock.calls.length).toBe(2);
+	expect(onclose).toHaveBeenLastCalledWith(expect.objectContaining({ source: 'programmatic' }));
+	expect(onclose).toHaveBeenCalledTimes(2);
+});
+
+test('mounts and opens with the bound value undefined', async () => {
+	const screen = await render(DialogTestHost, { unset: true });
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('unset');
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('open');
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+});
+
+test('closes with a return value and restores focus to the trigger', async () => {
+	const onclose = vi.fn();
+	const screen = await render(DialogTestHost, { onclose });
+	const trigger = screen.getByRole('button', { name: 'Edit account' });
+
+	await trigger.click();
+	await screen.getByRole('button', { name: 'Save' }).click();
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	await expect.element(trigger).toHaveFocus();
+	expect(onclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'programmatic', returnValue: 'saved' })
+	);
+});
+
+test('restores focus to the element that had it when opened from outside', async () => {
+	const screen = await render(DialogTestHost);
+	const opener = screen.getByRole('button', { name: 'Open externally' });
+
+	await opener.click();
+	await screen.getByRole('button', { name: 'Cancel' }).click();
+
+	await expect.element(opener).toHaveFocus();
+});
+
+test('does not move focus after onclose when restoreFocus is off', async () => {
+	const screen = await render(DialogTestHost, { restoreFocus: false });
+	const other = screen.getByRole('button', { name: 'Close externally' });
+	const onclose = () => (other.element() as HTMLElement).focus();
+
+	await screen.rerender({ restoreFocus: false, onclose });
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await screen.getByRole('button', { name: 'Cancel' }).click();
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	await expect.element(other).toHaveFocus();
+});
+
+test('Escape requests a close that the consumer can veto', async () => {
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { preventClose: true, onrequestclose });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+	expect(onrequestclose).toHaveBeenCalledWith(expect.objectContaining({ source: 'escape' }));
+});
+
+test('Escape closes, and is ignored when closeOnEscape is off', async () => {
+	const onclose = vi.fn();
+	const first = await render(DialogTestHost, { onclose });
+
+	await first.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+	await expect.element(first.getByTestId('state')).toHaveTextContent('closed');
+	expect(onclose).toHaveBeenCalledWith(expect.objectContaining({ source: 'escape' }));
+	await first.unmount();
+
+	const second = await render(DialogTestHost, { closeOnEscape: false });
+
+	await second.getByRole('button', { name: 'Edit account' }).click();
+	await userEvent.keyboard('{Escape}');
+	await expect.element(second.getByRole('dialog')).toBeVisible();
+});
+
+test('requestClose follows the veto path and close does not', async () => {
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { preventClose: true, onrequestclose });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await screen.getByRole('button', { name: 'Request close' }).click();
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+	expect(onrequestclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'programmatic', returnValue: 'requested' })
+	);
+
+	await screen.getByRole('button', { name: 'Save' }).click();
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+});
+
+test('a backdrop click closes only when closeOnOutside is set', async () => {
+	const onclose = vi.fn();
+	const off = await render(DialogTestHost);
+
+	await off.getByRole('button', { name: 'Edit account' }).click();
+	dialogOf(off).dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
+	await expect.element(off.getByRole('dialog')).toBeVisible();
+	await off.unmount();
+
+	const on = await render(DialogTestHost, { closeOnOutside: true, onclose });
+
+	await on.getByRole('button', { name: 'Edit account' }).click();
+	await on.getByLabelText('Account name').click();
+	await expect.element(on.getByRole('dialog')).toBeVisible();
+	dialogOf(on).dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
+	await expect.element(on.getByTestId('state')).toHaveTextContent('closed');
+	expect(onclose).toHaveBeenCalledWith(expect.objectContaining({ source: 'outside' }));
+});
+
+test('locks document scrolling while open unless preventScroll is off', async () => {
+	const locked = await render(DialogTestHost);
+
+	await locked.getByRole('button', { name: 'Edit account' }).click();
+	expect(document.documentElement.style.overflow).toBe('hidden');
+	await locked.getByRole('button', { name: 'Cancel' }).click();
+	await expect.poll(() => document.documentElement.style.overflow).toBe('');
+	await locked.unmount();
+
+	const free = await render(DialogTestHost, { preventScroll: false });
+
+	await free.getByRole('button', { name: 'Edit account' }).click();
+	expect(document.documentElement.style.overflow).toBe('');
+});
+
+test('releases the scroll lock when unmounted while open', async () => {
+	const screen = await render(DialogTestHost);
+
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	expect(document.documentElement.style.overflow).toBe('hidden');
+	await screen.unmount();
+	expect(document.documentElement.style.overflow).toBe('');
+});
+
+test('a native form with method dialog closes it with the button value', async () => {
+	const onclose = vi.fn();
+	const screen = await render(DialogTestHost, { onclose });
+
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	await screen.getByRole('button', { name: 'Submit natively' }).click();
+
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+	expect(onclose).toHaveBeenCalledWith(
+		expect.objectContaining({ source: 'native', returnValue: 'native' })
+	);
+});
+
+test('clears the return value when reopened', async () => {
+	const onclose = vi.fn();
+	const screen = await render(DialogTestHost, { onclose });
+
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	await screen.getByRole('button', { name: 'Save' }).click();
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	await userEvent.keyboard('{Escape}');
+
+	await expect.poll(() => onclose.mock.calls.length).toBe(2);
+	expect(onclose).toHaveBeenLastCalledWith(expect.objectContaining({ returnValue: '' }));
+});
+
+test('does not report an open when the browser refuses the modal', async () => {
+	const onopenchange = vi.fn();
+	const spy = vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementationOnce(() => {
+		throw new DOMException('Top layer unavailable', 'InvalidStateError');
+	});
+
+	try {
+		const screen = await render(DialogFailureTestHost, { onopenchange });
+
+		await screen.getByRole('button', { name: 'Open failing dialog' }).click();
+		await expect.element(screen.getByTestId('error')).toHaveTextContent('Top layer unavailable');
+		expect(onopenchange).not.toHaveBeenCalled();
+	} finally {
+		spy.mockRestore();
+	}
+});
+
+test('takes string labels and derives related ids from a supplied id', async () => {
+	const screen = await render(DialogLabelTestHost);
+	const dialog = screen.getByRole('dialog', { name: 'Reconcile account' });
+
+	expect(dialog.element().id).toBe('reconciliation');
+	await expect.element(dialog).toHaveAttribute('aria-labelledby', 'reconciliation-title');
+	await expect.element(dialog).toHaveAttribute('aria-describedby', 'reconciliation-description');
+	await expect.element(screen.getByText('Match the statement.')).toBeVisible();
+});

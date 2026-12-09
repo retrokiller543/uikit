@@ -1,0 +1,97 @@
+/* Dialog and ConfirmDialog: the panel, backdrop, header, body and actions. Sheet joins them later. */
+:is([data-ui-dialog], [data-ui-confirm-dialog]) {
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg, 12px);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-popover);
+}
+
+:is([data-ui-dialog], [data-ui-confirm-dialog])::backdrop {
+	background: var(--scrim);
+}
+
+:is([data-ui-dialog-header], [data-ui-confirm-dialog-header]) {
+	padding: var(--space-4) var(--space-6);
+	border-block-end: 1px solid var(--border);
+}
+
+:is([data-ui-dialog-title], [data-ui-confirm-dialog-title]) {
+	margin: 0;
+	font: 600 18px/26px var(--font-sans);
+}
+
+:is([data-ui-dialog-description], [data-ui-confirm-dialog-description]) {
+	margin: var(--space-1) 0 0;
+	color: var(--text-muted);
+	font: 400 14px/22px var(--font-sans);
+}
+
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) {
+	padding: var(--space-4) var(--space-6);
+}
+
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) > :first-child {
+	margin-block-start: 0;
+}
+
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) > :last-child {
+	margin-block-end: 0;
+}
+
+:is([data-ui-dialog-footer], [data-ui-confirm-dialog-footer]) {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--space-2);
+	padding: var(--space-3) var(--space-6);
+	border-block-start: 1px solid var(--border);
+}
+
+button[data-ui-confirm-dialog-confirm] {
+	background: var(--accent);
+	border-color: transparent;
+	color: var(--on-accent);
+}
+
+button[data-ui-confirm-dialog-confirm]:hover:not(:disabled) {
+	background: var(--accent-hover);
+	border-color: transparent;
+}
+
+:is([data-ui-confirm-dialog-cancel], [data-ui-confirm-dialog-confirm])[aria-disabled='true'] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+[data-ui-confirm-dialog][data-failed] {
+	border-color: var(--tone-danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:is([data-ui-dialog], [data-ui-confirm-dialog])[open] {
+		animation: dialog-enter 140ms ease-out;
+	}
+}
+
+@keyframes dialog-enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (forced-colors: active) {
+	:is([data-ui-dialog], [data-ui-confirm-dialog]) {
+		border-color: CanvasText;
+	}
+
+	button[data-ui-confirm-dialog-confirm] {
+		border: 2px solid ButtonText;
+	}
+
+	[data-ui-confirm-dialog][data-failed] {
+		border-style: double;
+		border-width: 4px;
+	}
+}

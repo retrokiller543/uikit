@@ -24,3 +24,5 @@ export * from './components/toggle-group/index.js';
 export * from './components/validation-summary/index.js';
 export * from './floating/index.js';
 export type * from './utils/index.js';
+export * from './components/confirm-dialog/index.js';
+export * from './components/dialog/index.js';

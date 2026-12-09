@@ -1,0 +1,19 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "ConfirmDialog",
+	"root": "data-ui-confirm-dialog",
+	"parts": {
+		"header": "data-ui-confirm-dialog-header",
+		"title": "data-ui-confirm-dialog-title",
+		"description": "data-ui-confirm-dialog-description",
+		"body": "data-ui-confirm-dialog-body",
+		"footer": "data-ui-confirm-dialog-footer",
+		"cancel": "data-ui-confirm-dialog-cancel",
+		"confirm": "data-ui-confirm-dialog-confirm"
+	},
+	"state": {
+		"data-size": ["small", "medium", "large", "full"],
+		"data-busy": "boolean",
+		"data-failed": "boolean"
+	}
+}
