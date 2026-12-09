@@ -22,6 +22,7 @@ catalog:
   '@storybook/svelte': ^11.0.3
   '@storybook/addon-a11y': ^11.0.3
   '@storybook/addon-docs': ^11.0.3
+  '@storybook/addon-vitest': ^11.0.3
 
 # svelte-check and svelte-package need TypeScript's JS API, which TypeScript 7 (native) doesn't
 # ship; svelte-check's peer range is ^5 || ^6. Move packages/svelte and apps/svelte-storybook back to the

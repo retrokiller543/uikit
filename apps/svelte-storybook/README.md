@@ -22,6 +22,12 @@ style, the component's contract is wrong: fix the component.
 `stories/stories.test.ts` indexes every stories file, so a story Storybook can't load fails
 `just test` without building the whole site.
 
+Every story also runs as a test: `vitest.config.ts` has a `node` project for the script and index
+tests and a `storybook` project that renders each story in headless chromium through
+`@storybook/addon-vitest`. `preview.ts` sets `parameters.a11y.test` to `'error'`, so an axe
+violation fails the story and `just test`. Disable a single rule for a single story with
+`parameters: { a11y: { config: { rules: [{ id, enabled: false }] } } }` and a comment naming why.
+
 ## Docs
 
 `pnpm --filter @uikit-apps/svelte-storybook run docs` (`just docs`) writes the Svelte package's API
