@@ -61,6 +61,9 @@ Drag modifier that keeps the dragged target inside the drag surface. The surface
 the drag starts. Place it before modifiers that should see the clamped movement. When no
 surface rectangle is available the movement is left unchanged.
 
+Chaining it with `snapToGrid` does not snap inside the surface: in either order the target can
+end up past the edge or off the grid. Use `snapToGridInParent` for that.
+
 ```ts
 function restrictToParent(): DragModifier;
 ```
@@ -69,6 +72,10 @@ function restrictToParent(): DragModifier;
 
 Drag modifier that rounds the movement to the nearest multiple of the grid size, in CSS
 pixels. Snapping applies to the offset from the drag origin, not to absolute page positions.
+
+Chaining it with `restrictToParent()` does not snap inside the surface: snapping after clamping
+can push the target past the edge, and clamping after snapping leaves it off the grid at the
+edge. Use `snapToGridInParent` for that.
 
 ```ts
 function snapToGrid(size: number | Point): DragModifier;
@@ -79,23 +86,48 @@ function snapToGrid(size: number | Point): DragModifier;
 - `size` One size for both axes, or a point with a separate size per axis. Throws a
   `RangeError` unless both sizes are greater than zero.
 
+### snapToGridInParent
+
+Drag modifier that snaps the movement to the grid, like `snapToGrid`, while keeping the target
+inside the drag surface, like `restrictToParent`: the target rests on the nearest grid position
+inside the surface. The surface is measured as for `restrictToParent`. When no grid position
+fits inside, the movement is clamped as `restrictToParent` would clamp it; when no surface
+rectangle is available it only snaps. Adding `restrictToParent()` to the chain, in either
+order, does not change the result.
+
+```ts
+function snapToGridInParent(size: number | Point): DragModifier;
+```
+
+**Parameters**
+
+- `size` One size for both axes, or a point with a separate size per axis, measured from
+  the drag origin. Throws a `RangeError` unless both sizes are greater than zero.
+
+**Example**
+
+```svelte
+// Moves in 24px steps and never leaves the surface (or the target's parent).
+const drag = createDraggable({ modifiers: [snapToGridInParent(24)] });
+```
+
 ### DraggableOptions<Data = unknown>
 
 Options for `createDraggable`. Options marked as functions are re-read on every use, so pass a getter to make them reactive.
 
-| Option                       | Type                                                          | Default       | Description                                                                                                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data?`                      | `Data \| (() => Data)`                                        |               | Arbitrary data exposed on every drag event as `data` and `session.data`. A function is called once when a drag starts.                                                                                                |
-| `activation?`                | `DragActivation \| (() => DragActivation)`                    | `distance(5)` | Distance the pointer must travel before a drag starts, from `distance()`. A function is read at each pointer move before the drag starts.                                                                             |
-| `surface?`                   | `() => HTMLElement \| undefined`                              |               | Returns the element that defines the drag area. It supplies `coordinates.local` and the bounds for `restrictToParent`; when it returns nothing the target's parent element is used for bounds and `local` is omitted. |
-| `modifiers?`                 | `readonly DragModifier<Data>[]`                               | `[]`          | Modifiers applied in order to compute `DragEvent.movement` from the raw movement.                                                                                                                                     |
-| `disabled?`                  | `boolean \| (() => boolean)`                                  | `false`       | Prevents new drags from starting while true. Checked on pointer down; a drag already in progress is not cancelled. A function is read on each pointer down.                                                           |
-| `pointerTypes?`              | `readonly string[] \| (() => readonly string[] \| undefined)` |               | Pointer types allowed to begin this drag. All pointer types are allowed by default.                                                                                                                                   |
-| `preventFocusOnPointerDown?` | `boolean \| (() => boolean)`                                  |               | Prevents native pointer focus while preserving the eventual click when no drag starts.                                                                                                                                |
-| `onStart?`                   | `(event: DragEvent<Data>) => void`                            |               | Called once when the activation distance is passed, before the first `onMove`. If it throws, the drag is reset and the error is rethrown.                                                                             |
-| `onMove?`                    | `(event: DragEvent<Data>) => void`                            |               | Called on every pointer move during a drag, including the move that starts it. Calls `preventDefault()` on the pointer event. If it throws, the drag is reset and the error is rethrown.                              |
-| `onEnd?`                     | `(event: DragEvent<Data>) => void`                            |               | Called when the pointer is released after a drag started. The click that follows the release is suppressed. Not called when the pointer never passed the activation distance.                                         |
-| `onCancel?`                  | `(event: DragEvent<Data>) => void`                            |               | Called when a started drag is aborted: `pointercancel`, lost pointer capture, or the source element detaching mid-drag. `controller.cancel()` does not call it.                                                       |
+| Option                       | Type                                                          | Default       | Description                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data?`                      | `Data \| (() => Data)`                                        |               | Arbitrary data exposed on every drag event as `data` and `session.data`. A function is called once when a drag starts.                                                                                                                         |
+| `activation?`                | `DragActivation \| (() => DragActivation)`                    | `distance(5)` | Distance the pointer must travel before a drag starts, from `distance()`. A function is read at each pointer move before the drag starts.                                                                                                      |
+| `surface?`                   | `() => HTMLElement \| undefined`                              |               | Returns the element that defines the drag area. It supplies `coordinates.local` and the bounds for `restrictToParent` and `snapToGridInParent`; when it returns nothing the target's parent element is used for bounds and `local` is omitted. |
+| `modifiers?`                 | `readonly DragModifier<Data>[]`                               | `[]`          | Modifiers applied in order to compute `DragEvent.movement` from the raw movement.                                                                                                                                                              |
+| `disabled?`                  | `boolean \| (() => boolean)`                                  | `false`       | Prevents new drags from starting while true. Checked on pointer down; a drag already in progress is not cancelled. A function is read on each pointer down.                                                                                    |
+| `pointerTypes?`              | `readonly string[] \| (() => readonly string[] \| undefined)` |               | Pointer types allowed to begin this drag. All pointer types are allowed by default.                                                                                                                                                            |
+| `preventFocusOnPointerDown?` | `boolean \| (() => boolean)`                                  |               | Prevents native pointer focus while preserving the eventual click when no drag starts.                                                                                                                                                         |
+| `onStart?`                   | `(event: DragEvent<Data>) => void`                            |               | Called once when the activation distance is passed, before the first `onMove`. If it throws, the drag is reset and the error is rethrown.                                                                                                      |
+| `onMove?`                    | `(event: DragEvent<Data>) => void`                            |               | Called on every pointer move during a drag, including the move that starts it. Calls `preventDefault()` on the pointer event. If it throws, the drag is reset and the error is rethrown.                                                       |
+| `onEnd?`                     | `(event: DragEvent<Data>) => void`                            |               | Called when the pointer is released after a drag started. The click that follows the release is suppressed. Not called when the pointer never passed the activation distance.                                                                  |
+| `onCancel?`                  | `(event: DragEvent<Data>) => void`                            |               | Called when a started drag is aborted: `pointercancel`, lost pointer capture, or the source element detaching mid-drag. `controller.cancel()` does not call it.                                                                                |
 
 ### DragActivation
 
@@ -378,6 +410,46 @@ type Attachment<T extends EventTarget = Element> = (element: T) => void | (() =>
 		{@attach bounded.drag.target}
 	>
 		Cannot leave
+	</div>
+</div>
+```
+
+### Snap within parent
+
+```svelte
+<script lang="ts">
+	import {
+		createDraggable,
+		snapToGridInParent,
+		type DraggableOptions
+	} from '@tosic/uikit-svelte/attachments';
+
+	function movable(options: DraggableOptions = {}) {
+		let origin = { x: 0, y: 0 };
+		const card = $state({ x: 0, y: 0 });
+		const drag = createDraggable({
+			...options,
+			onStart: (event) => {
+				origin = { x: card.x, y: card.y };
+				options.onStart?.(event);
+			},
+			onMove: ({ movement }) => {
+				card.x = origin.x + movement.x;
+				card.y = origin.y + movement.y;
+			}
+		});
+		return { card, drag };
+	}
+	const boundedGrid = movable({ modifiers: [snapToGridInParent(24)] });
+</script>
+
+<div class="surface grid">
+	<div
+		class="card"
+		style:translate="{boundedGrid.card.x}px {boundedGrid.card.y}px"
+		{@attach boundedGrid.drag.target}
+	>
+		{boundedGrid.card.x}, {boundedGrid.card.y}
 	</div>
 </div>
 ```

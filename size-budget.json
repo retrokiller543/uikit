@@ -14,6 +14,7 @@
 	"@tosic/uikit-core shortcut": 770,
 	"@tosic/uikit-core skeleton": 2780,
 	"@tosic/uikit-core snapToGrid": 230,
+	"@tosic/uikit-core snapToGridInParent": 390,
 	"@tosic/uikit-svelte autofocus": 280,
 	"@tosic/uikit-svelte computeFloatingPosition": 770,
 	"@tosic/uikit-svelte createDraggable": 1690,
@@ -31,5 +32,6 @@
 	"@tosic/uikit-svelte shortcut": 770,
 	"@tosic/uikit-svelte skeleton": 2780,
 	"@tosic/uikit-svelte snapToGrid": 230,
+	"@tosic/uikit-svelte snapToGridInParent": 390,
 	"@tosic/uikit-svelte tooltip": 3030
 }
