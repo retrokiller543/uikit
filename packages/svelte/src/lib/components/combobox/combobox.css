@@ -1,6 +1,6 @@
 /*
- * Structural rules for a combobox. The form input only carries the value for submission, reset and
- * validation, so it is visually hidden. The listbox scrolls on its own when a theme caps its height.
+ * Structural rules for a combobox. The form inputs only carry the value for submission, reset and
+ * validation, so they are visually hidden. The listbox scrolls on its own when a theme caps its height.
  * Focus stays on the combobox while an option is active, so the browser draws no ring there: the
  * active option gets the user agent's own focus outline until a theme replaces it. Surface, spacing,
  * the indicator and every state look belong to the theme.

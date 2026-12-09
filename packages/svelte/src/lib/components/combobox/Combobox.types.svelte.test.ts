@@ -93,3 +93,36 @@ test('editable and allowCustomValue as boolean variables', () => {
 	expect(mode.editable).toBe(flag);
 	expect(custom.allowCustomValue).toBe(flag);
 });
+
+test('a multiple combobox holds an array of option values and reports arrays', () => {
+	const bound = {
+		options,
+		multiple: true,
+		value: ['sek', 'eur'],
+		removable: true,
+		onvaluechange: ({ value, previousValue, option, selected }) =>
+			`${value.join()}:${previousValue.length}:${option.data?.code}:${selected}`
+	} satisfies ComboboxProps<'sek' | 'eur', Currency>;
+	const searchable = {
+		options,
+		multiple: true,
+		editable: true,
+		defaultValue: ['eur'],
+		filter: (option, query) => option.label.startsWith(query),
+		removeLabel: (option) => `Drop ${option.data?.code}`
+	} satisfies ComboboxProps<'sek' | 'eur', Currency>;
+
+	// @ts-expect-error A multiple combobox holds an array.
+	({ options, multiple: true, value: 'eur' }) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error Every value is one of the options.
+	({ options, multiple: true, value: ['usd'] }) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error Custom values are single only.
+	({ options, multiple: true, editable: true, allowCustomValue: true }) satisfies ComboboxProps;
+	// @ts-expect-error Removal and the selected snippet belong to multiple.
+	({ options, removable: true }) satisfies ComboboxProps;
+	// @ts-expect-error A select-only multiple combobox has nothing to filter.
+	({ options, multiple: true, filter: () => true }) satisfies ComboboxProps;
+
+	expect(bound.value).toEqual(['sek', 'eur']);
+	expect(searchable.defaultValue).toEqual(['eur']);
+});

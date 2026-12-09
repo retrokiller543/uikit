@@ -1,4 +1,7 @@
-/* Combobox: the trigger in the Input look with a drawn chevron, and a popover-like listbox. */
+/*
+ * Combobox: the trigger in the Input look with a drawn chevron, a popover-like listbox and, with
+ * `multiple`, the values as tags in the same box.
+ */
 [data-ui-combobox] {
 	min-width: 0;
 }
@@ -84,6 +87,106 @@
 	color: var(--text-subtle);
 }
 
+/* Multiple: the values and the field share one box in the Input look; the field loses its own. */
+[data-ui-combobox][data-multiple] {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: var(--control-md);
+	padding: 3px;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+
+[data-ui-combobox][data-multiple][data-open] {
+	border-color: var(--accent);
+}
+
+[data-ui-combobox][data-multiple]:has([aria-invalid='true']) {
+	border-color: var(--tone-danger);
+}
+
+[data-ui-combobox][data-multiple][data-disabled] {
+	opacity: 0.5;
+}
+
+/* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1), so the field stays flat. */
+[data-ui-combobox][data-multiple] :is([data-ui-combobox-trigger], [data-ui-combobox-text]) {
+	flex: 1 1 8rem;
+	width: auto;
+	min-height: 28px;
+	padding-inline: var(--space-2);
+	border: 0;
+	background: transparent;
+	opacity: 1;
+}
+
+[data-ui-combobox][data-multiple] [data-ui-combobox-trigger]::after {
+	margin-inline-start: auto;
+}
+
+/* The list shows the values, so the button's value text is for assistive technology alone. */
+[data-ui-combobox][data-multiple] [data-ui-combobox-value]:not([data-placeholder]) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+[data-ui-combobox-selected] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+[data-ui-combobox-tag] {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 28px;
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-sm);
+	background: var(--surface-sunken);
+	font-size: 13px;
+	line-height: 20px;
+}
+
+[data-ui-combobox-tag]:has([data-ui-combobox-remove]) {
+	padding-inline-end: 2px;
+}
+
+[data-ui-combobox-tag][data-disabled] {
+	color: var(--text-muted);
+}
+
+/* A 24px target, the WCAG 2.2 minimum. */
+[data-ui-combobox-remove] {
+	min-width: 24px;
+	min-height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 16px;
+	line-height: 1;
+}
+
+/* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1). */
+[data-ui-combobox-tag] [data-ui-combobox-remove]:hover {
+	color: var(--text);
+	background: var(--surface);
+}
+
 /* Overrides the user agent popover padding, border, background and colour. */
 [data-ui-combobox-listbox] {
 	padding: var(--space-1);
@@ -134,7 +237,13 @@
 	}
 
 	[data-ui-combobox-trigger][aria-invalid='true'],
-	[data-ui-combobox-text][aria-invalid='true'] {
+	[data-ui-combobox-text][aria-invalid='true'],
+	[data-ui-combobox][data-multiple]:has([aria-invalid='true']) {
 		border-width: 2px;
+	}
+
+	/* Tags lose their background, so they keep an outline. */
+	[data-ui-combobox-tag] {
+		outline: 1px solid CanvasText;
 	}
 }

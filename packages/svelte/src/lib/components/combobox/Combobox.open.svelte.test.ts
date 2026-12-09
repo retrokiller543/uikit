@@ -15,3 +15,14 @@ for (const editable of [false, true]) {
 		}
 	});
 }
+
+test('mounts open from a bound open (multiple)', async () => {
+	const screen = await render(ComboboxOpenHost, { multiple: true });
+	const trigger = screen.getByRole('combobox', { name: 'Currency' });
+
+	await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(screen.getByRole('listbox')).toBeVisible();
+	await expect
+		.element(screen.getByRole('option', { name: 'Euro' }))
+		.toHaveAttribute('aria-selected', 'true');
+});

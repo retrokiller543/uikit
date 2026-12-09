@@ -35,6 +35,10 @@ export class SingleSelection<Option extends ComboboxOption> implements ComboboxS
 		() => this.selected?.label ?? (this.#host.custom() ? (this.#host.value() ?? '') : '')
 	);
 
+	get display(): string | undefined {
+		return this.selected?.label;
+	}
+
 	constructor(host: SingleHost<Option>) {
 		this.#host = host;
 	}

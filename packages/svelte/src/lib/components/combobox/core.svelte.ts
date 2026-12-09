@@ -25,6 +25,8 @@ export type ComboboxCoreConfig<Option extends ComboboxOption> = {
 export interface ComboboxSelection<Option extends ComboboxOption> {
 	/** The text an editable field shows while the user is not typing. */
 	readonly committedText: string;
+	/** What a button shows as the value; `undefined` shows the placeholder. */
+	readonly display: string | undefined;
 	isSelected(value: string): boolean;
 	/** The user chose `option` in the listbox. */
 	pick(option: Option, source: ComboboxChangeSource): void;
@@ -39,6 +41,13 @@ export interface ComboboxSelection<Option extends ComboboxOption> {
 	 * whose label the text matches exactly, and `text` is then its value.
 	 */
 	commitText(text: string | undefined, option?: Option): void;
+	/** Backspace in an empty text field; returns whether a value was removed. */
+	removeLast?(): boolean;
+	/**
+	 * Set when several values are selected. They change only on an explicit choice, so leaving the
+	 * field (Tab after the arrow keys, or blur on text that matches a label) chooses nothing.
+	 */
+	readonly multiple?: boolean;
 }
 
 /**
