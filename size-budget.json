@@ -20,6 +20,8 @@
 	"@tosic/uikit-svelte createErrorNavigator": 880,
 	"@tosic/uikit-svelte createFloatingLayer": 2310,
 	"@tosic/uikit-svelte createHoverIntent": 660,
+	"@tosic/uikit-svelte createOrderController": 490,
+	"@tosic/uikit-svelte createSortable": 5440,
 	"@tosic/uikit-svelte distance": 170,
 	"@tosic/uikit-svelte focusWithin": 310,
 	"@tosic/uikit-svelte observeIntersection": 430,
