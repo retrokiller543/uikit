@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
 import RadioGroupTestHost from './RadioGroupTestHost.svelte';
+import RadioGroupFormHost from './RadioGroupFormHost.svelte';
 
 const submitted = () => [
 	...new FormData(document.querySelector<HTMLFormElement>('#radio-form')!).entries()
@@ -144,4 +145,33 @@ test('keeps to its contract', async () => {
 	const root = screen.getByRole('group', { name: 'Currency' }).element();
 
 	expectContract(root, 'radio-group', { ignore: ['data-testid'] });
+});
+
+test('restores an uncontrolled defaultValue after a native form reset', async () => {
+	const screen = await render(RadioGroupFormHost, { defaultValue: 'usd' });
+
+	await screen.getByRole('radio', { name: 'Pound' }).click();
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(screen.getByRole('radio', { name: 'US dollar' })).toBeChecked();
+	await expect.element(screen.getByRole('radio', { name: 'Pound' })).not.toBeChecked();
+});
+
+test('submits and resets inside an ancestor form without a form attribute', async () => {
+	const screen = await render(RadioGroupFormHost, { defaultValue: 'usd' });
+	const form = document.querySelector<HTMLFormElement>('#radio-nested-form')!;
+
+	await screen.getByRole('radio', { name: 'Pound' }).click();
+	expect([...new FormData(form).entries()]).toEqual([['currency', 'gbp']]);
+
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(screen.getByRole('radio', { name: 'US dollar' })).toBeChecked();
+	expect([...new FormData(form).entries()]).toEqual([['currency', 'usd']]);
+});
+
+test('mounts with a bound undefined value', async () => {
+	const screen = await render(RadioGroupFormHost, { bound: true });
+
+	await expect.element(screen.getByRole('radio', { name: 'US dollar' })).not.toBeChecked();
 });

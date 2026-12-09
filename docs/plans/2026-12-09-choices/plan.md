@@ -155,3 +155,6 @@ None.
 - T1: a required CheckboxGroup means at least one option is checked: each input is `required`
   only while nothing is checked. uikit-old made every checkbox required, which forced all of them.
 - T1: one upwell theme file, `choice-group.css`, styles both groups.
+- T1 review: CheckboxGroup has no generated `name`; without one it submits nothing, like Checkbox
+  and native checkboxes. RadioGroup keeps its generated name, which grouping needs. How a required
+  CheckboxGroup should be announced is open in #34.

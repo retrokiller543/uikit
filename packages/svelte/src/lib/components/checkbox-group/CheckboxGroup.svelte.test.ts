@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
 import CheckboxGroupTestHost from './CheckboxGroupTestHost.svelte';
+import CheckboxGroupFormHost from './CheckboxGroupFormHost.svelte';
 
 const submitted = () => [
 	...new FormData(document.querySelector<HTMLFormElement>('#checkbox-group-form')!).entries()
@@ -146,4 +147,61 @@ test('keeps to its contract', async () => {
 	const root = screen.getByRole('group', { name: 'Notify me by' }).element();
 
 	expectContract(root, 'checkbox-group', { ignore: ['data-testid'] });
+});
+
+const box = (screen: Awaited<ReturnType<typeof render>>, name: string) =>
+	screen.getByRole('checkbox', { name });
+
+test('mounts with a bound undefined value', async () => {
+	const screen = await render(CheckboxGroupFormHost, { bound: true });
+
+	await expect.element(box(screen, 'Email')).not.toBeChecked();
+	await box(screen, 'Email').click();
+	await expect.element(box(screen, 'Email')).toBeChecked();
+});
+
+test('restores an uncontrolled defaultValue after a native form reset', async () => {
+	const screen = await render(CheckboxGroupFormHost, { defaultValue: ['email'] });
+
+	await box(screen, 'Email').click();
+	await box(screen, 'Push').click();
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(box(screen, 'Email')).toBeChecked();
+	await expect.element(box(screen, 'Push')).not.toBeChecked();
+});
+
+test('submits and resets inside an ancestor form without a form attribute', async () => {
+	const screen = await render(CheckboxGroupFormHost, { defaultValue: ['email'] });
+	const form = document.querySelector<HTMLFormElement>('#checkbox-nested-form')!;
+
+	await box(screen, 'Push').click();
+	expect([...new FormData(form).entries()]).toEqual([
+		['channels', 'email'],
+		['channels', 'push']
+	]);
+
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(box(screen, 'Push')).not.toBeChecked();
+	expect([...new FormData(form).entries()]).toEqual([['channels', 'email']]);
+});
+
+test('requires an option again after a reset to nothing', async () => {
+	const screen = await render(CheckboxGroupFormHost, { required: true });
+
+	await box(screen, 'Email').click();
+	await expect.element(box(screen, 'Push')).not.toBeRequired();
+	await screen.getByRole('button', { name: 'Reset' }).click();
+
+	await expect.element(box(screen, 'Email')).not.toBeChecked();
+	await expect.element(box(screen, 'Email')).toBeRequired();
+	await expect.element(box(screen, 'Push')).toBeRequired();
+});
+
+test('is not satisfied by a value that matches no option', async () => {
+	const screen = await render(CheckboxGroupTestHost, { required: true, initial: ['gone'] });
+
+	await expect.element(box(screen, 'Email')).toBeRequired();
+	expect((box(screen, 'Email').element() as HTMLInputElement).checkValidity()).toBe(false);
 });

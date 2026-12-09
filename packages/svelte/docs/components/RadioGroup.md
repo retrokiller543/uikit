@@ -14,12 +14,15 @@ Every radio shares one `name`, so the browser owns arrow-key movement, tab order
 (`required`), form submission and reset. Use `value` with `bind:value` for observed selection, or
 `defaultValue` for a group that keeps its own; the two are mutually exclusive. The optional
 `option` snippet replaces the content of an option's label. It never touches the input, its
-name, value, ids or `aria-describedby`. A native form reset restores the initial selection.
+name, value, ids or `aria-describedby`. The snippet renders inside the `<label>`, so it must not
+contain interactive content. A native form reset restores the selection the options had when
+they mounted and updates `value`, but does not call `onvaluechange`.
 
 The consumer's `class` and every other attribute go to the root `<fieldset>`.
 
 The component ships no CSS. A theme styles `[data-ui-radio-group]`, its parts and the
-`data-state` (`checked` or `unchecked`) and `data-disabled` of each option.
+`data-state` (`checked` or `unchecked`) and `data-disabled` of each option; the root carries
+`data-disabled` too.
 
 **Example**
 
@@ -53,19 +56,19 @@ One radio of a `RadioGroup`. Extra members are kept and reach the `option` snipp
 
 `RadioGroup` props with `value`, for `bind:value`.
 
-| Member           | Type                                                    | Default                    | Description                                                                                             |
-| ---------------- | ------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `options`        | `readonly Option[]`                                     |                            | The radios to render. Keyed by `value`.                                                                 |
-| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |                            | Renders the content of an option's label, given the option and its state. The input stays the group's.  |
-| `children?`      | `never`                                                 |                            | Not available: options are data-driven, so there is nothing to compose.                                 |
-| `legend`         | `SnippetOrLabel`                                        |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                      |
-| `name?`          | `string`                                                | `A generated, unique name` | Native name shared by every radio.                                                                      |
-| `form?`          | `string`                                                |                            | Id of a `<form>` the radios belong to, when they are outside it.                                        |
-| `required?`      | `boolean`                                               | `false`                    | Requires a selection before the form submits.                                                           |
-| `disabled?`      | `boolean`                                               | `false`                    | Disables every option.                                                                                  |
-| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |                            | Called after a native change has updated the selected value.                                            |
-| `value?`         | `string`                                                |                            | Bindable selected value, `undefined` while nothing is selected. Mutually exclusive with `defaultValue`. |
-| `defaultValue?`  | `never`                                                 |                            | Not available with `value`; use one or the other.                                                       |
+| Member           | Type                                                    | Default | Description                                                                                                                 |
+| ---------------- | ------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                     |         | The radios to render. Keyed by `value`.                                                                                     |
+| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                      |
+| `children?`      | `never`                                                 |         | Not available: options are data-driven, so there is nothing to compose.                                                     |
+| `legend`         | `SnippetOrLabel`                                        |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                          |
+| `name?`          | `string`                                                |         | Native name shared by every radio. Defaults to a generated name, so the radios group; pass one to submit under a known key. |
+| `form?`          | `string`                                                |         | Id of a `<form>` the radios belong to, when they are outside it.                                                            |
+| `required?`      | `boolean`                                               | `false` | Requires a selection before the form submits.                                                                               |
+| `disabled?`      | `boolean`                                               | `false` | Disables every option.                                                                                                      |
+| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |         | Called after a native change has updated the selected value.                                                                |
+| `value?`         | `string`                                                |         | Bindable selected value, `undefined` while nothing is selected. Mutually exclusive with `defaultValue`.                     |
+| `defaultValue?`  | `never`                                                 |         | Not available with `value`; use one or the other.                                                                           |
 
 Also takes every member of `RadioGroupBaseProps<Option>`.
 
@@ -119,17 +122,17 @@ Also takes every member of `Event`.
 
 Props shared by every way of holding the selection of a `RadioGroup`.
 
-| Member           | Type                                                    | Default                    | Description                                                                                            |
-| ---------------- | ------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options`        | `readonly Option[]`                                     |                            | The radios to render. Keyed by `value`.                                                                |
-| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |                            | Renders the content of an option's label, given the option and its state. The input stays the group's. |
-| `children?`      | `never`                                                 |                            | Not available: options are data-driven, so there is nothing to compose.                                |
-| `legend`         | `SnippetOrLabel`                                        |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                     |
-| `name?`          | `string`                                                | `A generated, unique name` | Native name shared by every radio.                                                                     |
-| `form?`          | `string`                                                |                            | Id of a `<form>` the radios belong to, when they are outside it.                                       |
-| `required?`      | `boolean`                                               | `false`                    | Requires a selection before the form submits.                                                          |
-| `disabled?`      | `boolean`                                               | `false`                    | Disables every option.                                                                                 |
-| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |                            | Called after a native change has updated the selected value.                                           |
+| Member           | Type                                                    | Default | Description                                                                                                                 |
+| ---------------- | ------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                     |         | The radios to render. Keyed by `value`.                                                                                     |
+| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                      |
+| `children?`      | `never`                                                 |         | Not available: options are data-driven, so there is nothing to compose.                                                     |
+| `legend`         | `SnippetOrLabel`                                        |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                          |
+| `name?`          | `string`                                                |         | Native name shared by every radio. Defaults to a generated name, so the radios group; pass one to submit under a known key. |
+| `form?`          | `string`                                                |         | Id of a `<form>` the radios belong to, when they are outside it.                                                            |
+| `required?`      | `boolean`                                               | `false` | Requires a selection before the form submits.                                                                               |
+| `disabled?`      | `boolean`                                               | `false` | Disables every option.                                                                                                      |
+| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |         | Called after a native change has updated the selected value.                                                                |
 
 Also takes every `HTMLFieldsetAttributes` member except `children`, `name`, `form`, `disabled`, `onchange`.
 
@@ -148,19 +151,19 @@ type DataDrivenAuthoring<Source extends object, Templates extends object = objec
 
 `RadioGroup` props with `defaultValue`, for a group that keeps its own selection.
 
-| Member           | Type                                                    | Default                    | Description                                                                                            |
-| ---------------- | ------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options`        | `readonly Option[]`                                     |                            | The radios to render. Keyed by `value`.                                                                |
-| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |                            | Renders the content of an option's label, given the option and its state. The input stays the group's. |
-| `children?`      | `never`                                                 |                            | Not available: options are data-driven, so there is nothing to compose.                                |
-| `legend`         | `SnippetOrLabel`                                        |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                     |
-| `name?`          | `string`                                                | `A generated, unique name` | Native name shared by every radio.                                                                     |
-| `form?`          | `string`                                                |                            | Id of a `<form>` the radios belong to, when they are outside it.                                       |
-| `required?`      | `boolean`                                               | `false`                    | Requires a selection before the form submits.                                                          |
-| `disabled?`      | `boolean`                                               | `false`                    | Disables every option.                                                                                 |
-| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |                            | Called after a native change has updated the selected value.                                           |
-| `value?`         | `never`                                                 |                            | Not available with `defaultValue`; use one or the other.                                               |
-| `defaultValue?`  | `string`                                                |                            | Initially selected value, restored by a native form reset.                                             |
+| Member           | Type                                                    | Default | Description                                                                                                                 |
+| ---------------- | ------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                     |         | The radios to render. Keyed by `value`.                                                                                     |
+| `option?`        | `Snippet<[Option, RadioGroupOptionState]>`              |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                      |
+| `children?`      | `never`                                                 |         | Not available: options are data-driven, so there is nothing to compose.                                                     |
+| `legend`         | `SnippetOrLabel`                                        |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                          |
+| `name?`          | `string`                                                |         | Native name shared by every radio. Defaults to a generated name, so the radios group; pass one to submit under a known key. |
+| `form?`          | `string`                                                |         | Id of a `<form>` the radios belong to, when they are outside it.                                                            |
+| `required?`      | `boolean`                                               | `false` | Requires a selection before the form submits.                                                                               |
+| `disabled?`      | `boolean`                                               | `false` | Disables every option.                                                                                                      |
+| `onvaluechange?` | `(value: string, event: RadioGroupChangeEvent) => void` |         | Called after a native change has updated the selected value.                                                                |
+| `value?`         | `never`                                                 |         | Not available with `defaultValue`; use one or the other.                                                                    |
+| `defaultValue?`  | `string`                                                |         | Initially selected value, restored by a native form reset.                                                                  |
 
 Also takes every member of `RadioGroupBaseProps<Option>`.
 

@@ -14,13 +14,18 @@ Every checkbox shares one `name`, so the browser owns focus, form submission, va
 reset; each checked option submits its `value`. `required` asks for at least one. Use `value`
 with `bind:value` for observed selection, or `defaultValue` for a group that keeps its own; the
 two are mutually exclusive. The optional `option` snippet replaces the content of an option's
-label. It never touches the input, its name, value, ids or `aria-describedby`. A native form
-reset restores the initial selection.
+label, so it must not contain interactive content; it never touches the input, its name, value,
+ids or `aria-describedby`. A native form reset restores the selection the options had when they
+mounted and updates `value`, but does not call `onvaluechange`.
+
+Without a `name` the checkboxes submit nothing. While `required` and none is checked, each box
+carries `required`, so put the "choose at least one" hint in the legend or description.
 
 The consumer's `class` and every other attribute go to the root `<fieldset>`.
 
 The component ships no CSS. A theme styles `[data-ui-checkbox-group]`, its parts and the
-`data-state` (`checked` or `unchecked`) and `data-disabled` of each option.
+`data-state` (`checked` or `unchecked`) and `data-disabled` of each option; the root carries
+`data-disabled` too.
 
 **Example**
 
@@ -54,19 +59,19 @@ One checkbox of a `CheckboxGroup`. Extra members are kept and reach the `option`
 
 `CheckboxGroup` props with `value`, for `bind:value`.
 
-| Member           | Type                                                                  | Default                    | Description                                                                                            |
-| ---------------- | --------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options`        | `readonly Option[]`                                                   |                            | The checkboxes to render. Keyed by `value`.                                                            |
-| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |                            | Renders the content of an option's label, given the option and its state. The input stays the group's. |
-| `children?`      | `never`                                                               |                            | Not available: options are data-driven, so there is nothing to compose.                                |
-| `legend`         | `SnippetOrLabel`                                                      |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                     |
-| `name?`          | `string`                                                              | `A generated, unique name` | Native name shared by every checkbox.                                                                  |
-| `form?`          | `string`                                                              |                            | Id of a `<form>` the checkboxes belong to, when they are outside it.                                   |
-| `required?`      | `boolean`                                                             | `false`                    | Requires at least one checked option before the form submits.                                          |
-| `disabled?`      | `boolean`                                                             | `false`                    | Disables every option.                                                                                 |
-| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |                            | Called after a native change has updated the selected values, in the order they were checked.          |
-| `value?`         | `readonly string[]`                                                   | `[]`                       | Bindable selected values. Mutually exclusive with `defaultValue`.                                      |
-| `defaultValue?`  | `never`                                                               |                            | Not available with `value`; use one or the other.                                                      |
+| Member           | Type                                                                  | Default | Description                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                                   |         | The checkboxes to render. Keyed by `value`.                                                                                                                    |
+| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                                                         |
+| `children?`      | `never`                                                               |         | Not available: options are data-driven, so there is nothing to compose.                                                                                        |
+| `legend`         | `SnippetOrLabel`                                                      |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                                                             |
+| `name?`          | `string`                                                              |         | Native name shared by every checkbox. Without one the checkboxes submit nothing.                                                                               |
+| `form?`          | `string`                                                              |         | Id of a `<form>` the checkboxes belong to, when they are outside it.                                                                                           |
+| `required?`      | `boolean`                                                             | `false` | Requires at least one checked option before the form submits. Each box carries `required` while none is checked, so put the hint in the legend or description. |
+| `disabled?`      | `boolean`                                                             | `false` | Disables every option.                                                                                                                                         |
+| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |         | Called after a native change has updated the selected values, in the order they were checked.                                                                  |
+| `value?`         | `readonly string[]`                                                   | `[]`    | Bindable selected values. Mutually exclusive with `defaultValue`.                                                                                              |
+| `defaultValue?`  | `never`                                                               |         | Not available with `value`; use one or the other.                                                                                                              |
 
 Also takes every member of `CheckboxGroupBaseProps<Option>`.
 
@@ -120,17 +125,17 @@ Also takes every member of `Event`.
 
 Props shared by every way of holding the selection of a `CheckboxGroup`.
 
-| Member           | Type                                                                  | Default                    | Description                                                                                            |
-| ---------------- | --------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options`        | `readonly Option[]`                                                   |                            | The checkboxes to render. Keyed by `value`.                                                            |
-| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |                            | Renders the content of an option's label, given the option and its state. The input stays the group's. |
-| `children?`      | `never`                                                               |                            | Not available: options are data-driven, so there is nothing to compose.                                |
-| `legend`         | `SnippetOrLabel`                                                      |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                     |
-| `name?`          | `string`                                                              | `A generated, unique name` | Native name shared by every checkbox.                                                                  |
-| `form?`          | `string`                                                              |                            | Id of a `<form>` the checkboxes belong to, when they are outside it.                                   |
-| `required?`      | `boolean`                                                             | `false`                    | Requires at least one checked option before the form submits.                                          |
-| `disabled?`      | `boolean`                                                             | `false`                    | Disables every option.                                                                                 |
-| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |                            | Called after a native change has updated the selected values, in the order they were checked.          |
+| Member           | Type                                                                  | Default | Description                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                                   |         | The checkboxes to render. Keyed by `value`.                                                                                                                    |
+| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                                                         |
+| `children?`      | `never`                                                               |         | Not available: options are data-driven, so there is nothing to compose.                                                                                        |
+| `legend`         | `SnippetOrLabel`                                                      |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                                                             |
+| `name?`          | `string`                                                              |         | Native name shared by every checkbox. Without one the checkboxes submit nothing.                                                                               |
+| `form?`          | `string`                                                              |         | Id of a `<form>` the checkboxes belong to, when they are outside it.                                                                                           |
+| `required?`      | `boolean`                                                             | `false` | Requires at least one checked option before the form submits. Each box carries `required` while none is checked, so put the hint in the legend or description. |
+| `disabled?`      | `boolean`                                                             | `false` | Disables every option.                                                                                                                                         |
+| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |         | Called after a native change has updated the selected values, in the order they were checked.                                                                  |
 
 Also takes every `HTMLFieldsetAttributes` member except `children`, `name`, `form`, `disabled`, `onchange`.
 
@@ -149,19 +154,19 @@ type DataDrivenAuthoring<Source extends object, Templates extends object = objec
 
 `CheckboxGroup` props with `defaultValue`, for a group that keeps its own selection.
 
-| Member           | Type                                                                  | Default                    | Description                                                                                            |
-| ---------------- | --------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `options`        | `readonly Option[]`                                                   |                            | The checkboxes to render. Keyed by `value`.                                                            |
-| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |                            | Renders the content of an option's label, given the option and its state. The input stays the group's. |
-| `children?`      | `never`                                                               |                            | Not available: options are data-driven, so there is nothing to compose.                                |
-| `legend`         | `SnippetOrLabel`                                                      |                            | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                     |
-| `name?`          | `string`                                                              | `A generated, unique name` | Native name shared by every checkbox.                                                                  |
-| `form?`          | `string`                                                              |                            | Id of a `<form>` the checkboxes belong to, when they are outside it.                                   |
-| `required?`      | `boolean`                                                             | `false`                    | Requires at least one checked option before the form submits.                                          |
-| `disabled?`      | `boolean`                                                             | `false`                    | Disables every option.                                                                                 |
-| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |                            | Called after a native change has updated the selected values, in the order they were checked.          |
-| `value?`         | `never`                                                               |                            | Not available with `defaultValue`; use one or the other.                                               |
-| `defaultValue?`  | `readonly string[]`                                                   | `[]`                       | Initially selected values, restored by a native form reset.                                            |
+| Member           | Type                                                                  | Default | Description                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`        | `readonly Option[]`                                                   |         | The checkboxes to render. Keyed by `value`.                                                                                                                    |
+| `option?`        | `Snippet<[Option, CheckboxGroupOptionState]>`                         |         | Renders the content of an option's label, given the option and its state. The input stays the group's.                                                         |
+| `children?`      | `never`                                                               |         | Not available: options are data-driven, so there is nothing to compose.                                                                                        |
+| `legend`         | `SnippetOrLabel`                                                      |         | The group's name: text, or a snippet for rich content. Rendered in the `<legend>`.                                                                             |
+| `name?`          | `string`                                                              |         | Native name shared by every checkbox. Without one the checkboxes submit nothing.                                                                               |
+| `form?`          | `string`                                                              |         | Id of a `<form>` the checkboxes belong to, when they are outside it.                                                                                           |
+| `required?`      | `boolean`                                                             | `false` | Requires at least one checked option before the form submits. Each box carries `required` while none is checked, so put the hint in the legend or description. |
+| `disabled?`      | `boolean`                                                             | `false` | Disables every option.                                                                                                                                         |
+| `onvaluechange?` | `(value: readonly string[], event: CheckboxGroupChangeEvent) => void` |         | Called after a native change has updated the selected values, in the order they were checked.                                                                  |
+| `value?`         | `never`                                                               |         | Not available with `defaultValue`; use one or the other.                                                                                                       |
+| `defaultValue?`  | `readonly string[]`                                                   | `[]`    | Initially selected values, restored by a native form reset.                                                                                                    |
 
 Also takes every member of `CheckboxGroupBaseProps<Option>`.
 

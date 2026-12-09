@@ -26,8 +26,8 @@ export interface CheckboxGroupChangeEvent extends Event {
 
 /** The selection logic every option reads. Kept apart from the options so items can be composed later. */
 export type CheckboxGroupModel = {
-	/** The native `name` shared by every checkbox. */
-	readonly name: string;
+	/** The native `name` shared by every checkbox, if any. */
+	readonly name: string | undefined;
 	/** The form the checkboxes belong to, when it is not their ancestor. */
 	readonly form: string | undefined;
 	/** Whether the checkboxes are `required`: set while nothing is checked, so one is enough. */
@@ -59,11 +59,14 @@ type CheckboxGroupBaseProps<Option extends CheckboxGroupOption> = Omit<
 		legend: SnippetOrLabel;
 		/** Not available: options are data-driven, so there is nothing to compose. */
 		children?: never;
-		/** Native name shared by every checkbox. @default A generated, unique name */
+		/** Native name shared by every checkbox. Without one the checkboxes submit nothing. */
 		name?: string;
 		/** Id of a `<form>` the checkboxes belong to, when they are outside it. */
 		form?: string;
-		/** Requires at least one checked option before the form submits. @default false */
+		/**
+		 * Requires at least one checked option before the form submits. Each box carries `required`
+		 * while none is checked, so put the hint in the legend or description. @default false
+		 */
 		required?: boolean;
 		/** Disables every option. @default false */
 		disabled?: boolean;

@@ -59,7 +59,10 @@ type RadioGroupBaseProps<Option extends RadioGroupOption> = Omit<
 		legend: SnippetOrLabel;
 		/** Not available: options are data-driven, so there is nothing to compose. */
 		children?: never;
-		/** Native name shared by every radio. @default A generated, unique name */
+		/**
+		 * Native name shared by every radio. Defaults to a generated name, so the radios group; pass
+		 * one to submit under a known key.
+		 */
 		name?: string;
 		/** Id of a `<form>` the radios belong to, when they are outside it. */
 		form?: string;
