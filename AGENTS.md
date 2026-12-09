@@ -52,7 +52,8 @@ The Svelte package's API docs live in `packages/svelte/docs/` and ship in the np
 writes the story pages (examples) and a TypeScript-checker pass adds the API reference: signatures,
 option and type tables, and a reference page for every export no story covers. Regenerate them with
 `just docs` after changing a story, a component or attachment, or a public type; `just check` fails
-when they are stale. Never hand-edit files in that directory.
+when they are stale. Never hand-edit files in that directory. `just check` fails when the docs are
+stale or when a documented declaration or member has no description.
 
 Public component prose and examples belong in the component's `@component` comment. Public prop and
 attachment option descriptions belong on their TypeScript declarations (`@default` for defaults), so

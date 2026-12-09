@@ -29,5 +29,6 @@ documentation to `packages/svelte/docs/`. For each stories file it takes the Mar
 `storybook tools docs show`, and the `scripts/docs` generator adds an API section from the
 TypeScript checker (signatures, option tables, reachable types). Exports that no stories file
 covers get `reference/` pages, and `README.md` indexes every public export. `check` runs
-`node scripts/docs/main.ts --check`, which fails when the generated files are stale. Missing
-descriptions are listed on stderr; `--strict` turns them into a failure.
+`node scripts/docs/main.ts --check`, which fails when the generated files are stale. `just check`
+fails when the docs are stale or when a documented declaration or member has no description.
+Missing descriptions are listed on stderr; `--strict` turns them into a failure.

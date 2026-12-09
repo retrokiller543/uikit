@@ -8,11 +8,23 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`.
 
 ### createErrorNavigator
 
+Creates a controller for jumping from a form's validation summary to the invalid fields.
+
+Attach `summary` to the summary element, then call `focusSummary()` after a failed submit and
+`navigate(id)` when a summary link is activated. `navigate` looks the id up in the document,
+scrolls the element into view and focuses it, or, when it is not itself focusable, its first
+visible enabled interactive descendant (a `<label>` resolves to its `for` control; a
+`[data-ui-field]` ancestor is searched as a last resort). A non-focusable target receives a
+temporary `tabindex="-1"` that is removed on blur. Both methods return a boolean and never throw
+when nothing can be focused, so they are safe to call before mount or during SSR.
+
 ```ts
 function createErrorNavigator(options?: ErrorNavigatorOptions): ErrorNavigator;
 ```
 
 ### ErrorNavigatorOptions
+
+Options for `createErrorNavigator`. They are passed to `scrollIntoView` and read once.
 
 | Option            | Type                    | Default     | Description                                                       |
 | ----------------- | ----------------------- | ----------- | ----------------------------------------------------------------- |
@@ -21,6 +33,8 @@ function createErrorNavigator(options?: ErrorNavigatorOptions): ErrorNavigator;
 | `scrollInline?`   | `ScrollLogicalPosition` | `'nearest'` | Horizontal alignment used when revealing the summary or a target. |
 
 ### ErrorNavigator
+
+Controller returned by `createErrorNavigator`.
 
 | Member         | Type                            | Default | Description                                                                                                                                                                               |
 | -------------- | ------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

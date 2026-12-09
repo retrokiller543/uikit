@@ -8,6 +8,11 @@ The exports documented here come from `@tosic/uikit-svelte/attachments`.
 
 ### createOrderController
 
+Creates the bridge between a sortable and your data. Pass `items` to read the current id order
+and `move` to apply a requested reorder; the controller tracks `pending` and `error` reactively
+and refuses overlapping moves. Hand the result to `createSortable({ order })`, or call
+`order.move(id, index)` directly from your own controls.
+
 ```ts
 function createOrderController<Id extends SortableId>(
 	options: OrderControllerOptions<Id>
@@ -16,12 +21,16 @@ function createOrderController<Id extends SortableId>(
 
 ### OrderControllerOptions<Id extends SortableId>
 
-| Option  | Type                  | Default | Description |
-| ------- | --------------------- | ------- | ----------- |
-| `items` | `() => readonly Id[]` |         |             |
-| `move`  | `OrderMutation<Id>`   |         |             |
+Options for `createOrderController`.
+
+| Option  | Type                  | Default | Description                                                                                                 |
+| ------- | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `items` | `() => readonly Id[]` |         | Reads the current ids in display order. Called on every access, so it may read reactive state.              |
+| `move`  | `OrderMutation<Id>`   |         | Applies a move to your data. The controller never changes the list itself; `items` must reflect the result. |
 
 ### SortableId
+
+Stable identity of a sortable item. Must be unique within one sortable and not change when items reorder.
 
 ```ts
 type SortableId = string | number;
@@ -29,29 +38,38 @@ type SortableId = string | number;
 
 ### OrderMutation<Id extends SortableId>
 
+Applies a reorder to your data, synchronously or by returning a promise. A rejection or throw
+is reported as the order's `error` and, for sortable gestures, to `onError`.
+
 ```ts
 type OrderMutation<Id extends SortableId> = (intent: ReorderIntent<Id>) => void | Promise<unknown>;
 ```
 
 ### ReorderIntent<Id extends SortableId>
 
-| Member      | Type     | Default | Description |
-| ----------- | -------- | ------- | ----------- |
-| `activeId`  | `Id`     |         |             |
-| `fromIndex` | `number` |         |             |
-| `toIndex`   | `number` |         |             |
-| `beforeId?` | `Id`     |         |             |
-| `afterId?`  | `Id`     |         |             |
+A requested move of one item, expressed against stable ids. Indexes refer to the list as it
+is now (`fromIndex`) and as it will be after the move (`toIndex`).
+
+| Member      | Type     | Default | Description                                                                       |
+| ----------- | -------- | ------- | --------------------------------------------------------------------------------- |
+| `activeId`  | `Id`     |         | The item being moved.                                                             |
+| `fromIndex` | `number` |         | Current index of the item in the ordered list.                                    |
+| `toIndex`   | `number` |         | Index the item will have after the move, clamped into the list bounds.            |
+| `beforeId?` | `Id`     |         | The item that will directly follow the moved one; undefined when it lands last.   |
+| `afterId?`  | `Id`     |         | The item that will directly precede the moved one; undefined when it lands first. |
 
 ### OrderController<Id extends SortableId>
 
-| Member    | Type                                                   | Default | Description |
-| --------- | ------------------------------------------------------ | ------- | ----------- |
-| `ids`     | `readonly Id[]`                                        |         |             |
-| `pending` | `boolean`                                              |         |             |
-| `error`   | `unknown`                                              |         |             |
-| `move`    | `(activeId: Id, toIndex: number) => Promise<void>`     |         |             |
-| `intent`  | `(activeId: Id, toIndex: number) => ReorderIntent<Id>` |         |             |
+Bridges a sortable to your data: exposes the ordered ids, turns a requested move into a
+`ReorderIntent`, runs your mutation and tracks its pending and error state.
+
+| Member    | Type                                                   | Default | Description                                                                                                                                                                                                                                                                          |
+| --------- | ------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ids`     | `readonly Id[]`                                        |         | Current ids in display order, as returned by `items`.                                                                                                                                                                                                                                |
+| `pending` | `boolean`                                              |         | True while a `move` mutation is in flight. Reactive; sortable gestures are disabled while it is true.                                                                                                                                                                                |
+| `error`   | `unknown`                                              |         | The error from the last failed `move`, cleared when the next move starts. Reactive.                                                                                                                                                                                                  |
+| `move`    | `(activeId: Id, toIndex: number) => Promise<void>`     |         | Moves an item to `toIndex` (the index it will have afterwards, clamped to the list) by calling your mutation, then resolves. Resolves without calling it when the index is unchanged. Rejects with the mutation's error, and throws if the id is unknown or another move is pending. |
+| `intent`  | `(activeId: Id, toIndex: number) => ReorderIntent<Id>` |         | Computes the `ReorderIntent` for moving an item without applying it. Throws if the id is unknown.                                                                                                                                                                                    |
 
 ## Examples
 

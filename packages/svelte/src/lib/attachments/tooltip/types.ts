@@ -1,9 +1,12 @@
 import type { Snippet } from 'svelte';
 import type { FloatingPlacement } from '../../floating/index.js';
 
+/** Tooltip body: a plain string (rendered as escaped text) or a snippet for rich, non-interactive content. */
 export type TooltipContent = string | Snippet;
+/** Preferred side or corner of the trigger the tooltip appears on. */
 export type TooltipPlacement = FloatingPlacement;
 
+/** Full options object accepted by {@link tooltip}. */
 export type TooltipOptions = {
 	/** Text or a snippet containing rich, non-interactive tooltip content. */
 	content: TooltipContent;
@@ -23,4 +26,5 @@ export type TooltipOptions = {
 	disabled?: boolean;
 };
 
+/** Every `TooltipOptions` field except `content`, for the `tooltip(content, config)` form. */
 export type TooltipConfig = Omit<TooltipOptions, 'content'>;

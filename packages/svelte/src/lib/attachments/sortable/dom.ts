@@ -2,8 +2,11 @@ import type { Point } from '@tosic/uikit-core/attachments';
 
 export type ActivationStyle = 'item' | 'handle';
 
+/** An inline style value and its `important` priority, saved so it can be put back after a drag. */
 export type InlineProperty = {
+	/** The inline value, empty when the property was not set. */
 	value: string;
+	/** `'important'` or an empty string. */
 	priority: string;
 };
 

@@ -5,6 +5,12 @@ import type {
 	SortableId
 } from './types.js';
 
+/**
+ * Creates the bridge between a sortable and your data. Pass `items` to read the current id order
+ * and `move` to apply a requested reorder; the controller tracks `pending` and `error` reactively
+ * and refuses overlapping moves. Hand the result to `createSortable({ order })`, or call
+ * `order.move(id, index)` directly from your own controls.
+ */
 export function createOrderController<Id extends SortableId>(
 	options: OrderControllerOptions<Id>
 ): OrderController<Id> {

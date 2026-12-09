@@ -28,7 +28,9 @@ import type {
 } from './types.js';
 import './sortable.css';
 
+/** Why an `active` visual change fired: drag start, pointer move or auto-scroll, or a keyboard step. */
 type ActiveReason = 'start' | 'move' | 'preview';
+/** Why a drag ended: committed, cancelled, torn down, or its item or zone left the DOM. */
 type IdleReason = 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-detached';
 
 function read<T>(value: T | (() => T) | undefined): T | undefined {
@@ -39,6 +41,37 @@ function read<T>(value: T | (() => T) | undefined): T | undefined {
  * Creates DOM-geometry-based pointer and keyboard sorting. Do not combine it directly with a
  * virtual `DataList` or `DataGrid`: offscreen items are unmounted, and overscan cannot supply
  * complete geometry or make pointer reorder correct.
+ *
+ * The sortable never mutates your data: it previews a drop position while dragging and, on drop,
+ * asks `options.order` to apply the move. Attach `zone` to the list container, `item(id)` to each
+ * item and, optionally, `handle(id)` to a grip inside the item (with a handle, only the handle
+ * starts a drag). Keyboard: Space or Enter on the focused item or handle picks it up, the
+ * orientation's arrow keys step it, Space or Enter drops and Escape cancels; progress is
+ * announced through a polite live region. Dragging is disabled while a move is pending.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts">
+ * 	import { createOrderController, createSortable } from '@tosic/uikit-svelte/attachments';
+ *
+ * 	let todos = $state([{ id: 1, title: 'Write' }, { id: 2, title: 'Ship' }]);
+ * 	const order = createOrderController({
+ * 		items: () => todos.map((todo) => todo.id),
+ * 		move: ({ activeId, toIndex }) => {
+ * 			const item = todos.find((todo) => todo.id === activeId)!;
+ * 			todos = todos.filter((todo) => todo !== item);
+ * 			todos.splice(toIndex, 0, item);
+ * 		}
+ * 	});
+ * 	const sortable = createSortable({ order, label: (id) => todos.find((t) => t.id === id)!.title });
+ * </script>
+ *
+ * <ul {@attach sortable.zone}>
+ * 	{#each todos as todo (todo.id)}
+ * 		<li {@attach sortable.item(todo.id)}>{todo.title}</li>
+ * 	{/each}
+ * </ul>
+ * ```
  */
 export function createSortable<Id extends SortableId>(
 	options: SortableOptions<Id>

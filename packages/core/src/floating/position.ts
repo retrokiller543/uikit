@@ -1,10 +1,19 @@
 import type { FloatingCorner, FloatingPlacement, FloatingSide } from './types.js';
 
+/** A position in CSS pixels. */
 type Point = { x: number; y: number };
 
-export type FloatingPosition = Point & {
+/** Result of {@link computeFloatingPosition}. Coordinates are viewport pixels for the layer's top-left corner. */
+export type FloatingPosition = {
+	/** Left edge of the layer, in viewport pixels. */
+	x: number;
+	/** Top edge of the layer, in viewport pixels. */
+	y: number;
+	/** Placement actually used, which differs from the preferred one when it flipped. */
 	placement: FloatingPlacement;
+	/** Arrow offset from the layer's left edge, in pixels. Set for `top` and `bottom` placements only. */
 	arrowX?: number;
+	/** Arrow offset from the layer's top edge, in pixels. Set for `left` and `right` placements only. */
 	arrowY?: number;
 };
 
@@ -123,6 +132,21 @@ function clamp(value: number, minimum: number, maximum: number): number {
 	return Math.min(Math.max(value, minimum), Math.max(minimum, maximum));
 }
 
+/**
+ * Places a layer next to an anchor and keeps it in the viewport. Tries the preferred placement,
+ * then its opposite and the perpendicular ones (corners try the other three corners) and takes the
+ * first that fits inside the viewport padding, else the one overflowing least. The result is then
+ * clamped into the padded viewport. All rectangles and the returned coordinates share one
+ * coordinate space (viewport pixels).
+ *
+ * @param anchor Rectangle of the element the layer attaches to.
+ * @param layer Measured size of the layer.
+ * @param preferred Placement to try first.
+ * @param offset Gap between anchor and layer, in pixels.
+ * @param viewportPadding Minimum distance kept from the viewport edges, in pixels.
+ * @param viewport Visible area to fit into.
+ * @returns The layer's position, the placement used and, for side placements, an arrow offset.
+ */
 export function computeFloatingPosition(
 	anchor: DOMRect,
 	layer: DOMRect,
