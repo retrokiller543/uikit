@@ -1,0 +1,56 @@
+/*
+ * Skeleton paint. The kit hides content and exposes --ui-skeleton-fill and --ui-skeleton-sheen;
+ * the fill, radius and motion here follow upwell's .uw-skeleton.
+ */
+[data-ui-skeleton-root] {
+	--ui-skeleton-fill: var(--surface-sunken);
+}
+
+[data-ui-skeleton-root] [data-ui-skeleton-text] {
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-skeleton-root] [data-ui-skeleton-generated] {
+	border-radius: var(--radius-md);
+}
+
+[data-ui-skeleton-root][data-ui-skeleton-animation='wave'] {
+	--ui-skeleton-sheen: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--surface-raised) 50%,
+		transparent 100%
+	);
+}
+
+[data-ui-skeleton-root][data-ui-skeleton-animation='wave']
+	:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
+	background-size: 200% 100%;
+	animation: upwell-shimmer 1.4s ease-in-out infinite;
+}
+
+[data-ui-skeleton-root][data-ui-skeleton-animation='pulse']
+	:is([data-ui-skeleton-block], [data-ui-skeleton-text], [data-ui-skeleton-generated]) {
+	animation: upwell-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes upwell-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+
+@keyframes upwell-pulse {
+	to {
+		opacity: 0.55;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-ui-skeleton-root] * {
+		animation: none;
+	}
+}
