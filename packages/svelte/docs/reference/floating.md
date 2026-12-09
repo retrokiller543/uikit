@@ -16,12 +16,33 @@ It gets `data-placement` for the placement used and `data-ready` once positioned
 `[data-ui-floating-arrow]` child is moved to point at the anchor, and with `maxHeight` it gets
 `data-scroll` and its direct `[data-ui-floating-content]` child scrolls.
 
-When the browser closes the layer (Escape or light dismiss) `onDismiss` reports why. Whenever it
-closes with focus inside, focus returns to the anchor, unless an outside press closed it; a press
-on the anchor itself leaves the closing to the anchor's own click handler. The element is the
-caller's: render it in place, right after its trigger, so `'auto'` layers opened inside it keep
-it open. Components use the `floatingLayer` attachment; call this directly only for an
-element built imperatively, and call `destroy()` on cleanup.
+When the browser closes the layer `onDismiss` reports why (see `FloatingDismissSource`).
+Whenever it closes with focus inside, focus returns to the anchor, unless an outside press closed
+it; a press on the anchor itself leaves the closing to the anchor's own click handler, which for
+touch arrives in a later task. The element is the caller's: render it in place, right after its
+trigger, so `'auto'` layers opened inside it keep it open. Components use the
+`floatingLayer` attachment; call this directly only for an element built imperatively, and
+call `destroy()` on cleanup.
+
+Building your own layer:
+
+- The element must carry `data-ui-floating-layer`. The structural CSS keyed on it undoes the
+  browser's popover centring (`inset`, `margin`); without it the computed position is wrong.
+- The controller keeps the `popover` attribute in step with `mode` and owns the inline `left`,
+  `top` and `min-width`; don't change them yourself.
+- Write `popover="auto"` or `popover="manual"` (matching `mode`) in the server-rendered markup.
+  Until the script runs, a closed popover is hidden by the browser; a layer without the attribute
+  is hidden by the structural CSS.
+- The browser's popover border, padding and background stay until a theme resets them. A theme
+  that sets `display` on the layer must scope it to `:popover-open`, or put it on the content
+  child, or the closed layer shows.
+- A component that closes the layer on its own Escape handling must `preventDefault()` that
+  keydown, or the browser also closes the next close watcher (an enclosing popover or dialog).
+- Escape closes the topmost `'auto'` layer first. A layer opened without user activation (on
+  hover, after an async step) joins the previous close watcher's group, so one Escape can close
+  both.
+- `data-kind` is the theme's hook for the layer's role: by convention `'tooltip'`, `'popover'`,
+  `'menu'` or `'listbox'`.
 
 ```ts
 function createFloatingLayer(element: HTMLElement): FloatingLayerController;
@@ -30,6 +51,13 @@ function createFloatingLayer(element: HTMLElement): FloatingLayerController;
 **Example**
 
 ```ts
+const panel = document.createElement('div');
+
+panel.popover = 'auto';
+panel.dataset.uiFloatingLayer = '';
+panel.dataset.kind = 'popover';
+document.body.append(panel);
+
 const layer = createFloatingLayer(panel);
 layer.update({ anchor: button, placement: 'bottom', onDismiss: () => (open = false) });
 // later: layer.destroy();
@@ -43,10 +71,13 @@ built on. Pass a function returning the options; the layer shows and hides with 
 placement, offset and size options update in place while it is open. See
 `createFloatingLayer` for positioning, dismissal and focus return.
 
-The element carries the layer's markup: `data-ui-floating-layer`, a `data-kind` for themes, its
-role and ARIA, and optional `data-ui-floating-content` and `data-ui-floating-arrow` children.
-Rendering it in place keeps the tab order next to the trigger and keeps an enclosing `'auto'`
-layer open while this one is open.
+The element carries the layer's markup: `data-ui-floating-layer` (required: the structural CSS
+that undoes the browser's popover centring keys on it), a `popover` attribute matching `mode` so
+server-rendered markup stays hidden until it opens, a `data-kind` for themes, its role and ARIA,
+and optional `data-ui-floating-content` and `data-ui-floating-arrow` children. Rendering it in
+place keeps the tab order next to the trigger and keeps an enclosing `'auto'` layer open while
+this one is open. From then on the attachment keeps `popover` in step with `mode` and owns the
+inline `left`, `top` and `min-width`.
 
 ```ts
 function floatingLayer(options: () => FloatingLayerOptions): Attachment<HTMLElement>;
@@ -58,6 +89,7 @@ function floatingLayer(options: () => FloatingLayerOptions): Attachment<HTMLElem
 <button bind:this={trigger} onclick={() => (open = !open)}>Account</button>
 <div
 	role="dialog"
+	popover="auto"
 	data-ui-floating-layer
 	data-kind="popover"
 	{@attach floatingLayer(() => ({
@@ -120,22 +152,25 @@ Handle returned by `createFloatingLayer`.
 
 Options for `floatingLayer` and `FloatingLayerController.update`.
 
-| Option              | Type                                      | Default   | Description                                                                                                                                                             |
-| ------------------- | ----------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anchor`            | `HTMLElement \| undefined`                |           | Element the layer is positioned against; focus returns to it when the layer closes with focus inside. The layer stays hidden while it is undefined.                     |
-| `open?`             | `boolean`                                 | `true`    | Whether the layer is shown.                                                                                                                                             |
-| `mode?`             | `FloatingLayerMode`                       | `'auto'`  | Popover API mode of the layer.                                                                                                                                          |
-| `placement?`        | `FloatingPlacement`                       | `'top'`   | Preferred side or corner. The layer flips or shifts to stay in the viewport.                                                                                            |
-| `offset?`           | `number`                                  | `8`       | Distance between anchor and layer, in pixels. Negative values count as 0.                                                                                               |
-| `viewportPadding?`  | `number`                                  | `8`       | Minimum distance from the viewport edge, in pixels. Negative values count as 0.                                                                                         |
-| `maxWidth?`         | `number \| string`                        | `'20rem'` | Maximum layer width as a CSS length, or a number of pixels. The viewport width minus its padding caps it too.                                                           |
-| `maxHeight?`        | `number \| string`                        |           | Maximum height of the layer's `data-ui-floating-content` child, which then scrolls; the viewport height minus its padding caps it too. Omit for caller-owned scrolling. |
-| `matchAnchorWidth?` | `boolean`                                 | `false`   | Keeps the layer at least as wide as its anchor.                                                                                                                         |
-| `onDismiss?`        | `(source: FloatingDismissSource) => void` |           | Called when the browser closed the layer (Escape or light dismiss) so the owner can sync its state. Not called when the owner closes it.                                |
+| Option              | Type                                      | Default   | Description                                                                                                                                                                  |
+| ------------------- | ----------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchor`            | `HTMLElement \| undefined`                |           | Element the layer is positioned against; focus returns to it when the layer closes with focus inside. The layer stays hidden while it is undefined.                          |
+| `open?`             | `boolean`                                 | `true`    | Whether the layer is shown.                                                                                                                                                  |
+| `mode?`             | `FloatingLayerMode`                       | `'auto'`  | Popover API mode of the layer.                                                                                                                                               |
+| `placement?`        | `FloatingPlacement`                       | `'top'`   | Preferred side or corner. The layer flips or shifts to stay in the viewport.                                                                                                 |
+| `offset?`           | `number`                                  | `8`       | Distance between anchor and layer, in pixels. Negative values count as 0.                                                                                                    |
+| `viewportPadding?`  | `number`                                  | `8`       | Minimum distance from the viewport edge, in pixels. Negative values count as 0.                                                                                              |
+| `maxWidth?`         | `number \| string`                        | `'20rem'` | Maximum layer width as a CSS length, or a number of pixels. The viewport width minus its padding caps it too.                                                                |
+| `maxHeight?`        | `number \| string`                        |           | Maximum height of the layer's `data-ui-floating-content` child, which then scrolls; the viewport height minus its padding caps it too. Omit for caller-owned scrolling.      |
+| `matchAnchorWidth?` | `boolean`                                 | `false`   | Keeps the layer at least as wide as its anchor.                                                                                                                              |
+| `onDismiss?`        | `(source: FloatingDismissSource) => void` |           | Called when the browser closed the layer, with what closed it, so the owner can sync its state. Not called when the owner closes it (`open: false`, no anchor, `destroy()`). |
 
 ### FloatingDismissSource
 
-What closed a layer that its owner did not close: Escape, or an outside press (light dismiss).
+What closed a layer that its owner did not close. `'escape'`: the Escape key (the browser's close
+request). `'outside'`: anything else the browser closes an `'auto'` layer for: a press outside it,
+another `'auto'` layer opening that is not opened from inside it, a modal dialog opening outside
+it, or an enclosing `'auto'` layer closing. The browser never closes a `'manual'` layer.
 
 ```ts
 type FloatingDismissSource = 'escape' | 'outside';

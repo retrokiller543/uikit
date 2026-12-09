@@ -48,6 +48,7 @@
 		<div
 			role="dialog"
 			aria-label="Parent"
+			popover={mode}
 			data-testid="parent"
 			data-ui-floating-layer
 			data-kind="popover"
@@ -74,6 +75,7 @@
 				</button>
 				<div
 					role="menu"
+					popover="auto"
 					data-testid="child"
 					data-ui-floating-layer
 					data-kind="menu"
@@ -104,3 +106,4 @@
 	{@render layers()}
 {/if}
 <button type="button">Outside</button>
+<p>Outside text</p>

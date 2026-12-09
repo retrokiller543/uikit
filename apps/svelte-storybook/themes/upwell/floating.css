@@ -9,8 +9,9 @@
 }
 
 [data-ui-floating-layer][data-kind='tooltip'] {
-	padding: 5px var(--space-2);
-	border: 0;
+	padding: 4px calc(var(--space-2) - 1px);
+	/* Transparent, not none: forced colours paint it, so the tooltip keeps an edge. */
+	border: 1px solid transparent;
 	border-radius: 6px;
 	background: var(--text);
 	color: var(--surface);

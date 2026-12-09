@@ -17,6 +17,11 @@
 		overflow: visible;
 	}
 
+	/* Server-rendered markup without a popover attribute stays hidden until the script sets one. */
+	[data-ui-floating-layer]:not([popover]) {
+		display: none;
+	}
+
 	[data-ui-floating-layer][data-scroll] > [data-ui-floating-content] {
 		max-height: min(var(--_floating-max-height), var(--_floating-available-height, 100dvh));
 		overflow: auto;

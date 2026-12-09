@@ -1,7 +1,10 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { createFloatingLayer } from './createFloatingLayer.js';
 
+const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+
 afterEach(() => {
+	vi.restoreAllMocks();
 	document.querySelectorAll('[data-test-floating]').forEach((element) => element.remove());
 });
 
@@ -77,4 +80,52 @@ test('stays hidden without an anchor and does nothing once destroyed', () => {
 	controller.destroy();
 	controller.update({ anchor });
 	expect(layer.matches(':popover-open')).toBe(false);
+});
+
+test('hides a layer that has no popover attribute yet, as server-rendered markup', () => {
+	const { layer } = setup('Hello');
+
+	expect(layer.hasAttribute('popover')).toBe(false);
+	expect(getComputedStyle(layer).display).toBe('none');
+});
+
+test('switches mode while open without closing or reporting a dismissal', () => {
+	const { anchor, layer } = setup('Hello');
+	const controller = createFloatingLayer(layer);
+	const dismissals: string[] = [];
+	const onDismiss = (source: string) => dismissals.push(source);
+
+	controller.update({ anchor, onDismiss });
+	controller.update({ anchor, mode: 'manual', onDismiss });
+
+	expect(layer.getAttribute('popover')).toBe('manual');
+	expect(layer.matches(':popover-open')).toBe(true);
+	expect(layer.hasAttribute('data-ready')).toBe(true);
+	expect(dismissals).toEqual([]);
+
+	controller.destroy();
+});
+
+test('follows a new anchor while open, including its later size changes', async () => {
+	const { anchor, layer } = setup('Hello');
+	const other = document.createElement('div');
+	const controller = createFloatingLayer(layer);
+	const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
+
+	other.dataset.testFloating = '';
+	other.style.cssText = 'position: fixed; left: 300px; top: 40px; width: 40px; height: 20px';
+	document.body.append(other);
+	controller.update({ anchor, placement: 'bottom', offset: 0 });
+	await frame();
+	controller.update({ anchor: other, placement: 'bottom', offset: 0 });
+
+	expect(layer.getBoundingClientRect().top).toBe(60);
+	expect(unobserve).toHaveBeenCalledExactlyOnceWith(anchor);
+
+	// Wait out the observer's first report, so only the resize below can move the layer.
+	await frame();
+	other.style.height = '80px';
+	await expect.poll(() => layer.getBoundingClientRect().top).toBe(120);
+
+	controller.destroy();
 });

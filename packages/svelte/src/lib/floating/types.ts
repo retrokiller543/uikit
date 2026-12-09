@@ -11,7 +11,12 @@ export type { FloatingCorner, FloatingPlacement, FloatingSide } from '@tosic/uik
  */
 export type FloatingLayerMode = 'auto' | 'manual';
 
-/** What closed a layer that its owner did not close: Escape, or an outside press (light dismiss). */
+/**
+ * What closed a layer that its owner did not close. `'escape'`: the Escape key (the browser's close
+ * request). `'outside'`: anything else the browser closes an `'auto'` layer for: a press outside it,
+ * another `'auto'` layer opening that is not opened from inside it, a modal dialog opening outside
+ * it, or an enclosing `'auto'` layer closing. The browser never closes a `'manual'` layer.
+ */
 export type FloatingDismissSource = 'escape' | 'outside';
 
 /** Options for {@link floatingLayer} and {@link FloatingLayerController.update}. */
@@ -34,7 +39,7 @@ export type FloatingLayerOptions = {
 	maxHeight?: number | string;
 	/** Keeps the layer at least as wide as its anchor. @default false */
 	matchAnchorWidth?: boolean;
-	/** Called when the browser closed the layer (Escape or light dismiss) so the owner can sync its state. Not called when the owner closes it. */
+	/** Called when the browser closed the layer, with what closed it, so the owner can sync its state. Not called when the owner closes it (`open: false`, no anchor, `destroy()`). */
 	onDismiss?: (source: FloatingDismissSource) => void;
 };
 

@@ -1,9 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { expectContract } from '../test/contract.js';
 import FloatingTestHost from './FloatingTestHost.svelte';
 
 const isOpen = (element: Element) => element.matches(':popover-open');
+const nextTask = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+const pointer = (target: Element, type: string) =>
+	target.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }));
 
 test('keeps a parent layer open while a nested layer opens and takes focus', async () => {
 	const ondismiss = vi.fn();
@@ -21,6 +25,24 @@ test('keeps a parent layer open while a nested layer opens and takes focus', asy
 	expect(isOpen(parent)).toBe(true);
 	expect(parent.getAttribute('popover')).toBe('auto');
 	expect(ondismiss).not.toHaveBeenCalled();
+	expectContract(parent, 'floating', { part: 'layer', ignore: ['data-testid'] });
+});
+
+test('closes only the child on a press inside the parent, reported as outside', async () => {
+	const ondismiss = vi.fn();
+	const screen = await render(FloatingTestHost, { ondismiss });
+
+	await userEvent.click(screen.getByRole('button', { name: 'Parent trigger' }));
+	await userEvent.click(screen.getByRole('button', { name: 'Child trigger' }));
+	await expect.poll(() => isOpen(screen.getByTestId('child').element())).toBe(true);
+
+	await userEvent.click(screen.getByRole('button', { name: 'Inside parent' }));
+
+	await expect
+		.element(screen.getByRole('button', { name: 'Child trigger' }))
+		.toHaveAttribute('aria-expanded', 'false');
+	expect(ondismiss).toHaveBeenCalledExactlyOnceWith('child', 'outside');
+	expect(isOpen(screen.getByTestId('parent').element())).toBe(true);
 });
 
 test('closes only the topmost layer on Escape and returns focus to its anchor', async () => {
@@ -75,12 +97,83 @@ test('syncs the closed state after light dismiss and leaves focus where the pres
 
 	await userEvent.click(trigger);
 	await userEvent.click(screen.getByRole('button', { name: 'Inside parent' }));
-	await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+	// Pressing text moves focus to the body, where a close would otherwise return it to the anchor.
+	await userEvent.click(screen.getByText('Outside text'));
 
 	await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
 	expect(ondismiss).toHaveBeenCalledExactlyOnceWith('parent', 'outside');
 	expect(isOpen(screen.getByTestId('parent').element())).toBe(false);
-	await expect.element(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+	await expect.element(trigger).not.toHaveFocus();
+	expect(document.activeElement).toBe(document.body);
+});
+
+test('waits for the late click of a touch press on the anchor instead of reopening', async () => {
+	const ondismiss = vi.fn();
+	const screen = await render(FloatingTestHost, { ondismiss });
+	const trigger = screen.getByRole('button', { name: 'Parent trigger' });
+	const parent = screen.getByTestId('parent').element() as HTMLElement;
+
+	await userEvent.click(trigger);
+	await expect.poll(() => isOpen(parent)).toBe(true);
+
+	// Touch: press and release, then light dismiss (synthetic events don't trigger the browser's,
+	// so hidePopover stands in), and the click only in a later task.
+	pointer(trigger.element(), 'pointerdown');
+	pointer(trigger.element(), 'pointerup');
+	parent.hidePopover();
+	await nextTask(20);
+	(trigger.element() as HTMLElement).click();
+	await nextTask(20);
+
+	await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+	expect(isOpen(parent)).toBe(false);
+	expect(ondismiss).not.toHaveBeenCalled();
+});
+
+test('reports a press on the anchor that never becomes a click once it gives up waiting', async () => {
+	const ondismiss = vi.fn();
+	const screen = await render(FloatingTestHost, { ondismiss });
+	const trigger = screen.getByRole('button', { name: 'Parent trigger' });
+	const parent = screen.getByTestId('parent').element() as HTMLElement;
+
+	await userEvent.click(trigger);
+	await expect.poll(() => isOpen(parent)).toBe(true);
+
+	pointer(trigger.element(), 'pointerdown');
+	pointer(trigger.element(), 'pointerup');
+	parent.hidePopover();
+	await nextTask(20);
+	expect(ondismiss).not.toHaveBeenCalled();
+
+	await expect.poll(() => ondismiss.mock.calls, { timeout: 1000 }).toEqual([['parent', 'outside']]);
+	await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('forgets a cancelled press', async () => {
+	const ondismiss = vi.fn();
+	const screen = await render(FloatingTestHost, { ondismiss });
+	const trigger = screen.getByRole('button', { name: 'Parent trigger' });
+	const parent = screen.getByTestId('parent').element() as HTMLElement;
+
+	await userEvent.click(trigger);
+	await userEvent.click(screen.getByRole('button', { name: 'Inside parent' }));
+
+	// A cancelled outside press (a scroll, say) must not stop Escape from returning focus.
+	pointer(screen.getByText('Outside text').element(), 'pointerdown');
+	pointer(screen.getByText('Outside text').element(), 'pointercancel');
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(trigger).toHaveFocus();
+	expect(ondismiss).toHaveBeenLastCalledWith('parent', 'escape');
+
+	// A cancelled press on the anchor must not hold back the next dismissal.
+	await userEvent.click(trigger);
+	await expect.poll(() => isOpen(parent)).toBe(true);
+	pointer(trigger.element(), 'pointerdown');
+	pointer(trigger.element(), 'pointercancel');
+	parent.hidePopover();
+
+	expect(ondismiss).toHaveBeenLastCalledWith('parent', 'outside');
 });
 
 test('lets a press on the anchor close the layer through its click handler', async () => {
@@ -101,17 +194,44 @@ test('lets a press on the anchor close the layer through its click handler', asy
 test.each([false, true])(
 	'returns focus to the anchor when the owner closes the layer (conditional: %s)',
 	async (conditional) => {
-		const screen = await render(FloatingTestHost, { open: true, conditional });
+		const ondismiss = vi.fn();
+		const screen = await render(FloatingTestHost, { open: true, conditional, ondismiss });
 		const inside = screen.getByRole('button', { name: 'Inside parent' });
 
 		await expect.poll(() => isOpen(screen.getByTestId('parent').element())).toBe(true);
 		(inside.element() as HTMLElement).focus();
 
-		await screen.rerender({ open: false, conditional });
+		await screen.rerender({ open: false, conditional, ondismiss });
 
 		await expect.element(screen.getByRole('button', { name: 'Parent trigger' })).toHaveFocus();
+		await nextTask(20);
+		expect(ondismiss).not.toHaveBeenCalled();
 	}
 );
+
+test('stays open and switches its popover mode when mode changes while open', async () => {
+	const ondismiss = vi.fn();
+	const screen = await render(FloatingTestHost, { open: true, mode: 'auto', ondismiss });
+	const parent = screen.getByTestId('parent').element() as HTMLElement;
+
+	await expect.poll(() => parent.hasAttribute('data-ready')).toBe(true);
+
+	await screen.rerender({ open: true, mode: 'manual', ondismiss });
+
+	await expect.poll(() => parent.getAttribute('popover')).toBe('manual');
+	await expect.poll(() => isOpen(parent)).toBe(true);
+	expect(parent.hasAttribute('data-ready')).toBe(true);
+
+	await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+	expect(isOpen(parent)).toBe(true);
+
+	await screen.rerender({ open: true, mode: 'auto', ondismiss });
+	await expect.poll(() => parent.getAttribute('popover')).toBe('auto');
+	await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+
+	await expect.poll(() => isOpen(parent)).toBe(false);
+	expect(ondismiss).toHaveBeenCalledExactlyOnceWith('parent', 'outside');
+});
 
 test('repositions in place when a placement option changes', async () => {
 	const screen = await render(FloatingTestHost, { open: true, placement: 'bottom' });
