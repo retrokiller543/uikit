@@ -16,7 +16,7 @@ import {
 	type InlineProperty
 } from './dom.js';
 import { calculateOffsets, linearIndexAt, wrappedIndexAt } from './geometry.js';
-import { keyAction, prepareKeyboardSource } from './keyboard.js';
+import { keyAction, prepareKeyboardSource, rtl } from './keyboard.js';
 import { createSortableRegistry } from './registry.js';
 import type {
 	ReorderIntent,
@@ -46,8 +46,8 @@ function read<T>(value: T | (() => T) | undefined): T | undefined {
  * asks `options.order` to apply the move. Attach `zone` to the list container, `item(id)` to each
  * item and, optionally, `handle(id)` to a grip inside the item (with a handle, only the handle
  * starts a drag). Keyboard: Space or Enter on the focused item or handle picks it up, the
- * orientation's arrow keys step it, Space or Enter drops and Escape cancels; progress is
- * announced through a polite live region. Dragging is disabled while a move is pending.
+ * orientation's arrow keys step it (reversed in a horizontal list under `dir="rtl"`), Space or
+ * Enter drops and Escape cancels; progress is announced through a polite live region. Dragging is disabled while a move is pending.
  *
  * @example
  * ```svelte
@@ -327,7 +327,13 @@ export function createSortable<Id extends SortableId>(
 		const keydown = (event: KeyboardEvent) => {
 			if (dragDisabled(id) || event.target !== element) return;
 
-			const action = keyAction(event.key, orientation(), keyboardPicked, activeId === id);
+			const action = keyAction(
+				event.key,
+				orientation(),
+				keyboardPicked,
+				activeId === id,
+				rtl(element)
+			);
 
 			if (action === undefined) return;
 

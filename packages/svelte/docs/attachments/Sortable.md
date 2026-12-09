@@ -29,8 +29,8 @@ The sortable never mutates your data: it previews a drop position while dragging
 asks `options.order` to apply the move. Attach `zone` to the list container, `item(id)` to each
 item and, optionally, `handle(id)` to a grip inside the item (with a handle, only the handle
 starts a drag). Keyboard: Space or Enter on the focused item or handle picks it up, the
-orientation's arrow keys step it, Space or Enter drops and Escape cancels; progress is
-announced through a polite live region. Dragging is disabled while a move is pending.
+orientation's arrow keys step it (reversed in a horizontal list under `dir="rtl"`), Space or
+Enter drops and Escape cancels; progress is announced through a polite live region. Dragging is disabled while a move is pending.
 
 ```ts
 function createSortable<Id extends SortableId>(
@@ -125,7 +125,7 @@ Options for `createSortable`. Options typed as `T | (() => T)` accept a getter a
 | Option                       | Type                                                                                   | Default      | Description                                                                                                                                       |
 | ---------------------------- | -------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `order`                      | `OrderController<Id>`                                                                  |              | Supplies the ordered ids and applies moves. The sortable is disabled while `order.pending` is true.                                               |
-| `orientation?`               | `SortableOrientation \| (() => SortableOrientation)`                                   | `'vertical'` | Axis of the list; also picks the arrow keys for keyboard sorting.                                                                                 |
+| `orientation?`               | `SortableOrientation \| (() => SortableOrientation)`                                   | `'vertical'` | Axis of the list; also picks the arrow keys for keyboard sorting; horizontal lists reverse Left and Right under `dir="rtl"`.                      |
 | `layout?`                    | `SortableLayout \| (() => SortableLayout)`                                             | `'linear'`   | Uses two-dimensional collision and slot projection for wrapped rows such as CSS Grid.                                                             |
 | `activationDistance?`        | `number \| (() => number)`                                                             | `5`          | Pointer travel in pixels before a press becomes a drag.                                                                                           |
 | `disabled?`                  | `boolean \| (() => boolean)`                                                           | `false`      | Turns off pointer and keyboard dragging while keeping the attachments in place.                                                                   |
@@ -141,7 +141,7 @@ Options for `createSortable`. Options typed as `T | (() => T)` accept a getter a
 
 ### SortableOrientation
 
-Axis along which items are laid out; decides which arrow keys step an item and which axis auto-scroll follows.
+Axis along which items are laid out; decides which arrow keys step an item (horizontal lists reverse them under right-to-left writing) and which axis auto-scroll follows.
 
 ```ts
 type SortableOrientation = 'horizontal' | 'vertical';

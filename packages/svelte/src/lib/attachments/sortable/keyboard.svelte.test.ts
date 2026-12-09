@@ -72,3 +72,55 @@ test('item-only mode exposes keyboard sorting without a handle', async () => {
 
 	sortable.destroy();
 });
+
+async function arrowMove(
+	direction: 'ltr' | 'rtl',
+	orientation: 'horizontal' | 'vertical',
+	key: string
+): Promise<string[]> {
+	let ids = ['a', 'b', 'c'];
+	const order = createOrderController({
+		items: () => ids,
+		move: ({ activeId, toIndex }) => {
+			const next = ids.filter((id) => id !== activeId);
+			next.splice(toIndex, 0, activeId);
+			ids = next;
+		}
+	});
+	const sortable = createSortable({ order, orientation });
+	const zone = document.createElement('div');
+	const nodes = ids.map(() => document.createElement('article'));
+	zone.setAttribute('dir', direction);
+	zone.style.direction = direction;
+	zone.append(...nodes);
+	document.body.append(zone);
+	sortable.zone(zone);
+	ids.forEach((id, index) => sortable.item(id)(nodes[index]));
+	const press = (pressed: string) =>
+		nodes[1].dispatchEvent(new KeyboardEvent('keydown', { key: pressed, bubbles: true }));
+
+	press(' ');
+	press(key);
+	press('Enter');
+	await Promise.resolve();
+	sortable.destroy();
+	zone.remove();
+
+	return ids;
+}
+
+test('horizontal ltr sortable steps back on ArrowLeft and forward on ArrowRight', async () => {
+	expect(await arrowMove('ltr', 'horizontal', 'ArrowLeft')).toEqual(['b', 'a', 'c']);
+	expect(await arrowMove('ltr', 'horizontal', 'ArrowRight')).toEqual(['a', 'c', 'b']);
+});
+
+test('horizontal rtl sortable steps back on ArrowRight and forward on ArrowLeft', async () => {
+	expect(await arrowMove('rtl', 'horizontal', 'ArrowRight')).toEqual(['b', 'a', 'c']);
+	expect(await arrowMove('rtl', 'horizontal', 'ArrowLeft')).toEqual(['a', 'c', 'b']);
+});
+
+test('vertical sortable keeps ArrowUp and ArrowDown under rtl', async () => {
+	expect(await arrowMove('rtl', 'vertical', 'ArrowUp')).toEqual(['b', 'a', 'c']);
+	expect(await arrowMove('rtl', 'vertical', 'ArrowDown')).toEqual(['a', 'c', 'b']);
+	expect(await arrowMove('rtl', 'vertical', 'ArrowLeft')).toEqual(['a', 'b', 'c']);
+});
