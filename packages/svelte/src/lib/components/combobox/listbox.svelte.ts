@@ -6,15 +6,17 @@ const TYPEAHEAD_RESET_MS = 500;
 export type ListboxConfig<Option extends ComboboxOption> = {
 	/** Id of the listbox; option ids derive from it. */
 	id: string;
-	/** The options the listbox shows, in order: the data itself, or a filtered view of it. */
+	/** Every option, in order. */
 	options: () => readonly Option[];
+	/** Narrows the options shown, or `undefined` to show them all. */
+	filter?: () => ((option: Option) => boolean) | undefined;
 	/** Whether a value is part of the selection. */
 	isSelected: (value: string) => boolean;
 };
 
 /**
  * The behaviour of a combobox's listbox: the options it shows, the active option and its id for
- * `aria-activedescendant`, keyboard movement and typeahead. It is derived from data alone; options
+ * `aria-activedescendant`, the filtered view, keyboard movement and typeahead. It is derived from data alone; options
  * never register themselves, so rendering them cannot write back into the model. The active
  * option is held by value, so it survives options changing around it. Internal.
  */
@@ -24,8 +26,13 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 	#search = '';
 	#searchTimer: ReturnType<typeof setTimeout> | undefined;
 
-	/** The options shown, in order. */
-	readonly options: readonly Option[] = $derived.by(() => this.#config.options());
+	/** The options shown, in order: every option, or the ones the filter keeps. */
+	readonly options: readonly Option[] = $derived.by(() => {
+		const all = this.#config.options();
+		const keep = this.#config.filter?.();
+
+		return keep ? all.filter(keep) : all;
+	});
 	/** Index of the active option in `options`, or -1. A disabled option is never active. */
 	readonly activeIndex: number = $derived(
 		this.options.findIndex((option) => option.value === this.#activeValue && !option.disabled)
@@ -76,6 +83,11 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 		const option = this.options.find((candidate) => candidate.value === value);
 
 		if (option && !option.disabled) this.#activeValue = value;
+	}
+
+	/** Leaves no option active. */
+	deactivate(): void {
+		this.#activeValue = undefined;
 	}
 
 	/** Makes the first enabled option active. */
@@ -172,4 +184,13 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 			}
 		}
 	}
+}
+
+/** Whether an option's label or one of its keywords contains `query`, ignoring case. */
+export function matchesQuery(option: ComboboxOption, query: string): boolean {
+	const needle = query.trim().toLocaleLowerCase();
+
+	return [option.label, ...(option.keywords ?? [])].some((term) =>
+		term.toLocaleLowerCase().includes(needle)
+	);
 }

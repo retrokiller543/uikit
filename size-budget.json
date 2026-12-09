@@ -25,7 +25,7 @@
 	"@tosic/uikit-svelte CardHeader": 340,
 	"@tosic/uikit-svelte Checkbox": 860,
 	"@tosic/uikit-svelte CheckboxGroup": 1480,
-	"@tosic/uikit-svelte Combobox": 5340,
+	"@tosic/uikit-svelte Combobox": 6260,
 	"@tosic/uikit-svelte ConfirmDialog": 3580,
 	"@tosic/uikit-svelte Dialog": 2930,
 	"@tosic/uikit-svelte EmptyState": 720,

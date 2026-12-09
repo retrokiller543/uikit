@@ -28,6 +28,8 @@
 
 <script lang="ts">
 	let currency = $state<string | undefined>('eur');
+	let custom = $state<string | undefined>();
+	let customEvents = $state<string[]>([]);
 	let events = $state<string[]>([]);
 	let submitted = $state('');
 </script>
@@ -100,6 +102,57 @@
 		</div>
 		<p>submitted: {submitted || 'nothing yet'}</p>
 	</form>
+</Story>
+
+<Story name="Editable" asChild>
+	<div class="width">
+		<label for="editable-currency">Currency</label>
+		<Combobox
+			id="editable-currency"
+			name="currency"
+			editable
+			placeholder="Type a currency or code"
+			options={currencies}
+			bind:value={currency}
+		/>
+		<p>value: {currency ?? 'none'}</p>
+	</div>
+</Story>
+
+<Story name="Custom value" asChild>
+	<div class="width">
+		<label for="custom-currency">Currency</label>
+		<Combobox
+			id="custom-currency"
+			editable
+			allowCustomValue
+			placeholder="Type or pick a currency"
+			options={currencies}
+			bind:value={custom}
+			oncustomchange={({ value, option, source }) =>
+				(customEvents = [
+					`${source}: ${value ?? 'none'} (${option?.label ?? 'typed'})`,
+					...customEvents
+				])}
+		/>
+		<p>value: {custom ?? 'none'}</p>
+		<ul>
+			{#each customEvents as event, index (index)}<li>{event}</li>{/each}
+		</ul>
+	</div>
+</Story>
+
+<Story name="Custom filter" asChild>
+	<div class="width">
+		<label for="filtered-country">Country</label>
+		<Combobox
+			id="filtered-country"
+			editable
+			placeholder="Type the start of a name"
+			options={countries}
+			filter={(entry, query) => entry.label.toLowerCase().startsWith(query.trim().toLowerCase())}
+		/>
+	</div>
 </Story>
 
 <Story name="Many options" asChild>
