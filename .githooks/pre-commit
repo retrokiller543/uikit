@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keep packages/svelte/docs in step with the sources it is generated from.
+staged=$(git diff --cached --name-only) || exit 1
+printf '%s\n' "$staged" | grep -Eq '^(packages/core/src/|packages/svelte/src/|apps/svelte-storybook/stories/|apps/svelte-storybook/scripts/docs/|packages/svelte/package\.json$)' || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if command -v just >/dev/null 2>&1; then
+	just docs || exit 1
+else
+	pnpm --filter @uikit-apps/svelte-storybook run docs || exit 1
+fi
+git add -A packages/svelte/docs || exit 1
+echo "pre-commit: regenerated and staged packages/svelte/docs"

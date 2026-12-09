@@ -4,6 +4,7 @@
 	"type": "module",
 	"packageManager": "pnpm@12.28.0",
 	"scripts": {
+		"prepare": "git config core.hooksPath .githooks || true",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"size": "node scripts/size.mjs",

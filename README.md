@@ -32,4 +32,5 @@ just install   # pnpm install
 just check     # type checks, rustfmt, clippy
 just test      # every test suite
 just build
+just hooks   # pre-commit hook that regenerates the API docs (pnpm install sets it up too)
 ```

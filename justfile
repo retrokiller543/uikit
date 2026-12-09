@@ -34,3 +34,7 @@ storybook:
 # Regenerate the Svelte package's API docs in packages/svelte/docs.
 docs:
     pnpm --filter @uikit-apps/svelte-storybook run docs
+
+# Use the repository's git hooks (pnpm install does this too).
+hooks:
+    git config core.hooksPath .githooks
