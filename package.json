@@ -13,7 +13,9 @@
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
 		"typescript": "catalog:",
-		"vite": "catalog:"
+		"vite": "catalog:",
+		"@sveltejs/vite-plugin-svelte": "catalog:",
+		"svelte": "catalog:"
 	},
 	"engines": {
 		"node": ">=26"
