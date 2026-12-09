@@ -14,7 +14,9 @@ export type SheetSize = 'small' | 'medium' | 'large' | 'full';
 
 /** Props of {@link Sheet}. */
 export type SheetProps = DialogNativeProps &
-	DialogBehaviorProps & {
+	Omit<DialogBehaviorProps, 'closeOnOutside'> & {
+		/** Requests a close when the backdrop is clicked. @default true */
+		closeOnOutside?: boolean;
 		/** Required visible heading, rendered in an `<h2>`; it names the sheet. */
 		title: SnippetOrLabel;
 		/** Supporting text in a `<p>`; it describes the sheet through `aria-describedby`. */

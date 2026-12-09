@@ -2,7 +2,7 @@
 	@component
 	A modal panel attached to one edge of the viewport, on the native `<dialog>` element opened with
 	`showModal()`: it sits in the top layer, makes the rest of the page inert, contains focus and
-	closes on Escape. It behaves exactly like Dialog; only the geometry differs.
+	closes on Escape. It behaves like Dialog; only the geometry differs.
 
 	`side` picks the edge (`start` and `end` follow the writing direction) and `size` the panel's
 	extent across it: its width on `start` and `end`, its height on `top` and `bottom`. Both are
@@ -11,7 +11,7 @@
 	`title` (required) is the visible heading and names the sheet; `description` is connected with
 	`aria-describedby`. `body` and `footer` receive `close(returnValue)`, which closes at once, and
 	`requestClose(returnValue)`, which `onrequestclose` can veto. Escape and, with `closeOnOutside`, a
-	backdrop click take the veto path too. Unlike Dialog, `closeOnOutside` defaults to true.
+	backdrop click take the veto path too.
 
 	Bind `open` to control the sheet, or render the control that opens it from `trigger`: put
 	`{@attach attachment}` on a real button. The attachment sets `aria-haspopup`, `aria-expanded` and
@@ -52,4 +52,4 @@
 	}: SheetProps = $props();
 </script>
 
-<DialogBase kind="sheet" bind:open {size} {closeOnOutside} data-side={side} {...rest} />
+<DialogBase kind="sheet" bind:open {size} {closeOnOutside} {...rest} data-side={side} />

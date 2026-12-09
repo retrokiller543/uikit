@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
-	import { Dialog, type DialogSize } from '@tosic/uikit-svelte/dialog';
+	import { Dialog } from '@tosic/uikit-svelte/dialog';
 
 	const { Story } = defineMeta({
 		title: 'Components/Dialog',
@@ -8,7 +8,7 @@
 		tags: ['autodocs']
 	});
 
-	const sizes: DialogSize[] = ['small', 'medium', 'large'];
+	const sizes = ['small', 'medium', 'large'] as const;
 </script>
 
 <script lang="ts">

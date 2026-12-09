@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
-	import { Sheet, type SheetSide, type SheetSize } from '@tosic/uikit-svelte/sheet';
+	import { Sheet } from '@tosic/uikit-svelte/sheet';
 
 	const { Story } = defineMeta({
 		title: 'Components/Sheet',
@@ -8,8 +8,8 @@
 		tags: ['autodocs']
 	});
 
-	const sides: SheetSide[] = ['start', 'end', 'top', 'bottom'];
-	const sizes: SheetSize[] = ['small', 'medium', 'large'];
+	const sides = ['start', 'end', 'top', 'bottom'] as const;
+	const sizes = ['small', 'medium', 'large', 'full'] as const;
 </script>
 
 <script lang="ts">

@@ -54,14 +54,6 @@ the surface, the backdrop and the spacing from `[data-ui-dialog]`, its parts and
 
 **Props:** `DialogProps`
 
-### DialogSize
-
-Preset panel width, exposed as `data-size`.
-
-```ts
-type DialogSize = 'small' | 'medium' | 'large' | 'full';
-```
-
 ### DialogProps
 
 Props of `Dialog`.
@@ -175,6 +167,14 @@ What the `body` and `footer` snippets receive.
 | `close`        | `(returnValue?: string) => void` |         | Closes immediately with an optional `returnValue`; `onrequestclose` cannot veto it. |
 | `requestClose` | `(returnValue?: string) => void` |         | Asks to close with an optional `returnValue`; `onrequestclose` can veto it.         |
 
+### DialogSize
+
+Preset panel width, exposed as `data-size`.
+
+```ts
+type DialogSize = 'small' | 'medium' | 'large' | 'full';
+```
+
 ## Examples
 
 ### With a trigger
@@ -230,7 +230,7 @@ What the `body` and `footer` snippets receive.
 <script lang="ts">
 	import { Dialog } from '@tosic/uikit-svelte/dialog';
 
-	const sizes: DialogSize[] = ['small', 'medium', 'large'];
+	const sizes = ['small', 'medium', 'large'] as const;
 </script>
 
 {#each sizes as size (size)}

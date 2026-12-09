@@ -5,9 +5,7 @@
  * direction. Panel sizes, surface and motion belong to the theme.
  */
 @layer uikit-structure {
-	/* The doubled attribute outranks any width a size preset puts on the cross axis. */
-	[data-ui-sheet][data-ui-sheet] {
-		box-sizing: border-box;
+	[data-ui-sheet] {
 		margin: 0;
 
 		&[data-side='start'],

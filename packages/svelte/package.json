@@ -88,13 +88,13 @@
 			"types": "./src/lib/components/radio-group/index.ts",
 			"svelte": "./src/lib/components/radio-group/index.ts"
 		},
-		"./sheet": {
-			"types": "./src/lib/components/sheet/index.ts",
-			"svelte": "./src/lib/components/sheet/index.ts"
-		},
 		"./separator": {
 			"types": "./src/lib/components/separator/index.ts",
 			"svelte": "./src/lib/components/separator/index.ts"
+		},
+		"./sheet": {
+			"types": "./src/lib/components/sheet/index.ts",
+			"svelte": "./src/lib/components/sheet/index.ts"
 		},
 		"./skeleton": {
 			"types": "./src/lib/components/skeleton/index.ts",
@@ -211,13 +211,13 @@
 				"types": "./dist/components/radio-group/index.d.ts",
 				"svelte": "./dist/components/radio-group/index.js"
 			},
-			"./sheet": {
-				"types": "./dist/components/sheet/index.d.ts",
-				"svelte": "./dist/components/sheet/index.js"
-			},
 			"./separator": {
 				"types": "./dist/components/separator/index.d.ts",
 				"svelte": "./dist/components/separator/index.js"
+			},
+			"./sheet": {
+				"types": "./dist/components/sheet/index.d.ts",
+				"svelte": "./dist/components/sheet/index.js"
 			},
 			"./skeleton": {
 				"types": "./dist/components/skeleton/index.d.ts",

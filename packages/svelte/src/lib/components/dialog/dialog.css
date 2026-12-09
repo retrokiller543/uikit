@@ -6,6 +6,8 @@
  */
 @layer uikit-structure {
 	:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet]) {
+		box-sizing: border-box;
+
 		&[open] {
 			display: flex;
 			flex-direction: column;

@@ -1,5 +1,5 @@
 /* Dialog, ConfirmDialog and Sheet: the panel, backdrop, header, body and actions. */
-:is([data-ui-dialog], [data-ui-confirm-dialog]) {
+:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet]) {
 	padding: 0;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-lg, 12px);
@@ -20,7 +20,7 @@
 	inline-size: 52rem;
 }
 
-:is([data-ui-dialog], [data-ui-confirm-dialog])::backdrop {
+:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet])::backdrop {
 	background: var(--scrim);
 }
 

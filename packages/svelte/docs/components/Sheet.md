@@ -10,7 +10,7 @@ The exports documented here come from `@tosic/uikit-svelte/dialog`, `@tosic/uiki
 
 A modal panel attached to one edge of the viewport, on the native `<dialog>` element opened with
 `showModal()`: it sits in the top layer, makes the rest of the page inert, contains focus and
-closes on Escape. It behaves exactly like Dialog; only the geometry differs.
+closes on Escape. It behaves like Dialog; only the geometry differs.
 
 `side` picks the edge (`start` and `end` follow the writing direction) and `size` the panel's
 extent across it: its width on `start` and `end`, its height on `top` and `bottom`. Both are
@@ -19,7 +19,7 @@ exposed as `data-side` and `data-size`.
 `title` (required) is the visible heading and names the sheet; `description` is connected with
 `aria-describedby`. `body` and `footer` receive `close(returnValue)`, which closes at once, and
 `requestClose(returnValue)`, which `onrequestclose` can veto. Escape and, with `closeOnOutside`, a
-backdrop click take the veto path too. Unlike Dialog, `closeOnOutside` defaults to true.
+backdrop click take the veto path too.
 
 Bind `open` to control the sheet, or render the control that opens it from `trigger`: put
 `{@attach attachment}` on a real button. The attachment sets `aria-haspopup`, `aria-expanded` and
@@ -49,22 +49,6 @@ theme draws the surface, the backdrop and any slide-in from `[data-ui-sheet]`, i
 
 **Props:** `SheetProps`
 
-### SheetSide
-
-The edge a sheet is attached to. `start` and `end` follow the writing direction.
-
-```ts
-type SheetSide = 'start' | 'end' | 'top' | 'bottom';
-```
-
-### SheetSize
-
-Preset panel extent across the sheet's side, exposed as `data-size`.
-
-```ts
-type SheetSize = 'small' | 'medium' | 'large' | 'full';
-```
-
 ### SheetProps
 
 Props of `Sheet`.
@@ -72,15 +56,15 @@ Props of `Sheet`.
 | Member            | Type                                       | Default    | Description                                                                                                                                                                                                                                                                                                                   |
 | ----------------- | ------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id?`             | `string`                                   |            | The dialog's id. Generated when omitted; related ids derive from it.                                                                                                                                                                                                                                                          |
-| `trigger?`        | `Snippet<[DialogTriggerProps]>`            |            | Renders the control that opens the dialog, before the `<dialog>` element. Apply `{@attach attachment}` to a real button.                                                                                                                                                                                                      |
+| `onclose?`        | `(event: DialogCloseEvent) => void`        |            | Called once after the dialog closed.                                                                                                                                                                                                                                                                                          |
 | `open?`           | `boolean`                                  | `false`    | Bindable open state. Set it to open or close the dialog from outside.                                                                                                                                                                                                                                                         |
+| `trigger?`        | `Snippet<[DialogTriggerProps]>`            |            | Renders the control that opens the dialog, before the `<dialog>` element. Apply `{@attach attachment}` to a real button.                                                                                                                                                                                                      |
 | `closeOnEscape?`  | `boolean`                                  | `true`     | Lets Escape close the dialog. When false, Escape is ignored.                                                                                                                                                                                                                                                                  |
-| `closeOnOutside?` | `boolean`                                  | `false`    | Requests a close when the backdrop is clicked.                                                                                                                                                                                                                                                                                |
 | `restoreFocus?`   | `boolean`                                  | `true`     | Returns focus on close: to the trigger when one opened the dialog, otherwise to the element that had focus before opening. Focus an `onclose` handler sets is overwritten a tick later. When false, focus is left to the browser, which returns it to the element focused before opening; use `onclose` to move it elsewhere. |
 | `preventScroll?`  | `boolean`                                  | `true`     | Locks document scrolling while open; nested dialogs share one lock.                                                                                                                                                                                                                                                           |
 | `onopenchange?`   | `(event: DialogOpenChangeEvent) => void`   |            | Called after the dialog opened, or closed through a source the component saw.                                                                                                                                                                                                                                                 |
 | `onrequestclose?` | `(event: DialogCloseRequestEvent) => void` |            | Called before an Escape, outside or `requestClose` close; `preventDefault()` keeps it open.                                                                                                                                                                                                                                   |
-| `onclose?`        | `(event: DialogCloseEvent) => void`        |            | Called once after the dialog closed.                                                                                                                                                                                                                                                                                          |
+| `closeOnOutside?` | `boolean`                                  | `true`     | Requests a close when the backdrop is clicked.                                                                                                                                                                                                                                                                                |
 | `title`           | `SnippetOrLabel`                           |            | Required visible heading, rendered in an `<h2>`; it names the sheet.                                                                                                                                                                                                                                                          |
 | `description?`    | `SnippetOrLabel`                           |            | Supporting text in a `<p>`; it describes the sheet through `aria-describedby`.                                                                                                                                                                                                                                                |
 | `body`            | `Snippet<[DialogContentProps]>`            |            | Main content, the scrolling region of the sheet.                                                                                                                                                                                                                                                                              |
@@ -179,6 +163,22 @@ What the `body` and `footer` snippets receive.
 | `close`        | `(returnValue?: string) => void` |         | Closes immediately with an optional `returnValue`; `onrequestclose` cannot veto it. |
 | `requestClose` | `(returnValue?: string) => void` |         | Asks to close with an optional `returnValue`; `onrequestclose` can veto it.         |
 
+### SheetSide
+
+The edge a sheet is attached to. `start` and `end` follow the writing direction.
+
+```ts
+type SheetSide = 'start' | 'end' | 'top' | 'bottom';
+```
+
+### SheetSize
+
+Preset panel extent across the sheet's side, exposed as `data-size`.
+
+```ts
+type SheetSize = 'small' | 'medium' | 'large' | 'full';
+```
+
 ## Examples
 
 ### Sides
@@ -187,7 +187,7 @@ What the `body` and `footer` snippets receive.
 <script lang="ts">
 	import { Sheet } from '@tosic/uikit-svelte/sheet';
 
-	const sides: SheetSide[] = ['start', 'end', 'top', 'bottom'];
+	const sides = ['start', 'end', 'top', 'bottom'] as const;
 </script>
 
 {#each sides as side (side)}
@@ -209,7 +209,7 @@ What the `body` and `footer` snippets receive.
 <script lang="ts">
 	import { Sheet } from '@tosic/uikit-svelte/sheet';
 
-	const sizes: SheetSize[] = ['small', 'medium', 'large'];
+	const sizes = ['small', 'medium', 'large', 'full'] as const;
 </script>
 
 {#each sizes as size (size)}

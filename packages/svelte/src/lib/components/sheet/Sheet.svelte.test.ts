@@ -67,6 +67,26 @@ test('start and end follow the writing direction', async () => {
 	}
 });
 
+test('end follows the writing direction', async () => {
+	document.documentElement.dir = 'rtl';
+
+	try {
+		const screen = await render(SheetTestHost, { side: 'end' });
+
+		await screen.getByRole('button', { name: 'Open externally' }).click();
+		expect(rectOf(screen.getByRole('dialog').element()).left).toBe(0);
+	} finally {
+		document.documentElement.removeAttribute('dir');
+	}
+});
+
+test('the real side wins over a consumer data-side', async () => {
+	const screen = await render(SheetTestHost, { side: 'start', 'data-side': 'left' });
+
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	await expect.element(screen.getByRole('dialog')).toHaveAttribute('data-side', 'start');
+});
+
 test('size is exposed as data-size and can change after mount', async () => {
 	const screen = await render(SheetTestHost, { size: 'large' });
 
@@ -132,7 +152,7 @@ test('a backdrop click closes by default and not when closeOnOutside is off', as
 	await expect.element(off.getByRole('dialog')).toBeVisible();
 });
 
-test('side and open change after mount', async () => {
+test('side changes while the sheet is open', async () => {
 	const screen = await render(SheetTestHost, { side: 'start' });
 
 	await screen.getByRole('button', { name: 'Open externally' }).click();
