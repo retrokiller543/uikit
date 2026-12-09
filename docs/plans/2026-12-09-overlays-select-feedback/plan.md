@@ -232,3 +232,9 @@ Each task is one branch, worktree `.claude/worktrees/<branch without port/>`.
 - [ ] **Review** — a reviewer per task passes, and findings are fixed or filed.
 
 ## Deviations
+
+- **Floating layer on the native Popover API (new PR, `port/floating-native`).** The Popover and Menu reviews traced nesting, Escape-inside-Dialog, Tab-order and focus-loss bugs to the layer being mounted at the end of `<body>` with `document` dismissal listeners. The layer now builds on `popover` (auto for popover and menu, manual for tooltip and listbox) and renders in place. It merges first. Popover, Menu and Combobox migrate onto it during their review fixes. The Popover API is Baseline since April 2024, which fits the floor proposed in #41.
+- **T5 split into two PRs**: `port/select` (Select and the form-reset helper) and `port/select-combobox` (Combobox) on top. The combined change was 1310 code lines.
+- **One heading convention for in-flow feedback**: Banner, EmptyState and ValidationSummary take `title: SnippetOrLabel` and `headingLevel` (2–6, default 2) and render the heading themselves.
+- **SkeletonText renamed to SkeletonLines**, with its own `data-ui-skeleton-lines` contract root, because `data-ui-skeleton-text` is core's text-run marker.
+- **Dialog's preset widths moved from structural CSS to the theme.** Escape is vetoed at keydown (Chromium close watchers), and the `requestClose` fallback is restored.
