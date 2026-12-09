@@ -28,6 +28,7 @@
 
 <script lang="ts">
 	let currency = $state<string | undefined>('eur');
+	let editableCurrency = $state<string | undefined>('eur');
 	let custom = $state<string | undefined>();
 	let customEvents = $state<string[]>([]);
 	let events = $state<string[]>([]);
@@ -113,9 +114,9 @@
 			editable
 			placeholder="Type a currency or code"
 			options={currencies}
-			bind:value={currency}
+			bind:value={editableCurrency}
 		/>
-		<p>value: {currency ?? 'none'}</p>
+		<p>value: {editableCurrency ?? 'none'}</p>
 	</div>
 </Story>
 

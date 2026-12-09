@@ -31,12 +31,17 @@ close; Escape, a press outside or leaving the button closes without selecting.
 With `editable` the text field filters the options on their label and `keywords` (or on your
 `filter`) while the user types, and typing opens the listbox. Focus stays in the field. ArrowDown
 opens and moves, Alt+ArrowDown opens without moving, Enter selects the active option, the first
-Escape closes and a second clears the field and the value, and Home, End and the other editing
-keys stay in the text. Text that is not an option reverts to the selected label when the field
-loses focus. With `allowCustomValue` the typed text is the value instead, committed on Enter,
-Tab or blur (`onvaluechange` reports `source: 'custom'` and no `option`), and the value is then
-any string; picking an option still selects its `value`. A listbox with nothing to show stays
-closed. The native input attributes, `id` included, go to the input.
+Escape closes and a second clears the field and the value silently, and Home, End and the other editing keys stay in the text. ArrowUp opens on
+the selected option, or the last one. Tab commits an option the arrow keys moved to; Tab or blur
+commit the option whose label the text matches exactly (ignoring case and surrounding spaces)
+and revert any other text to the selected label. The first match, active as the user types, is
+chosen by Enter only. With `allowCustomValue` the typed text is the value instead, committed on
+Enter, Tab or blur (`oncustomchange` reports `source: 'custom'` and no `option`), and the value
+is then any string; picking an option still selects its `value`, and text that equals an
+option's label exactly commits that option's value, reported with its `option`. A listbox with
+nothing to show stays closed, whatever `open` requests. Input method composition is left alone:
+the filter and Enter wait for it to end. The native input attributes, `id` included, go to the
+input.
 
 Name it like a native control: a `<label for>` matching `id` (a Field's `control` props do
 this), `aria-labelledby` or `aria-label`. The listbox takes the same name.
@@ -47,8 +52,10 @@ and a native form reset restores the value the combobox had when it mounted and 
 `value`. When the form blocks an empty required combobox, focus goes to the button or text field.
 
 The consumer's `class` goes to the root element; every other attribute, and `id`, goes to the
-button, or to the input when `editable`. Its `onclick`, `onkeydown` and `onblur` run first; preventing the default of a click or
-key press skips the combobox's own handling.
+button, or to the input when `editable`. Its `onclick`, `onkeydown` and `onblur` run first, and
+so does its `oninput` when `editable`; preventing the default of a click or key press skips the
+combobox's own handling. Without `editable`, `oninput` is spread onto the button, which has no
+text to input.
 
 Structural CSS only: the hidden input, the listbox's own scrolling and a user agent focus
 outline on the active option. A theme styles `[data-ui-combobox]` with `data-open` and
@@ -176,17 +183,17 @@ A single selection the combobox keeps itself, starting from `defaultValue`.
 
 Props every `Combobox` takes, whatever its mode.
 
-| Member         | Type                                                                            | Default | Description                                                                                                                                     |
-| -------------- | ------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options`      | `readonly ComboboxOption<Value, Data>[]`                                        |         | The options, in order. Their `value`s must be non-empty and unique.                                                                             |
-| `option?`      | `Snippet<[ComboboxOption<NoInfer<Value>, NoInfer<Data>>, ComboboxOptionState]>` |         | Renders an option's content in place of its `label`. It renders inside the `role="option"` element, so it must not contain interactive content. |
-| `children?`    | `never`                                                                         |         | Not available: the data source owns the structure.                                                                                              |
-| `open?`        | `boolean`                                                                       | `false` | Bindable: whether the listbox is shown. Ignored while `disabled`.                                                                               |
-| `placeholder?` | `string`                                                                        |         | Text shown while no option is selected: on the button, or as the text field's placeholder.                                                      |
-| `name?`        | `string`                                                                        |         | Name the selected value is submitted under. Without it, nothing is submitted.                                                                   |
-| `form?`        | `string`                                                                        |         | Id of a `<form>` the combobox belongs to, when it is outside it.                                                                                |
-| `required?`    | `boolean`                                                                       | `false` | Requires a selection before the form submits.                                                                                                   |
-| `disabled?`    | `boolean`                                                                       | `false` | Disables the combobox; its value is not submitted.                                                                                              |
+| Member         | Type                                                                            | Default | Description                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`      | `readonly ComboboxOption<Value, Data>[]`                                        |         | The options, in order. Their `value`s must be non-empty and unique.                                                                                                                               |
+| `option?`      | `Snippet<[ComboboxOption<NoInfer<Value>, NoInfer<Data>>, ComboboxOptionState]>` |         | Renders an option's content in place of its `label`. It renders inside the `role="option"` element, so it must not contain interactive content.                                                   |
+| `children?`    | `never`                                                                         |         | Not available: the data source owns the structure.                                                                                                                                                |
+| `open?`        | `boolean`                                                                       | `false` | Bindable: whether the listbox is requested open. It is shown only while this is `true` and there are options to show, so a filter that matches nothing keeps it hidden. Ignored while `disabled`. |
+| `placeholder?` | `string`                                                                        |         | Text shown while no option is selected: on the button, or as the text field's placeholder.                                                                                                        |
+| `name?`        | `string`                                                                        |         | Name the selected value is submitted under. Without it, nothing is submitted.                                                                                                                     |
+| `form?`        | `string`                                                                        |         | Id of a `<form>` the combobox belongs to, when it is outside it.                                                                                                                                  |
+| `required?`    | `boolean`                                                                       | `false` | Requires a selection before the form submits.                                                                                                                                                     |
+| `disabled?`    | `boolean`                                                                       | `false` | Disables the combobox; its value is not submitted.                                                                                                                                                |
 
 ### ComboboxSource<Value extends string, Data>
 
@@ -244,16 +251,16 @@ The members every editable `Combobox` takes.
 | `editable` | `true`                                                                              |         | Makes the combobox a text field that filters the options as the user types.                                                                                                      |
 | `filter?`  | `(option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>, query: string) => boolean` |         | Decides whether an option stays in the listbox for the text typed so far, in place of the default match on the label and `keywords`. It is only called while the user is typing. |
 
-### ComboboxCustomChange<Data = unknown>
+### ComboboxCustomChange<Value extends string = string, Data = unknown>
 
 The change of an editable `Combobox` with `allowCustomValue`, whose value is any text.
 
-| Member          | Type                                        | Default | Description                                                                          |
-| --------------- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
-| `value`         | `string \| undefined`                       |         | The value after the change, `undefined` when it was cleared.                         |
-| `previousValue` | `string \| undefined`                       |         | The value before the change.                                                         |
-| `option`        | `ComboboxOption<string, Data> \| undefined` |         | The option that was chosen; `undefined` when the value was typed or cleared.         |
-| `source`        | `ComboboxCustomSource`                      |         | The interaction: a chosen option, the typed text (`'custom'`) or Escape (`'clear'`). |
+| Member          | Type                                       | Default | Description                                                                                                                 |
+| --------------- | ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string \| undefined`                      |         | The value after the change, `undefined` when it was cleared.                                                                |
+| `previousValue` | `string \| undefined`                      |         | The value before the change.                                                                                                |
+| `option`        | `ComboboxOption<Value, Data> \| undefined` |         | The option that was chosen, or whose label the typed text matched exactly; `undefined` when the value was typed or cleared. |
+| `source`        | `ComboboxCustomSource`                     |         | The interaction: a chosen option, the typed text (`'custom'`) or Escape (`'clear'`).                                        |
 
 ### ComboboxCustomSource
 
@@ -267,11 +274,11 @@ type ComboboxCustomSource = ComboboxChangeSource | 'custom' | 'clear';
 
 An editable combobox whose value is always one of the options.
 
-| Member              | Type                                                              | Default | Description                                                                                                                                                                                                 |
-| ------------------- | ----------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allowCustomValue?` | `false`                                                           | `false` | Text that is not an option reverts to the selected option's label when the field loses focus.                                                                                                               |
-| `oncustomchange?`   | `never`                                                           |         | Not available without `allowCustomValue`.                                                                                                                                                                   |
-| `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, as in a select-only combobox. Not called when the value is cleared with Escape, or by a form reset or a parent's `value`; use `bind:value` to follow those. |
+| Member              | Type                                                              | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allowCustomValue?` | `false`                                                           | `false` | Text that is not an option reverts to the selected option's label when the field loses focus. Tab or blur commits the option whose label the text matches exactly (ignoring case and surrounding spaces), and Tab commits an option the arrow keys moved to. Set it as a literal (`allowCustomValue` or omitted), not a boolean variable: the props type is a union picked by the literal, and a boolean variable passes the type check as either member without checking the callbacks. |
+| `oncustomchange?`   | `never`                                                           |         | Not available without `allowCustomValue`.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, as in a select-only combobox. Not called when the value is cleared with Escape, or by a form reset or a parent's `value`; use `bind:value` to follow those.                                                                                                                                                                                                                                                                              |
 
 Takes exactly one of `ComboboxControlledValue<NoInfer<Value>>` or `ComboboxDefaultValue<NoInfer<Value>>`.
 
@@ -279,11 +286,11 @@ Takes exactly one of `ComboboxControlledValue<NoInfer<Value>>` or `ComboboxDefau
 
 An editable combobox whose value is the text the user typed, unless they chose an option.
 
-| Member             | Type                                                    | Default | Description                                                                                                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allowCustomValue` | `true`                                                  |         | Commits the typed text as the value on Enter, Tab or blur; the value is then any string.                                                                                                                                                                  |
-| `onvaluechange?`   | `never`                                                 |         | Not available with `allowCustomValue`: its changes can be typed text, so they go to `oncustomchange`. A separate callback keeps `onvaluechange` one type in every mode, which is what lets TypeScript type an inline handler when `editable` is left out. |
-| `oncustomchange?`  | `(change: ComboboxCustomChange<NoInfer<Data>>) => void` |         | Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`.                                                                                                       |
+| Member             | Type                                                                    | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allowCustomValue` | `true`                                                                  |         | Commits the typed text as the value on Enter, Tab or blur; the value is then any string. Text that equals an option's label (ignoring case and surrounding spaces) commits that option's value instead, reported with its `option` and `source: 'custom'`. Set it as a literal (`allowCustomValue`), not a boolean variable: the props type is a union picked by the literal, and a boolean variable passes the type check as either member. |
+| `onvaluechange?`   | `never`                                                                 |         | Not available with `allowCustomValue`: its changes can be typed text, so they go to `oncustomchange`. A separate callback keeps `onvaluechange` one type in every mode, which is what lets TypeScript type an inline handler when `editable` is left out.                                                                                                                                                                                    |
+| `oncustomchange?`  | `(change: ComboboxCustomChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`.                                                                                                                                                                                                                                                                                          |
 
 Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<string>`.
 
@@ -468,7 +475,7 @@ Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<
 </script>
 
 <script lang="ts">
-	let currency = $state<string | undefined>('eur');
+	let editableCurrency = $state<string | undefined>('eur');
 </script>
 
 <div class="width">
@@ -479,9 +486,9 @@ Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<
 		editable
 		placeholder="Type a currency or code"
 		options={currencies}
-		bind:value={currency}
+		bind:value={editableCurrency}
 	/>
-	<p>value: {currency ?? 'none'}</p>
+	<p>value: {editableCurrency ?? 'none'}</p>
 </div>
 ```
 

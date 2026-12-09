@@ -23,12 +23,17 @@
 	With `editable` the text field filters the options on their label and `keywords` (or on your
 	`filter`) while the user types, and typing opens the listbox. Focus stays in the field. ArrowDown
 	opens and moves, Alt+ArrowDown opens without moving, Enter selects the active option, the first
-	Escape closes and a second clears the field and the value, and Home, End and the other editing
-	keys stay in the text. Text that is not an option reverts to the selected label when the field
-	loses focus. With `allowCustomValue` the typed text is the value instead, committed on Enter,
-	Tab or blur (`onvaluechange` reports `source: 'custom'` and no `option`), and the value is then
-	any string; picking an option still selects its `value`. A listbox with nothing to show stays
-	closed. The native input attributes, `id` included, go to the input.
+	Escape closes and a second clears the field and the value silently, and Home, End and the other editing keys stay in the text. ArrowUp opens on
+	the selected option, or the last one. Tab commits an option the arrow keys moved to; Tab or blur
+	commit the option whose label the text matches exactly (ignoring case and surrounding spaces)
+	and revert any other text to the selected label. The first match, active as the user types, is
+	chosen by Enter only. With `allowCustomValue` the typed text is the value instead, committed on
+	Enter, Tab or blur (`oncustomchange` reports `source: 'custom'` and no `option`), and the value
+	is then any string; picking an option still selects its `value`, and text that equals an
+	option's label exactly commits that option's value, reported with its `option`. A listbox with
+	nothing to show stays closed, whatever `open` requests. Input method composition is left alone:
+	the filter and Enter wait for it to end. The native input attributes, `id` included, go to the
+	input.
 
 	Name it like a native control: a `<label for>` matching `id` (a Field's `control` props do
 	this), `aria-labelledby` or `aria-label`. The listbox takes the same name.
@@ -39,8 +44,10 @@
 	`value`. When the form blocks an empty required combobox, focus goes to the button or text field.
 
 	The consumer's `class` goes to the root element; every other attribute, and `id`, goes to the
-	button, or to the input when `editable`. Its `onclick`, `onkeydown` and `onblur` run first; preventing the default of a click or
-	key press skips the combobox's own handling.
+	button, or to the input when `editable`. Its `onclick`, `onkeydown` and `onblur` run first, and
+	so does its `oninput` when `editable`; preventing the default of a click or key press skips the
+	combobox's own handling. Without `editable`, `oninput` is spread onto the button, which has no
+	text to input.
 
 	Structural CSS only: the hidden input, the listbox's own scrolling and a user agent focus
 	outline on the active option. A theme styles `[data-ui-combobox]` with `data-open` and
@@ -102,13 +109,14 @@
 		onkeydown,
 		onblur,
 		oninput,
+		oncompositionend,
 		...rest
 	}: ComboboxProps<Value, Data> = $props();
 
 	// The select-only trigger's own handlers; an editable field's go through `EditableText`.
-	const button = $derived({ onclick, onkeydown, onblur } as Pick<
+	const button = $derived({ onclick, onkeydown, onblur, oninput, oncompositionend } as Pick<
 		HTMLButtonAttributes,
-		'onclick' | 'onkeydown' | 'onblur'
+		'onclick' | 'onkeydown' | 'onblur' | 'oninput' | 'oncompositionend'
 	>);
 
 	// `$bindable(defaultValue)` would reject a parent that binds `undefined` while nothing is selected.
@@ -128,13 +136,15 @@
 	});
 	const text: EditableText<ComboboxOption<Value, Data>> = new EditableText({
 		listbox,
+		options: () => options,
 		committedText: () => committedText,
 		filter: () =>
 			filter as ((entry: ComboboxOption<Value, Data>, query: string) => boolean) | undefined,
 		custom: () => allowCustomValue,
 		disabled: () => disabled,
 		expanded: () => expanded,
-		handlers: () => ({ onclick, oninput, onkeydown, onblur }),
+		requested: () => Boolean(open),
+		handlers: () => ({ onclick, oninput, onkeydown, onblur, oncompositionend }),
 		setOpen: (next) => (open = next),
 		show,
 		commit,
@@ -307,6 +317,12 @@
 		});
 	});
 
+	// Options that arrive or leave while the user types can drop the active first match.
+	$effect.pre(() => {
+		if (editable && !allowCustomValue && text.editing && expanded && listbox.activeIndex < 0)
+			untrack(() => listbox.first());
+	});
+
 	$effect(() => {
 		if (disabled && open) open = false;
 	});
@@ -346,6 +362,7 @@
 			data-ui-combobox-text
 			onclick={(event) => text.click(event)}
 			oninput={(event) => text.input(event)}
+			oncompositionend={(event) => text.compositionend(event)}
 			onkeydown={(event) => text.keydown(event)}
 			onblur={(event) => text.blur(event)}
 			{@attach captureTrigger}
@@ -353,6 +370,8 @@
 	{:else}
 		<button
 			{...rest as HTMLButtonAttributes}
+			oninput={button.oninput}
+			oncompositionend={button.oncompositionend}
 			type="button"
 			role="combobox"
 			aria-expanded={expanded}

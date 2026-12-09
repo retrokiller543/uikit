@@ -79,3 +79,17 @@ test('an editable combobox keeps the value held to the options unless it allows 
 	expect(custom.value).toBe('anything');
 	expect(typedText.allowCustomValue).toBe(true);
 });
+
+test('editable and allowCustomValue as boolean variables', () => {
+	const flag = Math.random() > 2;
+
+	// @ts-expect-error A boolean `editable` matches neither the select-only nor the editable props.
+	const mode: ComboboxProps = { options, editable: flag };
+	// Known hole: TypeScript splits the boolean into `true | false`, so this is accepted as if it
+	// were either strict or custom. Nothing checks that `flag` agrees with the callbacks or the
+	// value, so use the literal `allowCustomValue`.
+	const custom = { options, editable: true, allowCustomValue: flag } satisfies ComboboxProps;
+
+	expect(mode.editable).toBe(flag);
+	expect(custom.allowCustomValue).toBe(flag);
+});

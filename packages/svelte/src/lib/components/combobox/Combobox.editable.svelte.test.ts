@@ -58,6 +58,8 @@ test('typing opens and filters on label and keywords, and the first match is act
 	await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();
 	await expect.element(control).toHaveAttribute('aria-expanded', 'false');
 	await expect.element(control).not.toHaveAttribute('aria-activedescendant');
+	// `open` is what was asked for; the listbox stays hidden with nothing to show.
+	await expect.element(screen.getByTestId('open')).toHaveTextContent('open');
 
 	await control.fill('eu');
 	expect(labels()).toEqual(['Euro']);
@@ -130,6 +132,19 @@ test('Home and End stay in the text', async () => {
 	expect(activeLabel(text(screen))).toBe(before);
 });
 
+test('Escape with nothing to show closes the requested open state and keeps the text', async () => {
+	const screen = await render(ComboboxEditableHost, { initial: 'eur' });
+
+	await field(screen).fill('zzz');
+	await expect.element(screen.getByTestId('open')).toHaveTextContent('open');
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(screen.getByTestId('open')).toHaveTextContent('closed');
+	expect(text(screen).value).toBe('zzz');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
+	await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();
+});
+
 test('the first Escape closes, the second clears the text and the value silently', async () => {
 	const onvaluechange = vi.fn();
 	const screen = await render(ComboboxEditableHost, { initial: 'eur', onvaluechange });
@@ -186,6 +201,91 @@ test('text that is not an option reverts to the selected label on blur', async (
 	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
 });
 
+test('Tab and blur commit the option whose label was typed, and revert anything else', async () => {
+	const onvaluechange = vi.fn();
+	const screen = await render(ComboboxEditableHost, { onvaluechange });
+
+	await field(screen).fill(' euro ');
+	await userEvent.keyboard('{Tab}');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
+	expect(text(screen).value).toBe('Euro');
+	expect(onvaluechange).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ value: 'eur', source: 'keyboard' })
+	);
+
+	await field(screen).fill('US DOLLAR');
+	outside();
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('usd');
+
+	// The first match is active, but only Enter takes it.
+	await field(screen).fill('Eu');
+	expect(activeLabel(text(screen))).toBe('Euro');
+	await userEvent.keyboard('{Tab}');
+	await vi.waitFor(() => expect(text(screen).value).toBe('US dollar'));
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('usd');
+});
+
+test('Tab commits the option the arrow keys moved to', async () => {
+	const screen = await render(ComboboxEditableHost);
+
+	await field(screen).fill('dollar');
+	await userEvent.keyboard('{ArrowDown}{Tab}');
+
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('nzd');
+	expect(text(screen).value).toBe('New Zealand dollar');
+});
+
+test('input method composition leaves the value and the open state alone', async () => {
+	const screen = await render(ComboboxEditableHost);
+	const input = text(screen);
+
+	await field(screen).fill('us');
+	const press = (key: string) =>
+		input.dispatchEvent(
+			new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true })
+		);
+	press('Enter');
+	press('Escape');
+
+	await expect.element(page.getByRole('listbox')).toBeVisible();
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('none');
+	await expect.element(screen.getByTestId('open')).toHaveTextContent('open');
+	expect(input.value).toBe('us');
+
+	input.value = 'dollar';
+	input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+	expect(labels()).toEqual(['US dollar']);
+	input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+	await vi.waitFor(() => expect(labels()).toEqual(['US dollar', 'New Zealand dollar']));
+});
+
+test('an option keeps its id while the filter narrows the list around it', async () => {
+	const screen = await render(ComboboxEditableHost);
+
+	await field(screen).fill('dollar');
+	await userEvent.keyboard('{ArrowDown}');
+	const id = text(screen).getAttribute('aria-activedescendant');
+	expect(activeLabel(text(screen))).toBe('New Zealand dollar');
+
+	await field(screen).fill('new');
+	expect(labels()).toEqual(['New Zealand dollar']);
+	expect(text(screen).getAttribute('aria-activedescendant')).toBe(id);
+});
+
+test('ArrowUp while closed opens on the selected option, or the last one', async () => {
+	const screen = await render(ComboboxEditableHost, { initial: 'eur' });
+	text(screen).focus();
+
+	await userEvent.keyboard('{ArrowUp}');
+	expect(activeLabel(text(screen))).toBe('Euro');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Escape}');
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('none');
+
+	await userEvent.keyboard('{ArrowUp}');
+	expect(activeLabel(text(screen))).toBe('New Zealand dollar');
+});
+
 test('allowCustomValue commits the typed text on Enter, Tab and blur', async () => {
 	const oncustomchange = vi.fn();
 	const screen = await render(ComboboxEditableHost, { custom: true, oncustomchange });
@@ -216,6 +316,35 @@ test('allowCustomValue commits the typed text on Enter, Tab and blur', async () 
 	await expect.element(screen.getByTestId('value')).toHaveTextContent('none');
 });
 
+test('allowCustomValue commits the option whose label was typed', async () => {
+	const oncustomchange = vi.fn();
+	const screen = await render(ComboboxEditableHost, { custom: true, oncustomchange });
+
+	await field(screen).fill('Euro');
+	await userEvent.keyboard('{Enter}');
+
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
+	expect(oncustomchange).toHaveBeenCalledExactlyOnceWith({
+		value: 'eur',
+		previousValue: undefined,
+		option: expect.objectContaining({ value: 'eur' }),
+		source: 'custom'
+	});
+});
+
+test('allowCustomValue reports an option chosen by pointer after typing', async () => {
+	const oncustomchange = vi.fn();
+	const screen = await render(ComboboxEditableHost, { custom: true, oncustomchange });
+
+	await field(screen).fill('Eu');
+	await page.getByRole('option', { name: 'Euro' }).click();
+
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('eur');
+	expect(oncustomchange).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ value: 'eur', source: 'pointer' })
+	);
+});
+
 test('allowCustomValue still selects an option the user moved to', async () => {
 	const screen = await render(ComboboxEditableHost, { custom: true });
 
@@ -236,7 +365,7 @@ test('a custom value is in the form before an Enter submits it', async () => {
 	expect(submitted).toHaveBeenCalledWith([['currency', 'Rupee']]);
 });
 
-test('the listbox follows a changed value, options and disabled state while the user types', async () => {
+test('the field and listbox follow a changed value, options and disabled state', async () => {
 	const screen = await render(ComboboxEditableHost, { initial: 'sek' });
 
 	expect(text(screen).value).toBe('Swedish krona');
@@ -253,7 +382,8 @@ test('the listbox follows a changed value, options and disabled state while the 
 	expect(activeLabel(text(screen))).toBe('Norwegian krone');
 	(screen.getByRole('button', { name: 'Remove krone' }).element() as HTMLButtonElement).click();
 	await vi.waitFor(() => expect(labels()).toEqual(['Swedish krona']));
-	await expect.element(field(screen)).not.toHaveAttribute('aria-activedescendant');
+	// The active option left, so the first match takes over.
+	await vi.waitFor(() => expect(activeLabel(text(screen))).toBe('Swedish krona'));
 
 	(screen.getByRole('button', { name: 'Toggle disabled' }).element() as HTMLButtonElement).click();
 	await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();

@@ -33,6 +33,10 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 
 		return keep ? all.filter(keep) : all;
 	});
+	/** Position of every option in the unfiltered list, which its id derives from. */
+	readonly #positions: ReadonlyMap<string, number> = $derived.by(
+		() => new Map(this.#config.options().map((option, index) => [option.value, index]))
+	);
 	/** Index of the active option in `options`, or -1. A disabled option is never active. */
 	readonly activeIndex: number = $derived(
 		this.options.findIndex((option) => option.value === this.#activeValue && !option.disabled)
@@ -49,7 +53,7 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 
 	/** Id of the active option's element, for `aria-activedescendant`. */
 	get activeId(): string | undefined {
-		return this.activeIndex < 0 ? undefined : this.optionId(this.activeIndex);
+		return this.active && this.optionId(this.active);
 	}
 
 	/** The active option, if any. */
@@ -62,9 +66,9 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 		return this.#search !== '';
 	}
 
-	/** Id of the option element at `index` in `options`. */
-	optionId(index: number): string {
-		return `${this.#config.id}-option-${index}`;
+	/** Id of an option's element. It comes from the option's place among all options, so filtering never changes it. */
+	optionId(option: Option): string {
+		return `${this.#config.id}-option-${this.#positions.get(option.value)}`;
 	}
 
 	/** What an option's snippet receives. */
@@ -102,12 +106,12 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 
 	/** Makes the first selected enabled option active, or else the first enabled one. */
 	selectedOrFirst(): void {
-		const selected = this.options.find(
-			(option) => !option.disabled && this.#config.isSelected(option.value)
-		);
+		if (!this.#activateSelected()) this.first();
+	}
 
-		if (selected) this.#activeValue = selected.value;
-		else this.first();
+	/** Makes the first selected enabled option active, or else the last enabled one. */
+	selectedOrLast(): void {
+		if (!this.#activateSelected()) this.last();
 	}
 
 	/**
@@ -153,9 +157,7 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 			return ordered.find(
 				(option) =>
 					!option.disabled &&
-					[option.label, ...(option.keywords ?? [])].some((term) =>
-						term.toLocaleLowerCase().startsWith(prefix)
-					)
+					terms(option).some((term) => term.toLocaleLowerCase().startsWith(prefix))
 			);
 		};
 		const next = this.activeIndex + 1;
@@ -176,6 +178,16 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 		this.#search = '';
 	}
 
+	#activateSelected(): boolean {
+		const selected = this.options.find(
+			(option) => !option.disabled && this.#config.isSelected(option.value)
+		);
+
+		if (selected) this.#activeValue = selected.value;
+
+		return selected !== undefined;
+	}
+
 	#activateFrom(index: number, direction: 1 | -1): void {
 		for (; index >= 0 && index < this.options.length; index += direction) {
 			if (!this.options[index].disabled) {
@@ -186,11 +198,14 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 	}
 }
 
+/** The words an option answers to: its label and keywords. */
+function terms(option: ComboboxOption): string[] {
+	return [option.label, ...(option.keywords ?? [])];
+}
+
 /** Whether an option's label or one of its keywords contains `query`, ignoring case. */
 export function matchesQuery(option: ComboboxOption, query: string): boolean {
 	const needle = query.trim().toLocaleLowerCase();
 
-	return [option.label, ...(option.keywords ?? [])].some((term) =>
-		term.toLocaleLowerCase().includes(needle)
-	);
+	return terms(option).some((term) => term.toLocaleLowerCase().includes(needle));
 }

@@ -41,13 +41,16 @@ export interface ComboboxChange<Value extends string = string, Data = unknown> {
 export type ComboboxCustomSource = ComboboxChangeSource | 'custom' | 'clear';
 
 /** The change of an editable {@link Combobox} with `allowCustomValue`, whose value is any text. */
-export interface ComboboxCustomChange<Data = unknown> {
+export interface ComboboxCustomChange<Value extends string = string, Data = unknown> {
 	/** The value after the change, `undefined` when it was cleared. */
 	readonly value: string | undefined;
 	/** The value before the change. */
 	readonly previousValue: string | undefined;
-	/** The option that was chosen; `undefined` when the value was typed or cleared. */
-	readonly option: ComboboxOption<string, Data> | undefined;
+	/**
+	 * The option that was chosen, or whose label the typed text matched exactly; `undefined` when the
+	 * value was typed or cleared.
+	 */
+	readonly option: ComboboxOption<Value, Data> | undefined;
 	/** The interaction: a chosen option, the typed text (`'custom'`) or Escape (`'clear'`). */
 	readonly source: ComboboxCustomSource;
 }
@@ -109,7 +112,9 @@ type ComboboxSource<Value extends string, Data> = DataDrivenAuthoring<
 /** Props every {@link Combobox} takes, whatever its mode. */
 type ComboboxBaseProps<Value extends string, Data> = ComboboxSource<Value, Data> & {
 	/**
-	 * Bindable: whether the listbox is shown. Ignored while `disabled`.
+	 * Bindable: whether the listbox is requested open. It is shown only while this is `true` and
+	 * there are options to show, so a filter that matches nothing keeps it hidden. Ignored while
+	 * `disabled`.
 	 * @default false
 	 */
 	open?: boolean;
@@ -165,7 +170,9 @@ export type ComboboxSelectOnlyProps<
 		allowCustomValue?: never;
 		/** Not available without `allowCustomValue`. */
 		oncustomchange?: never;
-		/** Called after the user chose a different option. Not called by a form reset or a parent's `value`. */
+		/**
+		 * Called after the user chose a different option. Not called by a form reset or a parent's `value`.
+		 */
 		onvaluechange?: (change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void;
 	};
 
@@ -184,6 +191,11 @@ type ComboboxEditableBase<Value extends string, Data> = {
 type ComboboxEditableStrict<Value extends string, Data> = {
 	/**
 	 * Text that is not an option reverts to the selected option's label when the field loses focus.
+	 * Tab or blur commits the option whose label the text matches exactly (ignoring case and
+	 * surrounding spaces), and Tab commits an option the arrow keys moved to. Set it as a literal
+	 * (`allowCustomValue` or omitted), not a boolean variable: the props type is a union picked by
+	 * the literal, and a boolean variable passes the type check as either member without checking
+	 * the callbacks.
 	 * @default false
 	 */
 	allowCustomValue?: false;
@@ -199,7 +211,13 @@ type ComboboxEditableStrict<Value extends string, Data> = {
 
 /** An editable combobox whose value is the text the user typed, unless they chose an option. */
 type ComboboxEditableCustom<Value extends string, Data> = {
-	/** Commits the typed text as the value on Enter, Tab or blur; the value is then any string. */
+	/**
+	 * Commits the typed text as the value on Enter, Tab or blur; the value is then any string. Text
+	 * that equals an option's label (ignoring case and surrounding spaces) commits that option's
+	 * value instead, reported with its `option` and `source: 'custom'`. Set it as a literal
+	 * (`allowCustomValue`), not a boolean variable: the props type is a union picked by the
+	 * literal, and a boolean variable passes the type check as either member.
+	 */
 	allowCustomValue: true;
 	/**
 	 * Not available with `allowCustomValue`: its changes can be typed text, so they go to
@@ -208,7 +226,7 @@ type ComboboxEditableCustom<Value extends string, Data> = {
 	 */
 	onvaluechange?: never;
 	/** Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`. */
-	oncustomchange?: (change: ComboboxCustomChange<NoInfer<Data>>) => void;
+	oncustomchange?: (change: ComboboxCustomChange<NoInfer<Value>, NoInfer<Data>>) => void;
 } & (ComboboxControlledValue<string> | ComboboxDefaultValue<string>);
 
 /**
