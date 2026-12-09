@@ -1,0 +1,49 @@
+#!/bin/sh
+# Keep packages/svelte/docs in step with the sources it is generated from.
+inputs='packages/core/src/ packages/svelte/src/ apps/svelte-storybook/stories/ apps/svelte-storybook/scripts/docs/ packages/svelte/package.json'
+staged=$(git diff --cached --name-only) || exit 1
+printf '%s\n' "$staged" | grep -Eq '^(packages/core/src/|packages/svelte/src/|apps/svelte-storybook/stories/|apps/svelte-storybook/scripts/docs/|packages/svelte/package\.json$)' || exit 0
+
+# A path-limited commit (git commit -o, or -- <paths>) runs the hook against a
+# temporary index while Git holds the lock on the real one, so the regenerated
+# docs could not be staged there and the old docs would stay staged. Refuse it.
+# git commit -a hooks against the real index through its lock file; that is fine.
+if [ -n "${GIT_INDEX_FILE:-}" ]; then
+	case $GIT_INDEX_FILE in
+	/*) used_index=$GIT_INDEX_FILE ;;
+	*) used_index="$PWD/$GIT_INDEX_FILE" ;;
+	esac
+	real_index="$(git rev-parse --absolute-git-dir)/index"
+	if [ "$used_index" != "$real_index" ] && [ "$used_index" != "$real_index.lock" ]; then
+		echo "pre-commit: cannot regenerate docs for a path-limited commit that touches a docs input." >&2
+		echo "Commit without a pathspec (no -o and no paths after --), after staging with git add." >&2
+		exit 1
+	fi
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+# The generator reads the working tree, so it must match what is staged.
+# shellcheck disable=SC2086
+if ! git diff --quiet -- $inputs; then
+	echo "pre-commit: cannot generate docs from a partially staged input." >&2
+	echo "These files have unstaged changes:" >&2
+	# shellcheck disable=SC2086
+	git diff --name-only -- $inputs | sed 's/^/  /' >&2
+	echo "Stage those changes, or set them aside (for example with git stash), then commit again." >&2
+	exit 1
+fi
+# The generator replaces packages/svelte/docs wholesale, which would delete untracked and ignored files there.
+untracked=$(git ls-files --others -- packages/svelte/docs)
+if [ -n "$untracked" ]; then
+	echo "pre-commit: regenerating docs would delete these untracked or ignored files:" >&2
+	printf '%s\n' "$untracked" | sed 's/^/  /' >&2
+	echo "Move them out of packages/svelte/docs (it holds generated files only), then commit again." >&2
+	exit 1
+fi
+if command -v just >/dev/null 2>&1; then
+	just docs || exit 1
+else
+	pnpm --filter @uikit-apps/svelte-storybook run docs || exit 1
+fi
+git add -A packages/svelte/docs || exit 1
+echo "pre-commit: regenerated and staged packages/svelte/docs"
