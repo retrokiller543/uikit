@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Sheet",
+	"root": "data-ui-sheet",
+	"parts": {
+		"header": "data-ui-sheet-header",
+		"title": "data-ui-sheet-title",
+		"description": "data-ui-sheet-description",
+		"body": "data-ui-sheet-body",
+		"footer": "data-ui-sheet-footer"
+	},
+	"state": {
+		"data-side": ["start", "end", "top", "bottom"],
+		"data-size": ["small", "medium", "large", "full"]
+	}
+}

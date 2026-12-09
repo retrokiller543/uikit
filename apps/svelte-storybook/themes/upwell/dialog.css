@@ -1,4 +1,4 @@
-/* Dialog and ConfirmDialog: the panel, backdrop, header, body and actions. Sheet joins them later. */
+/* Dialog, ConfirmDialog and Sheet: the panel, backdrop, header, body and actions. */
 :is([data-ui-dialog], [data-ui-confirm-dialog]) {
 	padding: 0;
 	border: 1px solid var(--border);
@@ -24,35 +24,39 @@
 	background: var(--scrim);
 }
 
-:is([data-ui-dialog-header], [data-ui-confirm-dialog-header]) {
+:is([data-ui-dialog-header], [data-ui-confirm-dialog-header], [data-ui-sheet-header]) {
 	padding: var(--space-4) var(--space-6);
 	border-block-end: 1px solid var(--border);
 }
 
-:is([data-ui-dialog-title], [data-ui-confirm-dialog-title]) {
+:is([data-ui-dialog-title], [data-ui-confirm-dialog-title], [data-ui-sheet-title]) {
 	margin: 0;
 	font: 600 18px/26px var(--font-sans);
 }
 
-:is([data-ui-dialog-description], [data-ui-confirm-dialog-description]) {
+:is(
+	[data-ui-dialog-description],
+	[data-ui-confirm-dialog-description],
+	[data-ui-sheet-description]
+) {
 	margin: var(--space-1) 0 0;
 	color: var(--text-muted);
 	font: 400 14px/22px var(--font-sans);
 }
 
-:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) {
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body], [data-ui-sheet-body]) {
 	padding: var(--space-4) var(--space-6);
 }
 
-:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) > :first-child {
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body], [data-ui-sheet-body]) > :first-child {
 	margin-block-start: 0;
 }
 
-:is([data-ui-dialog-body], [data-ui-confirm-dialog-body]) > :last-child {
+:is([data-ui-dialog-body], [data-ui-confirm-dialog-body], [data-ui-sheet-body]) > :last-child {
 	margin-block-end: 0;
 }
 
-:is([data-ui-dialog-footer], [data-ui-confirm-dialog-footer]) {
+:is([data-ui-dialog-footer], [data-ui-confirm-dialog-footer], [data-ui-sheet-footer]) {
 	display: flex;
 	justify-content: flex-end;
 	gap: var(--space-2);

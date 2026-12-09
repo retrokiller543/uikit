@@ -1,0 +1,107 @@
+/* Sheet: the panel look comes from dialog.css; this sizes it, squares it against its edge and slides it in. */
+[data-ui-sheet] {
+	border-width: 0;
+	border-radius: 0;
+}
+
+[data-ui-sheet][data-side='start'] {
+	border-inline-end: 1px solid var(--border);
+}
+
+[data-ui-sheet][data-side='end'] {
+	border-inline-start: 1px solid var(--border);
+}
+
+[data-ui-sheet][data-side='top'] {
+	border-block-end: 1px solid var(--border);
+}
+
+[data-ui-sheet][data-side='bottom'] {
+	border-block-start: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-sheet][open] {
+		animation: sheet-enter 200ms ease-out;
+	}
+
+	[data-ui-sheet][open][data-side='start']:dir(rtl),
+	[data-ui-sheet][open][data-side='end']:dir(ltr) {
+		animation-name: sheet-enter-from-end;
+	}
+
+	[data-ui-sheet][open][data-side='top'] {
+		animation-name: sheet-enter-from-top;
+	}
+
+	[data-ui-sheet][open][data-side='bottom'] {
+		animation-name: sheet-enter-from-bottom;
+	}
+}
+
+@keyframes sheet-enter {
+	from {
+		translate: -100% 0;
+	}
+}
+
+@keyframes sheet-enter-from-end {
+	from {
+		translate: 100% 0;
+	}
+}
+
+@keyframes sheet-enter-from-top {
+	from {
+		translate: 0 -100%;
+	}
+}
+
+@keyframes sheet-enter-from-bottom {
+	from {
+		translate: 0 100%;
+	}
+}
+
+@media (forced-colors: active) {
+	[data-ui-sheet] {
+		border-color: CanvasText;
+	}
+}
+
+/* The extent across the side: width for start and end, height for top and bottom. */
+[data-ui-sheet]:is([data-side='start'], [data-side='end']) {
+	&[data-size='small'] {
+		inline-size: 26rem;
+	}
+
+	&[data-size='medium'] {
+		inline-size: 36rem;
+	}
+
+	&[data-size='large'] {
+		inline-size: 52rem;
+	}
+
+	&[data-size='full'] {
+		inline-size: 100%;
+	}
+}
+
+[data-ui-sheet]:is([data-side='top'], [data-side='bottom']) {
+	&[data-size='small'] {
+		block-size: 26rem;
+	}
+
+	&[data-size='medium'] {
+		block-size: 36rem;
+	}
+
+	&[data-size='large'] {
+		block-size: 52rem;
+	}
+
+	&[data-size='full'] {
+		block-size: 100%;
+	}
+}
