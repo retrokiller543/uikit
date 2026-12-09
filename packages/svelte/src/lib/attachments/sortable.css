@@ -1,0 +1,18 @@
+/*
+ * Structural rules for sortable's default visual mode. While dragging, the script writes each
+ * item's projected offset to --ui-sortable-x / --ui-sortable-y; applying it is what makes items
+ * visibly move, and the dragged item must sit above its neighbours. Motion (transitions, easing),
+ * lift (scale, shadow) and the grab cursor belong to the theme, which can target
+ * [data-ui-sortable-dragging], [data-ui-sortable-displaced] and [data-ui-sortable-input].
+ * visual: 'none' opts out of these rules entirely.
+ */
+@layer uikit-structure {
+	[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-item] {
+		translate: var(--ui-sortable-x, 0px) var(--ui-sortable-y, 0px);
+	}
+
+	[data-ui-sortable-zone][data-ui-sortable-visual='default'] [data-ui-sortable-dragging] {
+		position: relative;
+		z-index: var(--ui-sortable-lift-z-index, 2);
+	}
+}
