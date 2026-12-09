@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "ToggleGroup",
+	"root": "data-ui-toggle-group",
+	"parts": {
+		"item": "data-ui-toggle-group-item"
+	},
+	"state": {
+		"data-type": ["single", "multiple"],
+		"data-size": ["small", "medium", "large"],
+		"data-segmented": "boolean",
+		"data-full-width": "boolean",
+		"data-disabled": "boolean",
+		"data-state": ["on", "off"]
+	}
+}

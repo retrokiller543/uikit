@@ -14,5 +14,6 @@ export * from './components/spinner/index.js';
 export * from './components/switch/index.js';
 export * from './components/textarea/index.js';
 export * from './components/toggle/index.js';
+export * from './components/toggle-group/index.js';
 export * from './floating/index.js';
 export type * from './utils/index.js';

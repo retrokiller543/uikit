@@ -1,0 +1,77 @@
+/* ToggleGroup: items are the Toggle look (toggle.css) in a row; segmented joins them into one control. */
+[data-ui-toggle-group] {
+	display: inline-flex;
+	max-width: 100%;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+[data-ui-toggle-group-item][data-state='on'] {
+	background: var(--accent-surface);
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+[data-ui-toggle-group][data-size='small'] [data-ui-toggle-group-item] {
+	min-height: 28px;
+	padding-inline: var(--space-2);
+	font-size: 13px;
+}
+
+[data-ui-toggle-group][data-size='large'] [data-ui-toggle-group-item] {
+	min-height: 44px;
+	padding-inline: var(--space-6);
+	font-size: 15px;
+}
+
+[data-ui-toggle-group][data-segmented] {
+	flex-wrap: nowrap;
+	gap: 0;
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item] {
+	border-radius: 0;
+	margin-inline-start: -1px;
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item]:first-child {
+	margin-inline-start: 0;
+	border-start-start-radius: var(--radius-md);
+	border-end-start-radius: var(--radius-md);
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item]:last-child {
+	border-start-end-radius: var(--radius-md);
+	border-end-end-radius: var(--radius-md);
+}
+
+/* A pressed item sits above its neighbours so its border is not overlapped. */
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item][data-state='on'],
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item]:focus-visible {
+	position: relative;
+	z-index: 1;
+}
+
+[data-ui-toggle-group][data-full-width] {
+	display: flex;
+	width: 100%;
+}
+
+[data-ui-toggle-group][data-full-width] [data-ui-toggle-group-item] {
+	min-width: 0;
+	flex: 1 1 0;
+}
+
+[data-ui-toggle-group][data-disabled] [data-ui-toggle-group-item] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* Forced colors drop backgrounds: pressed items use the system selection colours instead. */
+@media (forced-colors: active) {
+	[data-ui-toggle-group-item][data-state='on'] {
+		background: Highlight;
+		border-color: Highlight;
+		color: HighlightText;
+	}
+}
