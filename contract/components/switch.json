@@ -1,0 +1,15 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Switch",
+	"root": "data-ui-switch",
+	"parts": {
+		"control": "data-ui-switch-control",
+		"label": "data-ui-switch-label",
+		"description": "data-ui-switch-description"
+	},
+	"state": {
+		"data-state": ["checked", "unchecked"],
+		"data-size": ["small", "medium", "large"],
+		"data-disabled": "boolean"
+	}
+}

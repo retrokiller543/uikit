@@ -177,7 +177,7 @@ structural CSS) are reported back, not guessed silently.
       shows the spinner part; Toggle is a `<button aria-pressed>` with `pressed` bindable; Card with
       `href` renders as a link with CardLink's semantics; types tests cover the unions; all pass
       `expectContract`; `just check test` passes.
-- [ ] **T4 — Field, Input, Textarea, Checkbox, Switch** (headless, ship cost, docs, Storybook) —
+- [x] **T4 — Field, Input, Textarea, Checkbox, Switch** (headless, ship cost, docs, Storybook) —
       depends on: T1; branch `port/primitives-forms`; files: `components/{field,textarea,checkbox,switch}/*`
       (Input lives in `field/`), contract files, stories, theme files, shared lists; reuse: uikit-old
       components of the same names; done when: Field wires `id`, `aria-describedby` (description and

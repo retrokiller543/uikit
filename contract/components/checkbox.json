@@ -1,0 +1,14 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Checkbox",
+	"root": "data-ui-checkbox",
+	"parts": {
+		"control": "data-ui-checkbox-control",
+		"label": "data-ui-checkbox-label",
+		"description": "data-ui-checkbox-description"
+	},
+	"state": {
+		"data-state": ["checked", "unchecked", "indeterminate"],
+		"data-disabled": "boolean"
+	}
+}

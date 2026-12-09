@@ -1,0 +1,78 @@
+/* Field, Input, Textarea: a stacked label, control, hint and error in upwell's form rhythm. */
+[data-ui-field] {
+	display: grid;
+	min-width: 0;
+	gap: var(--space-2);
+}
+
+[data-ui-field-label] {
+	width: fit-content;
+	font-weight: 600;
+}
+
+[data-ui-field][data-required] [data-ui-field-label]::after {
+	content: ' *';
+	color: var(--tone-danger);
+}
+
+[data-ui-field-description] {
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+[data-ui-field-errors] {
+	color: var(--tone-danger);
+	font-size: 13px;
+}
+
+[data-ui-field-errors] p {
+	margin: 0;
+}
+
+[data-ui-field][data-disabled] {
+	opacity: 0.5;
+}
+
+[data-ui-input],
+[data-ui-textarea] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	padding: 0 var(--space-3);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}
+
+[data-ui-input] {
+	min-height: var(--control-md);
+}
+
+[data-ui-textarea] {
+	min-height: 6rem;
+	padding-block: var(--space-2);
+	resize: vertical;
+}
+
+:is([data-ui-input], [data-ui-textarea])::placeholder {
+	color: var(--text-subtle);
+}
+
+:is([data-ui-input], [data-ui-textarea]):hover:not(:disabled, [readonly]) {
+	border-color: var(--text-subtle);
+}
+
+:is([data-ui-input], [data-ui-textarea])[aria-invalid='true'] {
+	border-color: var(--tone-danger);
+}
+
+:is([data-ui-input], [data-ui-textarea]):disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+:is([data-ui-input], [data-ui-textarea])[readonly] {
+	background: var(--surface-sunken);
+}
