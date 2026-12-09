@@ -12,6 +12,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/attachments`
 - `@tosic/uikit-svelte/badge`
 - `@tosic/uikit-svelte/button`
+- `@tosic/uikit-svelte/card`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/progress-bar`
@@ -35,6 +36,22 @@ Each page below documents one component or attachment: its signatures, option ta
 | `ButtonShape`                | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonshape)                                                                                                 |
 | `ButtonSize`                 | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonsize)                                                                                                  |
 | `ButtonVariant`              | type      | `@tosic/uikit-svelte/button`       | [components/Button](components/Button.md#buttonvariant)                                                                                               |
+| `Card`                       | component | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#card)                                                                                                            |
+| `CardAnchorProps`            | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardanchorprops)                                                                                                 |
+| `CardBaseProps`              | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardbaseprops)                                                                                                   |
+| `CardBody`                   | component | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardbody)                                                                                                        |
+| `CardBodyProps`              | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardbodyprops)                                                                                                   |
+| `CardComposedProps`          | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardcomposedprops)                                                                                               |
+| `CardFocusedProps`           | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardfocusedprops)                                                                                                |
+| `CardFooter`                 | component | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardfooter)                                                                                                      |
+| `CardFooterProps`            | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardfooterprops)                                                                                                 |
+| `CardHeader`                 | component | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardheader)                                                                                                      |
+| `CardHeaderProps`            | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardheaderprops)                                                                                                 |
+| `CardLinkedProps`            | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardlinkedprops)                                                                                                 |
+| `CardPlainProps`             | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardplainprops)                                                                                                  |
+| `CardProps`                  | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardprops)                                                                                                       |
+| `CardSize`                   | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardsize)                                                                                                        |
+| `CardVariant`                | type      | `@tosic/uikit-svelte/card`         | [components/Card](components/Card.md#cardvariant)                                                                                                     |
 | `CollectionAuthoring`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionauthoringsource-extends-object-templates-extends-object--object-composedextras-extends-object--object) |
 | `CollectionItemState`        | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#collectionitemstate)                                                                                             |
 | `ComposedAuthoring`          | type      | `@tosic/uikit-svelte`              | [reference/index](reference/index.md#composedauthoringforbidden-extends-object-extras-extends-object--object)                                         |
