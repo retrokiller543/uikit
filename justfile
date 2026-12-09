@@ -7,6 +7,7 @@ install:
 
 check:
     pnpm format:check
+    pnpm size
     pnpm -r --if-present check
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
@@ -22,3 +23,6 @@ build:
 format:
     pnpm format
     cargo fmt --all
+
+size-update:
+    pnpm size:update
