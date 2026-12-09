@@ -30,3 +30,7 @@ size-update:
 # The Svelte Storybook with the upwell test theme on http://localhost:6006.
 storybook:
     pnpm --filter @uikit-apps/svelte-storybook dev
+
+# Regenerate the Svelte package's API docs in packages/svelte/docs.
+docs:
+    pnpm --filter @uikit-apps/svelte-storybook run docs

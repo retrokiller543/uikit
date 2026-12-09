@@ -21,3 +21,13 @@ style, the component's contract is wrong: fix the component.
 
 `stories/stories.test.ts` indexes every stories file, so a story Storybook can't load fails
 `just test` without building the whole site.
+
+## Docs
+
+`pnpm --filter @uikit-apps/svelte-storybook run docs` (`just docs`) writes the Svelte package's API
+documentation to `packages/svelte/docs/`. For each stories file it takes the Markdown from
+`storybook tools docs show`, and the `scripts/docs` generator adds an API section from the
+TypeScript checker (signatures, option tables, reachable types). Exports that no stories file
+covers get `reference/` pages, and `README.md` indexes every public export. `check` runs
+`node scripts/docs/main.ts --check`, which fails when the generated files are stale. Missing
+descriptions are listed on stderr; `--strict` turns them into a failure.

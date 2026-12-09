@@ -48,11 +48,20 @@ showcase stories that merge unrelated components, and do not hide examples in se
 
 ## Generated API documentation
 
+The Svelte package's API docs live in `packages/svelte/docs/` and ship in the npm package. Storybook
+writes the story pages (examples) and a TypeScript-checker pass adds the API reference: signatures,
+option and type tables, and a reference page for every export no story covers. Regenerate them with
+`just docs` after changing a story, a component or attachment, or a public type; `just check` fails
+when they are stale. Never hand-edit files in that directory.
+
 Public component prose and examples belong in the component's `@component` comment. Public prop and
-attachment option descriptions belong on their TypeScript declarations. Regenerate the docs after
-changing either surface and never hand-edit generated files under `docs/components` or
-`docs/attachments/API.md`. `docs/` is harness-neutral package documentation, not an agent-specific
-command or prompt.
+attachment option descriptions belong on their TypeScript declarations (`@default` for defaults), so
+the generated docs are complete enough that a consumer never reads the source. `docs/` is
+harness-neutral package documentation, not an agent-specific command or prompt.
+
+The docs ship in the npm package so agents can find them in `node_modules` without being told:
+`packages/svelte/README.md` points at `docs/`, and every page must read correctly without the
+repository or Storybook at hand.
 
 ## Workflow
 

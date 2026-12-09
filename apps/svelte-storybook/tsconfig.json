@@ -1,7 +1,9 @@
 {
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
 		"types": ["svelte", "node", "vite/client"]
 	},
-	"include": [".storybook", "stories", "svelte.config.js", "vite.config.ts"]
+	"include": [".storybook", "scripts", "stories", "svelte.config.js", "vite.config.ts"]
 }

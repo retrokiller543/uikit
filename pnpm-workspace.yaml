@@ -16,6 +16,7 @@ catalog:
   publint: ^0.3.25
   '@types/node': ^26.6.11
   astro: ^7.4.14
+  prettier: ^3.10.2
   storybook: ^11.0.3
   '@storybook/svelte-vite': ^11.0.3
   '@storybook/svelte': ^11.0.3
