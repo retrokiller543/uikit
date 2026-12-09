@@ -92,15 +92,18 @@ export function tooltip(
 			clearOpenTimer();
 			clearCloseTimer();
 			removeDescription(element, id);
+			// A hidden layer gets no pointerleave, so its hover can't outlive it.
+			layerHovered = false;
 			layer?.hide();
 		};
 
 		const scheduleHide = () => {
+			// Still hovered or focused: keep a pending open and stay open.
+			if (triggerHovered || layerHovered || focused) return;
+
 			clearOpenTimer();
 
-			if (triggerHovered || layerHovered || focused || !layer?.open || closeTimer !== undefined) {
-				return;
-			}
+			if (!layer?.open || closeTimer !== undefined) return;
 
 			closeTimer = setTimeout(() => {
 				closeTimer = undefined;

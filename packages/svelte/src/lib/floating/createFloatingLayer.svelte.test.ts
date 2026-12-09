@@ -67,3 +67,27 @@ test('constrains one dedicated content scroller without clipping the arrow', () 
 
 	layer.destroy();
 });
+
+test('limits width to the viewport minus its padding, with no fixed gutter', async () => {
+	const anchor = document.createElement('button');
+	anchor.dataset.testAnchor = '';
+	document.body.append(anchor);
+	const content = createRawSnippet(() => ({
+		render: () => `<p style="width: ${window.innerWidth * 2}px">Wide content</p>`
+	}));
+	const layer = createFloatingLayer({
+		anchor,
+		content,
+		role: 'tooltip',
+		kind: 'tooltip',
+		viewportPadding: 0,
+		maxWidth: '100000px'
+	});
+
+	layer.show();
+	await expect.poll(() => layer.element?.hasAttribute('data-ready')).toBe(true);
+
+	expect(layer.element!.getBoundingClientRect().width).toBe(window.innerWidth);
+
+	layer.hide();
+});

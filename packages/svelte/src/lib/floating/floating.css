@@ -13,7 +13,7 @@
 		left: 0;
 		box-sizing: border-box;
 		width: max-content;
-		max-width: min(var(--_floating-max-width), calc(100vw - 1rem));
+		max-width: min(var(--_floating-max-width), var(--_floating-available-width, 100vw));
 		pointer-events: none;
 		visibility: hidden;
 	}

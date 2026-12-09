@@ -128,3 +128,35 @@ test('does not attach behavior when disabled', async () => {
 	expect(document.querySelector('[role="tooltip"]')).toBeNull();
 	expect(trigger.hasAttribute('aria-describedby')).toBe(false);
 });
+
+test('closes normally after Escape dismissed it while the pointer was over it', async () => {
+	const screen = await render(TooltipTestHost, { content: 'Escaped context' });
+	const trigger = screen.getByRole('button', { name: 'Tooltip trigger' }).element();
+
+	enter(trigger);
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+
+	// The layer unmounts, so it never sees a pointerleave.
+	pointerEnter(tooltip.element());
+	document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+	await expect.element(tooltip).not.toBeInTheDocument();
+
+	leave(trigger);
+	enter(trigger);
+	await expect.element(screen.getByRole('tooltip')).toBeVisible();
+
+	leave(trigger);
+	await expect.element(screen.getByRole('tooltip')).not.toBeInTheDocument();
+});
+
+test('still opens from focus when the pointer passes over the trigger during the delay', async () => {
+	const screen = await render(TooltipTestHost, { content: 'Focused context', openDelay: 40 });
+	const trigger = screen.getByRole('button', { name: 'Tooltip trigger' }).element();
+
+	trigger.focus();
+	enter(trigger);
+	leave(trigger);
+
+	await expect.element(screen.getByRole('tooltip')).toBeVisible();
+});

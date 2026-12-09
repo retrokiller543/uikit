@@ -47,6 +47,13 @@ export function createFloatingLayer(options: FloatingLayerOptions): FloatingLaye
 			visualViewport?.width ?? window.innerWidth,
 			visualViewport?.height ?? window.innerHeight
 		);
+
+		// Set before measuring: the width limit decides the size being placed.
+		layerElement.style.setProperty(
+			'--_floating-available-width',
+			`${Math.max(0, viewport.width - viewportPadding * 2)}px`
+		);
+
 		const position = computeFloatingPosition(
 			options.anchor.getBoundingClientRect(),
 			layerElement.getBoundingClientRect(),
