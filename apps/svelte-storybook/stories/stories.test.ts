@@ -20,13 +20,24 @@ async function index(path: string) {
 }
 
 describe('stories', () => {
-	test('cover every public attachment of the Svelte package', () => {
+	test('cover every public attachment', () => {
 		expect(stories).toEqual(
-			expect.arrayContaining([
-				'attachments/OrderController.stories.svelte',
-				'attachments/Sortable.stories.svelte',
-				'attachments/Tooltip.stories.svelte'
-			])
+			expect.arrayContaining(
+				[
+					'Autofocus',
+					'Draggable',
+					'ErrorNavigator',
+					'FocusWithin',
+					'HoverIntent',
+					'ObserveIntersection',
+					'ObserveResize',
+					'OrderController',
+					'Shortcut',
+					'Skeleton',
+					'Sortable',
+					'Tooltip'
+				].map((name) => `attachments/${name}.stories.svelte`)
+			)
 		);
 	});
 
