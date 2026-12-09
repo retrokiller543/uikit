@@ -1,0 +1,11 @@
+{
+	"@tosic/uikit-core autofocus": 280,
+	"@tosic/uikit-core computeFloatingPosition": 770,
+	"@tosic/uikit-core createErrorNavigator": 880,
+	"@tosic/uikit-core createHoverIntent": 660,
+	"@tosic/uikit-core focusWithin": 310,
+	"@tosic/uikit-core lockDocumentScroll": 370,
+	"@tosic/uikit-core observeIntersection": 430,
+	"@tosic/uikit-core observeResize": 530,
+	"@tosic/uikit-core shortcut": 770
+}
