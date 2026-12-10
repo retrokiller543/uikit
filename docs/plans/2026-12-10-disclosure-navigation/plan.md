@@ -212,3 +212,14 @@ Each task is one branch, worktree `.claude/worktrees/<branch without port/>`.
 - [ ] **Review**: a reviewer per task passes, and findings are fixed or filed.
 
 ## Deviations
+
+- **T1, the Disclosure trigger:** `trigger` receives `{ props, open, disabled, toggle }`. The
+  consumer spreads `props` on the button and calls `toggle(event)` from its `onclick`; there is no
+  `{@attach}`.
+  - Attachments don't run during SSR, so `aria-expanded` and `aria-controls` would be missing from
+    the server HTML.
+  - An attachment's listener also runs before the consumer's delegated `onclick`, so it couldn't
+    honour that handler's `preventDefault()`.
+- **T1, SSR tests:** `packages/svelte/vitest.config.ts` now has two projects. `browser` excludes
+  `*.ssr.test.ts`, and `server` runs those files in Node, because `svelte/server` `render` fails in
+  the browser project. Later tasks name their SSR tests `*.ssr.test.ts`.

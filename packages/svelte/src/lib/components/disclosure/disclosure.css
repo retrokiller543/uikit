@@ -1,0 +1,10 @@
+/*
+ * Structural rules for a disclosure and an accordion. Closed content stays hidden even when a
+ * theme gives the region a `display` of its own. Everything else belongs to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-disclosure-content][hidden],
+	[data-ui-accordion-content][hidden] {
+		display: none;
+	}
+}

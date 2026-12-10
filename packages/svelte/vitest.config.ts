@@ -3,14 +3,27 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [svelte()],
 	test: {
-		include: ['src/**/*.test.ts'],
-		browser: {
-			enabled: true,
-			provider: playwright(),
-			headless: true,
-			instances: [{ browser: 'chromium' }]
-		}
+		projects: [
+			{
+				plugins: [svelte()],
+				test: {
+					name: 'browser',
+					include: ['src/**/*.test.ts'],
+					exclude: ['src/**/*.ssr.test.ts'],
+					browser: {
+						enabled: true,
+						provider: playwright(),
+						headless: true,
+						instances: [{ browser: 'chromium' }]
+					}
+				}
+			},
+			{
+				// Server rendering: Vite's SSR transform compiles components for the server and runs them in Node.
+				plugins: [svelte()],
+				test: { name: 'server', environment: 'node', include: ['src/**/*.ssr.test.ts'] }
+			}
+		]
 	}
 });

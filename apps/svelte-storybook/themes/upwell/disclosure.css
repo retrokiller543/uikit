@@ -1,0 +1,68 @@
+/*
+ * Disclosure and Accordion: a bordered surface; a trigger button is the consumer's own, so the
+ * Disclosure's content just gets padding. The Accordion's headers are full-width plain buttons
+ * with a chevron drawn in CSS, turned when the section is open.
+ */
+[data-ui-disclosure] {
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+
+[data-ui-disclosure] > button {
+	width: 100%;
+	justify-content: space-between;
+	border: 0;
+	background: transparent;
+	text-align: start;
+}
+
+[data-ui-disclosure-content] {
+	padding: var(--space-2) var(--space-4) var(--space-4);
+	color: var(--text-muted);
+}
+
+[data-ui-accordion] {
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+
+[data-ui-accordion-item] + [data-ui-accordion-item] {
+	border-block-start: 1px solid var(--border);
+}
+
+[data-ui-accordion-heading] {
+	margin: 0;
+	font: inherit;
+}
+
+[data-ui-accordion-trigger] {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	border: 0;
+	background: transparent;
+	text-align: start;
+}
+
+[data-ui-accordion-trigger]::after {
+	content: '';
+	width: 0.5em;
+	height: 0.5em;
+	flex: none;
+	border-inline-end: 2px solid currentColor;
+	border-block-end: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+
+[data-ui-accordion-trigger][data-state='open']::after {
+	transform: rotate(-135deg);
+}
+
+[data-ui-accordion-content] {
+	padding: var(--space-2) var(--space-4) var(--space-4);
+	color: var(--text-muted);
+}

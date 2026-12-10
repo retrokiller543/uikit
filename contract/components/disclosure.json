@@ -1,0 +1,13 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Disclosure",
+	"root": "data-ui-disclosure",
+	"parts": {
+		"trigger": "data-ui-disclosure-trigger",
+		"content": "data-ui-disclosure-content"
+	},
+	"state": {
+		"data-state": ["open", "closed"],
+		"data-disabled": "boolean"
+	}
+}

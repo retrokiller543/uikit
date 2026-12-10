@@ -1,5 +1,6 @@
 export type * from './authoring.js';
 export * from './attachments/index.js';
+export * from './components/accordion/index.js';
 export * from './components/badge/index.js';
 export * from './components/banner/index.js';
 export * from './components/button/index.js';
@@ -10,6 +11,7 @@ export * from './components/checkbox-group/index.js';
 export * from './components/combobox/index.js';
 export * from './components/confirm-dialog/index.js';
 export * from './components/dialog/index.js';
+export * from './components/disclosure/index.js';
 export * from './components/empty-state/index.js';
 export * from './components/field/index.js';
 export * from './components/menu/index.js';
