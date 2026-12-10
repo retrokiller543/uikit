@@ -4,3 +4,10 @@ button[data-ui-toggle][data-state='on'][aria-pressed='true'] {
 	border-color: var(--accent);
 	color: var(--accent);
 }
+
+button[data-ui-toggle][data-state='on'][aria-pressed='true']:hover:not(
+		:disabled,
+		[aria-disabled='true']
+	) {
+	background: var(--hover-accent-surface);
+}

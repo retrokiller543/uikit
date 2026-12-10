@@ -94,13 +94,28 @@
 	cursor: pointer;
 }
 
-[data-ui-nav-link]:hover:not(:disabled),
+/* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1) when the link is a button. */
+[data-ui-nav-link]:hover:not(:disabled, [aria-disabled='true']) {
+	color: var(--text);
+	background: var(--hover-tint);
+}
+
+[data-ui-nav-group-trigger]:hover:not(:disabled, [aria-disabled='true']) {
+	color: var(--text);
+	background: transparent;
+}
+
 [data-ui-nav-item][data-current] > [data-ui-nav-link] {
 	color: var(--accent);
 	background: var(--accent-surface);
 }
 
-[data-ui-nav-link]:disabled {
+[data-ui-nav-item][data-current] > [data-ui-nav-link]:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover-accent-surface);
+}
+
+[data-ui-nav-link]:disabled,
+[data-ui-nav-link][aria-disabled='true'] {
 	opacity: 0.48;
 	cursor: not-allowed;
 }

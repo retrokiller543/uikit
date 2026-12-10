@@ -1,4 +1,17 @@
 /* What an app's own base styles would do: page type and colour, focus rings, plain buttons. */
+/*
+ * Hover tints. The palette's raised surface is barely lighter than its base, so hover mixes the
+ * text colour in instead: visible on any surface, in light and dark. `-tint` is see-through, for
+ * transparent controls; `-surface` is opaque, for controls that paint their own surface.
+ */
+:root,
+[data-theme] {
+	--hover-tint: color-mix(in srgb, var(--text) 8%, transparent);
+	--hover-tint-strong: color-mix(in srgb, var(--text) 14%, transparent);
+	--hover-surface: color-mix(in srgb, var(--text) 8%, var(--surface));
+	--hover-accent-surface: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
 :root {
 	color-scheme: light;
 	font-family: var(--font-sans);
@@ -39,8 +52,8 @@ button {
 		border-color 120ms ease;
 }
 
-button:hover:not(:disabled) {
-	background: var(--surface-raised);
+button:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover-surface);
 	border-color: var(--text-subtle);
 }
 

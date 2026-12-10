@@ -58,9 +58,18 @@
 	white-space: nowrap;
 }
 
-[data-ui-tabs-tab]:hover:not(:disabled),
+[data-ui-tabs-tab]:hover:not(:disabled, [aria-disabled='true']),
 [data-ui-tabs-tab][data-selected] {
 	color: var(--text);
+}
+
+[data-ui-tabs-tab]:hover:not(:disabled, [aria-disabled='true'], [data-selected]) {
+	background: var(--hover-tint);
+}
+
+[data-ui-tabs-tab]:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
 }
 
 [data-ui-tabs-tab]:focus-visible {
@@ -116,7 +125,7 @@
 
 [data-ui-tabs-close]:hover,
 [data-ui-tabs-reorder]:hover {
-	background: var(--surface-sunken);
+	background: var(--hover-tint-strong);
 }
 
 [data-ui-tabs-reorder-menu] {
@@ -147,7 +156,7 @@
 
 [data-ui-tabs-reorder-option]:hover:not(:disabled),
 [data-ui-tabs-reorder-option]:focus-visible {
-	background: var(--surface-sunken);
+	background: var(--hover-tint);
 }
 
 /* The indicator glides between tabs, unless motion is reduced or it snaps after a reorder. */

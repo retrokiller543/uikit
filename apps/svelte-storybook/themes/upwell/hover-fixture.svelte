@@ -1,0 +1,57 @@
+<script lang="ts">
+	import { Accordion } from '@tosic/uikit-svelte/accordion';
+	import { Button } from '@tosic/uikit-svelte/button';
+	import { Checkbox } from '@tosic/uikit-svelte/checkbox';
+	import { Menu } from '@tosic/uikit-svelte/menu';
+	import { Nav } from '@tosic/uikit-svelte/nav';
+	import { Tabs } from '@tosic/uikit-svelte/tabs';
+</script>
+
+<Button>Primary</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="danger">Danger</Button>
+<Button variant="secondary" disabled>Disabled</Button>
+<Button variant="secondary" loading>Loading</Button>
+<Tabs
+	items={[
+		{ id: 'one', label: 'One' },
+		{ id: 'two', label: 'Two' }
+	]}
+	listProps={{ 'aria-label': 'Sections' }}
+	value="one"
+>
+	{#snippet panel(section)}<p>{section.label}</p>{/snippet}
+</Tabs>
+<Menu
+	items={[
+		{ value: 'rename', label: 'Rename' },
+		{ value: 'copy', label: 'Copy' }
+	]}
+>
+	{#snippet trigger({ attachment })}
+		<button type="button" {@attach attachment}>Actions</button>
+	{/snippet}
+</Menu>
+<Nav
+	aria-label="Main"
+	groups={[
+		{
+			id: 'g',
+			label: 'Group',
+			items: [
+				{ id: 'a', label: 'Current', href: '#a', current: true },
+				{ id: 'b', label: 'Other', href: '#b' }
+			]
+		}
+	]}
+/>
+<Accordion
+	items={[
+		{ value: 'a', label: 'First', content: 'One' },
+		{ value: 'b', label: 'Second', content: 'Two' }
+	]}
+/>
+<Checkbox name="terms">
+	{#snippet label()}Accept{/snippet}
+</Checkbox>

@@ -12,6 +12,11 @@
 	color: var(--accent);
 }
 
+[data-ui-toggle-group]
+	[data-ui-toggle-group-item][data-state='on']:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover-accent-surface);
+}
+
 [data-ui-toggle-group][data-size='small'] [data-ui-toggle-group-item] {
 	min-height: 28px;
 	padding-inline: var(--space-2);

@@ -61,6 +61,8 @@
 	cursor: pointer;
 }
 
-[data-ui-tag-remove]:hover {
-	background: color-mix(in srgb, currentColor 15%, transparent);
+/* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1). */
+[data-ui-tag] [data-ui-tag-remove]:hover:not(:disabled, [aria-disabled='true']) {
+	border-color: transparent;
+	background: color-mix(in srgb, currentColor 25%, transparent);
 }

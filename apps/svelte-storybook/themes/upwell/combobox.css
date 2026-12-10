@@ -101,6 +101,10 @@
 	background: var(--surface);
 }
 
+[data-ui-combobox][data-multiple]:hover:not([data-open], [data-disabled]) {
+	border-color: var(--text-subtle);
+}
+
 [data-ui-combobox][data-multiple][data-open] {
 	border-color: var(--accent);
 }
@@ -184,7 +188,7 @@
 /* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1). */
 [data-ui-combobox-tag] [data-ui-combobox-remove]:hover {
 	color: var(--text);
-	background: var(--surface);
+	background: var(--hover-tint-strong);
 }
 
 /* Overrides the user agent popover padding, border, background and colour. */
@@ -215,9 +219,10 @@
 }
 
 /* Replaces the structural user agent outline. */
+[data-ui-combobox-option]:hover:not([data-disabled], [aria-disabled='true']),
 [data-ui-combobox-option][data-active] {
 	outline: none;
-	background: var(--surface-raised);
+	background: var(--hover-tint);
 }
 
 [data-ui-combobox-option][data-selected] {
