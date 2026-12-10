@@ -24,7 +24,8 @@ unless `defaultOpen` is `false`; the group keeps its own open state.
 
 The optional `item`, `icon` and `badge` snippets render an item's label, a decorative leading
 icon and a trailing count or status. The component keeps every list, link and button.
-`orientation` is exposed as `data-orientation` for the theme.
+`orientation` is exposed as `data-orientation` and lines the groups, and the items of each list, up
+in a column (`'vertical'`, the default) or a row (`'horizontal'`) without a theme.
 
 The component ships no look. A theme styles `[data-ui-nav]`, `[data-ui-nav-group]` (with
 `data-collapsible` and `data-state`), `[data-ui-nav-group-label]`, `[data-ui-nav-list]`,
@@ -55,9 +56,9 @@ parts `-icon`, `-text`, `-label`, `-description` and `-badge`.
 
 Props of `Nav`. Other attributes, `class` included, go to the `<nav>`.
 
-| Member         | Type                         | Default      | Description                                                                                                                                                      |
-| -------------- | ---------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orientation?` | `'vertical' \| 'horizontal'` | `'vertical'` | Which way a theme lays the groups and items out, exposed as `data-orientation`. Nav does not change its keyboard behaviour: every link and button is a tab stop. |
+| Member         | Type                         | Default      | Description                                                                                                                                                                                                                       |
+| -------------- | ---------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orientation?` | `'vertical' \| 'horizontal'` | `'vertical'` | Which way the groups, and the items in each list, line up: a column when `'vertical'`, a row when `'horizontal'`. Exposed as `data-orientation`. Nav does not change its keyboard behaviour: every link and button is a tab stop. |
 
 Also takes every `HTMLAttributes<HTMLElement>` member except `children`, `role`, `aria-label`, `aria-labelledby` and every member of `DataDrivenAuthoring<NavSource<Groups>, NavTemplates<Groups[number]['items'][number]>>`.
 
@@ -213,7 +214,7 @@ What a `Nav`'s snippets receive about the item they render.
 	]);
 </script>
 
-<Nav aria-label="Main" {groups} />
+<Nav aria-label="Main" {groups} orientation="vertical" />
 ```
 
 ### Icons and badges
