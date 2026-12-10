@@ -1,4 +1,4 @@
-/* Floating layers: tooltip so far; popover and menu kinds arrive with their components. */
+/* Floating layers: tooltip and popover so far; the menu kind arrives with its component. */
 [data-ui-floating-layer] {
 	opacity: 0;
 	transition: opacity 120ms ease;
@@ -17,6 +17,25 @@
 	color: var(--surface);
 	font: 500 12px/16px var(--font-sans);
 	box-shadow: var(--shadow-sm);
+}
+
+[data-ui-floating-layer][data-kind='popover'] {
+	/* Overrides the UA popover padding, border, background and colour. */
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg, 12px);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-popover);
+}
+
+/* Child combinators: a Menu or Combobox layer nested in the panel is not a popover. */
+[data-ui-floating-layer][data-kind='popover'] > [data-ui-floating-content] {
+	padding: var(--space-4);
+}
+
+[data-ui-floating-layer][data-kind='popover'] > [data-ui-floating-arrow] {
+	display: none;
 }
 
 /* upwell's tooltip has no arrow. */

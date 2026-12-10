@@ -24,6 +24,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/option-card`
+- `@tosic/uikit-svelte/popover`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/query-state`
 - `@tosic/uikit-svelte/radio-group`
@@ -156,6 +157,12 @@ Each page below documents one component or attachment: its signatures, option ta
 | `PendingGeometry`                    | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendinggeometry)                                                                                     |
 | `PendingKind`                        | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendingkind)                                                                                         |
 | `Point`                              | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#point)                                                                                               |
+| `Popover`                            | component | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popover)                                                                                                   |
+| `PopoverContentState`                | type      | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popovercontentstate)                                                                                       |
+| `PopoverOpenChangeEvent`             | type      | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popoveropenchangeevent)                                                                                    |
+| `PopoverOpenChangeSource`            | type      | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popoveropenchangesource)                                                                                   |
+| `PopoverProps`                       | type      | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popoverprops)                                                                                              |
+| `PopoverTriggerState`                | type      | `@tosic/uikit-svelte/popover`            | [components/Popover](components/Popover.md#popovertriggerstate)                                                                                       |
 | `ProgressBar`                        | component | `@tosic/uikit-svelte/progress-bar`       | [components/ProgressBar](components/ProgressBar.md#progressbar)                                                                                       |
 | `ProgressBarProps`                   | type      | `@tosic/uikit-svelte/progress-bar`       | [components/ProgressBar](components/ProgressBar.md#progressbarprops)                                                                                  |
 | `QueryState`                         | component | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#querystate)                                                                                          |

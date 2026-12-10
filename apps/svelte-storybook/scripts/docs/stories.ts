@@ -121,6 +121,45 @@ export function examplesOnly(markdown: string): string {
 	return start === -1 ? markdown : markdown.slice(start);
 }
 
+/**
+ * Storybook's example source keeps only the value imports its markup uses and drops the story's
+ * type imports. Puts back each imported type an example mentions outside its imports, as a
+ * `type` member of the example's import from the same path, or as an `import type` line.
+ */
+export function restoreTypeImports(markdown: string, types: ImportedName[]): string {
+	return markdown.replace(/^```svelte\n([\s\S]*?)^```$/gm, (_block, code: string) => {
+		const body = code.replace(/^\s*import [^;]*;\n?/gm, '');
+		const missing = new Map<string, string[]>();
+
+		for (const { specifier, name } of types) {
+			if (!new RegExp(`\\b${name}\\b`).test(body)) continue;
+			if (new RegExp(`import[^;]*\\b${name}\\b[^;]*;`).test(code)) continue;
+
+			missing.set(specifier, [...(missing.get(specifier) ?? []), name]);
+		}
+
+		let result = code;
+
+		for (const [specifier, names] of missing) {
+			const from = specifier.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+			const existing = new RegExp(`(import \\{)([^}]*?)(\\s*\\} from '${from}';)`);
+			const members = names.map((name) => `type ${name}`).join(', ');
+
+			result = existing.test(result)
+				? result.replace(
+						existing,
+						(_, open, list, close) => `${open}${list.trimEnd()}, ${members}${close}`
+					)
+				: result.replace(
+						/^(<script[^>]*>\n)/m,
+						(_, open) => `${open}\timport type { ${names.join(', ')} } from '${specifier}';\n`
+					);
+		}
+
+		return `\`\`\`svelte\n${result}\`\`\``;
+	});
+}
+
 const OTHER_STORIES = /^### Other Stories\n[\s\S]*?(?=^## |(?![\s\S]))/m;
 
 /**

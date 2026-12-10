@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { createApi, type Doc } from './api.ts';
 import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
-import { examplesOnly, listStories, storybookPage } from './stories.ts';
+import { examplesOnly, listStories, restoreTypeImports, storybookPage } from './stories.ts';
 
 // Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
 // stories file plus a TypeScript-checker API section, reference pages for the exports no story
@@ -67,9 +67,8 @@ stories.forEach((story, index) => {
 		types: [...types, ...values].map((item) => item.name)
 	});
 	// A component page's description and props come from the API section; Storybook adds examples.
-	const storybook = docs.some((doc) => doc.kind === 'component')
-		? examplesOnly(markdown[index])
-		: markdown[index];
+	const page = restoreTypeImports(markdown[index], types);
+	const storybook = docs.some((doc) => doc.kind === 'component') ? examplesOnly(page) : page;
 
 	addPage(
 		story.page,
