@@ -1,0 +1,15 @@
+[data-ui-separator] {
+	border: 0;
+	background: var(--border);
+}
+
+[data-ui-separator][data-orientation='horizontal'] {
+	height: 1px;
+	margin-block: var(--gap);
+}
+
+[data-ui-separator][data-orientation='vertical'] {
+	width: 1px;
+	align-self: stretch;
+	margin-inline: var(--gap);
+}

@@ -1,0 +1,17 @@
+/* Sortable: the kit moves the items; the theme names the cursor and marks the drag target. */
+[data-ui-sortable-zone] {
+	--ui-sortable-item-cursor: grab;
+	--ui-sortable-handle-cursor: grab;
+}
+
+[data-ui-sortable-zone] [data-ui-drag-source-active] {
+	--ui-sortable-active-source-cursor: grabbing;
+}
+
+[data-ui-sortable-dragging] {
+	box-shadow: var(--shadow);
+}
+
+[data-ui-sortable-target] {
+	border-color: var(--accent);
+}

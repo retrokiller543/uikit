@@ -19,9 +19,10 @@ export default defineConfig({
 			},
 			{
 				extends: true,
+				// Theme tests and the theme switcher touch the real document, so they run in chromium.
 				test: {
 					name: 'theme',
-					include: ['themes/**/*.test.ts'],
+					include: ['themes/**/*.test.ts', '.storybook/*.browser.test.ts'],
 					browser: {
 						enabled: true,
 						headless: true,

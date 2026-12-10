@@ -11,10 +11,20 @@ pnpm --filter @uikit-apps/svelte-storybook build  # static site in dist/
 
 ## Themes
 
-The kit ships no look, so Storybook loads a local test theme. `themes/upwell` is translated from
-upwell's design system: `tokens.css` is copied verbatim from it, and the other files style the
-kit's `data-ui-*` hooks in the `upwell` cascade layer, which sits above `uikit-structure`. The
-toolbar's Theme menu switches the `data-theme` palette.
+The kit ships no look, so Storybook loads a local test theme. The toolbar has three globals:
+
+- **Theme**: `minimal` (default), `upwell`, or `none` (the kit's structural CSS only).
+- **Scheme**: `light` or `dark`, set as `color-scheme` on the document.
+- **Palette**: upwell's `deepwater`, `opensea` or `kelp`; only upwell reads it.
+
+`themes/minimal` is the bare minimum to see a component: system font and colours, one accent, 1px
+borders, visible states. `themes/upwell` is translated from upwell's design system for manual
+testing: `tokens.css` is copied verbatim from it. Each theme styles the kit's `data-ui-*` hooks in
+its own cascade layer, above `uikit-structure`.
+
+`.storybook/themes.ts` imports each theme's `index.css` with `?inline` and keeps exactly one
+`<style data-storybook-theme>` in `<head>`, so themes never both apply and switching needs no
+reload. `none` removes it.
 
 A theme here must never need `!important` or structural overrides. If something is awkward to
 style, the component's contract is wrong: fix the component.

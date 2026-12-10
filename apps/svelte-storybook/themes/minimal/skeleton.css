@@ -1,0 +1,30 @@
+/* Skeleton and the skeleton attachment: a flat fill; the static state holds still. */
+[data-ui-skeleton-root] {
+	--ui-skeleton-fill: var(--hover);
+}
+
+[data-ui-skeleton] {
+	--ui-skeleton-height: 1rem;
+	background: var(--hover);
+	border-radius: var(--radius);
+}
+
+[data-ui-skeleton][data-shape='rectangle'] {
+	border-radius: 0;
+}
+
+[data-ui-skeleton][data-shape='circle'] {
+	border-radius: 50%;
+}
+
+[data-ui-skeleton-lines] {
+	gap: 0.5rem;
+}
+
+[data-ui-skeleton-lines] > [data-ui-skeleton] {
+	--ui-skeleton-height: 0.75rem;
+}
+
+[data-ui-skeleton-root] :is([data-ui-skeleton-text], [data-ui-skeleton-generated]) {
+	border-radius: var(--radius);
+}

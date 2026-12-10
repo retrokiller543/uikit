@@ -1,0 +1,25 @@
+/* Checkbox: the native input stays the control, tinted with the accent; the label sits beside it. */
+[data-ui-checkbox] {
+	display: grid;
+	width: fit-content;
+	max-width: 100%;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	column-gap: 0.5rem;
+}
+
+[data-ui-checkbox-control] {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	margin: 0.2rem 0 0;
+	accent-color: var(--accent);
+}
+
+[data-ui-checkbox-label] {
+	grid-column: 2;
+	cursor: pointer;
+}
+
+[data-ui-checkbox-description] {
+	grid-column: 2;
+}

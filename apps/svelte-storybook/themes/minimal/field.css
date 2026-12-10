@@ -1,0 +1,27 @@
+/* Field: a stacked label, control, hint and error; Input and Textarea look comes from base.css. */
+[data-ui-field] {
+	display: grid;
+	min-width: 0;
+	gap: 0.25rem;
+}
+
+[data-ui-field-label] {
+	width: fit-content;
+	font-weight: 600;
+}
+
+[data-ui-field][data-required] [data-ui-field-label]::after {
+	content: ' *' / '';
+}
+
+[data-ui-field-errors] {
+	color: var(--danger);
+}
+
+[data-ui-field-errors] p {
+	margin: 0;
+}
+
+[data-ui-field][data-invalid] :is([data-ui-input], [data-ui-textarea], [data-ui-select]) {
+	border-color: var(--danger);
+}

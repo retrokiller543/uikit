@@ -1,35 +1,32 @@
 import type { Preview } from '@storybook/svelte-vite';
-import { useEffect } from 'storybook/preview-api';
 
-import '../themes/upwell/index.css';
+import { applyTheme, palettes, schemes, themeNames } from './themes.ts';
 import './preview.css';
 
-const themes = ['deepwater', 'opensea', 'kelp'].flatMap((palette) =>
-	['light', 'dark'].map((mode) => ({
-		value: `${palette}-${mode}`,
-		title: `${palette[0].toUpperCase()}${palette.slice(1)} ${mode}`
-	}))
-);
+const title = (value: string) => `${value[0].toUpperCase()}${value.slice(1)}`;
+const items = (values: readonly string[]) =>
+	values.map((value) => ({ value, title: title(value) }));
 
 const preview: Preview = {
 	globalTypes: {
 		theme: {
-			description: 'upwell palette, set as data-theme on the document',
-			toolbar: { title: 'Theme', icon: 'paintbrush', items: themes, dynamicTitle: true }
+			description: 'Theme stylesheet: minimal, upwell, or none for structural CSS only',
+			toolbar: { title: 'Theme', icon: 'paintbrush', items: items(themeNames), dynamicTitle: true }
+		},
+		scheme: {
+			description: 'Color scheme, set as color-scheme on the document',
+			toolbar: { title: 'Scheme', icon: 'mirror', items: items(schemes), dynamicTitle: true }
+		},
+		palette: {
+			description: 'upwell palette; only upwell reads it',
+			toolbar: { title: 'Palette', icon: 'cog', items: items(palettes), dynamicTitle: true }
 		}
 	},
-	initialGlobals: { theme: 'deepwater-light' },
+	initialGlobals: { theme: 'minimal', scheme: 'light', palette: 'deepwater' },
 	decorators: [
 		(Story, context) => {
-			const theme = String(context.globals.theme ?? 'deepwater-light');
-
-			useEffect(() => {
-				document.documentElement.dataset.theme = theme;
-
-				return () => {
-					delete document.documentElement.dataset.theme;
-				};
-			}, [theme]);
+			// Applied while the decorator runs, so the stylesheet is in place before the story renders.
+			applyTheme(context.globals);
 
 			return Story();
 		}

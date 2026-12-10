@@ -1,0 +1,61 @@
+/* ToggleGroup: toggles in a row; segmented joins them into one control. */
+[data-ui-toggle-group] {
+	display: inline-flex;
+	flex-wrap: wrap;
+	max-width: 100%;
+	gap: var(--gap);
+}
+
+[data-ui-toggle-group-item][data-state='on'] {
+	border-color: var(--accent);
+	background: var(--selected);
+	color: var(--text);
+}
+
+[data-ui-toggle-group][data-size='small'] [data-ui-toggle-group-item] {
+	min-height: 1.5rem;
+	font-size: 0.9em;
+}
+
+[data-ui-toggle-group][data-size='large'] [data-ui-toggle-group-item] {
+	min-height: 2.5rem;
+	font-size: 1.1em;
+}
+
+[data-ui-toggle-group][data-segmented] {
+	flex-wrap: nowrap;
+	gap: 0;
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item] {
+	margin-inline-start: -1px;
+	border-radius: 0;
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item]:first-child {
+	margin-inline-start: 0;
+	border-start-start-radius: var(--radius);
+	border-end-start-radius: var(--radius);
+}
+
+[data-ui-toggle-group][data-segmented] [data-ui-toggle-group-item]:last-child {
+	border-start-end-radius: var(--radius);
+	border-end-end-radius: var(--radius);
+}
+
+/* A pressed or focused item sits above its neighbours so its border is not overlapped. */
+[data-ui-toggle-group][data-segmented]
+	[data-ui-toggle-group-item]:is([data-state='on'], :focus-visible) {
+	position: relative;
+	z-index: 1;
+}
+
+[data-ui-toggle-group][data-full-width] {
+	display: flex;
+	width: 100%;
+}
+
+[data-ui-toggle-group][data-full-width] [data-ui-toggle-group-item] {
+	flex: 1 1 0;
+	min-width: 0;
+}

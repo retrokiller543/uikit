@@ -1,0 +1,44 @@
+/* Tag: a badge with room for a remove button. */
+[data-ui-tag] {
+	--_tone: var(--text);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0 0.5rem;
+	border: 1px solid var(--_tone);
+	border-radius: var(--radius);
+	color: var(--_tone);
+}
+
+[data-ui-tag][data-variant='accent'],
+[data-ui-tag][data-variant='info'] {
+	--_tone: var(--accent);
+}
+
+[data-ui-tag][data-variant='success'] {
+	--_tone: var(--success);
+}
+
+[data-ui-tag][data-variant='warning'] {
+	--_tone: var(--warning);
+}
+
+[data-ui-tag][data-variant='danger'] {
+	--_tone: var(--danger);
+}
+
+[data-ui-tag-remove] {
+	min-width: 1.5rem;
+	min-height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+[data-ui-tag-remove]:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover);
+}

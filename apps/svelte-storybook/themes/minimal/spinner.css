@@ -1,0 +1,27 @@
+/* Spinner: a ring with one accent edge that turns while motion is allowed. */
+[data-ui-spinner] {
+	display: inline-flex;
+	vertical-align: middle;
+}
+
+[data-ui-spinner-indicator] {
+	box-sizing: border-box;
+	display: block;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 2px solid var(--border);
+	border-block-start-color: var(--accent);
+	border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-spinner-indicator] {
+		animation: minimal-spin 0.8s linear infinite;
+	}
+}
+
+@keyframes minimal-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}

@@ -1,6 +1,6 @@
-/* Storybook's own frame: docs blocks should follow the active upwell palette. */
+/* Storybook's own frame: docs blocks follow the active theme, and stay readable with none. */
 .sbdocs-wrapper,
 .docs-story {
-	background: var(--surface);
-	color: var(--text);
+	background: var(--surface, Canvas);
+	color: var(--text, CanvasText);
 }
