@@ -33,7 +33,7 @@ selected one. `placement="end"` puts the list after the panels. `tabSizing="equa
 list's length out evenly, and the list scrolls along its axis when the tabs do not fit. The
 `actions` snippet renders controls, such as an add button, beside the list in a generated bar,
 outside the tablist and its arrow keys. `indicator` adds an `aria-hidden` element inside the list
-that follows the selected tab through resizing and scrolling.
+that follows the selected tab through resizing, scrolling, drags and reordering.
 
 An item with `closable: true` gets an `aria-hidden` close target inside its tab (a button may not
 sit inside `role="tab"`), and Delete closes it from the keyboard; `onclose` is then required. Its
@@ -746,8 +746,8 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 </script>
 
 <script lang="ts">
-	let events = $state<string[]>([]);
 	let open = $state(documents.map((document) => ({ ...document, closable: true })));
+	let closeEvents = $state<string[]>([]);
 </script>
 
 <div class="frame">
@@ -756,7 +756,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 		listProps={{ 'aria-label': 'Open documents' }}
 		indicator
 		onclose={({ item, source }) => {
-			events = [`${source}: closed ${item.label}`, ...events];
+			closeEvents = [`${source}: closed ${item.label}`, ...closeEvents];
 			open = open.filter((document) => document !== item);
 		}}
 	>
@@ -764,7 +764,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 	</Tabs>
 	<p>Delete or the close target closes a tab; focus moves to the tab at its place.</p>
 	<ul>
-		{#each events as event, index (index)}<li>{event}</li>{/each}
+		{#each closeEvents as event, index (index)}<li>{event}</li>{/each}
 	</ul>
 </div>
 ```
@@ -784,7 +784,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 </script>
 
 <script lang="ts">
-	let ordered = $state(sections.map((section) => ({ ...section })));
+	let gripOrdered = $state(sections.map((section) => ({ ...section })));
 	let dragged = $state('');
 	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
 		const item = items.find((candidate) => candidate.id === id)!;
@@ -798,7 +798,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 
 <div class="frame">
 	<Tabs
-		items={ordered}
+		items={gripOrdered}
 		listProps={{ 'aria-label': 'Account' }}
 		indicator
 		reorderable={{
@@ -806,7 +806,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 			onvisualchange: (change) => (dragged = change.phase === 'active' ? change.value : '')
 		}}
 		onreorder={({ value, toIndex }) => {
-			ordered = move(ordered, value, toIndex);
+			gripOrdered = move(gripOrdered, value, toIndex);
 		}}
 	>
 		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
@@ -833,7 +833,7 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 </script>
 
 <script lang="ts">
-	let ordered = $state(sections.map((section) => ({ ...section })));
+	let wholeOrdered = $state(sections.map((section) => ({ ...section })));
 	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
 		const item = items.find((candidate) => candidate.id === id)!;
 		const rest = items.filter((candidate) => candidate !== item);
@@ -846,12 +846,12 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 
 <div class="frame">
 	<Tabs
-		items={ordered}
+		items={wholeOrdered}
 		listProps={{ 'aria-label': 'Account' }}
 		indicator
 		reorderable={{ pointer: 'tab' }}
 		onreorder={({ value, toIndex }) => {
-			ordered = move(ordered, value, toIndex);
+			wholeOrdered = move(wholeOrdered, value, toIndex);
 		}}
 	>
 		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
@@ -874,8 +874,8 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 </script>
 
 <script lang="ts">
-	let events = $state<string[]>([]);
-	let ordered = $state(sections.map((section) => ({ ...section })));
+	let asyncOrdered = $state(sections.map((section) => ({ ...section })));
+	let errors = $state<string[]>([]);
 	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
 		const item = items.find((candidate) => candidate.id === id)!;
 		const rest = items.filter((candidate) => candidate !== item);
@@ -888,19 +888,22 @@ type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
 
 <div class="frame">
 	<Tabs
-		items={ordered}
+		items={asyncOrdered}
 		listProps={{ 'aria-label': 'Account' }}
 		indicator
 		reorderable={{ pointer: 'handle' }}
 		onreorder={async ({ value, toIndex }) => {
 			await new Promise((resolve) => setTimeout(resolve, 600));
-			ordered = move(ordered, value, toIndex);
+			asyncOrdered = move(asyncOrdered, value, toIndex);
 		}}
-		onreordererror={(error) => (events = [`reorder failed: ${error}`, ...events])}
+		onreordererror={(error) => (errors = [`reorder failed: ${error}`, ...errors])}
 	>
 		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
 	</Tabs>
 	<p>The list is busy for 600 ms after each move, and closing waits for it.</p>
+	<ul>
+		{#each errors as error, index (index)}<li>{error}</li>{/each}
+	</ul>
 </div>
 ```
 

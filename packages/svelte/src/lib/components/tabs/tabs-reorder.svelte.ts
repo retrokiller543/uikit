@@ -24,6 +24,8 @@ type TabsReorderControllerOptions<Item extends TabsItem> = {
 	onreordererror: () => ((error: unknown, event: TabsReorderEvent<Item>) => void) | undefined;
 	/** Remeasures the indicator at once, after a committed move. */
 	snap: () => void;
+	/** Remeasures the indicator at once, when a drag ends and the tabs leave their transforms. */
+	refresh: () => void;
 };
 
 /**
@@ -218,6 +220,9 @@ export class TabsReorder<Item extends TabsItem> {
 
 	#visualChange(change: SortableVisualChange<string>): void {
 		const callback = this.#config?.onvisualchange;
+
+		// Measured mid-drag, a tab's box includes its transform, so measure again once they reset.
+		if (change.phase === 'idle') this.#options.refresh();
 
 		if (!callback) return;
 

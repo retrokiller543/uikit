@@ -25,7 +25,7 @@
 	list's length out evenly, and the list scrolls along its axis when the tabs do not fit. The
 	`actions` snippet renders controls, such as an add button, beside the list in a generated bar,
 	outside the tablist and its arrow keys. `indicator` adds an `aria-hidden` element inside the list
-	that follows the selected tab through resizing and scrolling.
+	that follows the selected tab through resizing, scrolling, drags and reordering.
 
 	An item with `closable: true` gets an `aria-hidden` close target inside its tab (a button may not
 	sit inside `role="tab"`), and Delete closes it from the keyboard; `onclose` is then required. Its
@@ -149,7 +149,8 @@
 		orientation: () => orientation,
 		onreorder: () => onreorder,
 		onreordererror: () => onreordererror,
-		snap: () => tabsIndicator.snap()
+		snap: () => tabsIndicator.snap(),
+		refresh: () => tabsIndicator.refresh()
 	});
 	const close = new TabsClose<Item>({
 		model,
