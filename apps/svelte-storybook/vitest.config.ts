@@ -19,6 +19,19 @@ export default defineConfig({
 			},
 			{
 				extends: true,
+				test: {
+					name: 'theme',
+					include: ['themes/**/*.test.ts'],
+					browser: {
+						enabled: true,
+						headless: true,
+						provider: playwright(),
+						instances: [{ browser: 'chromium' }]
+					}
+				}
+			},
+			{
+				extends: true,
 				// Every story runs in chromium with the a11y addon's `test: 'error'` from preview.ts.
 				plugins: [
 					storybookTest({ configDir: fileURLToPath(new URL('.storybook', import.meta.url)) })

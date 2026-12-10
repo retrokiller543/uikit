@@ -57,10 +57,16 @@
 	color: var(--tone-danger);
 }
 
+[data-ui-menu-item]:hover:not(:disabled, [data-disabled], [aria-disabled='true']),
 [data-ui-menu-item][data-active]:not([data-disabled]) {
-	background: var(--surface-raised);
+	background: var(--hover-tint);
 }
 
+[data-ui-menu-item][data-variant='danger']:hover:not(
+		:disabled,
+		[data-disabled],
+		[aria-disabled='true']
+	),
 [data-ui-menu-item][data-variant='danger'][data-active]:not([data-disabled]) {
 	background: var(--tone-danger-surface);
 }

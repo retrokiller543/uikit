@@ -49,3 +49,10 @@
 	accent-color: var(--accent);
 	cursor: pointer;
 }
+
+/* Hovering an enabled checkbox, label included, haloes the control. */
+[data-ui-checkbox]:not([data-disabled]):hover
+	[data-ui-checkbox-control]:not(:disabled, :focus-visible) {
+	outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+	outline-offset: 1px;
+}

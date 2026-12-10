@@ -61,3 +61,10 @@
 	) {
 	cursor: not-allowed;
 }
+
+/* Hovering an enabled option, label included, haloes its native input. */
+:is([data-ui-radio-group-option], [data-ui-checkbox-group-option]):not([data-disabled]):hover
+	:is([data-ui-radio-group-input], [data-ui-checkbox-group-input]):not(:disabled, :focus-visible) {
+	outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+	outline-offset: 1px;
+}

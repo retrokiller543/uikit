@@ -78,3 +78,14 @@
 		transition: none;
 	}
 }
+
+/* Hover, label included: the track darkens, a checked one deepens to the accent's hover shade. */
+[data-ui-switch]:not([data-disabled]):hover [data-ui-switch-control]:not(:disabled, :checked) {
+	border-color: var(--text-subtle);
+	background: color-mix(in srgb, var(--text) 10%, var(--surface-sunken));
+}
+
+[data-ui-switch]:not([data-disabled]):hover [data-ui-switch-control]:checked:not(:disabled) {
+	border-color: var(--accent-hover);
+	background: var(--accent-hover);
+}
