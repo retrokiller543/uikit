@@ -30,13 +30,14 @@ child, so the panel stays inside the viewport when its content is tall.
 With `autoFocus`, when the panel opens from the trigger, focus moves to the content's
 `[autofocus]` element, else its first focusable element, else the panel itself. That applies when
 focus is in the trigger, or in `<body>` because the browser (Safari) does not focus a clicked
-button. It does not trap focus or inert the page; tabbing out of the panel leaves it open.
+button. It does not trap focus or inert the page; with `closeOnOutside`, moving focus to an element outside
+the panel and the trigger closes it.
 
-Dismissal is the browser's: Escape and a press outside close the panel, and `onopenchange`
+Escape, a press outside and focus moving outside close the panel, and `onopenchange`
 reports source `'escape'` or `'outside'`. A press on the trigger toggles, as its click handler
 decides. Whenever the panel closes with focus inside, focus returns to the trigger, whoever
 closed it (Escape, `close()`, the parent setting `open` or `disabled`), except after an outside
-press. `closeOnEscape` and `closeOnOutside` switch those paths off independently, and `bind:open`
+press or focus moving outside. `closeOnEscape` and `closeOnOutside` switch those paths off independently, and `bind:open`
 makes the state external. A popover opened inside another popover's panel keeps the outer one
 open, and Escape closes only the innermost.
 
@@ -84,19 +85,19 @@ type PopoverOpenChangeSource = 'trigger' | 'content' | 'escape' | 'outside';
 
 Props of `Popover`.
 
-| Member             | Type                                      | Default    | Description                                                                                                                                                                     |
-| ------------------ | ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trigger`          | `Snippet<[PopoverTriggerState]>`          |            | Renders the one real, focusable trigger control, with `{@attach attachment}` applied to it. The consumer wires `show`, `close` or `toggle` to the events it chooses.            |
-| `content`          | `Snippet<[PopoverContentState]>`          |            | Renders the panel's content. Interactive content is welcome.                                                                                                                    |
-| `open?`            | `boolean`                                 | `false`    | Whether the panel is shown; bindable.                                                                                                                                           |
-| `disabled?`        | `boolean`                                 | `false`    | Hides the panel and refuses to open it.                                                                                                                                         |
-| `placement?`       | `FloatingPlacement`                       | `'bottom'` | Preferred side or corner of the trigger. The panel flips or shifts to stay in the viewport.                                                                                     |
-| `offset?`          | `number`                                  | `8`        | Distance between the trigger and the panel, in pixels.                                                                                                                          |
-| `viewportPadding?` | `number`                                  | `8`        | Minimum distance between the panel and the viewport edge, in pixels.                                                                                                            |
-| `autoFocus?`       | `boolean`                                 | `true`     | Moves focus into the panel when it opens from the trigger: to its `[autofocus]` element, else its first focusable element, else the panel.                                      |
-| `closeOnEscape?`   | `boolean`                                 | `true`     | Closes the panel on Escape; focus returns to the trigger.                                                                                                                       |
-| `closeOnOutside?`  | `boolean`                                 | `true`     | Closes the panel when a pointer press lands outside it. A press on the trigger is left to the trigger's own handler, so it toggles. Tabbing out of the panel does not close it. |
-| `onopenchange?`    | `(event: PopoverOpenChangeEvent) => void` |            | Called after the user or the snippets' controls change `open`; not called when the parent changes it.                                                                           |
+| Member             | Type                                      | Default    | Description                                                                                                                                                                                                                |
+| ------------------ | ----------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trigger`          | `Snippet<[PopoverTriggerState]>`          |            | Renders the one real, focusable trigger control, with `{@attach attachment}` applied to it. The consumer wires `show`, `close` or `toggle` to the events it chooses.                                                       |
+| `content`          | `Snippet<[PopoverContentState]>`          |            | Renders the panel's content. Interactive content is welcome.                                                                                                                                                               |
+| `open?`            | `boolean`                                 | `false`    | Whether the panel is shown; bindable.                                                                                                                                                                                      |
+| `disabled?`        | `boolean`                                 | `false`    | Hides the panel and refuses to open it.                                                                                                                                                                                    |
+| `placement?`       | `FloatingPlacement`                       | `'bottom'` | Preferred side or corner of the trigger. The panel flips or shifts to stay in the viewport.                                                                                                                                |
+| `offset?`          | `number`                                  | `8`        | Distance between the trigger and the panel, in pixels.                                                                                                                                                                     |
+| `viewportPadding?` | `number`                                  | `8`        | Minimum distance between the panel and the viewport edge, in pixels.                                                                                                                                                       |
+| `autoFocus?`       | `boolean`                                 | `true`     | Moves focus into the panel when it opens from the trigger: to its `[autofocus]` element, else its first focusable element, else the panel.                                                                                 |
+| `closeOnEscape?`   | `boolean`                                 | `true`     | Closes the panel on Escape; focus returns to the trigger.                                                                                                                                                                  |
+| `closeOnOutside?`  | `boolean`                                 | `true`     | Closes the panel when a pointer press lands outside it or focus moves to an element outside the panel and the trigger. A press on the trigger is left to the trigger's own handler, so it toggles. Off, neither closes it. |
+| `onopenchange?`    | `(event: PopoverOpenChangeEvent) => void` |            | Called after the user or the snippets' controls change `open`; not called when the parent changes it.                                                                                                                      |
 
 Also takes every member of `NativePanelProps`.
 

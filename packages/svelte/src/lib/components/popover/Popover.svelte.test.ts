@@ -90,15 +90,6 @@ test('an outside press closes it and leaves focus alone', async () => {
 	await expect.element(screen.getByRole('button', { name: 'Account actions' })).not.toHaveFocus();
 });
 
-test('tabbing out of the panel leaves it open', async () => {
-	const screen = await render(PopoverTestHost);
-
-	await screen.getByRole('button', { name: 'Account actions' }).click();
-	screen.getByTestId('outside').element().focus();
-
-	await expect.element(screen.getByRole('dialog')).toBeVisible();
-});
-
 test('pressing inside the panel does not dismiss it', async () => {
 	const screen = await render(PopoverTestHost);
 

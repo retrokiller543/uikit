@@ -22,13 +22,14 @@
 	With `autoFocus`, when the panel opens from the trigger, focus moves to the content's
 	`[autofocus]` element, else its first focusable element, else the panel itself. That applies when
 	focus is in the trigger, or in `<body>` because the browser (Safari) does not focus a clicked
-	button. It does not trap focus or inert the page; tabbing out of the panel leaves it open.
+	button. It does not trap focus or inert the page; with `closeOnOutside`, moving focus to an element outside
+	the panel and the trigger closes it.
 
-	Dismissal is the browser's: Escape and a press outside close the panel, and `onopenchange`
+	Escape, a press outside and focus moving outside close the panel, and `onopenchange`
 	reports source `'escape'` or `'outside'`. A press on the trigger toggles, as its click handler
 	decides. Whenever the panel closes with focus inside, focus returns to the trigger, whoever
 	closed it (Escape, `close()`, the parent setting `open` or `disabled`), except after an outside
-	press. `closeOnEscape` and `closeOnOutside` switch those paths off independently, and `bind:open`
+	press or focus moving outside. `closeOnEscape` and `closeOnOutside` switch those paths off independently, and `bind:open`
 	makes the state external. A popover opened inside another popover's panel keeps the outer one
 	open, and Escape closes only the innermost.
 
@@ -89,6 +90,7 @@
 	}: PopoverProps = $props();
 
 	let triggerElement = $state.raw<HTMLElement>();
+	let panelElement = $state.raw<HTMLElement>();
 	let openedBy: PopoverOpenChangeSource | undefined;
 
 	const popover = $derived(closeOnOutside ? 'auto' : 'manual');
@@ -175,6 +177,26 @@
 		return () => document.removeEventListener('keydown', escape);
 	});
 
+	// Focus landing outside the panel and the trigger closes it, like a press outside. <body> and
+	// `null` are a press on empty space, which the layer's outside-press handling owns.
+	$effect(() => {
+		if (!visible || !closeOnOutside || !panelElement) return;
+
+		const panel = panelElement;
+		const focusIn = (event: FocusEvent) => {
+			const target = event.target;
+
+			if (!(target instanceof Node) || target === document.body) return;
+			if (panel.contains(target) || triggerElement?.contains(target)) return;
+
+			setOpen(false, 'outside');
+		};
+
+		document.addEventListener('focusin', focusIn);
+
+		return () => document.removeEventListener('focusin', focusIn);
+	});
+
 	function dismiss(source: FloatingDismissSource): void {
 		setOpen(false, source);
 	}
@@ -211,6 +233,7 @@
 		data-ui-floating-layer
 		data-kind="popover"
 		{popover}
+		bind:this={panelElement}
 		{@attach floatingLayer(() => ({
 			anchor: triggerElement,
 			placement,

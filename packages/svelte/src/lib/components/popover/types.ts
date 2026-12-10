@@ -90,7 +90,7 @@ export type PopoverProps = NativePanelProps & {
 	 */
 	closeOnEscape?: boolean;
 	/**
-	 * Closes the panel when a pointer press lands outside it. A press on the trigger is left to the trigger's own handler, so it toggles. Tabbing out of the panel does not close it.
+	 * Closes the panel when a pointer press lands outside it or focus moves to an element outside the panel and the trigger. A press on the trigger is left to the trigger's own handler, so it toggles. Off, neither closes it.
 	 * @default true
 	 */
 	closeOnOutside?: boolean;
