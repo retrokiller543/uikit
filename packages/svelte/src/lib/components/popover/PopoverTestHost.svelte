@@ -14,6 +14,7 @@
 		closeOnOutside?: boolean;
 		inDialog?: boolean;
 		nested?: boolean;
+		hiddenFirst?: boolean;
 		labelling?: 'label' | 'labelledby';
 		onhostdialogclose?: () => void;
 		onopenchange?: (event: PopoverOpenChangeEvent) => void;
@@ -29,6 +30,7 @@
 		closeOnOutside = true,
 		inDialog = false,
 		nested = false,
+		hiddenFirst = false,
 		labelling,
 		onhostdialogclose,
 		onopenchange
@@ -37,6 +39,7 @@
 		untrack(() => (initialOpen === 'undefined' ? undefined : initialOpen))
 	);
 	let dialog = $state.raw<HTMLDialogElement>();
+	let pressedOpen: boolean | undefined;
 
 	$effect(() => {
 		if (inDialog) dialog?.showModal();
@@ -71,6 +74,7 @@
 		{/snippet}
 		{#snippet content({ close })}
 			<p>Manage this account</p>
+			{#if hiddenFirst}<input type="hidden" name="token" value="x" />{/if}
 			<input aria-label="Note" />
 			<button type="button" onclick={close}>Close panel</button>
 			{#if nested}
@@ -106,4 +110,16 @@
 <output data-testid="state">{String(open)}</output>
 <button type="button" onclick={() => (open = true)}>External open</button>
 <button type="button" onclick={() => (open = false)}>External close</button>
+<!-- The outside press already light-dismissed the panel when this click lands, so the toggle reads
+	the state from the start of the press. -->
+<button
+	type="button"
+	onpointerdown={() => (pressedOpen = Boolean(open))}
+	onclick={() => {
+		open = !(pressedOpen ?? open);
+		pressedOpen = undefined;
+	}}
+>
+	External toggle
+</button>
 <button type="button" data-testid="outside">Outside target</button>

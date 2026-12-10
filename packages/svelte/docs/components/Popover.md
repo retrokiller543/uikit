@@ -185,6 +185,7 @@ type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 	import { Popover } from '@tosic/uikit-svelte/popover';
 
 	let open = $state(false);
+	let pressedOpen: boolean | undefined;
 </script>
 
 <div class="stage">
@@ -200,7 +201,16 @@ type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 				</div>
 			{/snippet}
 		</Popover>
-		<button type="button" onclick={() => (open = !open)}>
+		<!-- A press outside closes an open panel before this click lands, so the toggle reads
+			the state from when the press started. -->
+		<button
+			type="button"
+			onpointerdown={() => (pressedOpen = open)}
+			onclick={() => {
+				open = !(pressedOpen ?? open);
+				pressedOpen = undefined;
+			}}
+		>
 			{open ? 'Close from outside' : 'Open from outside'}
 		</button>
 	</div>
@@ -237,7 +247,7 @@ type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 ```svelte
 <script lang="ts">
-	import { Popover } from '@tosic/uikit-svelte/popover';
+	import { Popover, type PopoverOpenChangeEvent } from '@tosic/uikit-svelte/popover';
 
 	let events = $state<string[]>([]);
 	function record(event: PopoverOpenChangeEvent) {

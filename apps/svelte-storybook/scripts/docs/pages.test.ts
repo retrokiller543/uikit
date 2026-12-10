@@ -3,7 +3,8 @@ import {
 	cleanStorybookPage,
 	examplesOnly,
 	inlineOtherStories,
-	parseStoryImports
+	parseStoryImports,
+	restoreTypeImports
 } from './stories.ts';
 
 const page = `# attachments-tooltip
@@ -120,5 +121,45 @@ Get the code of one of these stories with the tool.
 			'### One\n\nx\n\n### Two\n\nbody'
 		);
 		expect(await inlineOtherStories('### One', async () => 'unused')).toBe('### One');
+	});
+});
+
+describe('restoreTypeImports', () => {
+	const types = [{ specifier: '@tosic/uikit-svelte/popover', name: 'PopoverOpenChangeEvent' }];
+	const example = (imports: string, usage: string) =>
+		`\`\`\`svelte\n<script lang="ts">\n${imports}\n\t${usage}\n</script>\n\n<Popover />\n\`\`\``;
+
+	test('adds a type used by the example to the import from the same path', () => {
+		const usage = 'function record(event: PopoverOpenChangeEvent) {}';
+		const before = example(`\timport { Popover } from '@tosic/uikit-svelte/popover';`, usage);
+
+		expect(restoreTypeImports(before, types)).toBe(
+			example(
+				`\timport { Popover, type PopoverOpenChangeEvent } from '@tosic/uikit-svelte/popover';`,
+				usage
+			)
+		);
+	});
+
+	test('adds an import line when the example imports nothing from that path', () => {
+		const result = restoreTypeImports(example('', 'let e: PopoverOpenChangeEvent;'), types);
+
+		expect(result).toContain(
+			`<script lang="ts">\n\timport type { PopoverOpenChangeEvent } from '@tosic/uikit-svelte/popover';`
+		);
+	});
+
+	test('leaves examples that do not use the type, or already import it, as they are', () => {
+		const unused = example(
+			`\timport { Popover } from '@tosic/uikit-svelte/popover';`,
+			'let a = 1;'
+		);
+		const imported = example(
+			`\timport { type PopoverOpenChangeEvent } from '@tosic/uikit-svelte/popover';`,
+			'let e: PopoverOpenChangeEvent;'
+		);
+
+		expect(restoreTypeImports(unused, types)).toBe(unused);
+		expect(restoreTypeImports(imported, types)).toBe(imported);
 	});
 });

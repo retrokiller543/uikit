@@ -159,7 +159,7 @@ type FloatingCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 ```svelte
 <script lang="ts">
-	import { tooltip } from '@tosic/uikit-svelte/attachments';
+	import { tooltip, type TooltipPlacement } from '@tosic/uikit-svelte/attachments';
 
 	const placements = [
 		'top-left',

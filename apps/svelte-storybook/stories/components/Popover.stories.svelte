@@ -13,6 +13,7 @@
 	const placements = ['top', 'right', 'bottom', 'left', 'bottom-right'] as const;
 
 	let open = $state(false);
+	let pressedOpen: boolean | undefined;
 	let events = $state<string[]>([]);
 
 	function record(event: PopoverOpenChangeEvent) {
@@ -50,7 +51,16 @@
 					</div>
 				{/snippet}
 			</Popover>
-			<button type="button" onclick={() => (open = !open)}>
+			<!-- A press outside closes an open panel before this click lands, so the toggle reads
+				the state from when the press started. -->
+			<button
+				type="button"
+				onpointerdown={() => (pressedOpen = open)}
+				onclick={() => {
+					open = !(pressedOpen ?? open);
+					pressedOpen = undefined;
+				}}
+			>
 				{open ? 'Close from outside' : 'Open from outside'}
 			</button>
 		</div>

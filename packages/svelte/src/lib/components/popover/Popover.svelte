@@ -68,7 +68,7 @@
 	const focusableSelector = [
 		'a[href]',
 		'button:not([disabled])',
-		'input:not([disabled])',
+		'input:not([disabled]):not([type="hidden"])',
 		'select:not([disabled])',
 		'textarea:not([disabled])',
 		'[tabindex]:not([tabindex="-1"])'
@@ -95,14 +95,16 @@
 
 	const popover = $derived(closeOnOutside ? 'auto' : 'manual');
 	const visible = $derived(Boolean(open) && !disabled);
+	// The id the trigger has, or the effect below gives it, known as soon as it attaches.
+	const triggerId = $derived(triggerElement ? triggerElement.id || `${id}-trigger` : undefined);
 	const labelledby = $derived(
-		rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : triggerElement?.id)
+		rest['aria-labelledby'] ?? (rest['aria-label'] ? undefined : triggerId)
 	);
 
 	function setOpen(next: boolean, source: PopoverOpenChangeSource): void {
 		if (next === Boolean(open) || (next && disabled)) return;
 
-		openedBy = source;
+		openedBy = next ? source : undefined;
 		open = next;
 
 		if (triggerElement) onopenchange?.({ open: next, source, trigger: triggerElement });
@@ -125,7 +127,7 @@
 		const names = ['id', 'aria-haspopup', 'aria-controls', 'aria-expanded'];
 		const original = names.map((name) => element.getAttribute(name));
 
-		element.id ||= `${id}-trigger`;
+		if (!element.id) element.id = `${id}-trigger`;
 		element.setAttribute('aria-haspopup', 'dialog');
 		element.setAttribute('aria-controls', id);
 		element.setAttribute('aria-expanded', String(visible));
@@ -147,6 +149,9 @@
 				triggerElement?.contains(activeElement) ||
 				(openedBy === 'trigger' && activeElement === body);
 
+			// The marker belongs to this opening only.
+			openedBy = undefined;
+
 			if (!autoFocus || !fromTrigger) return;
 
 			// After the layer, attached before this, has shown the panel.
@@ -161,30 +166,48 @@
 
 	// A `manual` layer has no browser Escape handling, so the component closes itself. An `auto`
 	// layer closes on a keydown nobody cancelled, so with Escape off the keydown is cancelled
-	// wherever focus is (trigger, panel or elsewhere).
+	// wherever focus is (trigger, panel or elsewhere), also when the layer is `manual`. The listener
+	// runs first (capture), before an enclosing dialog looks at the event. A popover layer open
+	// inside the panel owns Escape: this one does nothing and lets it close first.
 	$effect(() => {
-		if (!visible || closeOnEscape === closeOnOutside) return;
+		if (!visible || (closeOnEscape && closeOnOutside)) return;
 
 		const escape = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape' || event.defaultPrevented) return;
+			if (panelElement?.querySelector(':popover-open')) return;
 
 			event.preventDefault();
 			if (closeOnEscape) setOpen(false, 'escape');
 		};
 
-		document.addEventListener('keydown', escape);
+		document.addEventListener('keydown', escape, true);
 
-		return () => document.removeEventListener('keydown', escape);
+		return () => document.removeEventListener('keydown', escape, true);
 	});
 
-	// Focus landing outside the panel and the trigger closes it, like a press outside. <body> and
-	// `null` are a press on empty space, which the layer's outside-press handling owns.
+	// Focus landing outside the panel and the trigger closes it, like a press outside, unless the
+	// focus moved because of a pointer press: the layer's outside-press handling owns presses, and
+	// closing here would let the pressed control's click reopen the panel. <body> and `null` are a
+	// press on empty space, which that handling owns too.
 	$effect(() => {
 		if (!visible || !closeOnOutside || !panelElement) return;
 
 		const panel = panelElement;
+		let pressing = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const press = () => {
+			clearTimeout(timer);
+			pressing = true;
+		};
+		// A touch press focuses after its pointerup, so the press ends a task later.
+		const release = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => (pressing = false));
+		};
 		const focusIn = (event: FocusEvent) => {
 			const target = event.target;
+
+			if (pressing) return;
 
 			if (!(target instanceof Node) || target === document.body) return;
 			if (panel.contains(target) || triggerElement?.contains(target)) return;
@@ -192,9 +215,18 @@
 			setOpen(false, 'outside');
 		};
 
+		document.addEventListener('pointerdown', press, true);
+		document.addEventListener('pointerup', release, true);
+		document.addEventListener('pointercancel', release, true);
 		document.addEventListener('focusin', focusIn);
 
-		return () => document.removeEventListener('focusin', focusIn);
+		return () => {
+			clearTimeout(timer);
+			document.removeEventListener('pointerdown', press, true);
+			document.removeEventListener('pointerup', release, true);
+			document.removeEventListener('pointercancel', release, true);
+			document.removeEventListener('focusin', focusIn);
+		};
 	});
 
 	function dismiss(source: FloatingDismissSource): void {

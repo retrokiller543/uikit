@@ -245,7 +245,7 @@ Also takes every member of `NativeSkeletonProps`.
 
 ```svelte
 <script module lang="ts">
-	import { QueryState } from '@tosic/uikit-svelte/query-state';
+	import { QueryState, type QueryStatus } from '@tosic/uikit-svelte/query-state';
 	import { Skeleton, SkeletonLines } from '@tosic/uikit-svelte/skeleton';
 
 	const states: QueryStatus[] = ['pending', 'ready', 'refreshing', 'empty', 'error'];
@@ -295,7 +295,7 @@ Also takes every member of `NativeSkeletonProps`.
 
 ```svelte
 <script lang="ts">
-	import { QueryState } from '@tosic/uikit-svelte/query-state';
+	import { QueryState, type QueryStatus } from '@tosic/uikit-svelte/query-state';
 
 	let retained = $state<QueryStatus>('ready');
 	let draft = $state('Everyday account');
