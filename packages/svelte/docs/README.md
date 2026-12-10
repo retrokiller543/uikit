@@ -29,6 +29,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/query-state`
 - `@tosic/uikit-svelte/radio-group`
+- `@tosic/uikit-svelte/select`
 - `@tosic/uikit-svelte/separator`
 - `@tosic/uikit-svelte/sheet`
 - `@tosic/uikit-svelte/skeleton`
@@ -190,6 +191,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `RadioGroupProps`                    | type      | `@tosic/uikit-svelte/radio-group`        | [components/RadioGroup](components/RadioGroup.md#radiogrouppropsoption-extends-radiogroupoption--radiogroupoption)                                    |
 | `ReorderIntent`                      | type      | `@tosic/uikit-svelte/attachments`        | [attachments/OrderController](attachments/OrderController.md#reorderintentid-extends-sortableid)                                                      |
 | `ResizeObservation`                  | type      | `@tosic/uikit-svelte/attachments`        | [attachments/ObserveResize](attachments/ObserveResize.md#resizeobservation)                                                                           |
+| `Select`                             | component | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#select)                                                                                                      |
+| `SelectChangeEvent`                  | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectchangeevent)                                                                                           |
+| `SelectControlledProps`              | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectcontrolledpropsvalue-extends-string--string)                                                           |
+| `SelectDefaultProps`                 | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectdefaultpropsvalue-extends-string--string)                                                              |
+| `SelectOption`                       | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectoptionvalue-extends-string--string)                                                                    |
+| `SelectOptionGroup`                  | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectoptiongroupvalue-extends-string--string)                                                               |
+| `SelectProps`                        | type      | `@tosic/uikit-svelte/select`             | [components/Select](components/Select.md#selectpropsvalue-extends-string--string)                                                                     |
 | `SelectableItemState`                | type      | `@tosic/uikit-svelte`                    | [components/CheckboxGroup](components/CheckboxGroup.md#selectableitemstate)                                                                           |
 | `Separator`                          | component | `@tosic/uikit-svelte/separator`          | [components/Separator](components/Separator.md#separator)                                                                                             |
 | `SeparatorOrientation`               | type      | `@tosic/uikit-svelte/separator`          | [components/Separator](components/Separator.md#separatororientation)                                                                                  |

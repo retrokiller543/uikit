@@ -60,7 +60,7 @@
 	color: var(--text-subtle);
 }
 
-:is([data-ui-input], [data-ui-textarea]):hover:not(:disabled, [readonly]) {
+:is([data-ui-input], [data-ui-textarea]):hover:not(:disabled, [readonly], [aria-invalid='true']) {
 	border-color: var(--text-subtle);
 }
 
