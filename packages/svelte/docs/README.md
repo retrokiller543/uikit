@@ -43,6 +43,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/sheet`
 - `@tosic/uikit-svelte/skeleton`
 - `@tosic/uikit-svelte/spinner`
+- `@tosic/uikit-svelte/steps`
 - `@tosic/uikit-svelte/switch`
 - `@tosic/uikit-svelte/tabs`
 - `@tosic/uikit-svelte/tag`
@@ -331,6 +332,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SortableVisualState`                | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Sortable](attachments/Sortable.md#sortablevisualstateid-extends-sortableid)                                                              |
 | `Spinner`                            | component | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinner)                                                                                                   |
 | `SpinnerProps`                       | type      | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinnerprops)                                                                                              |
+| `Steps`                              | component | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#steps)                                                                                                         |
+| `StepsItem`                          | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsitem)                                                                                                     |
+| `StepsItemState`                     | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsitemstate)                                                                                                |
+| `StepsOrientation`                   | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsorientation)                                                                                              |
+| `StepsProps`                         | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepspropsitem-extends-stepsitem--stepsitem)                                                                   |
+| `StepsStatus`                        | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsstatus)                                                                                                   |
+| `StepsStatusLabels`                  | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsstatuslabels)                                                                                             |
 | `Switch`                             | component | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switch)                                                                                                      |
 | `SwitchChangeEvent`                  | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchchangeevent)                                                                                           |
 | `SwitchControlledProps`              | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchcontrolledprops)                                                                                       |

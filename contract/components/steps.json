@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Steps",
+	"root": "data-ui-steps",
+	"parts": {
+		"item": "data-ui-steps-item",
+		"marker": "data-ui-steps-marker",
+		"content": "data-ui-steps-content",
+		"label": "data-ui-steps-label",
+		"description": "data-ui-steps-description",
+		"status": "data-ui-steps-status"
+	},
+	"state": {
+		"data-orientation": ["horizontal", "vertical"],
+		"data-status": ["complete", "current", "upcoming", "blocked", "invalid", "optional"]
+	}
+}
