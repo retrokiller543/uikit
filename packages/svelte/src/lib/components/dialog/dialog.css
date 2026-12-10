@@ -1,0 +1,34 @@
+/*
+ * Structural rules for a dialog and the components built on it. The native element supplies the
+ * top layer, centring and backdrop. This only lets the body scroll inside the panel and lets `size="full"`
+ * fill the viewport. The preset widths of the other sizes, colour, spacing, radius, shadow
+ * and motion belong to the theme.
+ */
+@layer uikit-structure {
+	:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet]) {
+		&[open] {
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+
+		&[data-size='full'] {
+			inline-size: 100%;
+			block-size: 100%;
+			max-inline-size: none;
+			max-block-size: none;
+		}
+	}
+
+	:is([data-ui-dialog-header], [data-ui-confirm-dialog-header], [data-ui-sheet-header]),
+	:is([data-ui-dialog-footer], [data-ui-confirm-dialog-footer], [data-ui-sheet-footer]) {
+		flex: none;
+	}
+
+	:is([data-ui-dialog-body], [data-ui-confirm-dialog-body], [data-ui-sheet-body]) {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+}

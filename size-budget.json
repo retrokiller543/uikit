@@ -25,6 +25,7 @@
 	"@tosic/uikit-svelte CardHeader": 340,
 	"@tosic/uikit-svelte Checkbox": 860,
 	"@tosic/uikit-svelte CheckboxGroup": 1480,
+	"@tosic/uikit-svelte Dialog": 2790,
 	"@tosic/uikit-svelte EmptyState": 720,
 	"@tosic/uikit-svelte Field": 930,
 	"@tosic/uikit-svelte Input": 590,

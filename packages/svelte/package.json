@@ -48,6 +48,10 @@
 			"types": "./src/lib/components/checkbox-group/index.ts",
 			"svelte": "./src/lib/components/checkbox-group/index.ts"
 		},
+		"./dialog": {
+			"types": "./src/lib/components/dialog/index.ts",
+			"svelte": "./src/lib/components/dialog/index.ts"
+		},
 		"./empty-state": {
 			"types": "./src/lib/components/empty-state/index.ts",
 			"svelte": "./src/lib/components/empty-state/index.ts"
@@ -158,6 +162,10 @@
 			"./checkbox-group": {
 				"types": "./dist/components/checkbox-group/index.d.ts",
 				"svelte": "./dist/components/checkbox-group/index.js"
+			},
+			"./dialog": {
+				"types": "./dist/components/dialog/index.d.ts",
+				"svelte": "./dist/components/dialog/index.js"
 			},
 			"./empty-state": {
 				"types": "./dist/components/empty-state/index.d.ts",

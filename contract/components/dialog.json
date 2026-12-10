@@ -1,0 +1,15 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Dialog",
+	"root": "data-ui-dialog",
+	"parts": {
+		"header": "data-ui-dialog-header",
+		"title": "data-ui-dialog-title",
+		"description": "data-ui-dialog-description",
+		"body": "data-ui-dialog-body",
+		"footer": "data-ui-dialog-footer"
+	},
+	"state": {
+		"data-size": ["small", "medium", "large", "full"]
+	}
+}
