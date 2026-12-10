@@ -52,6 +52,11 @@
 		min-width: 0;
 	}
 
+	/* `!important` in the lowest layer beats every higher layer, so a theme's `display` cannot reveal a closed panel. */
+	[data-ui-tabs-panel][hidden] {
+		display: none !important;
+	}
+
 	[data-ui-tabs-indicator] {
 		position: absolute;
 		z-index: -1;

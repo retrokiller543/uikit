@@ -148,3 +148,24 @@ test('no indicator is rendered unless asked for', async () => {
 
 	expect(document.querySelector('[data-ui-tabs-indicator]')).toBeNull();
 });
+
+test('a closed panel stays hidden under a theme layer that sets display', async () => {
+	const style = document.createElement('style');
+
+	style.textContent =
+		'@layer uikit-structure, theme; @layer theme { [data-ui-tabs-panel] { display: grid; } }';
+	document.head.append(style);
+
+	try {
+		await render(TabsTestHost, { panelMount: 'always' });
+
+		const [selected, ...closed] = [
+			...document.querySelectorAll<HTMLElement>('[data-ui-tabs-panel]')
+		];
+
+		expect(getComputedStyle(selected!).display).toBe('grid');
+		for (const panel of closed) expect(getComputedStyle(panel).display).toBe('none');
+	} finally {
+		style.remove();
+	}
+});
