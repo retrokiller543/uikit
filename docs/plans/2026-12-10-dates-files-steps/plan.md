@@ -290,7 +290,7 @@ parallel from T1's branch; the lead restacks them in order and reconciles the sh
     `onchange` payloads and sources, and reconciliation after removing the selected item are tested;
   - selection following a user scroll, and a programmatic scroll not selecting other slides, are
     tested.
-- [ ] **T3 — FileUploader** (`port/file-uploader`). Depends on: T1. Done when:
+- [x] **T3 — FileUploader** (`port/file-uploader`). Depends on: T1. Done when:
   - the policy's glob matching, check order and `TypeError`s are tested in core, and so is
     `fileDrop`;
   - pick and drop through one path, `FormData` holding only accepted files, the `DataTransfer`

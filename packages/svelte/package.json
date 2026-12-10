@@ -88,6 +88,10 @@
 			"types": "./src/lib/components/field/index.ts",
 			"svelte": "./src/lib/components/field/index.ts"
 		},
+		"./file-uploader": {
+			"types": "./src/lib/components/file-uploader/index.ts",
+			"svelte": "./src/lib/components/file-uploader/index.ts"
+		},
 		"./floating": {
 			"types": "./src/lib/floating/index.ts",
 			"svelte": "./src/lib/floating/index.ts"
@@ -262,6 +266,10 @@
 			"./field": {
 				"types": "./dist/components/field/index.d.ts",
 				"svelte": "./dist/components/field/index.js"
+			},
+			"./file-uploader": {
+				"types": "./dist/components/file-uploader/index.d.ts",
+				"svelte": "./dist/components/file-uploader/index.js"
 			},
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",

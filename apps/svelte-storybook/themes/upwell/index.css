@@ -45,3 +45,4 @@
 @import './page-header.css' layer(upwell);
 @import './nav.css' layer(upwell);
 @import './date-picker.css' layer(upwell);
+@import './file-uploader.css' layer(upwell);
