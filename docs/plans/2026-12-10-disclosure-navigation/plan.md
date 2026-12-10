@@ -226,3 +226,12 @@ Each task is one branch, worktree `.claude/worktrees/<branch without port/>`.
 - **T1, SSR tests:** `packages/svelte/vitest.config.ts` now has two projects. `browser` excludes
   `*.ssr.test.ts`, and `server` runs those files in Node, because `svelte/server` `render` fails in
   the browser project. Later tasks name their SSR tests `*.ssr.test.ts`.
+- **T3, the Tabs budget:** 3720 rose to 13570 B, because the sortable and floating code is imported by
+  every Tabs, not only reorderable ones. This contradicts the rules check's "reached only from Tabs
+  with reordering". It is kept for v0, since size is a guardrail and not a design driver, and loading
+  the reorder module only when `reorderable` is set is filed as a follow-up issue.
+- **T3, reorder menu scope:** the reorder menu and Shift+F10 exist only with `pointer: 'handle'`, as in
+  uikit-old. `beforeItem` and `afterItem` in the reorder event name the neighbours after the move,
+  matching the close event.
+- **T4, split in two:** T4 came to 1295 code lines, so it became `port/breadcrumbs` (Breadcrumbs and
+  PageHeader, +500) and `port/navigation` (Nav and Tag, +795).

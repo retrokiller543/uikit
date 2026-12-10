@@ -1,5 +1,16 @@
 export { default as Tabs } from './Tabs.svelte';
 export type {
+	TabsCloseEvent,
+	TabsCloseProps,
+	TabsCloseSource,
+	TabsReorderDirection,
+	TabsReorderEvent,
+	TabsReorderOptions,
+	TabsReorderProps,
+	TabsReorderSource,
+	TabsReorderVisualChange
+} from './edit-types.js';
+export type {
 	TabsActionsState,
 	TabsActivation,
 	TabsChangeEvent,

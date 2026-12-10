@@ -67,4 +67,10 @@
 		translate: var(--ui-tabs-indicator-x, 0) var(--ui-tabs-indicator-y, 0);
 		pointer-events: none;
 	}
+
+	/* The selected tab does not move while another is dragged, so the indicator would be left behind. */
+	[data-ui-sortable-zone][data-ui-sortable-active][data-ui-sortable-visual='default']
+		> [data-ui-tabs-indicator] {
+		visibility: hidden;
+	}
 }

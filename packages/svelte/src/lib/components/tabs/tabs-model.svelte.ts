@@ -53,6 +53,7 @@ export class TabsModel<Item extends TabsItem> {
 	/** Index of the last settled selection: where a fallback is looked for. Not reactive. */
 	#lastIndex = 0;
 	#focusSource: TabsChangeSource | undefined;
+	#quiet = false;
 
 	constructor(options: TabsModelOptions<Item>) {
 		this.#options = options;
@@ -150,12 +151,33 @@ export class TabsModel<Item extends TabsItem> {
 		this.#focusSource = 'pointer';
 	}
 
-	/** A tab got focus: automatic activation selects it. */
+	/** A tab got focus: automatic activation selects it, unless the focus is a quiet `refocus`. */
 	focused(item: Item, tab: HTMLButtonElement): void {
+		if (this.#quiet) return;
+
 		const source = this.#focusSource ?? 'focus';
 
 		this.#focusSource = undefined;
 		if (this.#options.activation() === 'automatic') this.select(item, source, tab);
+	}
+
+	/** The element of the item's tab, once rendered. */
+	tabElement(id: string): HTMLButtonElement | undefined {
+		return this.#elements.get(id);
+	}
+
+	/**
+	 * Gives focus back to the item's tab after an edit, without selecting it, and scrolls it into
+	 * view. The scroll waits until the focus is in place, so the browser does not jump first.
+	 */
+	refocus(id: string): void {
+		const element = this.#elements.get(id);
+
+		if (!element) return;
+		this.#quiet = true;
+		element.focus({ preventScroll: true });
+		this.#quiet = false;
+		element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
 
 	/** Moves focus to the item's tab, as the keyboard does. */
@@ -169,10 +191,11 @@ export class TabsModel<Item extends TabsItem> {
 
 	/**
 	 * The move a key asks for, following the orientation and, for a horizontal list, the writing
-	 * direction. A key with Alt, Ctrl or Meta asks for none.
+	 * direction. A key with Alt, Ctrl or Meta asks for none, unless `modified` says the caller
+	 * handles the modifiers itself, as for Alt+Shift+Arrow.
 	 */
-	direction(event: KeyboardEvent, tab: HTMLElement): TabsDirection | undefined {
-		if (event.altKey || event.ctrlKey || event.metaKey) return undefined;
+	direction(event: KeyboardEvent, tab: HTMLElement, modified = false): TabsDirection | undefined {
+		if (!modified && (event.altKey || event.ctrlKey || event.metaKey)) return undefined;
 		if (event.key === 'Home') return 'first';
 		if (event.key === 'End') return 'last';
 

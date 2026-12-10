@@ -79,6 +79,77 @@
 	font-size: 15px;
 }
 
+/*
+ * Closing and reordering: the close target and the grip are plain glyphs inside the tab, sharing
+ * its hit area; the reorder menu is a small floating panel of buttons.
+ */
+[data-ui-tabs-tab]:is([data-closable], [data-reorderable]) {
+	gap: var(--space-1);
+	padding-inline-end: var(--space-1);
+}
+
+[data-ui-tabs-close],
+[data-ui-tabs-reorder] {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--radius-sm);
+	color: var(--text-subtle);
+}
+
+[data-ui-tabs-close] > svg,
+[data-ui-tabs-reorder] > svg {
+	width: 14px;
+	height: 14px;
+}
+
+[data-ui-tabs-reorder] {
+	cursor: grab;
+}
+
+[data-ui-tabs-tab]:hover:not(:disabled) > :is([data-ui-tabs-close], [data-ui-tabs-reorder]),
+[data-ui-tabs-tab][data-selected] > :is([data-ui-tabs-close], [data-ui-tabs-reorder]) {
+	color: var(--text);
+}
+
+[data-ui-tabs-close]:hover,
+[data-ui-tabs-reorder]:hover {
+	background: var(--surface-sunken);
+}
+
+[data-ui-tabs-reorder-menu] {
+	padding: var(--space-1);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-popover);
+}
+
+[data-ui-tabs-reorder-menu] > [data-ui-floating-content] {
+	display: flex;
+	flex-direction: column;
+	min-width: 160px;
+}
+
+[data-ui-tabs-reorder-option],
+[data-ui-tabs-reorder-option]:hover:not(:disabled) {
+	justify-content: flex-start;
+	min-height: 32px;
+	padding-inline: var(--space-3);
+	border-color: transparent;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text);
+}
+
+[data-ui-tabs-reorder-option]:hover:not(:disabled),
+[data-ui-tabs-reorder-option]:focus-visible {
+	background: var(--surface-sunken);
+}
+
 /* The indicator glides between tabs, unless motion is reduced or it snaps after a reorder. */
 @media (prefers-reduced-motion: no-preference) {
 	[data-ui-tabs-indicator]:not([data-snap]) {

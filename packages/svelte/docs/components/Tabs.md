@@ -35,13 +35,32 @@ list's length out evenly, and the list scrolls along its axis when the tabs do n
 outside the tablist and its arrow keys. `indicator` adds an `aria-hidden` element inside the list
 that follows the selected tab through resizing and scrolling.
 
+An item with `closable: true` gets an `aria-hidden` close target inside its tab (a button may not
+sit inside `role="tab"`), and Delete closes it from the keyboard; `onclose` is then required. Its
+event carries the item and its neighbours and can be cancelled with `preventDefault()`; otherwise
+remove the item from `items`. Once it is gone, focus moves to the enabled tab now at its index, or
+the last one, when the press was a pointer's or focus was in the closed tab, and the selection moves
+with it if the closed tab was selected. Closing waits while a reorder is pending.
+
+`reorderable` lets the user move tabs, and requires `onreorder`: Alt+Shift+Arrow moves the focused
+tab. `reorderable={{ pointer: 'handle' }}` adds a grip inside each tab for dragging, a click on it
+or Shift+F10 opens a menu of "Move earlier" and "Move later"; `pointer: 'tab'` drags from the whole
+tab with a mouse or pen. `onreorder` applies the move to `items`, synchronously or by returning a
+promise, and Tabs calls `onreordererror` when the tab is not at the new index afterwards. The list
+is `aria-busy` while a move is pending. After a keyboard or menu move focus returns to the tab
+without selecting it.
+
 The consumer's `class` and every other attribute go to the root. The component ships structural
 CSS only: the layout along the axis, the list's scrolling, equal sizing and the indicator's
 position. A theme styles `[data-ui-tabs]` with `data-orientation`, `data-placement`,
 `data-variant`, `data-size` and `data-sizing` (the list carries them too), its `bar`, `list`,
-`tab`, `tab-label`, `actions` and `panel` parts, `data-selected` and `data-disabled` on each tab,
-and `[data-ui-tabs-indicator]`, whose offset and size are `--ui-tabs-indicator-x`, `-y`, `-width`
-and `-height`. Its transition should stop while it carries `data-snap`.
+`tab`, `tab-label`, `actions` and `panel` parts, `data-selected`, `data-disabled`, `data-closable`
+and `data-reorderable` on each tab, and `[data-ui-tabs-indicator]`, whose offset and size are
+`--ui-tabs-indicator-x`, `-y`, `-width` and `-height`. Its transition should stop while it carries
+`data-snap`, which is set after a reorder. The `close`, `reorder` (the grip) and `reorder-menu`
+parts are the close target, the grip and the floating menu, whose buttons are `reorder-option`.
+While a tab is dragged its list carries the sortable's `data-ui-sortable-*` attributes, such as
+`data-ui-sortable-dragging` on the tab, for the theme's lift and motion.
 
 **Example**
 
@@ -66,23 +85,30 @@ and `-height`. Its transition should stop while it carries `data-snap`.
 ### TabsProps<Item extends TabsItem = TabsItem>
 
 Props of `Tabs`: `items` is the data, `listProps` names the tab list, `panel` renders
-each panel, and `value` is bound or `defaultValue` set, not both. `class` and every other
+each panel, and `value` is bound or `defaultValue` set, not both. `onclose` is required once an
+item is `closable: true`, and `onreorder` once `reorderable` is set. `class` and every other
 attribute go to the root element.
 
-```ts
-type TabsProps<Item extends TabsItem = TabsItem> =
-	TabsControlledProps<Item> | TabsDefaultProps<Item>;
-```
+Also takes every member of `TabsCloseProps<Item>`.
+
+Takes exactly one of `TabsControlledProps<Item>` or `TabsDefaultProps<Item>`.
+
+Takes exactly one alternative of `TabsReorderProps<Item>`.
 
 ### TabsItem
 
 One tab and its panel. Extra members are kept and reach the snippets and `onchange`.
 
-| Member      | Type      | Default | Description                                                                                           |
-| ----------- | --------- | ------- | ----------------------------------------------------------------------------------------------------- |
-| `id`        | `string`  |         | Identity of the tab: the selection holds it and the element ids derive from it. Non-empty and unique. |
-| `label`     | `string`  |         | Visible text of the tab, unless the `label` snippet renders it.                                       |
-| `disabled?` | `boolean` | `false` | Takes the tab out of focus and selection.                                                             |
+| Member                 | Type      | Default            | Description                                                                                                                |
+| ---------------------- | --------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   | `string`  |                    | Identity of the tab: the selection holds it and the element ids derive from it. Non-empty and unique.                      |
+| `label`                | `string`  |                    | Visible text of the tab, unless the `label` snippet renders it.                                                            |
+| `disabled?`            | `boolean` | `false`            | Takes the tab out of focus and selection.                                                                                  |
+| `closable?`            | `boolean` | `false`            | Adds a close target inside the tab and lets Delete close it. `onclose` is then required and removes the item from `items`. |
+| `closeLabel?`          | `string`  | `Close ${label}`   | Title of the close target.                                                                                                 |
+| `reorderLabel?`        | `string`  | `Reorder ${label}` | Title of the reorder grip.                                                                                                 |
+| `reorderEarlierLabel?` | `string`  | `'Move earlier'`   | Text of the reorder menu's first option.                                                                                   |
+| `reorderLaterLabel?`   | `string`  | `'Move later'`     | Text of the reorder menu's second option.                                                                                  |
 
 ### TabsControlledProps<Item extends TabsItem = TabsItem>
 
@@ -242,7 +268,7 @@ Props every `Tabs` takes, however its selection is held.
 | `indicator?`   | `boolean`                                         | `false`        | Adds an `aria-hidden` indicator inside the list that follows the selected tab. Tabs writes its offset and size as `--ui-tabs-indicator-x`, `-y`, `-width` and `-height`. |
 | `onchange?`    | `(event: TabsChangeEvent<NoInfer<Item>>) => void` |                | Called when the user selects another tab, not when `value` is changed from outside.                                                                                      |
 
-Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onchange`.
+Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onchange`, `onclose`.
 
 ### DataDrivenAuthoring<Source extends object, Templates extends object = object>
 
@@ -321,6 +347,144 @@ type TabsSizing = 'content' | 'equal';
 | `defaultValue?` | `NoInfer<Item['id']>`                             | `the first enabled item` | Id of the item selected first.                                                                                                                                           |
 
 Also takes every member of `TabsBaseProps<Item>`.
+
+### TabsCloseProps<Item extends TabsItem>
+
+`onclose`: required once an item is `closable: true`, optional otherwise.
+
+```ts
+type TabsCloseProps<Item extends TabsItem> = [
+	Extract<
+		Item,
+		{
+			closable: true;
+		}
+	>
+] extends [never]
+	? {
+			onclose?: (event: TabsCloseEvent<NoInfer<Item>>) => void;
+		}
+	: {
+			onclose: (event: TabsCloseEvent<NoInfer<Item>>) => void;
+		};
+```
+
+### TabsCloseEvent<Item extends TabsItem = TabsItem>
+
+Passed to `onclose`. Call `preventDefault()` to cancel; otherwise remove the item from `items`.
+
+| Member             | Type                | Default | Description                                                       |
+| ------------------ | ------------------- | ------- | ----------------------------------------------------------------- |
+| `value`            | `Item['id']`        |         | Id of the item being closed.                                      |
+| `item`             | `Item`              |         | The item being closed.                                            |
+| `beforeItem`       | `Item \| undefined` |         | The item before it in `items`, if any.                            |
+| `afterItem`        | `Item \| undefined` |         | The item after it in `items`, if any.                             |
+| `source`           | `TabsCloseSource`   |         | What closed the tab.                                              |
+| `tab`              | `HTMLButtonElement` |         | The `role="tab"` button of the item.                              |
+| `defaultPrevented` | `boolean`           |         | Whether `preventDefault()` was called.                            |
+| `preventDefault`   | `() => void`        |         | Cancels the close: Tabs keeps focus and selection where they are. |
+
+### TabsCloseSource
+
+What closed a tab: a press on its close target or the Delete key.
+
+```ts
+type TabsCloseSource = 'pointer' | 'keyboard';
+```
+
+### TabsReorderProps<Item extends TabsItem>
+
+`reorderable` and its callbacks: `onreorder` is required once `reorderable` is set.
+
+Exactly one of these alternatives applies.
+
+**Alternative 1**
+
+| Member            | Type                                                                   | Default | Description                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reorderable`     | `true \| TabsReorderOptions<Item['id']>`                               |         | Lets the user move tabs: Alt+Shift+Arrow, plus what the options add.                                                                                               |
+| `onreorder`       | `(event: TabsReorderEvent<NoInfer<Item>>) => void \| Promise<unknown>` |         | Applies the move to `items`, synchronously or by returning a promise. Tabs reports an error through `onreordererror` when the item is not at `toIndex` afterwards. |
+| `onreordererror?` | `(error: unknown, event: TabsReorderEvent<NoInfer<Item>>) => void`     |         | Called when `onreorder` threw, rejected, or left the item away from `toIndex`.                                                                                     |
+
+**Alternative 2**
+
+| Member            | Type    | Default | Description                                |
+| ----------------- | ------- | ------- | ------------------------------------------ |
+| `reorderable?`    | `false` | `false` | Tabs do not move.                          |
+| `onreorder?`      | `never` |         | Not available unless `reorderable` is set. |
+| `onreordererror?` | `never` |         | Not available unless `reorderable` is set. |
+
+### TabsReorderOptions<Id extends string = string>
+
+Options of `reorderable`; `reorderable: true` alone moves tabs with the keyboard only.
+
+| Option                | Type                                            | Default     | Description                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pointer?`            | `'handle' \| 'tab'`                             |             | Adds dragging with the mouse or a pen: from a grip inside the tab (`handle`, which also adds the reorder menu) or from the whole tab (`tab`). Without it tabs move by keyboard only. |
+| `activationDistance?` | `number`                                        | `5`         | Pointer travel in pixels before a press becomes a drag.                                                                                                                              |
+| `visual?`             | `'default' \| 'none'`                           | `'default'` | `default` applies the bundled displacement while dragging; `none` leaves it to you.                                                                                                  |
+| `autoScroll?`         | `boolean`                                       | `true`      | Scrolls the overflowing tab list while a tab is dragged near its edge.                                                                                                               |
+| `onvisualchange?`     | `(change: TabsReorderVisualChange<Id>) => void` |             | Called as a drag starts, updates and ends, so you can render your own presentation.                                                                                                  |
+
+### TabsReorderVisualChange<Id extends string = string>
+
+Reported to `onvisualchange` while a tab is dragged: `active` when the drag starts and on every
+update, `idle` once when it ends and says why.
+
+Exactly one of these alternatives applies.
+
+**Alternative 1**
+
+| Member      | Type                             | Default | Description                                                     |
+| ----------- | -------------------------------- | ------- | --------------------------------------------------------------- |
+| `phase`     | `'active'`                       |         | A drag is in progress.                                          |
+| `reason`    | `'start' \| 'move' \| 'preview'` |         | `start` on pickup, `move` for pointer movement and auto-scroll. |
+| `value`     | `Id`                             |         | Id of the dragged item.                                         |
+| `fromIndex` | `number`                         |         | Index of the dragged item in `items`.                           |
+| `toIndex`   | `number`                         |         | Index it would have if dropped now.                             |
+| `movement`  | `{ x: number; y: number }`       |         | Pointer travel since the drag started, in pixels.               |
+
+**Alternative 2**
+
+| Member      | Type                                                                      | Default | Description                                                                  |
+| ----------- | ------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `phase`     | `'idle'`                                                                  |         | The drag has ended.                                                          |
+| `reason`    | `'drop' \| 'cancel' \| 'destroyed' \| 'item-detached' \| 'zone-detached'` |         | Why the drag ended: `drop` commits it, the others leave the order unchanged. |
+| `value`     | `Id`                                                                      |         | Id of the dragged item.                                                      |
+| `fromIndex` | `number`                                                                  |         | Index of the dragged item in `items`.                                        |
+| `toIndex`   | `number`                                                                  |         | Index it would have had.                                                     |
+
+### TabsReorderEvent<Item extends TabsItem = TabsItem>
+
+Passed to `onreorder` and `onreordererror`.
+
+| Member       | Type                   | Default | Description                                       |
+| ------------ | ---------------------- | ------- | ------------------------------------------------- |
+| `value`      | `Item['id']`           |         | Id of the item being moved.                       |
+| `item`       | `Item`                 |         | The item being moved.                             |
+| `fromIndex`  | `number`               |         | Its index in `items` now.                         |
+| `toIndex`    | `number`               |         | The index it must have afterwards.                |
+| `direction`  | `TabsReorderDirection` |         | `next` when it moves toward the end.              |
+| `source`     | `TabsReorderSource`    |         | What moved the tab.                               |
+| `beforeItem` | `Item \| undefined`    |         | The item that will precede it afterwards, if any. |
+| `afterItem`  | `Item \| undefined`    |         | The item that will follow it afterwards, if any.  |
+| `tab`        | `HTMLButtonElement`    |         | The `role="tab"` button of the item.              |
+
+### TabsReorderDirection
+
+Which way a tab moves in the list.
+
+```ts
+type TabsReorderDirection = 'previous' | 'next';
+```
+
+### TabsReorderSource
+
+What moved a tab: a drag, Alt+Shift+Arrow, or the reorder menu.
+
+```ts
+type TabsReorderSource = 'pointer' | 'keyboard' | 'menu';
+```
 
 ## Examples
 
@@ -565,6 +729,178 @@ Also takes every member of `TabsBaseProps<Item>`.
 			<small>{items.length} open, {selectedItem?.label}</small>
 		{/snippet}
 	</Tabs>
+</div>
+```
+
+### Closable
+
+```svelte
+<script module lang="ts">
+	import { Tabs } from '@tosic/uikit-svelte/tabs';
+
+	const documents = [
+		{ id: 'readme', label: 'README.md', text: 'Project overview.', unsaved: false },
+		{ id: 'main', label: 'main.ts', text: 'Application entry point.', unsaved: true },
+		{ id: 'styles', label: 'styles.css', text: 'Global styles.', unsaved: false }
+	];
+</script>
+
+<script lang="ts">
+	let events = $state<string[]>([]);
+	let open = $state(documents.map((document) => ({ ...document, closable: true })));
+</script>
+
+<div class="frame">
+	<Tabs
+		items={open}
+		listProps={{ 'aria-label': 'Open documents' }}
+		indicator
+		onclose={({ item, source }) => {
+			events = [`${source}: closed ${item.label}`, ...events];
+			open = open.filter((document) => document !== item);
+		}}
+	>
+		{#snippet panel(document)}<p>{document.text}</p>{/snippet}
+	</Tabs>
+	<p>Delete or the close target closes a tab; focus moves to the tab at its place.</p>
+	<ul>
+		{#each events as event, index (index)}<li>{event}</li>{/each}
+	</ul>
+</div>
+```
+
+### Reorderable with a grip
+
+```svelte
+<script module lang="ts">
+	import { Tabs } from '@tosic/uikit-svelte/tabs';
+
+	const sections = [
+		{ id: 'overview', label: 'Overview', text: 'Balances and recent movements.' },
+		{ id: 'activity', label: 'Activity', text: 'Every transaction of the last 30 days.' },
+		{ id: 'archive', label: 'Archive', text: 'Closed statements.', disabled: true },
+		{ id: 'settings', label: 'Settings', text: 'Notifications and limits.' }
+	];
+</script>
+
+<script lang="ts">
+	let ordered = $state(sections.map((section) => ({ ...section })));
+	let dragged = $state('');
+	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
+		const item = items.find((candidate) => candidate.id === id)!;
+		const rest = items.filter((candidate) => candidate !== item);
+
+		rest.splice(toIndex, 0, item);
+
+		return rest;
+	}
+</script>
+
+<div class="frame">
+	<Tabs
+		items={ordered}
+		listProps={{ 'aria-label': 'Account' }}
+		indicator
+		reorderable={{
+			pointer: 'handle',
+			onvisualchange: (change) => (dragged = change.phase === 'active' ? change.value : '')
+		}}
+		onreorder={({ value, toIndex }) => {
+			ordered = move(ordered, value, toIndex);
+		}}
+	>
+		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+	</Tabs>
+	<p>
+		Drag the grip, click it or press Shift+F10 for the move menu, or use Alt+Shift+Arrow.
+		{#if dragged}Dragging {dragged}.{/if}
+	</p>
+</div>
+```
+
+### Reorderable by the whole tab
+
+```svelte
+<script module lang="ts">
+	import { Tabs } from '@tosic/uikit-svelte/tabs';
+
+	const sections = [
+		{ id: 'overview', label: 'Overview', text: 'Balances and recent movements.' },
+		{ id: 'activity', label: 'Activity', text: 'Every transaction of the last 30 days.' },
+		{ id: 'archive', label: 'Archive', text: 'Closed statements.', disabled: true },
+		{ id: 'settings', label: 'Settings', text: 'Notifications and limits.' }
+	];
+</script>
+
+<script lang="ts">
+	let ordered = $state(sections.map((section) => ({ ...section })));
+	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
+		const item = items.find((candidate) => candidate.id === id)!;
+		const rest = items.filter((candidate) => candidate !== item);
+
+		rest.splice(toIndex, 0, item);
+
+		return rest;
+	}
+</script>
+
+<div class="frame">
+	<Tabs
+		items={ordered}
+		listProps={{ 'aria-label': 'Account' }}
+		indicator
+		reorderable={{ pointer: 'tab' }}
+		onreorder={({ value, toIndex }) => {
+			ordered = move(ordered, value, toIndex);
+		}}
+	>
+		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+	</Tabs>
+</div>
+```
+
+### Asynchronous reorder
+
+```svelte
+<script module lang="ts">
+	import { Tabs } from '@tosic/uikit-svelte/tabs';
+
+	const sections = [
+		{ id: 'overview', label: 'Overview', text: 'Balances and recent movements.' },
+		{ id: 'activity', label: 'Activity', text: 'Every transaction of the last 30 days.' },
+		{ id: 'archive', label: 'Archive', text: 'Closed statements.', disabled: true },
+		{ id: 'settings', label: 'Settings', text: 'Notifications and limits.' }
+	];
+</script>
+
+<script lang="ts">
+	let events = $state<string[]>([]);
+	let ordered = $state(sections.map((section) => ({ ...section })));
+	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
+		const item = items.find((candidate) => candidate.id === id)!;
+		const rest = items.filter((candidate) => candidate !== item);
+
+		rest.splice(toIndex, 0, item);
+
+		return rest;
+	}
+</script>
+
+<div class="frame">
+	<Tabs
+		items={ordered}
+		listProps={{ 'aria-label': 'Account' }}
+		indicator
+		reorderable={{ pointer: 'handle' }}
+		onreorder={async ({ value, toIndex }) => {
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			ordered = move(ordered, value, toIndex);
+		}}
+		onreordererror={(error) => (events = [`reorder failed: ${error}`, ...events])}
+	>
+		{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+	</Tabs>
+	<p>The list is busy for 600 ms after each move, and closing waits for it.</p>
 </div>
 ```
 

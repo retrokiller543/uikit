@@ -27,13 +27,32 @@
 	outside the tablist and its arrow keys. `indicator` adds an `aria-hidden` element inside the list
 	that follows the selected tab through resizing and scrolling.
 
+	An item with `closable: true` gets an `aria-hidden` close target inside its tab (a button may not
+	sit inside `role="tab"`), and Delete closes it from the keyboard; `onclose` is then required. Its
+	event carries the item and its neighbours and can be cancelled with `preventDefault()`; otherwise
+	remove the item from `items`. Once it is gone, focus moves to the enabled tab now at its index, or
+	the last one, when the press was a pointer's or focus was in the closed tab, and the selection moves
+	with it if the closed tab was selected. Closing waits while a reorder is pending.
+
+	`reorderable` lets the user move tabs, and requires `onreorder`: Alt+Shift+Arrow moves the focused
+	tab. `reorderable={{ pointer: 'handle' }}` adds a grip inside each tab for dragging, a click on it
+	or Shift+F10 opens a menu of "Move earlier" and "Move later"; `pointer: 'tab'` drags from the whole
+	tab with a mouse or pen. `onreorder` applies the move to `items`, synchronously or by returning a
+	promise, and Tabs calls `onreordererror` when the tab is not at the new index afterwards. The list
+	is `aria-busy` while a move is pending. After a keyboard or menu move focus returns to the tab
+	without selecting it.
+
 	The consumer's `class` and every other attribute go to the root. The component ships structural
 	CSS only: the layout along the axis, the list's scrolling, equal sizing and the indicator's
 	position. A theme styles `[data-ui-tabs]` with `data-orientation`, `data-placement`,
 	`data-variant`, `data-size` and `data-sizing` (the list carries them too), its `bar`, `list`,
-	`tab`, `tab-label`, `actions` and `panel` parts, `data-selected` and `data-disabled` on each tab,
-	and `[data-ui-tabs-indicator]`, whose offset and size are `--ui-tabs-indicator-x`, `-y`, `-width`
-	and `-height`. Its transition should stop while it carries `data-snap`.
+	`tab`, `tab-label`, `actions` and `panel` parts, `data-selected`, `data-disabled`, `data-closable`
+	and `data-reorderable` on each tab, and `[data-ui-tabs-indicator]`, whose offset and size are
+	`--ui-tabs-indicator-x`, `-y`, `-width` and `-height`. Its transition should stop while it carries
+	`data-snap`, which is set after a reorder. The `close`, `reorder` (the grip) and `reorder-menu`
+	parts are the close target, the grip and the floating menu, whose buttons are `reorder-option`.
+	While a tab is dragged its list carries the sortable's `data-ui-sortable-*` attributes, such as
+	`data-ui-sortable-dragging` on the tab, for the theme's lift and motion.
 
 	@example
 	```svelte
@@ -55,8 +74,11 @@
 <script lang="ts" generics="Item extends TabsItem">
 	import { untrack } from 'svelte';
 	import { createTabsIndicator } from './tabs-indicator.svelte.js';
+	import { TabsClose } from './tabs-close.svelte.js';
 	import { TabsModel } from './tabs-model.svelte.js';
+	import { TabsReorder } from './tabs-reorder.svelte.js';
 	import './tabs.css';
+	import TabsReorderMenu from './TabsReorderMenu.svelte';
 	import TabsPanel from './TabsPanel.svelte';
 	import TabsTab from './TabsTab.svelte';
 	import type { TabsItem, TabsProps } from './types.js';
@@ -79,7 +101,11 @@
 		variant = 'line',
 		size = 'medium',
 		indicator = false,
+		reorderable,
 		onchange,
+		onclose,
+		onreorder,
+		onreordererror,
 		...rest
 	}: TabsProps<Item> = $props();
 
@@ -116,6 +142,27 @@
 	});
 
 	const tabsIndicator = createTabsIndicator(() => model.selectedTab());
+
+	const reorder = new TabsReorder<Item>({
+		model,
+		reorderable: () => reorderable,
+		orientation: () => orientation,
+		onreorder: () => onreorder,
+		onreordererror: () => onreordererror,
+		snap: () => tabsIndicator.snap()
+	});
+	const close = new TabsClose<Item>({
+		model,
+		onclose: () => onclose,
+		blocked: () => reorder.pending
+	});
+
+	$effect.pre(() => {
+		if (!onclose && model.items.some((item) => item.closable)) {
+			throw new Error('Tabs needs onclose when an item is closable.');
+		}
+	});
+	$effect(() => () => reorder.destroy());
 </script>
 
 {#snippet list()}
@@ -123,15 +170,17 @@
 		{...listProps}
 		role="tablist"
 		aria-orientation={orientation}
+		aria-busy={reorder.pending || undefined}
 		data-ui-tabs-list
 		data-orientation={orientation}
 		data-placement={placement}
 		data-sizing={tabSizing}
 		data-variant={variant}
 		data-size={size}
+		{@attach reorder.zone}
 	>
 		{#each model.items as item, index (item.id)}
-			<TabsTab {model} {item} {index} content={label} />
+			<TabsTab {model} {close} {reorder} {item} {index} content={label} />
 		{/each}
 		{#if indicator}
 			<div aria-hidden="true" hidden data-ui-tabs-indicator {@attach tabsIndicator.attach}></div>
@@ -165,4 +214,7 @@
 	{#each model.items as item, index (item.id)}
 		<TabsPanel {model} {item} {index} mount={panelMount} content={panel} />
 	{/each}
+	{#if reorder.menuFor !== undefined}
+		<TabsReorderMenu {model} {reorder} id={reorder.menuFor} />
+	{/if}
 </div>
