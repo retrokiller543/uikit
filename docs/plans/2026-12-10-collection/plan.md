@@ -750,18 +750,14 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 
 ## Open questions
 
-- **Select-all scope** (user): should the header checkbox select only the eligible rows of the
-  current page, keeping selections on other pages (uikit-old's behaviour, and the plan's
-  default)? Or should it offer "select all N matching" across pages? That would store an
-  exclusion set, because async and external sources cannot list every key.
-- **Selections of rows that disappear** (user): when a selected row is filtered out or removed
-  from the source, should its key stay selected (uikit-old, and the plan's default, so selections
-  survive filtering and paging)? Or should it be pruned, which only a local source can know?
-- **Pagination scope** (user): previous, next and "Page X of Y" only, as uikit-old had? Or add
-  numbered pages with gaps and optional `href` links (the plan's default)? Links let a router own
-  the page in the URL, which pairs with the URL functions. Together they add about 120 code
-  lines.
-- ~~**GENERAL-11, the `@tanstack/svelte-virtual` optional peer**~~: Answered: agreed in #64.
+- **Select-all scope** (user). Answered: current page only. Select-all covers the eligible rows of
+  the current page and keeps selections on other pages, as uikit-old did. No "select all N
+  matching" mode.
+- **Selections of rows that disappear** (user). Answered: keep them. A selected key stays selected
+  when its row is filtered out, paged away or removed, and it is never pruned.
+- **Pagination scope** (user). Answered: numbered pages with gaps plus optional `href` links, in
+  addition to previous, next and "Page X of Y".
+- ~~**GENERAL-11, the `@tanstack/svelte-virtual` optional peer**~~. Answered: agreed in #64.
 
 ## Calls the user can overrule
 
