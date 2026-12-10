@@ -310,10 +310,13 @@ test('the bundled displacement can be turned off', async () => {
 
 test('the list is busy and moves are held back while onreorder is pending', async () => {
 	const onclose = vi.fn();
+	// The move stays in flight until released, however slowly the runner gets to the checks.
+	let release!: () => void;
+	const reorderGate = new Promise<void>((resolve) => (release = resolve));
 	const screen = await render(TabsTestHost, {
 		reorderable: true,
 		closable: true,
-		reorderDelay: 60,
+		reorderGate,
 		onclose
 	});
 
@@ -321,7 +324,7 @@ test('the list is busy and moves are held back while onreorder is pending', asyn
 	await userEvent.keyboard(altShift('ArrowRight'));
 	await expect.element(screen.getByRole('tablist')).toHaveAttribute('aria-busy', 'true');
 
-	// Synchronously, while the move is still in flight.
+	// The move is still in flight: the gate holds it.
 	const overview = tab(screen, 'Overview').element();
 
 	overview.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
@@ -335,7 +338,9 @@ test('the list is busy and moves are held back while onreorder is pending', asyn
 	);
 	expect(onclose).not.toHaveBeenCalled();
 
+	release();
 	await expect.element(screen.getByRole('tablist')).not.toHaveAttribute('aria-busy');
+	expect(onclose).not.toHaveBeenCalled();
 	expect(names(screen)).toEqual(['Disabled', 'Overview', 'Activity', 'Settings']);
 });
 

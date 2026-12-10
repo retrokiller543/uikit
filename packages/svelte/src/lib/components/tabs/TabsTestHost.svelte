@@ -45,6 +45,8 @@
 		reorderable?: true | TabsReorderOptions;
 		/** Milliseconds the source takes to apply a move. */
 		reorderDelay?: number;
+		/** Holds every move until this promise settles. */
+		reorderGate?: Promise<unknown>;
 		/** Rejects every move. */
 		rejectReorder?: boolean;
 		/** Resolves every move without applying it. */
@@ -75,6 +77,7 @@
 		cancelClose = false,
 		reorderable,
 		reorderDelay = 0,
+		reorderGate,
 		rejectReorder = false,
 		ignoreReorder = false,
 		onclose,
@@ -101,6 +104,7 @@
 
 		try {
 			if (reorderDelay) await new Promise((resolve) => setTimeout(resolve, reorderDelay));
+			if (reorderGate) await reorderGate;
 			if (rejectReorder) throw new Error('Reorder failed');
 			if (ignoreReorder) return;
 
