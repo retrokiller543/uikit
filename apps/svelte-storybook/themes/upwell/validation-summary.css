@@ -1,0 +1,46 @@
+/* ValidationSummary: a danger-toned panel with an accent edge, a heading and a list of links. */
+[data-ui-validation-summary] {
+	box-sizing: border-box;
+	display: grid;
+	gap: var(--space-2);
+	padding: var(--space-4);
+	border: 1px solid var(--tone-danger);
+	border-inline-start-width: 4px;
+	border-radius: var(--radius-md);
+	background: var(--tone-danger-surface);
+	color: var(--text);
+}
+
+[data-ui-validation-summary-title],
+[data-ui-validation-summary-context],
+[data-ui-validation-summary-issues] {
+	margin: 0;
+}
+
+[data-ui-validation-summary-title] {
+	color: var(--tone-danger);
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 22px;
+}
+
+[data-ui-validation-summary-issues] {
+	display: grid;
+	gap: var(--space-1);
+	padding-inline-start: var(--space-6);
+}
+
+[data-ui-validation-summary-link] {
+	color: inherit;
+	font-weight: 600;
+	text-underline-offset: 0.16em;
+}
+
+[data-ui-validation-summary-label] {
+	margin-inline-end: 0.35em;
+}
+
+[data-ui-validation-summary]:focus-visible {
+	outline: 2px solid var(--tone-danger);
+	outline-offset: 2px;
+}

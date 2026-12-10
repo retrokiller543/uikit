@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "QueryState",
+	"root": "data-ui-query-state",
+	"parts": {
+		"content": "data-ui-query-state-content",
+		"pending": "data-ui-query-state-pending",
+		"refreshing": "data-ui-query-state-refreshing",
+		"empty": "data-ui-query-state-empty",
+		"error": "data-ui-query-state-error",
+		"retry": "data-ui-query-state-retry",
+		"announcement": "data-ui-query-state-announcement"
+	},
+	"state": {
+		"data-state": ["initial", "pending", "ready", "refreshing", "empty", "error"]
+	}
+}

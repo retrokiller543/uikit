@@ -115,8 +115,15 @@ describe('contract/components', () => {
 		expect(kebab(contract.component)).toBe(file);
 		expect(contract.root).toBe(`data-ui-${file}`);
 
+		// A part is named after its own root, or is a core attachment hook another contract declares too.
+		const shared = Object.values(contracts)
+			.filter((other) => other !== contract)
+			.flatMap((other) => Object.values(other.parts));
+
 		for (const [part, attribute] of Object.entries(contract.parts)) {
-			expect(attribute, part).toBe(`${contract.root}-${kebab(part)}`);
+			const own = `${contract.root}-${kebab(part)}`;
+
+			expect(attribute === own || shared.includes(attribute), `${part}: ${attribute}`).toBe(true);
 		}
 		for (const [attribute, values] of Object.entries(contract.state)) {
 			expect(attribute).toMatch(/^data-(?!ui-)[a-z][a-z0-9-]*$/);

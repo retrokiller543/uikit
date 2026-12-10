@@ -72,6 +72,10 @@
 			"types": "./src/lib/components/progress-bar/index.ts",
 			"svelte": "./src/lib/components/progress-bar/index.ts"
 		},
+		"./query-state": {
+			"types": "./src/lib/components/query-state/index.ts",
+			"svelte": "./src/lib/components/query-state/index.ts"
+		},
 		"./radio-group": {
 			"types": "./src/lib/components/radio-group/index.ts",
 			"svelte": "./src/lib/components/radio-group/index.ts"
@@ -79,6 +83,10 @@
 		"./separator": {
 			"types": "./src/lib/components/separator/index.ts",
 			"svelte": "./src/lib/components/separator/index.ts"
+		},
+		"./skeleton": {
+			"types": "./src/lib/components/skeleton/index.ts",
+			"svelte": "./src/lib/components/skeleton/index.ts"
 		},
 		"./spinner": {
 			"types": "./src/lib/components/spinner/index.ts",
@@ -99,6 +107,10 @@
 		"./toggle-group": {
 			"types": "./src/lib/components/toggle-group/index.ts",
 			"svelte": "./src/lib/components/toggle-group/index.ts"
+		},
+		"./validation-summary": {
+			"types": "./src/lib/components/validation-summary/index.ts",
+			"svelte": "./src/lib/components/validation-summary/index.ts"
 		}
 	},
 	"files": [
@@ -171,6 +183,10 @@
 				"types": "./dist/components/progress-bar/index.d.ts",
 				"svelte": "./dist/components/progress-bar/index.js"
 			},
+			"./query-state": {
+				"types": "./dist/components/query-state/index.d.ts",
+				"svelte": "./dist/components/query-state/index.js"
+			},
 			"./radio-group": {
 				"types": "./dist/components/radio-group/index.d.ts",
 				"svelte": "./dist/components/radio-group/index.js"
@@ -178,6 +194,10 @@
 			"./separator": {
 				"types": "./dist/components/separator/index.d.ts",
 				"svelte": "./dist/components/separator/index.js"
+			},
+			"./skeleton": {
+				"types": "./dist/components/skeleton/index.d.ts",
+				"svelte": "./dist/components/skeleton/index.js"
 			},
 			"./spinner": {
 				"types": "./dist/components/spinner/index.d.ts",
@@ -198,6 +218,10 @@
 			"./toggle-group": {
 				"types": "./dist/components/toggle-group/index.d.ts",
 				"svelte": "./dist/components/toggle-group/index.js"
+			},
+			"./validation-summary": {
+				"types": "./dist/components/validation-summary/index.d.ts",
+				"svelte": "./dist/components/validation-summary/index.js"
 			}
 		}
 	},

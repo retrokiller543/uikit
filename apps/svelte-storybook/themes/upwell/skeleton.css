@@ -50,3 +50,38 @@
 		opacity: 0.55;
 	}
 }
+
+/* Skeleton and SkeletonLines: the fill, silhouettes, line height and gap of the placeholder blocks. */
+[data-ui-skeleton] {
+	--ui-skeleton-height: 1rem;
+
+	background-color: var(--surface-sunken);
+	border-radius: var(--radius-sm);
+}
+
+[data-ui-skeleton][data-shape='rectangle'] {
+	border-radius: 0;
+}
+
+[data-ui-skeleton][data-shape='circle'] {
+	border-radius: var(--radius-full);
+}
+
+[data-ui-skeleton-lines] {
+	gap: var(--space-2);
+}
+
+[data-ui-skeleton-lines] > [data-ui-skeleton] {
+	--ui-skeleton-height: 0.75rem;
+}
+
+@media (forced-colors: active) {
+	[data-ui-skeleton-root] {
+		--ui-skeleton-fill: GrayText;
+	}
+
+	[data-ui-skeleton] {
+		background-color: GrayText;
+		opacity: 0.4;
+	}
+}

@@ -7,6 +7,7 @@
 	"required": ["component", "root", "parts", "state"],
 	"properties": {
 		"$schema": { "type": "string" },
+		"$comment": { "type": "string" },
 		"component": {
 			"description": "The component's public name, as exported (PascalCase).",
 			"type": "string",

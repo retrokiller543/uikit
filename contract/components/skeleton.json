@@ -1,0 +1,13 @@
+{
+	"$schema": "../component.schema.json",
+	"$comment": "block and static are hooks the core skeleton attachment reads, not themeable parts of their own.",
+	"component": "Skeleton",
+	"root": "data-ui-skeleton",
+	"parts": {
+		"block": "data-ui-skeleton-block",
+		"static": "data-ui-skeleton-static"
+	},
+	"state": {
+		"data-shape": ["rectangle", "rounded", "circle"]
+	}
+}
