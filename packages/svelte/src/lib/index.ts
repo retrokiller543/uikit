@@ -27,6 +27,7 @@ export * from './components/sheet/index.js';
 export * from './components/skeleton/index.js';
 export * from './components/spinner/index.js';
 export * from './components/switch/index.js';
+export * from './components/tabs/index.js';
 export * from './components/textarea/index.js';
 export * from './components/toggle/index.js';
 export * from './components/toggle-group/index.js';

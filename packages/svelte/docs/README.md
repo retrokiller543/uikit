@@ -38,6 +38,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/skeleton`
 - `@tosic/uikit-svelte/spinner`
 - `@tosic/uikit-svelte/switch`
+- `@tosic/uikit-svelte/tabs`
 - `@tosic/uikit-svelte/textarea`
 - `@tosic/uikit-svelte/toggle`
 - `@tosic/uikit-svelte/toggle-group`
@@ -281,6 +282,21 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SwitchDefaultProps`                 | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchdefaultprops)                                                                                          |
 | `SwitchProps`                        | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchprops)                                                                                                 |
 | `SwitchSize`                         | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchsize)                                                                                                  |
+| `Tabs`                               | component | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabs)                                                                                                            |
+| `TabsActionsState`                   | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsactionsstateitem-extends-tabsitem--tabsitem)                                                                 |
+| `TabsActivation`                     | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsactivation)                                                                                                  |
+| `TabsChangeEvent`                    | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabschangeeventitem-extends-tabsitem--tabsitem)                                                                  |
+| `TabsChangeSource`                   | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabschangesource)                                                                                                |
+| `TabsControlledProps`                | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabscontrolledpropsitem-extends-tabsitem--tabsitem)                                                              |
+| `TabsDefaultProps`                   | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsdefaultpropsitem-extends-tabsitem--tabsitem)                                                                 |
+| `TabsItem`                           | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsitem)                                                                                                        |
+| `TabsItemState`                      | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsitemstate)                                                                                                   |
+| `TabsListProps`                      | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabslistprops)                                                                                                   |
+| `TabsOrientation`                    | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsorientation)                                                                                                 |
+| `TabsPanelMount`                     | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabspanelmount)                                                                                                  |
+| `TabsPlacement`                      | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsplacement)                                                                                                   |
+| `TabsProps`                          | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabspropsitem-extends-tabsitem--tabsitem)                                                                        |
+| `TabsSizing`                         | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabssizing)                                                                                                      |
 | `Textarea`                           | component | `@tosic/uikit-svelte/textarea`           | [components/Field](components/Field.md#textarea)                                                                                                      |
 | `TextareaProps`                      | type      | `@tosic/uikit-svelte/textarea`           | [components/Field](components/Field.md#textareaprops)                                                                                                 |
 | `Toggle`                             | component | `@tosic/uikit-svelte/toggle`             | [components/Toggle](components/Toggle.md#toggle)                                                                                                      |

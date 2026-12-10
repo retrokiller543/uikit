@@ -132,6 +132,10 @@
 			"types": "./src/lib/components/switch/index.ts",
 			"svelte": "./src/lib/components/switch/index.ts"
 		},
+		"./tabs": {
+			"types": "./src/lib/components/tabs/index.ts",
+			"svelte": "./src/lib/components/tabs/index.ts"
+		},
 		"./textarea": {
 			"types": "./src/lib/components/textarea/index.ts",
 			"svelte": "./src/lib/components/textarea/index.ts"
@@ -278,6 +282,10 @@
 			"./switch": {
 				"types": "./dist/components/switch/index.d.ts",
 				"svelte": "./dist/components/switch/index.js"
+			},
+			"./tabs": {
+				"types": "./dist/components/tabs/index.d.ts",
+				"svelte": "./dist/components/tabs/index.js"
 			},
 			"./textarea": {
 				"types": "./dist/components/textarea/index.d.ts",
