@@ -1,0 +1,62 @@
+/*
+ * FileUploader: a dashed drop area that takes the selected fill while files are dragged over it, a
+ * plain list of files with their sizes and remove buttons, and rejected files in the danger tone.
+ */
+[data-ui-file-uploader] {
+	display: grid;
+	min-width: 0;
+	justify-items: start;
+	gap: var(--gap);
+	padding: 1rem;
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+}
+
+[data-ui-file-uploader][data-dragging] {
+	border-color: var(--accent);
+	background: var(--selected);
+}
+
+[data-ui-file-uploader-hint],
+[data-ui-file-uploader-size],
+[data-ui-file-uploader-summary] {
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+[data-ui-file-uploader-viewport] {
+	width: 100%;
+	max-height: 14rem;
+}
+
+[data-ui-file-uploader-list],
+[data-ui-file-uploader-rejected] {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+[data-ui-file-uploader-item] {
+	display: flex;
+	align-items: center;
+	gap: var(--gap);
+	padding-block: 0.25rem;
+	border-bottom: 1px solid var(--border);
+}
+
+[data-ui-file-uploader-name] {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+[data-ui-file-uploader-rejected] {
+	color: var(--danger);
+}
+
+[data-ui-file-uploader-rejected-item] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+}

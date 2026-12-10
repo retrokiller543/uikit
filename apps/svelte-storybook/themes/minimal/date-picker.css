@@ -1,0 +1,22 @@
+/* DatePicker: the native date input in the text input's look, which base.css does not cover. */
+[data-ui-date-picker] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: 2rem;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+}
+
+[data-ui-date-picker]:hover:not(:disabled, [readonly], [aria-disabled='true']) {
+	background: var(--hover);
+}
+
+[data-ui-date-picker][aria-invalid='true'],
+[data-ui-field][data-invalid] [data-ui-date-picker] {
+	border-color: var(--danger);
+}

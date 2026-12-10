@@ -42,3 +42,8 @@
 @import './breadcrumbs.css' layer(minimal);
 @import './page-header.css' layer(minimal);
 @import './nav.css' layer(minimal);
+@import './carousel.css' layer(minimal);
+@import './date-picker.css' layer(minimal);
+@import './file-uploader.css' layer(minimal);
+@import './steps.css' layer(minimal);
+@import './step-flow.css' layer(minimal);

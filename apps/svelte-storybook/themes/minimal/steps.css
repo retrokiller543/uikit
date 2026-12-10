@@ -1,0 +1,115 @@
+/*
+ * Steps: numbered markers with the label and status beside them. Complete fills the marker with the
+ * accent, current rings it, invalid turns it danger; dashed and dotted borders tell upcoming and
+ * optional apart without colour. The status text stays visible.
+ */
+[data-ui-steps] {
+	display: flex;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+[data-ui-steps][data-orientation='horizontal'] {
+	flex-wrap: wrap;
+}
+
+[data-ui-steps][data-orientation='vertical'] {
+	flex-direction: column;
+}
+
+[data-ui-steps-item] {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: var(--gap);
+	align-content: start;
+	min-width: 0;
+}
+
+[data-ui-steps-marker] {
+	display: inline-grid;
+	grid-row: span 2;
+	box-sizing: border-box;
+	width: 1.75rem;
+	height: 1.75rem;
+	place-items: center;
+	border: 2px solid var(--border);
+	border-radius: 50%;
+	font-size: 0.9em;
+}
+
+[data-ui-steps-item][data-status='complete'] > [data-ui-steps-marker] {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--surface);
+}
+
+[data-ui-steps-item][data-status='current'] > [data-ui-steps-marker] {
+	border-color: var(--accent);
+	background: var(--selected);
+	color: var(--accent);
+	font-weight: 600;
+}
+
+[data-ui-steps-item][data-status='invalid'] > [data-ui-steps-marker] {
+	border-color: var(--danger);
+	background: var(--danger);
+	color: var(--surface);
+}
+
+[data-ui-steps-item][data-status='blocked'] > [data-ui-steps-marker] {
+	background: var(--hover);
+}
+
+[data-ui-steps-item][data-status='upcoming'] > [data-ui-steps-marker] {
+	border-style: dashed;
+}
+
+[data-ui-steps-item][data-status='optional'] > [data-ui-steps-marker] {
+	border-style: dotted;
+}
+
+[data-ui-steps-content] {
+	display: grid;
+	min-width: 0;
+	justify-items: start;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+}
+
+button[data-ui-steps-content] {
+	cursor: pointer;
+}
+
+button[data-ui-steps-content]:hover:not(:disabled, [aria-disabled='true']) > [data-ui-steps-label] {
+	color: var(--accent);
+	text-decoration: underline;
+}
+
+[data-ui-steps-label] {
+	font-weight: 600;
+}
+
+[data-ui-steps-description],
+[data-ui-steps-status] {
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+[data-ui-steps-status] {
+	grid-column: 2;
+}
+
+[data-ui-steps-item][data-status='current'] > [data-ui-steps-status] {
+	color: var(--text);
+	font-weight: 600;
+}
+
+[data-ui-steps-item][data-status='invalid'] > [data-ui-steps-status] {
+	color: var(--danger);
+}
