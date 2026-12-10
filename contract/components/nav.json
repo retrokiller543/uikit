@@ -1,0 +1,27 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Nav",
+	"root": "data-ui-nav",
+	"parts": {
+		"group": "data-ui-nav-group",
+		"groupLabel": "data-ui-nav-group-label",
+		"groupTrigger": "data-ui-nav-group-trigger",
+		"groupContent": "data-ui-nav-group-content",
+		"list": "data-ui-nav-list",
+		"item": "data-ui-nav-item",
+		"link": "data-ui-nav-link",
+		"icon": "data-ui-nav-icon",
+		"text": "data-ui-nav-text",
+		"label": "data-ui-nav-label",
+		"description": "data-ui-nav-description",
+		"badge": "data-ui-nav-badge",
+		"reason": "data-ui-nav-reason"
+	},
+	"state": {
+		"data-orientation": ["vertical", "horizontal"],
+		"data-collapsible": "boolean",
+		"data-state": ["open", "closed"],
+		"data-current": "boolean",
+		"data-disabled": "boolean"
+	}
+}

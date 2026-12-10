@@ -28,6 +28,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/menu`
 - `@tosic/uikit-svelte/meter`
+- `@tosic/uikit-svelte/nav`
 - `@tosic/uikit-svelte/option-card`
 - `@tosic/uikit-svelte/page-header`
 - `@tosic/uikit-svelte/popover`
@@ -41,6 +42,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/spinner`
 - `@tosic/uikit-svelte/switch`
 - `@tosic/uikit-svelte/tabs`
+- `@tosic/uikit-svelte/tag`
 - `@tosic/uikit-svelte/textarea`
 - `@tosic/uikit-svelte/toggle`
 - `@tosic/uikit-svelte/toggle-group`
@@ -209,6 +211,12 @@ Each page below documents one component or attachment: its signatures, option ta
 | `MenuTriggerState`                   | type      | `@tosic/uikit-svelte/menu`               | [components/Menu](components/Menu.md#menutriggerstate)                                                                                                |
 | `Meter`                              | component | `@tosic/uikit-svelte/meter`              | [components/Meter](components/Meter.md#meter)                                                                                                         |
 | `MeterProps`                         | type      | `@tosic/uikit-svelte/meter`              | [components/Meter](components/Meter.md#meterprops)                                                                                                    |
+| `Nav`                                | component | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#nav)                                                                                                               |
+| `NavGroup`                           | type      | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#navgroup)                                                                                                          |
+| `NavItem`                            | type      | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#navitem)                                                                                                           |
+| `NavItemSnippet`                     | type      | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#navitemsnippetitem-extends-navitem--navitem)                                                                       |
+| `NavItemState`                       | type      | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#navitemstate)                                                                                                      |
+| `NavProps`                           | type      | `@tosic/uikit-svelte/nav`                | [components/Nav](components/Nav.md#navpropsgroups-extends-readonly-navgroup--readonly-navgroup)                                                       |
 | `ObserveIntersectionOptions`         | type      | `@tosic/uikit-svelte/attachments`        | [attachments/ObserveIntersection](attachments/ObserveIntersection.md#observeintersectionoptions)                                                      |
 | `ObserveResizeOptions`               | type      | `@tosic/uikit-svelte/attachments`        | [attachments/ObserveResize](attachments/ObserveResize.md#observeresizeoptions)                                                                        |
 | `OptionCard`                         | component | `@tosic/uikit-svelte/option-card`        | [components/OptionCard](components/OptionCard.md#optioncard)                                                                                          |
@@ -317,6 +325,11 @@ Each page below documents one component or attachment: its signatures, option ta
 | `TabsReorderSource`                  | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsreordersource)                                                                                               |
 | `TabsReorderVisualChange`            | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsreordervisualchangeid-extends-string--string)                                                                |
 | `TabsSizing`                         | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabssizing)                                                                                                      |
+| `Tag`                                | component | `@tosic/uikit-svelte/tag`                | [components/Tag](components/Tag.md#tag)                                                                                                               |
+| `TagProps`                           | type      | `@tosic/uikit-svelte/tag`                | [components/Tag](components/Tag.md#tagprops)                                                                                                          |
+| `TagRemovableProps`                  | type      | `@tosic/uikit-svelte/tag`                | [components/Tag](components/Tag.md#tagremovableprops)                                                                                                 |
+| `TagStaticProps`                     | type      | `@tosic/uikit-svelte/tag`                | [components/Tag](components/Tag.md#tagstaticprops)                                                                                                    |
+| `TagVariant`                         | type      | `@tosic/uikit-svelte/tag`                | [components/Tag](components/Tag.md#tagvariant)                                                                                                        |
 | `Textarea`                           | component | `@tosic/uikit-svelte/textarea`           | [components/Field](components/Field.md#textarea)                                                                                                      |
 | `TextareaProps`                      | type      | `@tosic/uikit-svelte/textarea`           | [components/Field](components/Field.md#textareaprops)                                                                                                 |
 | `Toggle`                             | component | `@tosic/uikit-svelte/toggle`             | [components/Toggle](components/Toggle.md#toggle)                                                                                                      |

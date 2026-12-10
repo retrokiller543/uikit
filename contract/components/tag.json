@@ -1,0 +1,11 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Tag",
+	"root": "data-ui-tag",
+	"parts": {
+		"remove": "data-ui-tag-remove"
+	},
+	"state": {
+		"data-variant": ["neutral", "accent", "info", "success", "warning", "danger"]
+	}
+}
