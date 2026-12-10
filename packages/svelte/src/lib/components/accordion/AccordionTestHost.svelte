@@ -67,6 +67,7 @@
 		{...shared as AccordionProps<string, Data>}
 		bind:value={() => value as never, (next) => (value = next)}
 	/>
+	<output data-testid="json">{JSON.stringify(value ?? null)}</output>
 	<output data-testid="value">{Array.isArray(value) ? value.join(',') : (value ?? '')}</output>
 {:else}
 	<Accordion {...{ ...shared, defaultValue } as AccordionProps<string, Data>} />

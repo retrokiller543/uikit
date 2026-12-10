@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import AccordionModeHost from './AccordionModeHost.svelte';
 import AccordionTestHost from './AccordionTestHost.svelte';
 
 const ignore = ['data-testid'];
@@ -213,4 +214,35 @@ test('switching mode on a live instance normalises the open sections', async () 
 	await expect.element(screen.getByTestId('value')).toHaveTextContent('d,b');
 	await expect.element(delta).toHaveAttribute('aria-expanded', 'true');
 	await expect.element(beta).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('a bound value with no selection becomes an empty array in multiple mode', async () => {
+	const screen = await render(AccordionTestHost, { bound: true });
+
+	await expect.element(screen.getByTestId('json')).toHaveTextContent('null');
+	await screen.rerender({ multiple: true });
+	await vi.waitFor(() => expect(screen.getByTestId('json').element().textContent).toBe('[]'));
+});
+
+test('switching mode on an uncontrolled instance keeps the panels consistent', async () => {
+	const screen = await render(AccordionModeHost);
+	const alpha = screen.getByRole('button', { name: 'Alpha' });
+	const beta = screen.getByRole('button', { name: 'Beta' });
+
+	await expect.element(alpha).toHaveAttribute('aria-disabled', 'true');
+	await screen.rerender({ multiple: true });
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(alpha).not.toHaveAttribute('aria-disabled');
+	await beta.click();
+	await expect.element(beta).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'true');
+
+	await screen.rerender({ multiple: false });
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(beta).toHaveAttribute('aria-expanded', 'false');
+	await expect.element(alpha).toHaveAttribute('aria-disabled', 'true');
+	await expect.element(screen.getByLabelText('Beta')).not.toBeVisible();
+	await beta.click();
+	await expect.element(beta).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'false');
 });

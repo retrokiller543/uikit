@@ -92,7 +92,8 @@
 
 	// Switching mode on a live instance rewrites the stored value, so a bound `value` follows.
 	$effect.pre(() => {
-		if (multiple && typeof value === 'string') value = [value] as unknown as typeof value;
+		if (multiple && !Array.isArray(value))
+			value = (value === undefined ? [] : [value]) as unknown as typeof value;
 		else if (!multiple && Array.isArray(value)) value = selection as unknown as typeof value;
 	});
 
