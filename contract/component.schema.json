@@ -14,7 +14,7 @@
 			"pattern": "^[A-Z][A-Za-z0-9]*$"
 		},
 		"root": {
-			"description": "The attribute on the root element: data-ui-<component in kebab-case>. The file is named after the same kebab-case name.",
+			"description": "The attribute on the root element: data-ui-<component in kebab-case>. The file is named after the same kebab-case name. A contract whose markup only appears on other components' elements (floating) names a root no element carries.",
 			"type": "string",
 			"pattern": "^data-ui-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
 		},

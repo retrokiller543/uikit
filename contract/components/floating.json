@@ -1,0 +1,25 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Floating",
+	"root": "data-ui-floating",
+	"parts": {
+		"layer": "data-ui-floating-layer",
+		"content": "data-ui-floating-content",
+		"arrow": "data-ui-floating-arrow"
+	},
+	"state": {
+		"data-kind": ["tooltip", "popover", "menu", "listbox"],
+		"data-placement": [
+			"top",
+			"right",
+			"bottom",
+			"left",
+			"top-left",
+			"top-right",
+			"bottom-left",
+			"bottom-right"
+		],
+		"data-ready": "boolean",
+		"data-scroll": "boolean"
+	}
+}

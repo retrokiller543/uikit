@@ -1,9 +1,11 @@
 export { createFloatingLayer } from './createFloatingLayer.js';
+export { floatingLayer } from './floatingLayer.svelte.js';
 export { computeFloatingPosition, type FloatingPosition } from '@tosic/uikit-core/floating';
 export type {
 	FloatingCorner,
+	FloatingDismissSource,
 	FloatingLayerController,
-	FloatingLayerKind,
+	FloatingLayerMode,
 	FloatingLayerOptions,
 	FloatingPlacement,
 	FloatingSide

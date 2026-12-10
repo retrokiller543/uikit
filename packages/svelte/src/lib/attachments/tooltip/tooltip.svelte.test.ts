@@ -2,6 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { expectContract } from '../../test/contract.js';
 import TooltipTestHost from './TooltipTestHost.svelte';
 
 // These tests drive hover with synthetic events, but the browser's real cursor is still somewhere
@@ -46,6 +47,8 @@ test('opens on focus and connects the trigger with aria-describedby', async () =
 	await expect.element(tooltip).toHaveTextContent('Helpful context');
 	await expect.element(tooltip).toHaveAttribute('data-ready');
 	expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.element().id);
+	expect(tooltip.element().parentElement).toBe(document.body);
+	expectContract(tooltip.element(), 'floating', { part: 'layer' });
 });
 
 test('preserves an existing description and restores it after closing', async () => {
@@ -114,7 +117,6 @@ test('renders rich snippet content in the shared floating layer', async () => {
 	const tooltip = screen.getByRole('tooltip');
 	await expect.element(tooltip).toHaveTextContent('Available balance$12,480.32');
 	await expect.element(tooltip).toHaveAttribute('data-kind', 'tooltip');
-	await expect.element(tooltip).toHaveAttribute('data-interactive', 'true');
 });
 
 test('does not attach behavior when disabled', async () => {
@@ -159,4 +161,77 @@ test('still opens from focus when the pointer passes over the trigger during the
 	leave(trigger);
 
 	await expect.element(screen.getByRole('tooltip')).toBeVisible();
+});
+
+test('shows on hover as a manual popover and hides on Escape', async () => {
+	const screen = await render(TooltipTestHost, { content: 'Hover context' });
+	const trigger = screen.getByRole('button', { name: 'Tooltip trigger' });
+
+	await userEvent.hover(trigger);
+
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+	expect(tooltip.element().getAttribute('popover')).toBe('manual');
+	expect(tooltip.element().matches(':popover-open')).toBe(true);
+	expect(tooltip.element()).toHaveAttribute('data-kind', 'tooltip');
+
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(tooltip).not.toBeInTheDocument();
+});
+
+test('can be hovered inside a modal dialog, where it is appended so it is not inert', async () => {
+	const screen = await render(TooltipTestHost, { content: 'Dialog context', container: 'dialog' });
+	const trigger = screen.getByRole('button', { name: 'Tooltip trigger' });
+
+	// The dialog focused its trigger on opening; hover alone must keep the tooltip open below.
+	(trigger.element() as HTMLElement).blur();
+	await userEvent.hover(trigger);
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+	expect(tooltip.element().parentElement).toBe(document.querySelector('dialog'));
+
+	await userEvent.hover(tooltip);
+	await new Promise((resolve) => setTimeout(resolve, 40));
+
+	await expect.element(tooltip).toBeVisible();
+});
+
+test('leaves an enclosing auto popover open when the tooltip is pressed', async () => {
+	const screen = await render(TooltipTestHost, {
+		content: 'Popover context',
+		container: 'popover'
+	});
+	const popover = screen.getByRole('dialog', { name: 'Host popover' }).element();
+
+	await userEvent.hover(screen.getByRole('button', { name: 'Tooltip trigger' }));
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+	expect(tooltip.element().parentElement).toBe(popover);
+
+	await userEvent.click(tooltip);
+
+	expect(popover.matches(':popover-open')).toBe(true);
+	await expect.element(tooltip).toBeVisible();
+});
+
+test('closes only itself on Escape inside an auto popover, and then leaves Escape alone', async () => {
+	const screen = await render(TooltipTestHost, {
+		content: 'Popover context',
+		container: 'popover'
+	});
+	const popover = screen.getByRole('dialog', { name: 'Host popover' }).element();
+
+	(screen.getByRole('button', { name: 'Tooltip trigger' }).element() as HTMLElement).focus();
+	const tooltip = screen.getByRole('tooltip');
+	await expect.element(tooltip).toBeVisible();
+
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(tooltip).not.toBeInTheDocument();
+	expect(popover.matches(':popover-open')).toBe(true);
+
+	await userEvent.keyboard('{Escape}');
+
+	expect(popover.matches(':popover-open')).toBe(false);
 });

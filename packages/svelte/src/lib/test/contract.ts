@@ -17,6 +17,17 @@ export type ComponentContract = {
 export type ContractOptions = {
 	/** Attributes the test itself put on the markup, such as `data-testid`. */
 	ignore?: string[];
+	/**
+	 * The part of the contract `root` is, when it is not the contract's root: a part rendered apart
+	 * from the root, or a part of a contract whose root no element carries, such as `floating`'s
+	 * `layer`.
+	 */
+	part?: string;
+	/**
+	 * Other contracts whose parts and states the markup may carry too, such as `floating` for a
+	 * component whose own element is the floating layer. A state both declare may hold either's values.
+	 */
+	with?: string[];
 	/** Contracts to check against instead of contract/components; for this helper's own tests. */
 	contracts?: Record<string, ComponentContract>;
 };
@@ -34,14 +45,14 @@ export const contracts: Record<string, ComponentContract> = Object.fromEntries(
 const PART = /^data-ui-/;
 const STATE = /^data-/;
 
-/** The contract, other than `except`, whose root attribute `element` carries. */
+/** The contract, other than those in `except`, whose root attribute `element` carries. */
 function nestedContract(
 	element: Element,
-	except: string,
+	except: string[],
 	registry: Record<string, ComponentContract>
 ): string | undefined {
 	return Object.keys(registry).find(
-		(name) => name !== except && element.hasAttribute(registry[name].root)
+		(name) => !except.includes(name) && element.hasAttribute(registry[name].root)
 	);
 }
 
@@ -58,22 +69,44 @@ function checkValue(attribute: string, value: string, allowed: StateValues): str
 		: `${attribute}="${value}" is not one of ${allowed.map((v) => `"${v}"`).join(', ')}`;
 }
 
-function collect(root: Element, name: string, options: ContractOptions, problems: string[]) {
-	const registry = options.contracts ?? contracts;
+function find(registry: Record<string, ComponentContract>, name: string): ComponentContract {
 	const contract = registry[name];
 	if (!contract) throw new Error(`No contract named "${name}" in contract/components`);
 
-	const parts = new Set([contract.root, ...Object.values(contract.parts)]);
-	const ignored = new Set(options.ignore);
+	return contract;
+}
 
-	if (!root.hasAttribute(contract.root)) {
-		problems.push(`<${root.localName}> is not a ${contract.component} root: no ${contract.root}`);
+function collect(
+	root: Element,
+	name: string,
+	options: ContractOptions,
+	problems: string[],
+	part?: string
+) {
+	const registry = options.contracts ?? contracts;
+	const contract = find(registry, name);
+	const others = options.with ?? [];
+	const all = [contract, ...others.map((other) => find(registry, other))];
+	const parts = new Set(all.flatMap((each) => [each.root, ...Object.values(each.parts)]));
+	const ignored = new Set(options.ignore);
+	const rootAttribute = part === undefined ? contract.root : contract.parts[part];
+
+	if (rootAttribute === undefined) {
+		throw new Error(`No part named "${part}" in the ${contract.component} contract`);
+	}
+	if (!root.hasAttribute(rootAttribute)) {
+		const what = part === undefined ? 'root' : `${part} part`;
+
+		problems.push(
+			`<${root.localName}> is not a ${contract.component} ${what}: no ${rootAttribute}`
+		);
 	}
 
 	const visit = (element: Element) => {
-		const nested = element === root ? undefined : nestedContract(element, name, registry);
-		// Another component rendered inside this one answers to its own contract.
-		if (nested) return collect(element, nested, options, problems);
+		const nested =
+			element === root ? undefined : nestedContract(element, [name, ...others], registry);
+		// Another component rendered inside this one answers to its own contract alone.
+		if (nested) return collect(element, nested, { ...options, with: undefined }, problems);
 
 		for (const { name: attribute, value } of element.attributes) {
 			if (ignored.has(attribute)) continue;
@@ -84,11 +117,13 @@ function collect(root: Element, name: string, options: ContractOptions, problems
 					);
 				}
 			} else if (STATE.test(attribute)) {
-				const allowed = contract.state[attribute];
+				const checks = all
+					.filter((each) => each.state[attribute] !== undefined)
+					.map((each) => checkValue(attribute, value, each.state[attribute]));
 				const problem =
-					allowed === undefined
+					checks.length === 0
 						? `${attribute} on <${element.localName}> is not a ${contract.component} state`
-						: checkValue(attribute, value, allowed);
+						: checks.every(Boolean) && checks[0];
 				if (problem) problems.push(problem);
 			}
 		}
@@ -103,17 +138,20 @@ function collect(root: Element, name: string, options: ContractOptions, problems
  * attribute is the contract's root or one of its parts, every other `data-*` attribute is a listed
  * state, and enum and boolean states hold an allowed value. An element carrying another
  * contract's root is checked against that contract instead. ARIA and native attributes are not
- * checked.
+ * checked. `part` and `with` cover a part checked on its own and markup that mixes in another
+ * contract, such as the floating layer's.
  *
  * @example
  * ```ts
  * expectContract(screen.getByRole('separator').element(), 'separator');
+ * expectContract(tooltip, 'floating', { part: 'layer' });
+ * expectContract(listbox, 'combobox', { part: 'listbox', with: ['floating'] });
  * ```
  */
 export function expectContract(root: Element, name: string, options: ContractOptions = {}): void {
 	const problems: string[] = [];
 
-	collect(root, name, options, problems);
+	collect(root, name, options, problems, options.part);
 	if (problems.length > 0) {
 		throw new Error(`Markup breaks the ${name} contract:\n- ${problems.join('\n- ')}`);
 	}

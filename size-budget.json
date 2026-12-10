@@ -49,11 +49,12 @@
 	"@tosic/uikit-svelte computeFloatingPosition": 770,
 	"@tosic/uikit-svelte createDraggable": 1690,
 	"@tosic/uikit-svelte createErrorNavigator": 880,
-	"@tosic/uikit-svelte createFloatingLayer": 2310,
+	"@tosic/uikit-svelte createFloatingLayer": 2220,
 	"@tosic/uikit-svelte createHoverIntent": 660,
 	"@tosic/uikit-svelte createOrderController": 490,
 	"@tosic/uikit-svelte createSortable": 5730,
 	"@tosic/uikit-svelte distance": 170,
+	"@tosic/uikit-svelte floatingLayer": 2320,
 	"@tosic/uikit-svelte focusWithin": 310,
 	"@tosic/uikit-svelte observeIntersection": 430,
 	"@tosic/uikit-svelte observeResize": 530,
@@ -63,5 +64,5 @@
 	"@tosic/uikit-svelte skeleton": 2780,
 	"@tosic/uikit-svelte snapToGrid": 230,
 	"@tosic/uikit-svelte snapToGridInParent": 390,
-	"@tosic/uikit-svelte tooltip": 3030
+	"@tosic/uikit-svelte tooltip": 3160
 }
