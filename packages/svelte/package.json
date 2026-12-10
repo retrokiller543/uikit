@@ -92,6 +92,10 @@
 			"types": "./src/lib/components/meter/index.ts",
 			"svelte": "./src/lib/components/meter/index.ts"
 		},
+		"./nav": {
+			"types": "./src/lib/components/nav/index.ts",
+			"svelte": "./src/lib/components/nav/index.ts"
+		},
 		"./option-card": {
 			"types": "./src/lib/components/option-card/index.ts",
 			"svelte": "./src/lib/components/option-card/index.ts"
@@ -143,6 +147,10 @@
 		"./tabs": {
 			"types": "./src/lib/components/tabs/index.ts",
 			"svelte": "./src/lib/components/tabs/index.ts"
+		},
+		"./tag": {
+			"types": "./src/lib/components/tag/index.ts",
+			"svelte": "./src/lib/components/tag/index.ts"
 		},
 		"./textarea": {
 			"types": "./src/lib/components/textarea/index.ts",
@@ -251,6 +259,10 @@
 				"types": "./dist/components/meter/index.d.ts",
 				"svelte": "./dist/components/meter/index.js"
 			},
+			"./nav": {
+				"types": "./dist/components/nav/index.d.ts",
+				"svelte": "./dist/components/nav/index.js"
+			},
 			"./option-card": {
 				"types": "./dist/components/option-card/index.d.ts",
 				"svelte": "./dist/components/option-card/index.js"
@@ -302,6 +314,10 @@
 			"./tabs": {
 				"types": "./dist/components/tabs/index.d.ts",
 				"svelte": "./dist/components/tabs/index.js"
+			},
+			"./tag": {
+				"types": "./dist/components/tag/index.d.ts",
+				"svelte": "./dist/components/tag/index.js"
 			},
 			"./textarea": {
 				"types": "./dist/components/textarea/index.d.ts",

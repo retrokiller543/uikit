@@ -17,6 +17,7 @@
 @import './separator.css' layer(upwell);
 @import './spinner.css' layer(upwell);
 @import './badge.css' layer(upwell);
+@import './tag.css' layer(upwell);
 @import './meter.css' layer(upwell);
 @import './progress-bar.css' layer(upwell);
 @import './button.css' layer(upwell);
@@ -41,3 +42,4 @@
 @import './tabs.css' layer(upwell);
 @import './breadcrumbs.css' layer(upwell);
 @import './page-header.css' layer(upwell);
+@import './nav.css' layer(upwell);

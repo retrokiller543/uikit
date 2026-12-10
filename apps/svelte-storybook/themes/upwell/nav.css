@@ -1,0 +1,136 @@
+/*
+ * Nav: groups under small headings; each item is a full-width link or button, the current one
+ * tinted. A collapsible group's heading button draws a chevron that turns when it is open.
+ */
+[data-ui-nav] {
+	display: grid;
+	min-width: 0;
+	gap: var(--space-5);
+	color: var(--text);
+}
+
+[data-ui-nav][data-orientation='horizontal'] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+}
+
+[data-ui-nav][data-orientation='horizontal'] > [data-ui-nav-group] {
+	flex: 1 1 14rem;
+}
+
+[data-ui-nav-group] {
+	min-width: 0;
+}
+
+[data-ui-nav-group-label] {
+	margin: 0 0 var(--space-2);
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+[data-ui-nav-group-trigger] {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+[data-ui-nav-group-trigger]::after {
+	content: '';
+	width: 0.5em;
+	height: 0.5em;
+	flex: none;
+	border-inline-end: 2px solid currentColor;
+	border-block-end: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+
+[data-ui-nav-group-trigger][aria-expanded='true']::after {
+	transform: rotate(-135deg);
+}
+
+[data-ui-nav-list] {
+	display: grid;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	gap: var(--space-1);
+	list-style: none;
+}
+
+[data-ui-nav][data-orientation='horizontal'] [data-ui-nav-list] {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+[data-ui-nav-link] {
+	box-sizing: border-box;
+	display: flex;
+	width: 100%;
+	min-height: 40px;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	color: inherit;
+	background: transparent;
+	border: 0;
+	border-radius: var(--radius-md);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+[data-ui-nav-link]:hover:not(:disabled),
+[data-ui-nav-item][data-current] > [data-ui-nav-link] {
+	color: var(--accent);
+	background: var(--accent-surface);
+}
+
+[data-ui-nav-link]:disabled {
+	opacity: 0.48;
+	cursor: not-allowed;
+}
+
+[data-ui-nav-icon] {
+	display: inline-flex;
+	flex: none;
+}
+
+[data-ui-nav-text] {
+	display: grid;
+	min-width: 0;
+	flex: 1;
+}
+
+[data-ui-nav-label] {
+	overflow-wrap: anywhere;
+}
+
+[data-ui-nav-description] {
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+[data-ui-nav-badge] {
+	flex: none;
+	padding: 0 var(--space-2);
+	color: var(--on-accent);
+	background: var(--accent);
+	border-radius: 999px;
+	font-size: 12px;
+	line-height: 20px;
+}
