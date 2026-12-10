@@ -5,6 +5,7 @@
 	"parts": {
 		"trigger": "data-ui-combobox-trigger",
 		"value": "data-ui-combobox-value",
+		"text": "data-ui-combobox-text",
 		"input": "data-ui-combobox-input",
 		"listbox": "data-ui-combobox-listbox",
 		"option": "data-ui-combobox-option"

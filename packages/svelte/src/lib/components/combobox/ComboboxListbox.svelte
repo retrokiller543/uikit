@@ -20,12 +20,12 @@
 	} = $props();
 </script>
 
-{#each model.options as option, index (option.value)}
+{#each model.options as option (option.value)}
 	{@const state = model.state(option)}
 	<!-- Options are reached through the combobox's aria-activedescendant, which owns the keys. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
 	<div
-		id={model.optionId(index)}
+		id={model.optionId(option)}
 		role="option"
 		aria-selected={state.selected}
 		aria-disabled={state.disabled || undefined}

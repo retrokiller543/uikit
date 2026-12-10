@@ -44,3 +44,52 @@ test('option data reaches the change callback', () => {
 
 	expect(props.options).toBe(options);
 });
+
+test('an editable combobox keeps the value held to the options unless it allows custom text', () => {
+	const strict = { options, editable: true, defaultValue: 'sek' } satisfies ComboboxProps<
+		'sek' | 'eur',
+		Currency
+	>;
+	const custom = {
+		options,
+		editable: true,
+		allowCustomValue: true,
+		value: 'anything',
+		oncustomchange: ({ option, source }) => `${option?.data?.code}:${source}`
+	} satisfies ComboboxProps<'sek' | 'eur', Currency>;
+
+	// @ts-expect-error Without allowCustomValue the value is one of the options.
+	({ options, editable: true, value: 'usd' }) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error The editable props are not available to a select-only combobox.
+	({ options, allowCustomValue: true, value: 'anything' }) satisfies ComboboxProps<'sek' | 'eur'>;
+	({ options, editable: true, allowCustomValue: true }) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error Typed text is reported through oncustomchange, not onvaluechange.
+	const typedText: ComboboxProps<'sek' | 'eur'> = {
+		options,
+		editable: true,
+		allowCustomValue: true,
+		onvaluechange: () => {}
+	};
+	// @ts-expect-error A select-only combobox has nothing to filter.
+	({ options, filter: () => true }) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error The text field's native attributes are the input's, not the button's.
+	({ options, editable: true, type: 'submit' }) satisfies ComboboxProps<'sek' | 'eur'>;
+
+	expect(strict.defaultValue).toBe('sek');
+	expect(custom.value).toBe('anything');
+	expect(typedText.allowCustomValue).toBe(true);
+});
+
+test('editable and allowCustomValue as boolean variables', () => {
+	const flag = Math.random() > 2;
+
+	// @ts-expect-error A boolean `editable` matches neither the select-only nor the editable props.
+	const mode: ComboboxProps = { options, editable: flag };
+	// Known hole: TypeScript splits the boolean into `true | false`, so this is accepted as if it
+	// were either strict or custom. Nothing checks that `flag` agrees with the callbacks or the
+	// value, so use the literal `allowCustomValue`.
+	const custom = { options, editable: true, allowCustomValue: flag } satisfies ComboboxProps;
+
+	expect(mode.editable).toBe(flag);
+	expect(custom.allowCustomValue).toBe(flag);
+});

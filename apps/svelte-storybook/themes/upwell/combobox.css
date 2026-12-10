@@ -3,6 +3,41 @@
 	min-width: 0;
 }
 
+/* The editable field, in the Input look of field.css. */
+[data-ui-combobox-text] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-md);
+	padding-inline: var(--space-3);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}
+
+[data-ui-combobox-text]::placeholder {
+	color: var(--text-subtle);
+}
+
+[data-ui-combobox-text]:hover:not(:disabled, [aria-invalid='true']) {
+	border-color: var(--text-subtle);
+}
+
+[data-ui-combobox][data-open] [data-ui-combobox-text] {
+	border-color: var(--accent);
+}
+
+[data-ui-combobox] [data-ui-combobox-text][aria-invalid='true'] {
+	border-color: var(--tone-danger);
+}
+
+[data-ui-combobox-text]:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
 /* (0,1,0) beats base.css `button`, but not its hover (0,2,1); the open and invalid rules below do. */
 [data-ui-combobox-trigger] {
 	box-sizing: border-box;
@@ -98,7 +133,8 @@
 		outline-offset: -2px;
 	}
 
-	[data-ui-combobox-trigger][aria-invalid='true'] {
+	[data-ui-combobox-trigger][aria-invalid='true'],
+	[data-ui-combobox-text][aria-invalid='true'] {
 		border-width: 2px;
 	}
 }
