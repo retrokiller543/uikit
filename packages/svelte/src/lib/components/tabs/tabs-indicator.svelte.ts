@@ -10,6 +10,8 @@ export type TabsIndicatorController = {
 	 * after a reorder.
 	 */
 	snap(): void;
+	/** Remeasures at once, for a change nothing observes, such as tabs leaving their transforms. */
+	refresh(): void;
 };
 
 /**
@@ -74,6 +76,9 @@ export function createTabsIndicator(
 			indicator.setAttribute('data-snap', '');
 			measure?.();
 			requestAnimationFrame(() => indicator.removeAttribute('data-snap'));
+		},
+		refresh() {
+			measure?.();
 		}
 	};
 }
