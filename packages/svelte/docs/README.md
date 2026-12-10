@@ -13,6 +13,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/accordion`
 - `@tosic/uikit-svelte/badge`
 - `@tosic/uikit-svelte/banner`
+- `@tosic/uikit-svelte/breadcrumbs`
 - `@tosic/uikit-svelte/button`
 - `@tosic/uikit-svelte/callout`
 - `@tosic/uikit-svelte/card`
@@ -28,6 +29,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/menu`
 - `@tosic/uikit-svelte/meter`
 - `@tosic/uikit-svelte/option-card`
+- `@tosic/uikit-svelte/page-header`
 - `@tosic/uikit-svelte/popover`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/query-state`
@@ -48,7 +50,7 @@ Each page below documents one component or attachment: its signatures, option ta
 
 | Export                               | Kind      | Import from                              | Documented in                                                                                                                                         |
 | ------------------------------------ | --------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AccessibleName`                     | type      | `@tosic/uikit-svelte`                    | [components/Meter](components/Meter.md#accessiblename)                                                                                                |
+| `AccessibleName`                     | type      | `@tosic/uikit-svelte`                    | [components/Breadcrumbs](components/Breadcrumbs.md#accessiblename)                                                                                    |
 | `Accordion`                          | component | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordion)                                                                                             |
 | `AccordionChangeSource`              | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionchangesource)                                                                                 |
 | `AccordionItem`                      | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionitemvalue-extends-string--string-data--unknown)                                               |
@@ -69,6 +71,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `BannerAnnouncement`                 | type      | `@tosic/uikit-svelte/banner`             | [components/Banner](components/Banner.md#bannerannouncement)                                                                                          |
 | `BannerProps`                        | type      | `@tosic/uikit-svelte/banner`             | [components/Banner](components/Banner.md#bannerprops)                                                                                                 |
 | `BannerVariant`                      | type      | `@tosic/uikit-svelte/banner`             | [components/Banner](components/Banner.md#bannervariant)                                                                                               |
+| `BreadcrumbItem`                     | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbitem)                                                                                    |
+| `BreadcrumbItemContext`              | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbitemcontextid-extends-string--string)                                                    |
+| `BreadcrumbItemSnippet`              | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbitemsnippetitem-extends-breadcrumbitem--breadcrumbitem)                                  |
+| `BreadcrumbSeparatorContext`         | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbseparatorcontextitem-extends-breadcrumbitem--breadcrumbitem)                             |
+| `BreadcrumbSeparatorSnippet`         | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbseparatorsnippetitem-extends-breadcrumbitem--breadcrumbitem)                             |
+| `Breadcrumbs`                        | component | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbs)                                                                                       |
+| `BreadcrumbsProps`                   | type      | `@tosic/uikit-svelte/breadcrumbs`        | [components/Breadcrumbs](components/Breadcrumbs.md#breadcrumbspropsitems-extends-readonly-breadcrumbitem--readonly-breadcrumbitem)                    |
 | `Button`                             | component | `@tosic/uikit-svelte/button`             | [components/Button](components/Button.md#button)                                                                                                      |
 | `ButtonIconPlacement`                | type      | `@tosic/uikit-svelte/button`             | [components/Button](components/Button.md#buttoniconplacement)                                                                                         |
 | `ButtonProps`                        | type      | `@tosic/uikit-svelte/button`             | [components/Button](components/Button.md#buttonprops)                                                                                                 |
@@ -212,6 +221,8 @@ Each page below documents one component or attachment: its signatures, option ta
 | `OrderController`                    | type      | `@tosic/uikit-svelte/attachments`        | [attachments/OrderController](attachments/OrderController.md#ordercontrollerid-extends-sortableid)                                                    |
 | `OrderControllerOptions`             | type      | `@tosic/uikit-svelte/attachments`        | [attachments/OrderController](attachments/OrderController.md#ordercontrolleroptionsid-extends-sortableid)                                             |
 | `OrderMutation`                      | type      | `@tosic/uikit-svelte/attachments`        | [attachments/OrderController](attachments/OrderController.md#ordermutationid-extends-sortableid)                                                      |
+| `PageHeader`                         | component | `@tosic/uikit-svelte/page-header`        | [components/PageHeader](components/PageHeader.md#pageheader)                                                                                          |
+| `PageHeaderProps`                    | type      | `@tosic/uikit-svelte/page-header`        | [components/PageHeader](components/PageHeader.md#pageheaderprops)                                                                                     |
 | `PendingGeometry`                    | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendinggeometry)                                                                                     |
 | `PendingKind`                        | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendingkind)                                                                                         |
 | `Point`                              | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#point)                                                                                               |
