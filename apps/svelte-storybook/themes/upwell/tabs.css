@@ -1,0 +1,140 @@
+/*
+ * Tabs: plain text tabs on a rail. The line variant draws the selected tab's underline with the
+ * indicator, the pill variant a raised chip on a sunken track; without an indicator the selected
+ * tab draws its own. Tab rules out-rank `button:hover:not(:disabled)` (0,2,1) from base.css. Tabs
+ * never set `flex`, which belongs to equal sizing.
+ */
+[data-ui-tabs] {
+	gap: var(--space-4);
+}
+
+[data-ui-tabs-bar] {
+	align-items: center;
+	gap: var(--space-2);
+}
+
+[data-ui-tabs-actions] {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+[data-ui-tabs-list] {
+	gap: var(--space-1);
+	scrollbar-width: thin;
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='horizontal'] {
+	box-shadow: inset 0 -1px var(--border);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='horizontal'][data-placement='end'] {
+	box-shadow: inset 0 1px var(--border);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='vertical'] {
+	box-shadow: inset -1px 0 var(--border);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='vertical'][data-placement='end'] {
+	box-shadow: inset 1px 0 var(--border);
+}
+
+[data-ui-tabs-list][data-variant='pill'] {
+	padding: var(--space-1);
+	border-radius: var(--radius-md);
+	background: var(--surface-sunken);
+}
+
+[data-ui-tabs-tab],
+[data-ui-tabs-tab]:hover:not(:disabled) {
+	min-width: 0;
+	min-height: var(--control-md);
+	padding-inline: var(--space-3);
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+[data-ui-tabs-tab]:hover:not(:disabled),
+[data-ui-tabs-tab][data-selected] {
+	color: var(--text);
+}
+
+[data-ui-tabs-tab]:focus-visible {
+	outline-offset: -2px;
+}
+
+[data-ui-tabs-list][data-size='small'] > [data-ui-tabs-tab] {
+	min-height: var(--control-sm);
+	padding-inline: var(--space-2);
+	font-size: 13px;
+}
+
+[data-ui-tabs-list][data-size='large'] > [data-ui-tabs-tab] {
+	min-height: var(--control-lg);
+	padding-inline: var(--space-4);
+	font-size: 15px;
+}
+
+/* The indicator glides between tabs, unless motion is reduced or it snaps after a reorder. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-tabs-indicator]:not([data-snap]) {
+		transition:
+			translate 180ms ease,
+			width 180ms ease,
+			height 180ms ease;
+	}
+}
+
+[data-ui-tabs-list][data-variant='line'] > [data-ui-tabs-indicator] {
+	background: var(--accent);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='horizontal'] > [data-ui-tabs-indicator] {
+	height: 2px;
+	translate: var(--ui-tabs-indicator-x)
+		calc(var(--ui-tabs-indicator-y) + var(--ui-tabs-indicator-height) - 2px);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='vertical'] > [data-ui-tabs-indicator] {
+	width: 2px;
+	translate: calc(var(--ui-tabs-indicator-x) + var(--ui-tabs-indicator-width) - 2px)
+		var(--ui-tabs-indicator-y);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-placement='end'] > [data-ui-tabs-indicator] {
+	translate: var(--ui-tabs-indicator-x) var(--ui-tabs-indicator-y);
+}
+
+/* The pill chip: the indicator, or the selected tab itself when there is none. */
+[data-ui-tabs-list][data-variant='pill'] > [data-ui-tabs-indicator],
+[data-ui-tabs-list][data-variant='pill']:not(:has(> [data-ui-tabs-indicator]))
+	> [data-ui-tabs-tab][data-selected] {
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	box-shadow: var(--shadow-sm);
+}
+
+[data-ui-tabs-list][data-variant='line']:not(:has(> [data-ui-tabs-indicator]))
+	> [data-ui-tabs-tab][data-selected] {
+	box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Forced colors drop backgrounds and shadows: the indicator and the selected tab use Highlight. */
+@media (forced-colors: active) {
+	[data-ui-tabs-list][data-variant='line'] > [data-ui-tabs-indicator] {
+		background: Highlight;
+	}
+
+	[data-ui-tabs-list][data-variant='pill'] > [data-ui-tabs-indicator] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	[data-ui-tabs-tab][data-selected] {
+		color: Highlight;
+	}
+}

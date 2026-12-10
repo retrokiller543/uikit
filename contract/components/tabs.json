@@ -1,0 +1,24 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Tabs",
+	"root": "data-ui-tabs",
+	"parts": {
+		"bar": "data-ui-tabs-bar",
+		"list": "data-ui-tabs-list",
+		"tab": "data-ui-tabs-tab",
+		"tabLabel": "data-ui-tabs-tab-label",
+		"indicator": "data-ui-tabs-indicator",
+		"actions": "data-ui-tabs-actions",
+		"panel": "data-ui-tabs-panel"
+	},
+	"state": {
+		"data-orientation": ["horizontal", "vertical"],
+		"data-placement": ["start", "end"],
+		"data-sizing": ["content", "equal"],
+		"data-variant": ["line", "pill"],
+		"data-size": ["small", "medium", "large"],
+		"data-selected": "boolean",
+		"data-disabled": "boolean",
+		"data-snap": "boolean"
+	}
+}

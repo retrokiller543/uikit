@@ -1,0 +1,70 @@
+/*
+ * Structural rules for tabs: the list and panels line up on the orientation's axis in placement
+ * order, the list scrolls along that axis instead of overflowing, equal sizing shares its length
+ * out, and the indicator sits over the selected tab, behind the tab labels, at the offset Tabs
+ * measures. Colours, spacing, the indicator's look and its transition belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-tabs],
+	[data-ui-tabs-bar],
+	[data-ui-tabs-list] {
+		display: flex;
+		min-width: 0;
+	}
+
+	[data-ui-tabs][data-orientation='horizontal'],
+	[data-ui-tabs-list][data-orientation='vertical'] {
+		flex-direction: column;
+	}
+
+	[data-ui-tabs][data-orientation='vertical'] > [data-ui-tabs-bar] {
+		flex-direction: column;
+	}
+
+	[data-ui-tabs][data-placement='end'] > :is([data-ui-tabs-list], [data-ui-tabs-bar]) {
+		order: 1;
+	}
+
+	[data-ui-tabs-bar] > [data-ui-tabs-list] {
+		flex: 1 1 auto;
+	}
+
+	[data-ui-tabs-list] {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+	}
+
+	[data-ui-tabs-list][data-orientation='horizontal'] {
+		overflow-x: auto;
+	}
+
+	[data-ui-tabs-list][data-orientation='vertical'] {
+		overflow-y: auto;
+	}
+
+	[data-ui-tabs-list][data-sizing='equal'] > [data-ui-tabs-tab] {
+		flex: 1 1 0;
+	}
+
+	[data-ui-tabs-panel] {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	/* `!important` in the lowest layer beats every higher layer, so a theme's `display` cannot reveal a closed panel. */
+	[data-ui-tabs-panel][hidden] {
+		display: none !important;
+	}
+
+	[data-ui-tabs-indicator] {
+		position: absolute;
+		z-index: -1;
+		top: 0;
+		left: 0;
+		width: var(--ui-tabs-indicator-width, 0);
+		height: var(--ui-tabs-indicator-height, 0);
+		translate: var(--ui-tabs-indicator-x, 0) var(--ui-tabs-indicator-y, 0);
+		pointer-events: none;
+	}
+}
