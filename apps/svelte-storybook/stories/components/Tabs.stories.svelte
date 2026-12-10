@@ -25,6 +25,18 @@
 <script lang="ts">
 	let value = $state('activity');
 	let events = $state<string[]>([]);
+	let open = $state(documents.map((document) => ({ ...document, closable: true })));
+	let ordered = $state(sections.map((section) => ({ ...section })));
+	let dragged = $state('');
+
+	function move<T extends { id: string }>(items: T[], id: string, toIndex: number): T[] {
+		const item = items.find((candidate) => candidate.id === id)!;
+		const rest = items.filter((candidate) => candidate !== item);
+
+		rest.splice(toIndex, 0, item);
+
+		return rest;
+	}
 </script>
 
 <Story name="Default" asChild>
@@ -144,6 +156,84 @@
 				<small>{items.length} open, {selectedItem?.label}</small>
 			{/snippet}
 		</Tabs>
+	</div>
+</Story>
+
+<Story name="Closable" asChild>
+	<div class="frame">
+		<Tabs
+			items={open}
+			listProps={{ 'aria-label': 'Open documents' }}
+			indicator
+			onclose={({ item, source }) => {
+				events = [`${source}: closed ${item.label}`, ...events];
+				open = open.filter((document) => document !== item);
+			}}
+		>
+			{#snippet panel(document)}<p>{document.text}</p>{/snippet}
+		</Tabs>
+		<p>Delete or the close target closes a tab; focus moves to the tab at its place.</p>
+		<ul>
+			{#each events as event, index (index)}<li>{event}</li>{/each}
+		</ul>
+	</div>
+</Story>
+
+<Story name="Reorderable with a grip" asChild>
+	<div class="frame">
+		<Tabs
+			items={ordered}
+			listProps={{ 'aria-label': 'Account' }}
+			indicator
+			reorderable={{
+				pointer: 'handle',
+				onvisualchange: (change) => (dragged = change.phase === 'active' ? change.value : '')
+			}}
+			onreorder={({ value, toIndex }) => {
+				ordered = move(ordered, value, toIndex);
+			}}
+		>
+			{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+		</Tabs>
+		<p>
+			Drag the grip, click it or press Shift+F10 for the move menu, or use Alt+Shift+Arrow.
+			{#if dragged}Dragging {dragged}.{/if}
+		</p>
+	</div>
+</Story>
+
+<Story name="Reorderable by the whole tab" asChild>
+	<div class="frame">
+		<Tabs
+			items={ordered}
+			listProps={{ 'aria-label': 'Account' }}
+			indicator
+			reorderable={{ pointer: 'tab' }}
+			onreorder={({ value, toIndex }) => {
+				ordered = move(ordered, value, toIndex);
+			}}
+		>
+			{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+		</Tabs>
+	</div>
+</Story>
+
+<Story name="Asynchronous reorder" asChild>
+	<div class="frame">
+		<Tabs
+			items={ordered}
+			listProps={{ 'aria-label': 'Account' }}
+			indicator
+			reorderable={{ pointer: 'handle' }}
+			onreorder={async ({ value, toIndex }) => {
+				await new Promise((resolve) => setTimeout(resolve, 600));
+				ordered = move(ordered, value, toIndex);
+			}}
+			onreordererror={(error) => (events = [`reorder failed: ${error}`, ...events])}
+		>
+			{#snippet panel(section)}<p>{section.text}</p>{/snippet}
+		</Tabs>
+		<p>The list is busy for 600 ms after each move, and closing waits for it.</p>
 	</div>
 </Story>
 

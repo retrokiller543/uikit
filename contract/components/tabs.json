@@ -9,7 +9,11 @@
 		"tabLabel": "data-ui-tabs-tab-label",
 		"indicator": "data-ui-tabs-indicator",
 		"actions": "data-ui-tabs-actions",
-		"panel": "data-ui-tabs-panel"
+		"panel": "data-ui-tabs-panel",
+		"close": "data-ui-tabs-close",
+		"reorder": "data-ui-tabs-reorder",
+		"reorderMenu": "data-ui-tabs-reorder-menu",
+		"reorderOption": "data-ui-tabs-reorder-option"
 	},
 	"state": {
 		"data-orientation": ["horizontal", "vertical"],
@@ -19,6 +23,8 @@
 		"data-size": ["small", "medium", "large"],
 		"data-selected": "boolean",
 		"data-disabled": "boolean",
-		"data-snap": "boolean"
+		"data-snap": "boolean",
+		"data-closable": "boolean",
+		"data-reorderable": "boolean"
 	}
 }

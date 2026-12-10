@@ -2,6 +2,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { DataDrivenAuthoring, SelectableItemState } from '../../authoring.js';
 import type { AccessibleName } from '../../utils/index.js';
+import type { TabsCloseProps, TabsReorderProps } from './edit-types.js';
 
 /** The axis the tabs line up on; it decides which arrow keys move between them. */
 export type TabsOrientation = 'horizontal' | 'vertical';
@@ -32,6 +33,19 @@ export type TabsItem = {
 	label: string;
 	/** Takes the tab out of focus and selection. @default false */
 	disabled?: boolean;
+	/**
+	 * Adds a close target inside the tab and lets Delete close it. `onclose` is then required and
+	 * removes the item from `items`. @default false
+	 */
+	closable?: boolean;
+	/** Title of the close target. @default `Close ${label}` */
+	closeLabel?: string;
+	/** Title of the reorder grip. @default `Reorder ${label}` */
+	reorderLabel?: string;
+	/** Text of the reorder menu's first option. @default 'Move earlier' */
+	reorderEarlierLabel?: string;
+	/** Text of the reorder menu's second option. @default 'Move later' */
+	reorderLaterLabel?: string;
 };
 
 /** What the `label` and `panel` snippets receive about the item they render. */
@@ -105,7 +119,7 @@ type TabsTemplates<Item extends TabsItem> = {
 /** Props every {@link Tabs} takes, however its selection is held. */
 type TabsBaseProps<Item extends TabsItem> = Omit<
 	HTMLAttributes<HTMLDivElement>,
-	'children' | 'onchange'
+	'children' | 'onchange' | 'onclose'
 > &
 	DataDrivenAuthoring<TabsSource<Item>, TabsTemplates<Item>> & {
 		/** Axis of the tab list, exposed as `aria-orientation` and `data-orientation`. @default 'horizontal' */
@@ -152,8 +166,12 @@ export type TabsDefaultProps<Item extends TabsItem = TabsItem> = TabsBaseProps<I
 
 /**
  * Props of {@link Tabs}: `items` is the data, `listProps` names the tab list, `panel` renders
- * each panel, and `value` is bound or `defaultValue` set, not both. `class` and every other
+ * each panel, and `value` is bound or `defaultValue` set, not both. `onclose` is required once an
+ * item is `closable: true`, and `onreorder` once `reorderable` is set. `class` and every other
  * attribute go to the root element.
  */
-export type TabsProps<Item extends TabsItem = TabsItem> =
-	TabsControlledProps<Item> | TabsDefaultProps<Item>;
+export type TabsProps<Item extends TabsItem = TabsItem> = (
+	TabsControlledProps<Item> | TabsDefaultProps<Item>
+) &
+	TabsCloseProps<Item> &
+	TabsReorderProps<Item>;
