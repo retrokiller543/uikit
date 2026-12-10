@@ -233,26 +233,39 @@
 		errorElement?.focus();
 	}
 
-	// A focused element that is removed loses focus to the document, with a `focusout` while it is
-	// still connected. When it took its whole panel with it, the replacing panel or the empty
-	// message gets focus instead.
+	// Whether focus is inside the active panel, tracked from focus events rather than from removal
+	// (Firefox fires none when a focused element is removed). A null `relatedTarget` is ambiguous
+	// (removal or focus going nowhere), so only a move to a real element clears the flag.
+	let focusInPanel = false;
+
 	function keepFocus(element: HTMLElement): () => void {
-		const lost = (event: FocusEvent) => {
-			const section = panel;
-
-			if (event.relatedTarget !== null || !section?.contains(event.target as Node)) return;
-			void tick().then(() => {
-				const active = document.activeElement;
-
-				if (section.isConnected || (active && active !== document.body)) return;
-				(panel ?? emptyElement)?.focus();
-			});
+		const entered = (event: FocusEvent) => {
+			focusInPanel = !!panel?.contains(event.target as Node);
+		};
+		const left = (event: FocusEvent) => {
+			if (event.relatedTarget !== null) focusInPanel = false;
 		};
 
-		element.addEventListener('focusout', lost);
+		element.addEventListener('focusin', entered);
+		element.addEventListener('focusout', left);
 
-		return () => element.removeEventListener('focusout', lost);
+		return () => {
+			element.removeEventListener('focusin', entered);
+			element.removeEventListener('focusout', left);
+		};
 	}
+
+	// When the focused step is replaced or disappears, focus fell to the document: hand it to the
+	// replacing panel or the empty message. Focus that moved elsewhere is left alone.
+	$effect(() => {
+		void current?.id;
+		if (!focusInPanel) return;
+
+		const active = document.activeElement;
+
+		if (active && active !== document.body) return;
+		(panel ?? emptyElement)?.focus();
+	});
 
 	// The next step's panel may attach before the last one detaches.
 	function attachPanel(element: HTMLElement): () => void {

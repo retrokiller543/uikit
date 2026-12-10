@@ -150,6 +150,23 @@ test('focuses the empty message when the focused step leaves no eligible step', 
 	expect(screen.getByRole('navigation').getByRole('listitem').all()).toHaveLength(0);
 });
 
+test('restores focus when the browser fires no focusout on removal', async () => {
+	const swallow = (event: Event) => event.stopImmediatePropagation();
+
+	document.addEventListener('focusout', swallow, true);
+	try {
+		const screen = await render(StepFlowTestHost, { extra: true });
+
+		await screen.getByRole('textbox', { name: 'Name' }).fill('Ava');
+		await screen.getByRole('button', { name: 'Continue' }).click();
+		await screen.getByRole('textbox', { name: 'Extra input' }).fill('hide');
+
+		await expect.element(screen.getByRole('region', { name: 'Account' })).toHaveFocus();
+	} finally {
+		document.removeEventListener('focusout', swallow, true);
+	}
+});
+
 test('renders the item and actions snippets with the scope', async () => {
 	const screen = await render(StepFlowTestHost, { customItem: true, customActions: true });
 
