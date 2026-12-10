@@ -1,0 +1,56 @@
+/*
+ * Carousel: a bordered frame around the scroll-snap viewport. The previous and next buttons and the
+ * indicators sit in a row under it (the button look comes from button.css); the selected indicator
+ * is filled with the accent.
+ */
+[data-ui-carousel] {
+	display: grid;
+	gap: var(--gap);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+[data-ui-carousel-viewport] {
+	border-radius: var(--radius) var(--radius) 0 0;
+}
+
+[data-ui-carousel-figure] {
+	margin: 0;
+}
+
+[data-ui-carousel-image] {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+[data-ui-carousel-caption] {
+	padding: 0.25rem 0.75rem;
+	color: var(--muted);
+}
+
+[data-ui-carousel-previous],
+[data-ui-carousel-next] {
+	justify-self: start;
+	margin: 0 0.5rem 0.5rem;
+}
+
+[data-ui-carousel-indicators] {
+	display: flex;
+	justify-content: center;
+	gap: var(--gap);
+	padding-block-end: 0.5rem;
+}
+
+[data-ui-carousel-indicator] {
+	width: 1rem;
+	min-height: 1rem;
+	height: 1rem;
+	padding: 0;
+	border-radius: 50%;
+}
+
+[data-ui-carousel-indicator][data-selected] {
+	border-color: var(--accent);
+	background: var(--accent);
+}

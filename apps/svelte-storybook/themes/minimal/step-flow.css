@@ -1,0 +1,38 @@
+/* StepFlow: progress above a panel, the error in the danger tone, the actions in a row. */
+[data-ui-step-flow] {
+	display: grid;
+	gap: 1rem;
+}
+
+[data-ui-step-flow-panel],
+[data-ui-step-flow-content] {
+	display: grid;
+	gap: var(--gap);
+}
+
+[data-ui-step-flow-count] {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+[data-ui-step-flow-heading] {
+	margin: 0;
+	font-size: 1.25em;
+}
+
+[data-ui-step-flow-description],
+[data-ui-step-flow-empty] {
+	margin: 0;
+	color: var(--muted);
+}
+
+[data-ui-step-flow-error] {
+	color: var(--danger);
+}
+
+[data-ui-step-flow-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+}
