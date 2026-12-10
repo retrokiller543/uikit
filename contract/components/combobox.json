@@ -1,0 +1,19 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Combobox",
+	"root": "data-ui-combobox",
+	"parts": {
+		"trigger": "data-ui-combobox-trigger",
+		"value": "data-ui-combobox-value",
+		"input": "data-ui-combobox-input",
+		"listbox": "data-ui-combobox-listbox",
+		"option": "data-ui-combobox-option"
+	},
+	"state": {
+		"data-open": "boolean",
+		"data-disabled": "boolean",
+		"data-placeholder": "boolean",
+		"data-active": "boolean",
+		"data-selected": "boolean"
+	}
+}

@@ -1,0 +1,104 @@
+/* Combobox: the trigger in the Input look with a drawn chevron, and a popover-like listbox. */
+[data-ui-combobox] {
+	min-width: 0;
+}
+
+/* (0,1,0) beats base.css `button`, but not its hover (0,2,1); the open and invalid rules below do. */
+[data-ui-combobox-trigger] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	justify-content: space-between;
+	padding-inline: var(--space-3);
+	font-weight: 400;
+	text-align: start;
+}
+
+[data-ui-combobox-trigger]::after {
+	content: '';
+	flex: none;
+	inline-size: 6px;
+	block-size: 6px;
+	margin-block-start: -3px;
+	/* Physical sides: the chevron points down in every direction. */
+	border-bottom: 1.5px solid currentColor;
+	border-right: 1.5px solid currentColor;
+	rotate: 45deg;
+}
+
+[data-ui-combobox][data-open] [data-ui-combobox-trigger] {
+	border-color: var(--accent);
+}
+
+[data-ui-combobox][data-open] [data-ui-combobox-trigger]::after {
+	margin-block-start: 3px;
+	rotate: 225deg;
+}
+
+[data-ui-combobox] [data-ui-combobox-trigger][aria-invalid='true'] {
+	border-color: var(--tone-danger);
+}
+
+[data-ui-combobox-value] {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+[data-ui-combobox-value][data-placeholder] {
+	color: var(--text-subtle);
+}
+
+/* Overrides the user agent popover padding, border, background and colour. */
+[data-ui-combobox-listbox] {
+	padding: var(--space-1);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-popover);
+	max-block-size: min(18rem, var(--_floating-available-height, 100dvh));
+}
+
+/* Only while shown: a display value here would defeat the closed popover's `display: none`. */
+[data-ui-combobox-listbox]:popover-open {
+	display: grid;
+	gap: 2px;
+}
+
+[data-ui-combobox-option] {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-block-size: 32px;
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-sm);
+	cursor: default;
+}
+
+/* Replaces the structural user agent outline. */
+[data-ui-combobox-option][data-active] {
+	outline: none;
+	background: var(--surface-raised);
+}
+
+[data-ui-combobox-option][data-selected] {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+[data-ui-combobox-option][data-disabled] {
+	opacity: 0.5;
+}
+
+/* Forced colors drop backgrounds: the active option is outlined and an invalid trigger thickens. */
+@media (forced-colors: active) {
+	[data-ui-combobox-option][data-active] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	[data-ui-combobox-trigger][aria-invalid='true'] {
+		border-width: 2px;
+	}
+}

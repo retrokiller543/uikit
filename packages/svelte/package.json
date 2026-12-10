@@ -48,6 +48,10 @@
 			"types": "./src/lib/components/checkbox-group/index.ts",
 			"svelte": "./src/lib/components/checkbox-group/index.ts"
 		},
+		"./combobox": {
+			"types": "./src/lib/components/combobox/index.ts",
+			"svelte": "./src/lib/components/combobox/index.ts"
+		},
 		"./confirm-dialog": {
 			"types": "./src/lib/components/confirm-dialog/index.ts",
 			"svelte": "./src/lib/components/confirm-dialog/index.ts"
@@ -182,6 +186,10 @@
 			"./checkbox-group": {
 				"types": "./dist/components/checkbox-group/index.d.ts",
 				"svelte": "./dist/components/checkbox-group/index.js"
+			},
+			"./combobox": {
+				"types": "./dist/components/combobox/index.d.ts",
+				"svelte": "./dist/components/combobox/index.js"
 			},
 			"./confirm-dialog": {
 				"types": "./dist/components/confirm-dialog/index.d.ts",
