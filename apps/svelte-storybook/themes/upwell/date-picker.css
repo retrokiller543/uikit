@@ -1,0 +1,30 @@
+/* DatePicker: the native date input in the text input's look; only the picker affordance is its own. */
+[data-ui-date-picker] {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-md);
+	padding: 0 var(--space-3);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+}
+
+[data-ui-date-picker]:hover:not(:disabled, [readonly], [aria-invalid='true']) {
+	border-color: var(--text-subtle);
+}
+
+[data-ui-date-picker][aria-invalid='true'] {
+	border-color: var(--tone-danger);
+}
+
+[data-ui-date-picker]:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+[data-ui-date-picker][readonly] {
+	background: var(--surface-sunken);
+}
