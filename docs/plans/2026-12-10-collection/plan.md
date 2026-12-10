@@ -630,31 +630,94 @@ column sorts, with `pageSize: Infinity`. Table and DataView call it when they ge
 
 ## Rules check
 
-- **AGENTS.md headless:**
+AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules by file and topic.
+
+**General rules that apply to every task:**
+
+- **GENERAL-13:** blank lines after blocks, declarations at the top of their scope, and a lone
+  return.
+- **GENERAL-14:** no comments inside function bodies. Svelte markup and CSS comments explain
+  behaviour at block level only.
+- **GENERAL-15:** every exported interface, type and component has a doc comment. The docs
+  generator already fails on a missing description.
+- **GENERAL-16:** about 400 lines per file in every language. The model is split into query,
+  loader, sources, order and selection files. DataView's reorder and virtual glue live in their
+  own `.svelte.ts` files.
+- **GENERAL-17:** shared test fixtures, such as the sample items and a mounted host per
+  component, rather than repeated setup.
+- **GENERAL-18** `[manual]`: every behaviour ships with the browser or unit test named in its
+  task's done-when, and each task's carried-over uikit-old cases are written to fail without the
+  code.
+- **GENERAL-19 and GENERAL-20:** tests assert rendered markup, ARIA and model state, never
+  internals. No retries or skips. Timing tests use a promise gate, as `Tabs.reorder.svelte.test.ts`
+  does since #73, never a sleep.
+
+**General rules for specific tasks:**
+
+- **GENERAL-1:**
+  - empty collections, an out-of-range page (clamped), an empty search, open-ended ranges, and
+    zero or negative page sizes (rejected);
+  - selection with no eligible rows;
+  - a virtual window over an empty or shrinking list.
+- **GENERAL-2:**
+  - a failing loader sets `status: 'error'` and keeps the error on `result.error`; it is never
+    swallowed;
+  - a rejected `onreorder` rolls back and calls `onreordererror`;
+  - invalid keys, columns and pages throw.
+- **GENERAL-3:** validation throws `CollectionError` with a `code` union (`'invalid-key'`,
+  `'duplicate-key'`, `'invalid-page'`, `'invalid-column'`, `'invalid-page-size'`), so callers can
+  match on it.
+- **GENERAL-4:**
+  - every request owns an `AbortController`, aborted when superseded and on `destroy()`;
+  - debounce timers, sortable controllers and the TanStack virtualizer are released in their
+    attachment or effect cleanup.
+- **GENERAL-5:** the only concurrency is async loads. A revision counter drops stale responses,
+  and the external source drops stale revisions, so no response writes to a newer query.
+- **GENERAL-6:**
+  - `CollectionStatus`, `DataViewLayout`, the criterion `kind`, `SortDirection` and
+    `CollectionErrorCode` are string-literal unions;
+  - standalone Pagination versus model mode is a discriminated union.
+- **GENERAL-7:** Pagination's `href(page)` result is passed to Svelte's attribute binding, which
+  escapes it, never concatenated into markup.
+- **GENERAL-10:** `queryFromParams` parses with `URLSearchParams` and per-kind decoders. It never
+  evaluates input, and it ignores malformed values instead of throwing.
+- **GENERAL-11** `[manual]`: `@tanstack/svelte-virtual` as an optional peer, plus a
+  devDependency for tests and Storybook. Answered: the user agreed to it in #64 ("virtualisation
+  at `/virtual` behind the optional peer").
+- **GENERAL-21** `[manual]`: no change, because every export is new and nothing existing changes
+  signature.
+
+**AGENTS.md rules:**
+
+- **Headless:**
   - parts and state are in contracts, checked by `expectContract`;
   - nested kit components (Checkbox, Select, ToggleGroup, Popover) keep their own contracts;
   - components set no classes of their own.
-- **AGENTS.md structural CSS:** layout direction and grid tracks, hidden activation text, the
-  virtual scroll container and spacers, in `@layer uikit-structure`, one file per component.
-- **AGENTS.md ship cost:**
+- **Structural CSS:** layout direction and grid tracks, hidden activation text, and the virtual
+  scroll container and spacers, all in `@layer uikit-structure`, one file per component. Layout
+  works with no theme.
+- **Ship cost:**
   - pure logic is on core `./collection`;
   - the model is on its own subpath;
   - the TanStack peer is reachable only from `./virtual`, which is absent from the root index;
   - there are no runtime dependencies;
   - every entry has a budget, and FilterBar's PR explains its size (it composes Popover,
     CheckboxGroup, Select, Checkbox and Input).
-- **AGENTS.md collection authoring:**
+- **Collection authoring:**
   - Table, DataView and FilterBar build levels 1 and 2 through `DataDrivenAuthoring`;
-  - behaviour (keys, selection, order, sort, paging) is driven by the model, never by the data prop,
-    so level 3 stays glue;
+  - behaviour (keys, selection, order, sort, paging) is driven by the model, never by the data
+    prop, so level 3 stays glue;
   - uikit-old's manual Table compound is not ported.
-- **AGENTS.md Storybook:** one inline stories file each for Table, DataView, Pagination and
-  FilterBar. Virtualisation stories live in `DataView.stories.svelte`.
-- **AGENTS.md generated docs:** run `just docs` in every PR, and describe every member of the model
-  and of `/virtual`.
-- **File size:** about 400 lines per file in every language. The model is split into query, runner,
-  sources, order and selection files.
-- **PR size:** about 500–1000 code lines per PR (counted as above). The count goes in each PR body.
+- **Storybook:** one inline stories file each for Table, DataView, Pagination and FilterBar.
+  Virtualisation stories live in `DataView.stories.svelte`. Every story is themed in both
+  `themes/minimal/` (the default) and `themes/upwell/`.
+- **Generated docs:** run `just docs` in every PR, and describe every member of the model and of
+  `/virtual`.
+
+**User rules:**
+
+- **PR size:** about 500–1000 code lines per PR, with tests, docs, md, test hosts and lockfiles
+  excluded. The count goes in each PR body.
 - **GitHub stacks:** the eight PRs are one stack.
 
 ## Files to touch
@@ -687,9 +750,22 @@ column sorts, with `pageSize: Infinity`. Table and DataView call it when they ge
 
 ## Open questions
 
-None. The design is settled in #64.
+- **Select-all scope** (user): should the header checkbox select only the eligible rows of the
+  current page, keeping selections on other pages (uikit-old's behaviour, and the plan's
+  default)? Or should it offer "select all N matching" across pages? That would store an
+  exclusion set, because async and external sources cannot list every key.
+- **Selections of rows that disappear** (user): when a selected row is filtered out or removed
+  from the source, should its key stay selected (uikit-old, and the plan's default, so selections
+  survive filtering and paging)? Or should it be pruned, which only a local source can know?
+- **Pagination scope** (user): previous, next and "Page X of Y" only, as uikit-old had? Or add
+  numbered pages with gaps and optional `href` links (the plan's default)? Links let a router own
+  the page in the URL, which pairs with the URL functions. Together they add about 120 code
+  lines.
+- ~~**GENERAL-11, the `@tanstack/svelte-virtual` optional peer**~~: Answered: agreed in #64.
 
 ## Calls the user can overrule
+
+These are settled in the plan; say if any should change.
 
 1. **Placement.** Pure functions go in core `./collection`. The runes model goes in svelte
    `./collection`, under `lib/collection/` rather than `components/`. `/virtual` is svelte-only,
@@ -705,32 +781,28 @@ None. The design is settled in #64.
 4. **Page reset is derived.** The stored page is tied to the criteria-and-sort key, so no effect
    resets it and the server renders the right page. `result.page` is the clamped page; `query.page`
    is the requested one.
-5. **Selection scope.**
-   - Uncontrolled by default, and controlled through `selection.value` with `onchange`.
-   - Select-all covers the eligible keys of the current page and keeps other keys.
-   - Keys of vanished items are not pruned.
-6. **Reorder is DataView only.** uikit-old's DataTable had none.
+
+5. **Reorder is DataView only.** uikit-old's DataTable had none.
    - The overlay lives in the model.
    - Reorder is disabled while the view is sorted or loading.
    - A reorderable view declines virtualisation instead of throwing.
-7. **DataView markup.**
+6. **DataView markup.**
    - It uses `role="list"` and `role="listitem"` divs for both layouts.
    - It has one `item` snippet, which gets `layout`, instead of `listItem` and `gridItem`.
    - The grid's structural track minimum falls back to `--ui-data-view-min-item-width` (16rem).
-8. **FilterBar is a named `<search>` element, not a toolbar.**
+7. **FilterBar is a named `<search>` element, not a toolbar.**
    - A toolbar's arrow-key roving fights text inputs, and uikit-old's test already asserted there was
      no toolbar.
    - Single-select criteria are option buttons that close the panel; multiple select uses
      CheckboxGroup; boolean is an inline Checkbox.
    - Tag is not used for chips, because a chip needs a popover trigger.
-9. **Table naming and composition.** Table requires a caption or an ARIA name. uikit-old's manual
+8. **Table naming and composition.** Table requires a caption or an ARIA name. uikit-old's manual
    compound (`Table.Caption`, `Table.Row` and the rest) is dropped until an issue shows a need. A
    hand-written `<table data-ui-table>` styles the same way.
-10. **Sort header name.** A sort header's button is named by its header text, and the state comes
-    from `aria-sort`. uikit-old put "not sorted" in the name.
-11. **Pagination additions.** Pagination adds numbered pages with gaps and optional `href` links to
-    uikit-old's previous, next and "Page X of Y".
-12. **One virtualizer.** One virtualizer per DataView, with `threshold` plus `initialRect`, replaces
+9. **Sort header name.** A sort header's button is named by its header text, and the state comes
+   from `aria-sort`. uikit-old put "not sorted" in the name.
+
+10. **One virtualizer.** One virtualizer per DataView, with `threshold` plus `initialRect`, replaces
     uikit-old's automatic policy and its per-view explicit virtualizers.
     - The check against mixing the two is gone.
     - Grid rows exist only as index maths, so items never remount on regrouping.
@@ -746,12 +818,12 @@ Each task is one PR and one branch, in the worktree `.claude/worktrees/<branch w
 The lead restacks the branches in the order below and reconciles the shared list files: package
 exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hover test.
 
-- [ ] **T1 — Core collection functions** (`port/collection-core`), with this plan.
-  - **Tier:** implementer.
+- [ ] **T1 — Core collection functions** (GENERAL-1, 3, 6, 10; ship cost) (`port/collection-core`), with this plan.
+  - **Tier:** standard.
   - **Depends on:** nothing.
   - **Estimate:** about 670 code lines.
   - **Files:**
-    - `packages/core/src/collection/{types,entries,criteria,sort,page,local,url,index}.ts` and
+    - `packages/core/src/collection/{types,errors,entries,criteria,sort,page,local,url,index}.ts` and
       their tests;
     - `packages/core/src/index.ts`;
     - `packages/core/package.json`;
@@ -766,6 +838,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - clamping an out-of-range page;
     - the row-identity validation messages (blank, duplicate, non-finite, non-scalar).
   - **Done when:**
+    - every validation failure throws `CollectionError` (`errors.ts`), whose `code` is the
+      `CollectionErrorCode` union, and the tests match on `code`, never on the message (GENERAL-3);
     - every criterion kind's `match` and `active` is tested, including multiple and array-valued
       select, open-ended ranges and custom `encode` / `decode`;
     - multi-key `sortEntries` and stable ties are tested;
@@ -774,7 +848,7 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
       are tested;
     - `queryLocal` never mutates its input;
     - `just check test` passes.
-- [ ] **T2 — Collection model** (`port/collection`).
+- [ ] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; collection authoring) (`port/collection`).
   - **Tier:** senior. The async runner, the derived page reset and reconciliation are the risky part
     of the row.
   - **Depends on:** T1.
@@ -810,8 +884,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
       aborting are tested;
     - a page-size change resetting the page is tested;
     - the server renders a local first page and an `idle` client.
-- [ ] **T3 — Pagination** (`port/pagination`).
-  - **Tier:** implementer.
+- [ ] **T3 — Pagination** (GENERAL-1, 6, 7; headless, structural CSS) (`port/pagination`).
+  - **Tier:** standard.
   - **Depends on:** T2.
   - **Estimate:** about 530 code lines.
   - **Files:**
@@ -832,8 +906,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - the model and standalone `bind:page` modes, `href` links with `aria-disabled` ends, `disabled`
       and SSR are tested;
     - the row lays out with no theme.
-- [ ] **T4 — Table** (`port/table`).
-  - **Tier:** implementer.
+- [ ] **T4 — Table** (GENERAL-1, 6; headless, collection authoring) (`port/table`).
+  - **Tier:** standard.
   - **Depends on:** T3, for its story.
   - **Estimate:** about 940 code lines.
   - **Files:**
@@ -866,8 +940,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - `aria-busy` while loading is tested;
     - the required name is a type error when missing;
     - the contract is checked.
-- [ ] **T5 — DataView with reorder** (`port/data-view`).
-  - **Tier:** implementer.
+- [ ] **T5 — DataView with reorder** (GENERAL-2, 4; headless, structural CSS) (`port/data-view`).
+  - **Tier:** standard.
   - **Depends on:** T3.
   - **Estimate:** about 910 code lines.
   - **Files:**
@@ -897,8 +971,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - a rejected `onreorder` rolling back and calling `onreordererror` is tested;
     - reorder being disabled while sorted or loading is tested;
     - SSR and the contract are tested.
-- [ ] **T6 — Selection** (`port/collection-selection`).
-  - **Tier:** implementer.
+- [ ] **T6 — Selection** (GENERAL-1, 5; headless) (`port/collection-selection`).
+  - **Tier:** standard.
   - **Depends on:** T4 and T5.
   - **Estimate:** about 650 code lines.
   - **Files:**
@@ -920,8 +994,8 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - DataView selection is off by default;
     - items-mode `bind:selected` is tested;
     - the empty row's `colspan` includes the selection column.
-- [ ] **T7 — FilterBar** (`port/filter-bar`).
-  - **Tier:** implementer.
+- [ ] **T7 — FilterBar** (GENERAL-4; headless, ship cost) (`port/filter-bar`).
+  - **Tier:** standard.
   - **Depends on:** T3.
   - **Estimate:** about 980 code lines.
   - **Files:**
@@ -957,7 +1031,7 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - the polite result count is tested;
     - the wrapping row lays out with no theme;
     - the contract is checked.
-- [ ] **T8 — Virtualisation** (`port/virtual`).
+- [ ] **T8 — Virtualisation** (GENERAL-4, 11; ship cost, structural CSS) (`port/virtual`).
   - **Tier:** senior. It covers the TanStack binding, focus pinning, SSR ranges and the grid row
     maths.
   - **Depends on:** T5.
@@ -1007,6 +1081,6 @@ exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hov
     - only `./virtual` imports the peer, which a test or size check of the root entry shows;
     - one virtualizer serves a layout switch;
     - `just check test` and the Storybook build pass with the peer installed as a devDependency.
-- [ ] **Review**: a reviewer per task passes, and findings are fixed or filed.
+- [ ] **Review** — `workflow:review` passes on each PR before it is opened; findings are fixed or filed through `workflow:review-gate`.
 
 ## Deviations
