@@ -1,9 +1,26 @@
 /*
  * Structural rules for a nav: a collapsed group's list stays hidden even when a theme gives the
  * region a `display` of its own, and a disabled item's reason is read by assistive technology but
- * not shown. Layout, spacing and the rest belong to the theme.
+ * not shown. The groups and each list line up on the orientation's axis. Spacing and the rest
+ * belong to the theme.
  */
 @layer uikit-structure {
+	[data-ui-nav],
+	[data-ui-nav-list] {
+		display: flex;
+		min-width: 0;
+	}
+
+	[data-ui-nav][data-orientation='vertical'],
+	[data-ui-nav][data-orientation='vertical'] [data-ui-nav-list] {
+		flex-direction: column;
+	}
+
+	[data-ui-nav][data-orientation='horizontal'],
+	[data-ui-nav][data-orientation='horizontal'] [data-ui-nav-list] {
+		flex-direction: row;
+	}
+
 	[data-ui-nav-group-content][hidden] {
 		display: none;
 	}

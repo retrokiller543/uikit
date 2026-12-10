@@ -16,7 +16,8 @@
 
 	The optional `item`, `icon` and `badge` snippets render an item's label, a decorative leading
 	icon and a trailing count or status. The component keeps every list, link and button.
-	`orientation` is exposed as `data-orientation` for the theme.
+	`orientation` is exposed as `data-orientation` and lines the groups, and the items of each list, up
+	in a column (`'vertical'`, the default) or a row (`'horizontal'`) without a theme.
 
 	The component ships no look. A theme styles `[data-ui-nav]`, `[data-ui-nav-group]` (with
 	`data-collapsible` and `data-state`), `[data-ui-nav-group-label]`, `[data-ui-nav-list]`,

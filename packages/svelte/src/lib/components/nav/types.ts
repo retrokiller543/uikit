@@ -88,7 +88,8 @@ export type NavProps<Groups extends readonly NavGroup[] = readonly NavGroup[]> =
 	AccessibleName &
 	DataDrivenAuthoring<NavSource<Groups>, NavTemplates<Groups[number]['items'][number]>> & {
 		/**
-		 * Which way a theme lays the groups and items out, exposed as `data-orientation`. Nav does not
+		 * Which way the groups, and the items in each list, line up: a column when `'vertical'`, a row when
+		 * `'horizontal'`. Exposed as `data-orientation`. Nav does not
 		 * change its keyboard behaviour: every link and button is a tab stop.
 		 * @default 'vertical'
 		 */

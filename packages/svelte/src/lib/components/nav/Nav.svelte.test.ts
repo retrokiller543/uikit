@@ -143,3 +143,29 @@ test('orientation is exposed as data-orientation', async () => {
 		.element(screen.getByTestId('root'))
 		.toHaveAttribute('data-orientation', 'horizontal');
 });
+
+test('without a theme, a horizontal nav puts groups and items side by side and a vertical one stacks them', async () => {
+	const horizontal = await render(NavTestHost, { orientation: 'horizontal' });
+	const groups = [...horizontal.container.querySelectorAll('[data-ui-nav-group]')].map((group) =>
+		group.getBoundingClientRect()
+	);
+	const items = [...horizontal.container.querySelectorAll('[data-ui-nav-item]')].slice(0, 2);
+	const [first, second] = items.map((item) => item.getBoundingClientRect());
+
+	expect(groups[1].left).toBeGreaterThan(groups[0].left);
+	expect(groups[1].top).toBe(groups[0].top);
+	expect(second.left).toBeGreaterThanOrEqual(first.right);
+	expect(second.top).toBe(first.top);
+	await horizontal.unmount();
+
+	const vertical = await render(NavTestHost, { orientation: 'vertical' });
+	const stacked = [...vertical.container.querySelectorAll('[data-ui-nav-group]')].map((group) =>
+		group.getBoundingClientRect()
+	);
+	const rows = [...vertical.container.querySelectorAll('[data-ui-nav-item]')].slice(0, 2);
+	const [above, below] = rows.map((item) => item.getBoundingClientRect());
+
+	expect(stacked[1].top).toBeGreaterThanOrEqual(stacked[0].bottom);
+	expect(below.top).toBeGreaterThanOrEqual(above.bottom);
+	expect(below.left).toBe(above.left);
+});

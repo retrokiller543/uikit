@@ -73,8 +73,10 @@
 	}));
 </script>
 
-<Story name="Default" asChild>
-	<Nav aria-label="Main" {groups} />
+<Story name="Default" args={{ orientation: 'vertical' }}>
+	{#snippet template(args)}
+		<Nav aria-label="Main" {groups} orientation={args.orientation} />
+	{/snippet}
 </Story>
 
 <Story name="Icons and badges" asChild>
