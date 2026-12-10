@@ -10,6 +10,7 @@ Each page below documents one component or attachment: its signatures, option ta
 
 - `@tosic/uikit-svelte`
 - `@tosic/uikit-svelte/attachments`
+- `@tosic/uikit-svelte/accordion`
 - `@tosic/uikit-svelte/badge`
 - `@tosic/uikit-svelte/banner`
 - `@tosic/uikit-svelte/button`
@@ -20,6 +21,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/combobox`
 - `@tosic/uikit-svelte/confirm-dialog`
 - `@tosic/uikit-svelte/dialog`
+- `@tosic/uikit-svelte/disclosure`
 - `@tosic/uikit-svelte/empty-state`
 - `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/floating`
@@ -46,6 +48,17 @@ Each page below documents one component or attachment: its signatures, option ta
 | Export                               | Kind      | Import from                              | Documented in                                                                                                                                         |
 | ------------------------------------ | --------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AccessibleName`                     | type      | `@tosic/uikit-svelte`                    | [components/Meter](components/Meter.md#accessiblename)                                                                                                |
+| `Accordion`                          | component | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordion)                                                                                             |
+| `AccordionChangeSource`              | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionchangesource)                                                                                 |
+| `AccordionItem`                      | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionitemvalue-extends-string--string-data--unknown)                                               |
+| `AccordionItemState`                 | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionitemstate)                                                                                    |
+| `AccordionMultipleChange`            | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionmultiplechangevalue-extends-string--string-data--unknown)                                     |
+| `AccordionMultipleControlledProps`   | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionmultiplecontrolledpropsvalue-extends-string--string-data--unknown)                            |
+| `AccordionMultipleDefaultProps`      | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionmultipledefaultpropsvalue-extends-string--string-data--unknown)                               |
+| `AccordionProps`                     | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionpropsvalue-extends-string--string-data--unknown)                                              |
+| `AccordionSingleChange`              | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionsinglechangevalue-extends-string--string-data--unknown)                                       |
+| `AccordionSingleControlledProps`     | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionsinglecontrolledpropsvalue-extends-string--string-data--unknown)                              |
+| `AccordionSingleDefaultProps`        | type      | `@tosic/uikit-svelte/accordion`          | [components/Accordion](components/Accordion.md#accordionsingledefaultpropsvalue-extends-string--string-data--unknown)                                 |
 | `ActionButtonProps`                  | type      | `@tosic/uikit-svelte/button`             | [components/Button](components/Button.md#actionbuttonprops)                                                                                           |
 | `AutofocusOptions`                   | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Autofocus](attachments/Autofocus.md#autofocusoptions)                                                                                    |
 | `Badge`                              | component | `@tosic/uikit-svelte/badge`              | [components/Badge](components/Badge.md#badge)                                                                                                         |
@@ -118,7 +131,7 @@ Each page below documents one component or attachment: its signatures, option ta
 | `ConfirmDialog`                      | component | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialog)                                                                                 |
 | `ConfirmDialogInitialFocus`          | type      | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialoginitialfocus)                                                                     |
 | `ConfirmDialogProps`                 | type      | `@tosic/uikit-svelte/confirm-dialog`     | [components/ConfirmDialog](components/ConfirmDialog.md#confirmdialogprops)                                                                            |
-| `DataDrivenAuthoring`                | type      | `@tosic/uikit-svelte`                    | [components/CheckboxGroup](components/CheckboxGroup.md#datadrivenauthoringsource-extends-object-templates-extends-object--object)                     |
+| `DataDrivenAuthoring`                | type      | `@tosic/uikit-svelte`                    | [components/Accordion](components/Accordion.md#datadrivenauthoringsource-extends-object-templates-extends-object--object)                             |
 | `Dialog`                             | component | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialog)                                                                                                      |
 | `DialogCloseEvent`                   | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogcloseevent)                                                                              |
 | `DialogCloseRequestEvent`            | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogcloserequestevent)                                                                       |
@@ -128,6 +141,16 @@ Each page below documents one component or attachment: its signatures, option ta
 | `DialogProps`                        | type      | `@tosic/uikit-svelte/dialog`             | [components/Dialog](components/Dialog.md#dialogprops)                                                                                                 |
 | `DialogSize`                         | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogsize)                                                                                    |
 | `DialogTriggerProps`                 | type      | `@tosic/uikit-svelte/dialog`             | [components/ConfirmDialog](components/ConfirmDialog.md#dialogtriggerprops)                                                                            |
+| `Disclosure`                         | component | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosure)                                                                                          |
+| `DisclosureControlledProps`          | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosurecontrolledprops)                                                                           |
+| `DisclosureDefaultProps`             | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosuredefaultprops)                                                                              |
+| `DisclosureMount`                    | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosuremount)                                                                                     |
+| `DisclosureOpenChange`               | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosureopenchange)                                                                                |
+| `DisclosureOpenChangeSource`         | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosureopenchangesource)                                                                          |
+| `DisclosureProps`                    | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosureprops)                                                                                     |
+| `DisclosureTriggerAttributes`        | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosuretriggerattributes)                                                                         |
+| `DisclosureTriggerProps`             | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosuretriggerprops)                                                                              |
+| `DisclosureTriggerState`             | type      | `@tosic/uikit-svelte/disclosure`         | [components/Disclosure](components/Disclosure.md#disclosuretriggerstate)                                                                              |
 | `DragActivation`                     | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#dragactivation)                                                                                      |
 | `DragCoordinates`                    | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#dragcoordinates)                                                                                     |
 | `DragEvent`                          | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Draggable](attachments/Draggable.md#drageventdata--unknown)                                                                              |

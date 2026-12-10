@@ -1,0 +1,12 @@
+/*
+ * Structural rules for a disclosure and an accordion. Closed content stays hidden even when a
+ * theme gives the region a `display` of its own. Theme layers sit above `uikit-structure`, so a
+ * normal declaration there would win; `!important` in the lowest layer beats every higher
+ * layer's normal and important declarations. Everything else belongs to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-disclosure-content][hidden],
+	[data-ui-accordion-content][hidden] {
+		display: none !important;
+	}
+}

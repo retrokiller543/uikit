@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Accordion",
+	"root": "data-ui-accordion",
+	"parts": {
+		"item": "data-ui-accordion-item",
+		"heading": "data-ui-accordion-heading",
+		"trigger": "data-ui-accordion-trigger",
+		"content": "data-ui-accordion-content"
+	},
+	"state": {
+		"data-multiple": "boolean",
+		"data-disabled": "boolean",
+		"data-state": ["open", "closed"]
+	}
+}
