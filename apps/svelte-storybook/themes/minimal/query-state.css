@@ -1,0 +1,24 @@
+/* QueryState: the pending, empty and error branches only need breathing room and a tone. */
+:is([data-ui-query-state-pending], [data-ui-query-state-empty], [data-ui-query-state-error]) {
+	padding: 1rem;
+}
+
+[data-ui-query-state-pending] {
+	display: grid;
+	gap: var(--gap);
+	color: var(--muted);
+}
+
+[data-ui-query-state-error] {
+	border: 1px solid var(--danger);
+	border-radius: var(--radius);
+	color: var(--danger);
+}
+
+[data-ui-query-state-error] > p {
+	margin-block: 0 var(--gap);
+}
+
+[data-ui-query-state-refreshing] {
+	color: var(--muted);
+}

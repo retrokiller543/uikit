@@ -1,0 +1,43 @@
+/* Menu: the element is itself the floating layer; items are buttons, the active one highlighted. */
+[data-ui-menu][data-ui-floating-layer] {
+	min-width: 10rem;
+	padding: 0.25rem;
+}
+
+[data-ui-menu][data-ui-floating-layer]:popover-open {
+	display: flex;
+	flex-direction: column;
+}
+
+[data-ui-menu-group] {
+	display: flex;
+	flex-direction: column;
+}
+
+[data-ui-menu-group-label] {
+	padding: 0.25rem 0.5rem;
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+[data-ui-menu-separator] {
+	height: 1px;
+	margin-block: 0.25rem;
+	background: var(--border);
+}
+
+[data-ui-menu-item] {
+	justify-content: flex-start;
+	border-color: transparent;
+	background: transparent;
+	text-align: start;
+}
+
+[data-ui-menu-item][data-variant='danger'] {
+	color: var(--danger);
+}
+
+[data-ui-menu-item][data-active]:not([data-disabled], :disabled, [aria-disabled='true']),
+[data-ui-menu-item]:hover:not([data-disabled], :disabled, [aria-disabled='true']) {
+	background: var(--hover);
+}

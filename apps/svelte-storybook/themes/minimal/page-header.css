@@ -1,0 +1,47 @@
+/* PageHeader: breadcrumbs, then a row of copy and actions. */
+[data-ui-page-header] {
+	display: grid;
+	gap: var(--gap);
+}
+
+[data-ui-page-header-main] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+[data-ui-page-header-copy] {
+	display: grid;
+	min-width: 0;
+	gap: 0.25rem;
+}
+
+[data-ui-page-header-eyebrow] {
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+[data-ui-page-header-title] {
+	margin: 0;
+	font-size: 1.5em;
+	font-weight: 600;
+}
+
+[data-ui-page-header-description] {
+	margin: 0;
+}
+
+[data-ui-page-header-metadata] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+	color: var(--muted);
+}
+
+[data-ui-page-header-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+}

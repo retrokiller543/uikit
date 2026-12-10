@@ -1,0 +1,33 @@
+/* Breadcrumbs: a wrapping row; the current page is bold, links are underlined on hover. */
+[data-ui-breadcrumbs] > ol {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+[data-ui-breadcrumbs-item] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+[data-ui-breadcrumbs-separator] {
+	color: var(--muted);
+}
+
+[data-ui-breadcrumbs-item][data-current] {
+	font-weight: 600;
+}
+
+[data-ui-breadcrumbs-item] > a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+[data-ui-breadcrumbs-item] > a:hover {
+	text-decoration: underline;
+}

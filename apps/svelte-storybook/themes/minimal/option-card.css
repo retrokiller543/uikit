@@ -1,0 +1,48 @@
+/* OptionCard: the inner card is the surface; the root's selected state restyles it in the accent. */
+[data-ui-option-card] {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+[data-ui-option-card] > [data-ui-card] {
+	flex: 1 1 auto;
+	/* Room for the input in the corner, so it never overlaps media or body. */
+	padding-block-start: 2rem;
+}
+
+[data-ui-option-card] > [data-ui-option-card-control] {
+	margin: 0.5rem;
+	accent-color: var(--accent);
+	cursor: pointer;
+}
+
+[data-ui-option-card][data-selection-target='surface'] > [data-ui-option-card-label] {
+	cursor: pointer;
+}
+
+[data-ui-option-card]:hover:not([data-disabled]) > [data-ui-card] {
+	background: var(--hover);
+}
+
+[data-ui-option-card][data-selected] > [data-ui-card] {
+	border-color: var(--accent);
+	background: var(--selected);
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+[data-ui-option-card]:has([data-ui-option-card-control]:focus-visible) > [data-ui-card] {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+[data-ui-option-card-disabled-reason],
+[data-ui-option-card-actions] {
+	padding: 0.5rem 1rem 0;
+}
+
+[data-ui-option-card-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap);
+}

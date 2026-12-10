@@ -1,0 +1,30 @@
+/* EmptyState: centred copy and actions. */
+[data-ui-empty-state] {
+	display: grid;
+	justify-items: center;
+	gap: 0.75rem;
+	padding: 2rem 1rem;
+	text-align: center;
+}
+
+[data-ui-empty-state-illustration] > :is(svg, img) {
+	max-width: 8rem;
+	height: auto;
+}
+
+[data-ui-empty-state-title] {
+	margin: 0;
+	font-size: 1.2em;
+	font-weight: 600;
+}
+
+[data-ui-empty-state-description] > :first-child {
+	margin-block-start: 0;
+}
+
+[data-ui-empty-state-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--gap);
+}
