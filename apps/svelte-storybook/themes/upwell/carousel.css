@@ -1,0 +1,149 @@
+/*
+ * Carousel: a rounded frame around the scroll-snap viewport with a hidden scrollbar and a fixed
+ * aspect ratio; the previous and next buttons float over the sides as round chevrons (their text is
+ * kept for assistive technology and hidden by `font-size`), and the indicators are small dots in a
+ * pill under the slide. Rules out-rank `button:hover:not(:disabled)` (0,2,1) from base.css.
+ */
+[data-ui-carousel] {
+	border-radius: var(--radius-lg);
+	background: var(--surface-sunken);
+	box-shadow: var(--shadow-sm);
+	isolation: isolate;
+}
+
+[data-ui-carousel-viewport] {
+	border-radius: inherit;
+	scrollbar-width: none;
+	scroll-behavior: smooth;
+}
+
+[data-ui-carousel-viewport]::-webkit-scrollbar {
+	display: none;
+}
+
+[data-ui-carousel-slide] {
+	aspect-ratio: 16 / 9;
+}
+
+[data-ui-carousel-figure] {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+}
+
+[data-ui-carousel-image] {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+[data-ui-carousel-caption] {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	padding: var(--space-8) var(--space-4) var(--space-4);
+	background: linear-gradient(transparent, rgb(13 26 38 / 0.72));
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+[data-ui-carousel-previous],
+[data-ui-carousel-next],
+[data-ui-carousel-previous]:hover:not(:disabled),
+[data-ui-carousel-next]:hover:not(:disabled) {
+	position: absolute;
+	top: 50%;
+	z-index: 1;
+	width: 40px;
+	min-height: 0;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgb(255 255 255 / 0.3);
+	border-radius: var(--radius-full);
+	background: rgb(13 26 38 / 0.62);
+	color: #fff;
+	font-size: 0;
+	transform: translateY(-50%);
+}
+
+[data-ui-carousel-previous]:hover:not(:disabled),
+[data-ui-carousel-next]:hover:not(:disabled) {
+	background: rgb(13 26 38 / 0.82);
+}
+
+[data-ui-carousel-previous]::before,
+[data-ui-carousel-next]::before {
+	font-size: 24px;
+	line-height: 1;
+}
+
+[data-ui-carousel-previous] {
+	inset-inline-start: var(--space-3);
+}
+
+[data-ui-carousel-next] {
+	inset-inline-end: var(--space-3);
+}
+
+[data-ui-carousel-previous]::before {
+	content: '‹';
+}
+
+[data-ui-carousel-next]::before {
+	content: '›';
+}
+
+[dir='rtl'] [data-ui-carousel-previous]::before {
+	content: '›';
+}
+
+[dir='rtl'] [data-ui-carousel-next]::before {
+	content: '‹';
+}
+
+[data-ui-carousel-indicators] {
+	position: absolute;
+	inset-inline: 0;
+	bottom: var(--space-3);
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	width: fit-content;
+	margin-inline: auto;
+	padding: 2px;
+	border-radius: var(--radius-full);
+	background: rgb(13 26 38 / 0.56);
+}
+
+[data-ui-carousel-indicator],
+[data-ui-carousel-indicator]:hover:not(:disabled) {
+	width: 20px;
+	min-height: 0;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	position: relative;
+}
+
+[data-ui-carousel-indicator]::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 8px;
+	height: 8px;
+	border-radius: var(--radius-full);
+	background: rgb(255 255 255 / 0.6);
+	transition: width 140ms ease;
+}
+
+[data-ui-carousel-indicator][data-selected]::after {
+	width: 14px;
+	background: #fff;
+}

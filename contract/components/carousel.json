@@ -1,0 +1,23 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Carousel",
+	"root": "data-ui-carousel",
+	"parts": {
+		"viewport": "data-ui-carousel-viewport",
+		"track": "data-ui-carousel-track",
+		"slide": "data-ui-carousel-slide",
+		"figure": "data-ui-carousel-figure",
+		"image": "data-ui-carousel-image",
+		"caption": "data-ui-carousel-caption",
+		"previous": "data-ui-carousel-previous",
+		"next": "data-ui-carousel-next",
+		"indicators": "data-ui-carousel-indicators",
+		"indicator": "data-ui-carousel-indicator",
+		"status": "data-ui-carousel-status"
+	},
+	"state": {
+		"data-slide-count": "string",
+		"data-selected-value": "string",
+		"data-selected": "boolean"
+	}
+}

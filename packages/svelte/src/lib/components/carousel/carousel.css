@@ -1,0 +1,47 @@
+/*
+ * Structural rules for the carousel: the viewport scrolls along the inline axis and snaps one slide
+ * at a time, the track lays the slides in a row, and the status is readable only by assistive
+ * technology. Hiding the scrollbar, the aspect ratio and where the controls sit belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-carousel] {
+		position: relative;
+		min-width: 0;
+	}
+
+	[data-ui-carousel-viewport] {
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior-inline: contain;
+		scroll-snap-type: x mandatory;
+	}
+
+	[data-ui-carousel-track] {
+		display: flex;
+	}
+
+	[data-ui-carousel-slide] {
+		flex: 0 0 100%;
+		min-width: 0;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+
+	[data-ui-carousel-status] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-ui-carousel-viewport] {
+			scroll-behavior: auto;
+		}
+	}
+}

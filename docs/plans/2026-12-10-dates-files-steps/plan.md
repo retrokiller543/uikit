@@ -284,7 +284,7 @@ parallel from T1's branch; the lead restacks them in order and reconciles the sh
   - the adapters' validation, immutability and Temporal factory rules are tested in core;
   - `bind:value`, the callbacks, `FormData`, `min`/`max`, `readonly`/`disabled`, a `form=` form,
     reset without events and SSR throws are tested.
-- [ ] **T2 — Carousel** (`port/carousel`). Depends on: T1. Done when:
+- [x] **T2 — Carousel** (`port/carousel`). Depends on: T1. Done when:
   - the roles, names, `aria-current`, eager and lazy images and captions are tested;
   - previous, next, indicators, loop, disabled ends, keyboard with RTL, ignored editable keys,
     `onchange` payloads and sources, and reconciliation after removing the selected item are tested;

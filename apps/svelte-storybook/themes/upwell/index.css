@@ -40,6 +40,7 @@
 @import './combobox.css' layer(upwell);
 @import './disclosure.css' layer(upwell);
 @import './tabs.css' layer(upwell);
+@import './carousel.css' layer(upwell);
 @import './breadcrumbs.css' layer(upwell);
 @import './page-header.css' layer(upwell);
 @import './nav.css' layer(upwell);
