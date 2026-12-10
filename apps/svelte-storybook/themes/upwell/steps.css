@@ -1,0 +1,147 @@
+/*
+ * Steps: numbered markers joined by a rail. Complete steps fill the marker with the accent, the
+ * current one rings it, invalid ones turn it danger, and dashed or dotted borders tell upcoming and
+ * optional apart without colour. The status text stays visible under the label.
+ */
+[data-ui-steps] {
+	display: flex;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	color: var(--text);
+	font-size: 14px;
+	list-style: none;
+}
+
+[data-ui-steps][data-orientation='horizontal'] {
+	overflow-x: auto;
+}
+
+[data-ui-steps][data-orientation='vertical'] {
+	flex-direction: column;
+}
+
+[data-ui-steps-item] {
+	position: relative;
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	column-gap: var(--space-2);
+	align-content: start;
+	min-width: 0;
+}
+
+[data-ui-steps][data-orientation='horizontal'] > [data-ui-steps-item] {
+	flex: 1 0 140px;
+	padding-inline-end: var(--space-4);
+}
+
+[data-ui-steps][data-orientation='vertical'] > [data-ui-steps-item] {
+	padding-block-end: var(--space-4);
+}
+
+/* The rail from each marker to the next. */
+[data-ui-steps-item]:not(:last-child)::after {
+	position: absolute;
+	background: var(--border);
+	content: '';
+}
+
+[data-ui-steps][data-orientation='horizontal'] > [data-ui-steps-item]:not(:last-child)::after {
+	inset: 13px var(--space-2) auto 36px;
+	height: 2px;
+}
+
+[data-ui-steps][data-orientation='vertical'] > [data-ui-steps-item]:not(:last-child)::after {
+	inset: 32px auto 4px 13px;
+	width: 2px;
+}
+
+[data-ui-steps-item][data-status='complete']::after {
+	background: var(--accent);
+}
+
+[data-ui-steps-marker] {
+	display: inline-grid;
+	grid-row: span 2;
+	width: 28px;
+	height: 28px;
+	box-sizing: border-box;
+	place-items: center;
+	border: 2px solid var(--border-strong);
+	border-radius: var(--radius-full);
+	background: var(--surface);
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+[data-status='complete'] > [data-ui-steps-marker] {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+[data-status='current'] > [data-ui-steps-marker] {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-surface);
+	color: var(--accent);
+}
+
+[data-status='invalid'] > [data-ui-steps-marker] {
+	border-color: var(--tone-danger);
+	background: var(--tone-danger);
+	color: var(--on-accent);
+}
+
+[data-status='blocked'] > [data-ui-steps-marker] {
+	background: var(--surface-sunken);
+}
+
+[data-status='upcoming'] > [data-ui-steps-marker] {
+	border-style: dashed;
+}
+
+[data-status='optional'] > [data-ui-steps-marker] {
+	border-style: dotted;
+}
+
+[data-ui-steps-content] {
+	display: grid;
+	min-width: 0;
+	justify-items: start;
+	padding: 4px 0 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+}
+
+button[data-ui-steps-content] {
+	cursor: pointer;
+}
+
+button[data-ui-steps-content]:hover > [data-ui-steps-label] {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+[data-ui-steps-label] {
+	font-weight: 600;
+}
+
+[data-ui-steps-description],
+[data-ui-steps-status] {
+	color: var(--text-muted);
+	font-size: 12px;
+}
+
+[data-ui-steps-status] {
+	grid-column: 2;
+}
+
+[data-status='current'] > [data-ui-steps-status] {
+	color: var(--text);
+	font-weight: 600;
+}

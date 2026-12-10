@@ -152,6 +152,10 @@
 			"types": "./src/lib/components/spinner/index.ts",
 			"svelte": "./src/lib/components/spinner/index.ts"
 		},
+		"./steps": {
+			"types": "./src/lib/components/steps/index.ts",
+			"svelte": "./src/lib/components/steps/index.ts"
+		},
 		"./switch": {
 			"types": "./src/lib/components/switch/index.ts",
 			"svelte": "./src/lib/components/switch/index.ts"
@@ -330,6 +334,10 @@
 			"./spinner": {
 				"types": "./dist/components/spinner/index.d.ts",
 				"svelte": "./dist/components/spinner/index.js"
+			},
+			"./steps": {
+				"types": "./dist/components/steps/index.d.ts",
+				"svelte": "./dist/components/steps/index.js"
 			},
 			"./switch": {
 				"types": "./dist/components/switch/index.d.ts",

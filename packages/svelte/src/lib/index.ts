@@ -32,6 +32,7 @@ export * from './components/separator/index.js';
 export * from './components/sheet/index.js';
 export * from './components/skeleton/index.js';
 export * from './components/spinner/index.js';
+export * from './components/steps/index.js';
 export * from './components/switch/index.js';
 export * from './components/tabs/index.js';
 export * from './components/tag/index.js';
