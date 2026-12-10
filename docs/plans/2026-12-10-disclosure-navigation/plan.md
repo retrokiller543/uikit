@@ -73,17 +73,20 @@ uikit-old drops the following in the port:
 
 ### Disclosure and Accordion
 
-- **Shared model:** `disclosure-model.svelte.ts` holds the open state and the trigger/content ids,
-  and writes the ARIA.
+- **Shared model:** `disclosure-model.svelte.ts` provides the id and ARIA helpers (`disclosureIds`,
+  `triggerProps`, `contentProps`), not open state. Disclosure and Accordion each own their open
+  state; Nav keeps each collapsible group's open state locally and uses the helpers for the ids
+  and ARIA.
 - **Disclosure** keeps uikit-old's behaviour:
   - bindable `open` or `defaultOpen`, which are exclusive;
   - `disabled`;
   - `onopenchange` with a source;
   - an `onclick` on the trigger can call `preventDefault()` to cancel the toggle;
   - `mount: 'always' | 'open'`, where `'always'` keeps the content, hidden, so its state survives.
-- **Disclosure markup:** the trigger is a `trigger` snippet with `{@attach attachment}`, as in
-  Popover, so there is one real button and no compound child registration. `children` is the
-  content.
+- **Disclosure markup:** the trigger is a `trigger` snippet that receives
+  `{ props, open, disabled, toggle }`. Spread `props` on your button and call `toggle(event)` from
+  `onclick`; there is no attachment. That gives one real button and no compound child
+  registration. `children` is the content.
 - **Accordion** follows the APG accordion pattern:
   - `items` with an `item` snippet;
   - a `headingLevel`;
@@ -178,7 +181,7 @@ uikit-old drops the following in the port:
 
 - `packages/svelte/src/lib/components/{disclosure,accordion,tabs,breadcrumbs,nav,page-header,tag}/`
 - `contract/components/{disclosure,accordion,tabs,breadcrumbs,nav,page-header,tag}.json`
-- `apps/svelte-storybook/src/stories/<Name>.stories.svelte` and `apps/svelte-storybook/themes/upwell/`
+- `apps/svelte-storybook/stories/components/<Name>.stories.svelte` and `apps/svelte-storybook/themes/upwell/`
 - `packages/svelte/package.json` exports, `packages/svelte/src/lib/index.ts`, `size-budget.json`
 - `packages/svelte/docs/`, generated
 

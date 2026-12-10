@@ -187,3 +187,30 @@ test('rejects blank and duplicate item values', async () => {
 	await expect(render(AccordionTestHost, { items: duplicate })).rejects.toThrow(/unique/);
 	await expect(render(AccordionTestHost, { items: blank })).rejects.toThrow(/non-empty/);
 });
+
+test('switching mode on a live instance normalises the open sections', async () => {
+	const screen = await render(AccordionTestHost, {
+		bound: true,
+		multiple: true,
+		value: ['a', 'b']
+	});
+	const alpha = screen.getByRole('button', { name: 'Alpha' });
+	const beta = screen.getByRole('button', { name: 'Beta' });
+	const delta = screen.getByRole('button', { name: 'Delta' });
+
+	await screen.rerender({ multiple: false });
+	await vi.waitFor(() => expect(screen.getByTestId('value').element().textContent).toBe('a'));
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(beta).toHaveAttribute('aria-expanded', 'false');
+	await expect.element(beta).not.toHaveAttribute('aria-disabled');
+	await delta.click();
+	await expect.element(delta).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(alpha).toHaveAttribute('aria-expanded', 'false');
+
+	await screen.rerender({ multiple: true, value: 'd' });
+	await vi.waitFor(() => expect(screen.getByTestId('value').element().textContent).toBe('d'));
+	await beta.click();
+	await expect.element(screen.getByTestId('value')).toHaveTextContent('d,b');
+	await expect.element(delta).toHaveAttribute('aria-expanded', 'true');
+	await expect.element(beta).toHaveAttribute('aria-expanded', 'true');
+});

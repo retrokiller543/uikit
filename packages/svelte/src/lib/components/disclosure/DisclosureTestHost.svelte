@@ -9,6 +9,8 @@
 		mount?: DisclosureMount;
 		onopenchange?: (change: DisclosureOpenChange) => void;
 		onclick?: (event: MouseEvent) => void;
+		/** Call `toggle` after an await, when Svelte has cleared `currentTarget`. */
+		deferToggle?: boolean;
 	};
 
 	let {
@@ -16,7 +18,8 @@
 		disabled = false,
 		mount = 'always',
 		onopenchange,
-		onclick
+		onclick,
+		deferToggle = false
 	}: Props = $props();
 	let open = $state(untrack(() => defaultOpen));
 </script>
@@ -25,8 +28,9 @@
 	{#snippet trigger({ props, toggle })}
 		<button
 			{...props}
-			onclick={(event) => {
+			onclick={async (event) => {
 				onclick?.(event);
+				if (deferToggle) await Promise.resolve();
 				toggle(event);
 			}}
 		>

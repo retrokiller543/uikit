@@ -75,12 +75,18 @@
 			if (disabled || event.defaultPrevented) return;
 
 			const next = !shown;
+			// After an `await`, Svelte has cleared `currentTarget` or left it on its delegated root.
+			const target = event.currentTarget;
+			const trigger =
+				target instanceof HTMLElement && target.id === ids.trigger
+					? target
+					: (document.getElementById(ids.trigger) as HTMLElement);
 
 			open = next;
 			onopenchange?.({
 				open: next,
 				source: 'trigger',
-				trigger: event.currentTarget as HTMLElement
+				trigger
 			});
 		}
 	};

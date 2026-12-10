@@ -81,6 +81,21 @@
 		return typeof selection === 'string' ? [selection] : selection;
 	}
 
+	// The selection for the current mode: one value (the first still in `items`) or an array.
+	const selection = $derived.by((): Selection => {
+		const list = openValues(value as Selection);
+
+		if (multiple) return list;
+
+		return list.find((id) => items.some((entry) => entry.value === id));
+	});
+
+	// Switching mode on a live instance rewrites the stored value, so a bound `value` follows.
+	$effect.pre(() => {
+		if (multiple && typeof value === 'string') value = [value] as unknown as typeof value;
+		else if (!multiple && Array.isArray(value)) value = selection as unknown as typeof value;
+	});
+
 	// Arrow-key focus runs on the same roving model as Menu, over the headers that can take focus.
 	const controller = new MenuController<Item<Value, Data>>({
 		entries: () => items.filter((entry) => !entry.disabled && !disabled),
@@ -98,13 +113,13 @@
 		get disabled() {
 			return Boolean(disabled);
 		},
-		isOpen: (id) => openValues(value as Selection).includes(id),
+		isOpen: (id) => openValues(selection).includes(id),
 		isLocked: (id) => !multiple && !collapsible && accordion.isOpen(id),
 		toggle(entry, event, button) {
 			if (accordion.disabled || entry.disabled || accordion.isLocked(entry.value)) return;
 
-			const current = openValues(value as Selection);
-			const previousValue = multiple ? [...current] : (value as Selection);
+			const current = openValues(selection);
+			const previousValue = multiple ? [...current] : selection;
 			const isOpen = current.includes(entry.value);
 			let next: Selection;
 

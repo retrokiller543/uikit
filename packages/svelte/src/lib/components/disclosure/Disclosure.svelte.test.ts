@@ -93,3 +93,30 @@ test('lazy content leaves aria-controls off while it is not rendered', async () 
 	await trigger.click();
 	await expect.element(trigger).not.toHaveAttribute('aria-controls');
 });
+
+test('reports the trigger from an async click handler', async () => {
+	const onopenchange = vi.fn();
+	const screen = await render(DisclosureTestHost, { onopenchange, deferToggle: true });
+	const trigger = screen.getByRole('button', { name: 'Account details' });
+
+	await trigger.click();
+
+	await vi.waitFor(() => expect(onopenchange).toHaveBeenCalledOnce());
+	expect(onopenchange.mock.calls[0]?.[0].trigger).toBe(trigger.element());
+});
+
+test('closed content stays hidden under a theme layer that sets display', async () => {
+	const style = document.createElement('style');
+
+	style.textContent =
+		'@layer uikit-structure, theme; @layer theme { [data-ui-disclosure-content] { display: grid; } }';
+	document.head.append(style);
+
+	try {
+		const screen = await render(DisclosureTestHost);
+
+		await expect.element(screen.getByLabelText('Account details')).not.toBeVisible();
+	} finally {
+		style.remove();
+	}
+});
