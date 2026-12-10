@@ -1,0 +1,105 @@
+/*
+ * Tabs: plain tabs on a rail. The line variant underlines the selected tab with the indicator, the
+ * pill variant fills it; without an indicator the selected tab draws its own mark. Tabs never set
+ * `flex`, which belongs to equal sizing.
+ */
+[data-ui-tabs] {
+	gap: 0.75rem;
+}
+
+[data-ui-tabs-bar],
+[data-ui-tabs-actions] {
+	align-items: center;
+	gap: var(--gap);
+}
+
+[data-ui-tabs-actions] {
+	display: flex;
+}
+
+[data-ui-tabs-list] {
+	gap: 2px;
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='horizontal'] {
+	box-shadow: inset 0 -1px var(--border);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='vertical'] {
+	box-shadow: inset -1px 0 var(--border);
+}
+
+[data-ui-tabs-tab] {
+	min-width: 0;
+	padding: 0.25rem 0.75rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	white-space: nowrap;
+}
+
+[data-ui-tabs-tab][data-selected] {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+[data-ui-tabs-tab]:focus-visible {
+	outline-offset: -2px;
+}
+
+[data-ui-tabs-list][data-variant='pill'] [data-ui-tabs-tab][data-selected] {
+	background: var(--selected);
+}
+
+[data-ui-tabs-list][data-size='small'] > [data-ui-tabs-tab] {
+	min-height: 1.5rem;
+	font-size: 0.9em;
+}
+
+[data-ui-tabs-list][data-size='large'] > [data-ui-tabs-tab] {
+	min-height: 2.5rem;
+	font-size: 1.1em;
+}
+
+/* The indicator is the selected tab's underline (line) or fill (pill). */
+[data-ui-tabs-indicator] {
+	background: var(--accent);
+}
+
+[data-ui-tabs-list][data-variant='line'][data-orientation='horizontal'] > [data-ui-tabs-indicator] {
+	height: 2px;
+	margin-block-start: calc(100% - 2px);
+}
+
+[data-ui-tabs-list][data-variant='pill'] > [data-ui-tabs-indicator] {
+	background: var(--selected);
+	border-radius: var(--radius);
+}
+
+/* Closing and reordering: glyphs inside the tab sharing its hit area; the menu is a small layer. */
+[data-ui-tabs-close],
+[data-ui-tabs-reorder] {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: var(--radius);
+}
+
+[data-ui-tabs-reorder] {
+	cursor: grab;
+}
+
+[data-ui-tabs-close]:hover,
+[data-ui-tabs-reorder]:hover {
+	background: var(--hover);
+}
+
+[data-ui-tabs-reorder-menu] {
+	padding: 0.25rem;
+}
+
+[data-ui-tabs-reorder-option]:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover);
+}

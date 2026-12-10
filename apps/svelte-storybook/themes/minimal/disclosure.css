@@ -1,0 +1,45 @@
+/* Disclosure and Accordion: bordered surfaces; the accordion trigger draws a chevron that turns. */
+:is([data-ui-disclosure], [data-ui-accordion]) {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+[data-ui-disclosure-content],
+[data-ui-accordion-content] {
+	padding: 0.5rem 1rem 1rem;
+}
+
+[data-ui-accordion-item] + [data-ui-accordion-item] {
+	border-block-start: 1px solid var(--border);
+}
+
+[data-ui-accordion-heading] {
+	margin: 0;
+	font: inherit;
+}
+
+:is([data-ui-accordion-trigger], [data-ui-disclosure-trigger]) {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	text-align: start;
+}
+
+[data-ui-accordion-trigger]::after {
+	content: '';
+	flex: none;
+	width: 0.5em;
+	height: 0.5em;
+	border-inline-end: 2px solid currentColor;
+	border-block-end: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+
+[data-ui-accordion-trigger][data-state='open']::after {
+	transform: rotate(-135deg);
+}

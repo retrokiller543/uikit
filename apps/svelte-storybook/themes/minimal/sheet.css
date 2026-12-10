@@ -1,0 +1,29 @@
+/* Sheet: the panel look comes from dialog.css; this squares it against its edge and sizes it. */
+[data-ui-sheet] {
+	border-radius: 0;
+}
+
+[data-ui-sheet][data-side='start'],
+[data-ui-sheet][data-side='end'] {
+	inline-size: 20rem;
+}
+
+[data-ui-sheet][data-side='start'][data-size='small'],
+[data-ui-sheet][data-side='end'][data-size='small'] {
+	inline-size: 16rem;
+}
+
+[data-ui-sheet][data-side='start'][data-size='large'],
+[data-ui-sheet][data-side='end'][data-size='large'] {
+	inline-size: 32rem;
+}
+
+[data-ui-sheet][data-side='top'],
+[data-ui-sheet][data-side='bottom'] {
+	block-size: 40vh;
+}
+
+[data-ui-sheet][data-size='full'] {
+	block-size: 100%;
+	inline-size: 100%;
+}

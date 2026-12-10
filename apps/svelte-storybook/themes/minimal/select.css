@@ -1,0 +1,8 @@
+/* Select: a native select in the Input look (base.css); the placeholder state is quiet. */
+[data-ui-select][data-placeholder] {
+	color: var(--muted);
+}
+
+[data-ui-select] option {
+	color: var(--text);
+}
