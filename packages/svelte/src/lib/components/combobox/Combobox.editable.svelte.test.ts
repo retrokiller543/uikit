@@ -145,7 +145,7 @@ test('Escape with nothing to show closes the requested open state and keeps the 
 	await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();
 });
 
-test('the first Escape closes, the second clears the text and the value silently', async () => {
+test('the first Escape closes, the second clears the text and the value without onvaluechange', async () => {
 	const onvaluechange = vi.fn();
 	const screen = await render(ComboboxEditableHost, { initial: 'eur', onvaluechange });
 	text(screen).focus();

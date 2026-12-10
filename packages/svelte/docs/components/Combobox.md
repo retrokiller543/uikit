@@ -32,7 +32,7 @@ without selecting.
 With `editable` the text field filters the options on their label and `keywords` (or on your
 `filter`) while the user types, and typing opens the listbox. Focus stays in the field. ArrowDown
 opens and moves, Alt+ArrowDown opens without moving, Enter selects the active option, the first
-Escape closes and a second clears the field and the value silently, and Home, End and the other editing keys stay in the text. ArrowUp opens on
+Escape closes and a second clears the field and the value (`onclear` reports it, `onvaluechange` does not), and Home, End and the other editing keys stay in the text. ArrowUp opens on
 the selected option, or the last one. Tab commits an option the arrow keys moved to; Tab or blur
 commit the option whose label the text matches exactly (ignoring case and surrounding spaces)
 and revert any other text to the selected label. The first match, active as the user types, is
@@ -117,6 +117,7 @@ options and selects one value.
 | `filter?`           | `never`                                                           |         | Not available without `editable`: there is no text to filter by.                                  |
 | `allowCustomValue?` | `never`                                                           |         | Not available without `editable`: there is no text to commit.                                     |
 | `oncustomchange?`   | `never`                                                           |         | Not available without `allowCustomValue`.                                                         |
+| `onclear?`          | `never`                                                           |         | Not available without `editable`: a button never clears its value.                                |
 | `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option. Not called by a form reset or a parent's `value`. |
 
 Also takes every member of `ComboboxTriggerAttributes` and every member of `ComboboxBaseProps<Value, Data>` and every member of `ComboboxSingle`.
@@ -280,6 +281,24 @@ The members every editable `Combobox` takes.
 | `editable` | `true`                                                                              |         | Makes the combobox a text field that filters the options as the user types.                                                                                                      |
 | `filter?`  | `(option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>, query: string) => boolean` |         | Decides whether an option stays in the listbox for the text typed so far, in place of the default match on the label and `keywords`. It is only called while the user is typing. |
 
+### ComboboxClear<Value extends string = string, Data = unknown>
+
+What a strict editable `Combobox` reports after the user cleared its value.
+
+| Member           | Type                                       | Default | Description                                                                  |
+| ---------------- | ------------------------------------------ | ------- | ---------------------------------------------------------------------------- |
+| `previousValue`  | `Value`                                    |         | The value that was cleared.                                                  |
+| `previousOption` | `ComboboxOption<Value, Data> \| undefined` |         | The option that was selected, if the value was one of the options.           |
+| `source`         | `ComboboxClearSource`                      |         | The interaction that cleared it: the second Escape, which empties the field. |
+
+### ComboboxClearSource
+
+The interaction that cleared a `Combobox`.
+
+```ts
+type ComboboxClearSource = 'escape';
+```
+
 ### ComboboxCustomChange<Value extends string = string, Data = unknown>
 
 The change of an editable `Combobox` with `allowCustomValue`, whose value is any text.
@@ -307,7 +326,8 @@ An editable combobox whose value is always one of the options.
 | ------------------- | ----------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `allowCustomValue?` | `false`                                                           | `false` | Text that is not an option reverts to the selected option's label when the field loses focus. Tab or blur commits the option whose label the text matches exactly (ignoring case and surrounding spaces), and Tab commits an option the arrow keys moved to. Set it as a literal (`allowCustomValue` or omitted), not a boolean variable: the props type is a union picked by the literal, and a boolean variable passes the type check as either member without checking the callbacks. |
 | `oncustomchange?`   | `never`                                                           |         | Not available without `allowCustomValue`.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, as in a select-only combobox. Not called when the value is cleared with Escape, or by a form reset or a parent's `value`; use `bind:value` to follow those.                                                                                                                                                                                                                                                                              |
+| `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, as in a select-only combobox. Not called when the value is cleared with Escape (see `onclear`), or by a form reset or a parent's `value`; use `bind:value` to follow those.                                                                                                                                                                                                                                                              |
+| `onclear?`          | `(clear: ComboboxClear<NoInfer<Value>, NoInfer<Data>>) => void`   |         | Called after the user cleared the value with the second Escape, once per clear and only when there was a value. Not called by a form reset or a parent's `value`.                                                                                                                                                                                                                                                                                                                        |
 
 Takes exactly one of `ComboboxControlledValue<NoInfer<Value>>` or `ComboboxDefaultValue<NoInfer<Value>>`.
 
@@ -319,6 +339,7 @@ An editable combobox whose value is the text the user typed, unless they chose a
 | ------------------ | ----------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `allowCustomValue` | `true`                                                                  |         | Commits the typed text as the value on Enter, Tab or blur; the value is then any string. Text that equals an option's label (ignoring case and surrounding spaces) commits that option's value instead, reported with its `option` and `source: 'custom'`. Set it as a literal (`allowCustomValue`), not a boolean variable: the props type is a union picked by the literal, and a boolean variable passes the type check as either member. |
 | `onvaluechange?`   | `never`                                                                 |         | Not available with `allowCustomValue`: its changes can be typed text, so they go to `oncustomchange`. A separate callback keeps `onvaluechange` one type in every mode, which is what lets TypeScript type an inline handler when `editable` is left out.                                                                                                                                                                                    |
+| `onclear?`         | `never`                                                                 |         | Not available with `allowCustomValue`: Escape reports `source: 'clear'` to `oncustomchange`.                                                                                                                                                                                                                                                                                                                                                 |
 | `oncustomchange?`  | `(change: ComboboxCustomChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`.                                                                                                                                                                                                                                                                                          |
 
 Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<string>`.
@@ -346,6 +367,7 @@ The members every `multiple` `Combobox` takes.
 | `removeLabel?`      | `(option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>) => string`               | `(option) => 'Remove ' + option.label` | The accessible name of a value's remove button.                                                                                                                                    |
 | `allowCustomValue?` | `never`                                                                           |                                        | Not available with `multiple`: every value is one of the options.                                                                                                                  |
 | `oncustomchange?`   | `never`                                                                           |                                        | Not available with `multiple`.                                                                                                                                                     |
+| `onclear?`          | `never`                                                                           |                                        | Not available with `multiple`: Escape never clears the values.                                                                                                                     |
 | `onvaluechange?`    | `(change: ComboboxMultipleChange<NoInfer<Value>, NoInfer<Data>>) => void`         |                                        | Called after the user added or removed a value, with the new array. Not called by a form reset or a parent's `value`.                                                              |
 
 ### ComboboxSelectedState

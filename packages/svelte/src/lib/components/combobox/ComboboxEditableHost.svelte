@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Combobox from './Combobox.svelte';
-	import type { ComboboxChange, ComboboxCustomChange, ComboboxOption } from './types.js';
+	import type {
+		ComboboxChange,
+		ComboboxClear,
+		ComboboxCustomChange,
+		ComboboxOption
+	} from './types.js';
 
 	type Props = {
 		custom?: boolean;
@@ -10,6 +15,7 @@
 		filter?: (option: ComboboxOption, query: string) => boolean;
 		onvaluechange?: (change: ComboboxChange) => void;
 		oncustomchange?: (change: ComboboxCustomChange) => void;
+		onclear?: (clear: ComboboxClear) => void;
 		onformchange?: (value: string) => void;
 		onsubmit?: (entries: [string, FormDataEntryValue][]) => void;
 	};
@@ -21,6 +27,7 @@
 		filter,
 		onvaluechange,
 		oncustomchange,
+		onclear,
 		onformchange,
 		onsubmit
 	}: Props = $props();
@@ -74,6 +81,7 @@
 			{disabled}
 			{filter}
 			{onvaluechange}
+			{onclear}
 			bind:value
 			bind:open
 		/>

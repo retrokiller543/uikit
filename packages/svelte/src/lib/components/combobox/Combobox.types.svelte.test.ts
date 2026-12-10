@@ -70,6 +70,15 @@ test('an editable combobox keeps the value held to the options unless it allows 
 		allowCustomValue: true,
 		onvaluechange: () => {}
 	};
+	({
+		options,
+		editable: true,
+		onclear: ({ previousValue }) => previousValue
+	}) satisfies ComboboxProps<'sek' | 'eur'>;
+	// @ts-expect-error Custom text reports Escape through oncustomchange.
+	({ options, editable: true, allowCustomValue: true, onclear: () => {} }) satisfies ComboboxProps;
+	// @ts-expect-error A select-only combobox never clears its value.
+	({ options, onclear: () => {} }) satisfies ComboboxProps;
 	// @ts-expect-error A select-only combobox has nothing to filter.
 	({ options, filter: () => true }) satisfies ComboboxProps<'sek' | 'eur'>;
 	// @ts-expect-error The text field's native attributes are the input's, not the button's.
@@ -120,6 +129,8 @@ test('a multiple combobox holds an array of option values and reports arrays', (
 	({ options, multiple: true, editable: true, allowCustomValue: true }) satisfies ComboboxProps;
 	// @ts-expect-error Removal and the selected snippet belong to multiple.
 	({ options, removable: true }) satisfies ComboboxProps;
+	// @ts-expect-error Escape never clears a multiple combobox.
+	({ options, multiple: true, editable: true, onclear: () => {} }) satisfies ComboboxProps;
 	// @ts-expect-error A select-only multiple combobox has nothing to filter.
 	({ options, multiple: true, filter: () => true }) satisfies ComboboxProps;
 

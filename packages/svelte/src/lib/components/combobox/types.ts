@@ -55,6 +55,19 @@ export interface ComboboxCustomChange<Value extends string = string, Data = unkn
 	readonly source: ComboboxCustomSource;
 }
 
+/** The interaction that cleared a {@link Combobox}. */
+export type ComboboxClearSource = 'escape';
+
+/** What a strict editable {@link Combobox} reports after the user cleared its value. */
+export interface ComboboxClear<Value extends string = string, Data = unknown> {
+	/** The value that was cleared. */
+	readonly previousValue: Value;
+	/** The option that was selected, if the value was one of the options. */
+	readonly previousOption: ComboboxOption<Value, Data> | undefined;
+	/** The interaction that cleared it: the second Escape, which empties the field. */
+	readonly source: ComboboxClearSource;
+}
+
 /** The change of a `multiple` {@link Combobox}, after the user added or removed one value. */
 export interface ComboboxMultipleChange<Value extends string = string, Data = unknown> {
 	/** The selected values after the change, in the order they were selected. A plain array. */
@@ -208,6 +221,8 @@ export type ComboboxSelectOnlyProps<
 		allowCustomValue?: never;
 		/** Not available without `allowCustomValue`. */
 		oncustomchange?: never;
+		/** Not available without `editable`: a button never clears its value. */
+		onclear?: never;
 		/**
 		 * Called after the user chose a different option. Not called by a form reset or a parent's `value`.
 		 */
@@ -241,10 +256,15 @@ type ComboboxEditableStrict<Value extends string, Data> = {
 	oncustomchange?: never;
 	/**
 	 * Called after the user chose a different option, as in a select-only combobox. Not called when
-	 * the value is cleared with Escape, or by a form reset or a parent's `value`; use `bind:value`
-	 * to follow those.
+	 * the value is cleared with Escape (see `onclear`), or by a form reset or a parent's `value`;
+	 * use `bind:value` to follow those.
 	 */
 	onvaluechange?: (change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void;
+	/**
+	 * Called after the user cleared the value with the second Escape, once per clear and only when
+	 * there was a value. Not called by a form reset or a parent's `value`.
+	 */
+	onclear?: (clear: ComboboxClear<NoInfer<Value>, NoInfer<Data>>) => void;
 } & (ComboboxControlledValue<NoInfer<Value>> | ComboboxDefaultValue<NoInfer<Value>>);
 
 /** An editable combobox whose value is the text the user typed, unless they chose an option. */
@@ -263,6 +283,8 @@ type ComboboxEditableCustom<Value extends string, Data> = {
 	 * is what lets TypeScript type an inline handler when `editable` is left out.
 	 */
 	onvaluechange?: never;
+	/** Not available with `allowCustomValue`: Escape reports `source: 'clear'` to `oncustomchange`. */
+	onclear?: never;
 	/** Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`. */
 	oncustomchange?: (change: ComboboxCustomChange<NoInfer<Value>, NoInfer<Data>>) => void;
 } & (ComboboxControlledValue<string> | ComboboxDefaultValue<string>);
@@ -327,6 +349,8 @@ type ComboboxMultipleBase<Value extends string, Data> = {
 	allowCustomValue?: never;
 	/** Not available with `multiple`. */
 	oncustomchange?: never;
+	/** Not available with `multiple`: Escape never clears the values. */
+	onclear?: never;
 	/**
 	 * Called after the user added or removed a value, with the new array. Not called by a form
 	 * reset or a parent's `value`.

@@ -24,7 +24,7 @@
 	With `editable` the text field filters the options on their label and `keywords` (or on your
 	`filter`) while the user types, and typing opens the listbox. Focus stays in the field. ArrowDown
 	opens and moves, Alt+ArrowDown opens without moving, Enter selects the active option, the first
-	Escape closes and a second clears the field and the value silently, and Home, End and the other editing keys stay in the text. ArrowUp opens on
+	Escape closes and a second clears the field and the value (`onclear` reports it, `onvaluechange` does not), and Home, End and the other editing keys stay in the text. ArrowUp opens on
 	the selected option, or the last one. Tab commits an option the arrow keys moved to; Tab or blur
 	commit the option whose label the text matches exactly (ignoring case and surrounding spaces)
 	and revert any other text to the selected label. The first match, active as the user types, is
@@ -100,6 +100,7 @@
 	import { SingleSelection } from './single.svelte.js';
 	import type {
 		ComboboxChange,
+		ComboboxClear,
 		ComboboxComponentProps,
 		ComboboxCustomChange,
 		ComboboxMultipleChange,
@@ -132,6 +133,7 @@
 		allowCustomValue = false,
 		onvaluechange,
 		oncustomchange,
+		onclear,
 		class: className,
 		onclick,
 		onkeydown,
@@ -185,7 +187,8 @@
 			custom: () => allowCustomValue,
 			revert: () => text.revert(),
 			onvaluechange: () => onvaluechange as ((change: ComboboxChange) => void) | undefined,
-			oncustomchange: () => oncustomchange as ((change: ComboboxCustomChange) => void) | undefined
+			oncustomchange: () => oncustomchange as ((change: ComboboxCustomChange) => void) | undefined,
+			onclear: () => onclear as ((clear: ComboboxClear) => void) | undefined
 		});
 	const text: EditableText<Option> = new EditableText<Option>({
 		core,
