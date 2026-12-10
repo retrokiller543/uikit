@@ -1,0 +1,16 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "PageHeader",
+	"root": "data-ui-page-header",
+	"parts": {
+		"breadcrumbs": "data-ui-page-header-breadcrumbs",
+		"main": "data-ui-page-header-main",
+		"copy": "data-ui-page-header-copy",
+		"eyebrow": "data-ui-page-header-eyebrow",
+		"title": "data-ui-page-header-title",
+		"description": "data-ui-page-header-description",
+		"metadata": "data-ui-page-header-metadata",
+		"actions": "data-ui-page-header-actions"
+	},
+	"state": {}
+}

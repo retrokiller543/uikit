@@ -1,0 +1,49 @@
+/* PageHeader: the title block and the actions sit side by side, stacking on a narrow container. */
+[data-ui-page-header] {
+	display: grid;
+	min-width: 0;
+	gap: var(--space-3);
+	color: var(--text);
+}
+
+[data-ui-page-header-main] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	justify-content: space-between;
+	gap: var(--space-4);
+	min-width: 0;
+}
+
+[data-ui-page-header-copy] {
+	display: grid;
+	flex: 1 1 20rem;
+	gap: var(--space-2);
+	min-width: 0;
+}
+
+[data-ui-page-header-title] > * {
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+[data-ui-page-header-eyebrow] {
+	color: var(--text-muted);
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+[data-ui-page-header-description],
+[data-ui-page-header-metadata] {
+	color: var(--text-muted);
+}
+
+[data-ui-page-header-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	min-width: 0;
+}

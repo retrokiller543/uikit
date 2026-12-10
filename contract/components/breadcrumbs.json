@@ -1,0 +1,12 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Breadcrumbs",
+	"root": "data-ui-breadcrumbs",
+	"parts": {
+		"item": "data-ui-breadcrumbs-item",
+		"separator": "data-ui-breadcrumbs-separator"
+	},
+	"state": {
+		"data-current": "boolean"
+	}
+}
