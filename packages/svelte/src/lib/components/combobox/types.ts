@@ -55,6 +55,28 @@ export interface ComboboxCustomChange<Value extends string = string, Data = unkn
 	readonly source: ComboboxCustomSource;
 }
 
+/** The change of a `multiple` {@link Combobox}, after the user added or removed one value. */
+export interface ComboboxMultipleChange<Value extends string = string, Data = unknown> {
+	/** The selected values after the change, in the order they were selected. A plain array. */
+	readonly value: Value[];
+	/** The selected values before the change. A plain array. */
+	readonly previousValue: Value[];
+	/** The option that was added or removed. */
+	readonly option: ComboboxOption<Value, Data>;
+	/** Whether `option` was added (`true`) or removed (`false`). */
+	readonly selected: boolean;
+	/** The interaction that added or removed it. */
+	readonly source: ComboboxChangeSource;
+}
+
+/** What a `multiple` {@link Combobox}'s `selected` snippet receives about the value it renders. */
+export interface ComboboxSelectedState {
+	/** Whether the value has a remove button next to it. */
+	readonly removable: boolean;
+	/** Whether its option is disabled, so the value cannot be removed. */
+	readonly disabled: boolean;
+}
+
 /** Native `<button>` attributes of the select-only trigger, minus those the combobox owns. */
 type ComboboxTriggerAttributes = Omit<
 	HTMLButtonAttributes,
@@ -120,12 +142,15 @@ type ComboboxBaseProps<Value extends string, Data> = ComboboxSource<Value, Data>
 	open?: boolean;
 	/** Text shown while no option is selected: on the button, or as the text field's placeholder. */
 	placeholder?: string;
-	/** Name the selected value is submitted under. Without it, nothing is submitted. */
+	/**
+	 * Name the selected value is submitted under; with `multiple`, every value is submitted under it.
+	 * Without it, nothing is submitted.
+	 */
 	name?: string;
 	/** Id of a `<form>` the combobox belongs to, when it is outside it. */
 	form?: string;
 	/**
-	 * Requires a selection before the form submits.
+	 * Requires a selection before the form submits: with `multiple`, at least one value.
 	 * @default false
 	 */
 	required?: boolean;
@@ -152,6 +177,18 @@ export type ComboboxDefaultValue<Value> = {
 	defaultValue?: Value;
 };
 
+/** The members that keep a single-value {@link Combobox} apart from a `multiple` one. */
+type ComboboxSingle = {
+	/** Not set: one value. Set it to `true` to select several. */
+	multiple?: false;
+	/** Not available without `multiple`: one value shows in the field itself. */
+	selected?: never;
+	/** Not available without `multiple`. */
+	removable?: never;
+	/** Not available without `multiple`. */
+	removeLabel?: never;
+};
+
 /**
  * Select-only {@link Combobox} props: a `<button role="combobox">` that opens a listbox of the
  * options and selects one value.
@@ -161,6 +198,7 @@ export type ComboboxSelectOnlyProps<
 	Data = unknown
 > = ComboboxTriggerAttributes &
 	ComboboxBaseProps<Value, Data> &
+	ComboboxSingle &
 	(ComboboxControlledValue<NoInfer<Value>> | ComboboxDefaultValue<NoInfer<Value>>) & {
 		/** Not set: a select-only combobox is a button. Set it to `true` for a text field. */
 		editable?: false;
@@ -239,9 +277,106 @@ export type ComboboxEditableProps<
 	Data = unknown
 > = ComboboxInputAttributes &
 	ComboboxBaseProps<Value, Data> &
+	ComboboxSingle &
 	ComboboxEditableBase<Value, Data> &
 	(ComboboxEditableStrict<Value, Data> | ComboboxEditableCustom<Value, Data>);
 
-/** Props of {@link Combobox}: select-only, or `editable`. Single selection; `value` or `defaultValue`, never both. */
+/** Several selected values held in a bindable `value`. */
+export type ComboboxControlledValues<Value> = {
+	/**
+	 * Bindable selected values, in the order they were selected; `undefined` is no value. Mutually
+	 * exclusive with `defaultValue`.
+	 */
+	value?: readonly Value[];
+	/** Not available with `value`; use one or the other. */
+	defaultValue?: never;
+};
+
+/** Several selected values the combobox keeps itself, starting from `defaultValue`. */
+export type ComboboxDefaultValues<Value> = {
+	/** Not available with `defaultValue`; use one or the other. */
+	value?: never;
+	/** Initially selected values, restored by a native form reset. */
+	defaultValue?: readonly Value[];
+};
+
+/** The members every `multiple` {@link Combobox} takes. */
+type ComboboxMultipleBase<Value extends string, Data> = {
+	/**
+	 * Selects several values: `value` is an array, and the listbox stays open while the user adds and
+	 * removes them. Read when the combobox mounts.
+	 */
+	multiple: true;
+	/**
+	 * Renders a selected value's content in place of its option's `label`. It renders inside the
+	 * value's element, next to its remove button, so it must not contain interactive content.
+	 */
+	selected?: Snippet<[ComboboxOption<NoInfer<Value>, NoInfer<Data>>, ComboboxSelectedState]>;
+	/**
+	 * Gives each selected value a remove button, and lets Backspace in an empty text field remove the
+	 * last one. Values of disabled options stay.
+	 * @default false
+	 */
+	removable?: boolean;
+	/**
+	 * The accessible name of a value's remove button.
+	 * @default (option) => 'Remove ' + option.label
+	 */
+	removeLabel?: (option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>) => string;
+	/** Not available with `multiple`: every value is one of the options. */
+	allowCustomValue?: never;
+	/** Not available with `multiple`. */
+	oncustomchange?: never;
+	/**
+	 * Called after the user added or removed a value, with the new array. Not called by a form
+	 * reset or a parent's `value`.
+	 */
+	onvaluechange?: (change: ComboboxMultipleChange<NoInfer<Value>, NoInfer<Data>>) => void;
+};
+
+/** A `multiple` combobox opened from a button. */
+type ComboboxMultipleSelectOnly = ComboboxTriggerAttributes & {
+	/** Not set: the listbox opens from a button. Set it to `true` to search the options. */
+	editable?: false;
+	/** Not available without `editable`: there is no text to filter by. */
+	filter?: never;
+};
+
+/** A `multiple` combobox whose text field searches the options. */
+type ComboboxMultipleEditable<Value extends string, Data> = ComboboxInputAttributes &
+	ComboboxEditableBase<Value, Data>;
+
+/**
+ * `multiple` {@link Combobox} props: the selected values, shown before a button or, with
+ * `editable`, a text field that filters the options.
+ */
+export type ComboboxMultipleProps<
+	Value extends string = string,
+	Data = unknown
+> = ComboboxBaseProps<Value, Data> &
+	ComboboxMultipleBase<Value, Data> &
+	(ComboboxControlledValues<NoInfer<Value>> | ComboboxDefaultValues<NoInfer<Value>>) &
+	(ComboboxMultipleSelectOnly | ComboboxMultipleEditable<Value, Data>);
+
+/**
+ * Props of {@link Combobox}: select-only, `editable`, or `multiple` with or without `editable`.
+ * `value` or `defaultValue`, never both.
+ */
 export type ComboboxProps<Value extends string = string, Data = unknown> =
-	ComboboxSelectOnlyProps<Value, Data> | ComboboxEditableProps<Value, Data>;
+	| ComboboxSelectOnlyProps<Value, Data>
+	| ComboboxEditableProps<Value, Data>
+	| ComboboxMultipleProps<Value, Data>;
+
+/**
+ * The props the Combobox component declares: {@link ComboboxProps}, with `multiple` also setting
+ * the `Multiple` type parameter, which keeps the other mode out. Svelte's type checker does not
+ * narrow the union by a member that is left out, so this is what types an inline `onvaluechange`
+ * whether or not `multiple` is set. Internal.
+ */
+export type ComboboxComponentProps<
+	Value extends string,
+	Data,
+	Multiple extends boolean
+> = ComboboxProps<Value, Data> & { multiple?: Multiple } & ([Multiple] extends [true]
+		? { multiple: true }
+		: { multiple?: false });

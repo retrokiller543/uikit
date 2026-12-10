@@ -13,12 +13,15 @@
 	let {
 		core,
 		content,
+		multiselectable = false,
 		labelledby,
 		label,
 		onselect
 	}: {
 		core: ComboboxCore<Option>;
 		content?: Snippet<[Option, ComboboxOptionState]>;
+		/** Whether several options can be selected. */
+		multiselectable?: boolean;
 		/** The field's `aria-labelledby`, which names the listbox too. */
 		labelledby: string | undefined | null;
 		/** The field's `aria-label`, which names the listbox too. */
@@ -35,6 +38,7 @@
 	id={model.id}
 	role="listbox"
 	popover="manual"
+	aria-multiselectable={multiselectable || undefined}
 	aria-labelledby={labelledby ?? undefined}
 	aria-label={labelledby ? undefined : (label ?? core.label)}
 	data-ui-floating-layer

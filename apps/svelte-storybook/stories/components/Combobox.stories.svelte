@@ -33,6 +33,8 @@
 	let customEvents = $state<string[]>([]);
 	let events = $state<string[]>([]);
 	let submitted = $state('');
+	let picked = $state<string[]>(['eur', 'usd']);
+	let multipleEvents = $state<string[]>([]);
 </script>
 
 <Story name="Bound" asChild>
@@ -153,6 +155,64 @@
 			options={countries}
 			filter={(entry, query) => entry.label.toLowerCase().startsWith(query.trim().toLowerCase())}
 		/>
+	</div>
+</Story>
+
+<Story name="Multiple" asChild>
+	<div class="width">
+		<label for="multiple-currencies">Currencies</label>
+		<Combobox
+			id="multiple-currencies"
+			name="currencies"
+			multiple
+			placeholder="Choose currencies"
+			options={currencies}
+			bind:value={picked}
+			onvaluechange={({ option, selected, source }) =>
+				(multipleEvents = [
+					`${source}: ${selected ? 'added' : 'removed'} ${option.label}`,
+					...multipleEvents
+				])}
+		/>
+		<p>value: {picked.join(', ') || 'none'}</p>
+		<ul>
+			{#each multipleEvents as event, index (index)}<li>{event}</li>{/each}
+		</ul>
+	</div>
+</Story>
+
+<Story name="Multiple searchable" asChild>
+	<div class="width">
+		<label for="searchable-countries">Countries</label>
+		<Combobox
+			id="searchable-countries"
+			name="countries"
+			multiple
+			editable
+			removable
+			placeholder="Search countries"
+			options={countries}
+			defaultValue={['country-3', 'country-14']}
+		/>
+	</div>
+</Story>
+
+<Story name="Removable values" asChild>
+	<div class="width">
+		<label for="removable-currencies">Currencies</label>
+		<Combobox
+			id="removable-currencies"
+			multiple
+			removable
+			placeholder="Choose currencies"
+			options={currencies}
+			defaultValue={['sek', 'nzd', 'gbp']}
+			removeLabel={(entry) => `Remove ${entry.data?.code ?? entry.label}`}
+		>
+			{#snippet selected(entry)}
+				<abbr title={entry.label}>{entry.data?.code}</abbr>
+			{/snippet}
+		</Combobox>
 	</div>
 </Story>
 

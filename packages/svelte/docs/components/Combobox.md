@@ -10,10 +10,10 @@ The exports documented here come from `@tosic/uikit-svelte/combobox`, `@tosic/ui
 
 A combobox: a floating listbox of `options` opened from a `<button role="combobox">` showing the
 selected option's label (select-only), or from an `<input role="combobox">` that filters them as
-the user types (`editable`). Use it where a native Select cannot do the job, such as a popup you
-style yourself or rich option content; otherwise prefer Select. The `option` snippet
-replaces an option's content. It renders inside the `role="option"` element, so it must not
-contain interactive content.
+the user types (`editable`); `multiple` selects several values. Use it where a native Select
+cannot do the job, such as a popup you style yourself or rich option content; otherwise prefer
+Select. The `option` snippet replaces an option's content. It renders inside the
+`role="option"` element, so it must not contain interactive content.
 
 Use `value` with `bind:value` for observed selection, or `defaultValue` for a combobox that keeps
 its own; the two are mutually exclusive. `onvaluechange` receives the new and previous value, the
@@ -23,10 +23,11 @@ placeholder and is still submitted, so it can arrive before its options do.
 
 Focus stays on the button; the active option is announced through `aria-activedescendant`.
 Closed, ArrowDown, ArrowUp, Enter and Space open the listbox on the selected option, Home and End
-on the first and last, and typing on the next match after the selected option. Open, the arrows, Home, End, PageUp and
-PageDown move the active option without wrapping and skip disabled ones; typing jumps to the
-next label or keyword match; Enter, Space, Alt+ArrowUp and Tab select the active option and
-close; Escape, a press outside or leaving the button closes without selecting.
+on the first and last, and typing on the next match after the selected option. Open, the
+arrows, Home, End, PageUp and PageDown move the active option without wrapping and skip
+disabled ones; typing jumps to the next label or keyword match; Enter, Space, Alt+ArrowUp and
+Tab select the active option and close; Escape, a press outside or leaving the button closes
+without selecting.
 
 With `editable` the text field filters the options on their label and `keywords` (or on your
 `filter`) while the user types, and typing opens the listbox. Focus stays in the field. ArrowDown
@@ -43,13 +44,25 @@ nothing to show stays closed, whatever `open` requests. Input method composition
 the filter and Enter wait for it to end. The native input attributes, `id` included, go to the
 input.
 
+With `multiple`, `value` and `defaultValue` are arrays in the order the values were selected,
+and the listbox (`aria-multiselectable`) stays open while Enter, Space or a press adds or removes
+the active option. Tab, Alt+ArrowUp, Escape or leaving the field close it and change no value,
+even after the arrow keys or on text that matches a label exactly. The selected values
+show in a list before the field, as their labels or through the `selected` snippet, and a button
+also shows their labels as its value, which a theme may hide visually. With `removable` each
+value gets a remove button named by `removeLabel`, and Backspace in an empty text field removes
+the last value. `editable` adds a search: choosing an option empties the text, and Escape never
+clears the values. `onvaluechange` receives the new and previous arrays, the option added or
+removed, and whether it was added (`selected`).
+
 Name it like a native control: a `<label for>` matching `id` (a Field's `control` props do
 this), `aria-labelledby` or `aria-label`. The listbox takes the same name.
 
-A visually hidden input carries the value for the form: `name`, `form`, `required` and
-`disabled` apply to it. It fires bubbling `input` and `change` events after the user's change,
-and a native form reset restores the value the combobox had when it mounted and updates
-`value`. When the form blocks an empty required combobox, focus goes to the button or text field.
+A visually hidden input carries the value for the form, one per value with `multiple`: `name`,
+`form`, `required` (at least one value with `multiple`) and `disabled` apply to them. They fire
+bubbling `input` and `change` events after the user's change, and a native form reset restores
+the value the combobox had when it mounted and updates `value`. When the form blocks an empty
+required combobox, focus goes to the button or text field.
 
 The consumer's `class` goes to the root element; every other attribute, and `id`, goes to the
 button, or to the input when `editable`. Its `onclick`, `onkeydown` and `onblur` run first, and
@@ -57,13 +70,15 @@ so does its `oninput` when `editable`; preventing the default of a click or key 
 combobox's own handling. Without `editable`, `oninput` is spread onto the button, which has no
 text to input.
 
-Structural CSS only: the hidden input, the listbox's own scrolling and a user agent focus
-outline on the active option. A theme styles `[data-ui-combobox]` with `data-open` and
-`data-disabled`, its trigger and value (`data-placeholder`) or `[data-ui-combobox-text]` when
-`editable`, the listbox (`[data-ui-combobox-listbox]`, a native popover rendered right after the
+Structural CSS only: the hidden inputs, the listbox's own scrolling and a user agent focus
+outline on the active option. A theme styles `[data-ui-combobox]` with `data-open`,
+`data-disabled` and `data-multiple`; its trigger and value (`data-placeholder`), or
+`[data-ui-combobox-text]` when `editable`; with `multiple`, the `[data-ui-combobox-selected]`
+list of `[data-ui-combobox-tag]` values (`data-disabled`) and their `[data-ui-combobox-remove]`
+buttons; the listbox (`[data-ui-combobox-listbox]`, a native popover rendered right after the
 field; the floating layer adds `data-kind="listbox"` and `data-placement`, and `:popover-open`
-matches it while shown)
-and each `[data-ui-combobox-option]` with `data-active`, `data-selected` and `data-disabled`.
+matches it while shown); and each `[data-ui-combobox-option]` with `data-active`,
+`data-selected` and `data-disabled`.
 
 **Example**
 
@@ -81,11 +96,14 @@ and each `[data-ui-combobox-option]` with `data-active`, `data-selected` and `da
 
 ### ComboboxProps<Value extends string = string, Data = unknown>
 
-Props of `Combobox`: select-only, or `editable`. Single selection; `value` or `defaultValue`, never both.
+Props of `Combobox`: select-only, `editable`, or `multiple` with or without `editable`.
+`value` or `defaultValue`, never both.
 
 ```ts
 type ComboboxProps<Value extends string = string, Data = unknown> =
-	ComboboxSelectOnlyProps<Value, Data> | ComboboxEditableProps<Value, Data>;
+	| ComboboxSelectOnlyProps<Value, Data>
+	| ComboboxEditableProps<Value, Data>
+	| ComboboxMultipleProps<Value, Data>;
 ```
 
 ### ComboboxSelectOnlyProps<Value extends string = string, Data = unknown>
@@ -101,7 +119,7 @@ options and selects one value.
 | `oncustomchange?`   | `never`                                                           |         | Not available without `allowCustomValue`.                                                         |
 | `onvaluechange?`    | `(change: ComboboxChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option. Not called by a form reset or a parent's `value`. |
 
-Also takes every member of `ComboboxTriggerAttributes` and every member of `ComboboxBaseProps<Value, Data>`.
+Also takes every member of `ComboboxTriggerAttributes` and every member of `ComboboxBaseProps<Value, Data>` and every member of `ComboboxSingle`.
 
 Takes exactly one of `ComboboxControlledValue<NoInfer<Value>>` or `ComboboxDefaultValue<NoInfer<Value>>`.
 
@@ -141,6 +159,17 @@ State a collection item snippet receives about the item it renders.
 | ---------- | --------- | ------- | ------------------------------------------------------------- |
 | `active`   | `boolean` |         | True when this is the collection's active (highlighted) item. |
 | `disabled` | `boolean` |         | True when the item cannot be activated or selected.           |
+
+### ComboboxSingle
+
+The members that keep a single-value `Combobox` apart from a `multiple` one.
+
+| Member         | Type    | Default | Description                                                            |
+| -------------- | ------- | ------- | ---------------------------------------------------------------------- |
+| `multiple?`    | `false` |         | Not set: one value. Set it to `true` to select several.                |
+| `selected?`    | `never` |         | Not available without `multiple`: one value shows in the field itself. |
+| `removable?`   | `never` |         | Not available without `multiple`.                                      |
+| `removeLabel?` | `never` |         | Not available without `multiple`.                                      |
 
 ### ComboboxControlledValue<Value>
 
@@ -190,9 +219,9 @@ Props every `Combobox` takes, whatever its mode.
 | `children?`    | `never`                                                                         |         | Not available: the data source owns the structure.                                                                                                                                                |
 | `open?`        | `boolean`                                                                       | `false` | Bindable: whether the listbox is requested open. It is shown only while this is `true` and there are options to show, so a filter that matches nothing keeps it hidden. Ignored while `disabled`. |
 | `placeholder?` | `string`                                                                        |         | Text shown while no option is selected: on the button, or as the text field's placeholder.                                                                                                        |
-| `name?`        | `string`                                                                        |         | Name the selected value is submitted under. Without it, nothing is submitted.                                                                                                                     |
+| `name?`        | `string`                                                                        |         | Name the selected value is submitted under; with `multiple`, every value is submitted under it. Without it, nothing is submitted.                                                                 |
 | `form?`        | `string`                                                                        |         | Id of a `<form>` the combobox belongs to, when it is outside it.                                                                                                                                  |
-| `required?`    | `boolean`                                                                       | `false` | Requires a selection before the form submits.                                                                                                                                                     |
+| `required?`    | `boolean`                                                                       | `false` | Requires a selection before the form submits: with `multiple`, at least one value.                                                                                                                |
 | `disabled?`    | `boolean`                                                                       | `false` | Disables the combobox; its value is not submitted.                                                                                                                                                |
 
 ### ComboboxSource<Value extends string, Data>
@@ -232,7 +261,7 @@ Editable `Combobox` props: an `<input role="combobox">` that filters the options
 native attributes go to the input. `allowCustomValue` decides whether the value is held to the
 options.
 
-Also takes every member of `ComboboxInputAttributes` and every member of `ComboboxBaseProps<Value, Data>` and every member of `ComboboxEditableBase<Value, Data>`.
+Also takes every member of `ComboboxInputAttributes` and every member of `ComboboxBaseProps<Value, Data>` and every member of `ComboboxSingle` and every member of `ComboboxEditableBase<Value, Data>`.
 
 Takes exactly one of `ComboboxEditableStrict<Value, Data>` or `ComboboxEditableCustom<Value, Data>`.
 
@@ -293,6 +322,92 @@ An editable combobox whose value is the text the user typed, unless they chose a
 | `oncustomchange?`  | `(change: ComboboxCustomChange<NoInfer<Value>, NoInfer<Data>>) => void` |         | Called after the user chose a different option, typed a value (`source: 'custom'`) or cleared it. Not called by a form reset or a parent's `value`.                                                                                                                                                                                                                                                                                          |
 
 Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<string>`.
+
+### ComboboxMultipleProps<Value extends string = string, Data = unknown>
+
+`multiple` `Combobox` props: the selected values, shown before a button or, with
+`editable`, a text field that filters the options.
+
+Also takes every member of `ComboboxBaseProps<Value, Data>` and every member of `ComboboxMultipleBase<Value, Data>`.
+
+Takes exactly one of `ComboboxControlledValues<NoInfer<Value>>` or `ComboboxDefaultValues<NoInfer<Value>>`.
+
+Takes exactly one of `ComboboxMultipleSelectOnly` or `ComboboxMultipleEditable<Value, Data>`.
+
+### ComboboxMultipleBase<Value extends string, Data>
+
+The members every `multiple` `Combobox` takes.
+
+| Member              | Type                                                                              | Default                                | Description                                                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple`          | `true`                                                                            |                                        | Selects several values: `value` is an array, and the listbox stays open while the user adds and removes them. Read when the combobox mounts.                                       |
+| `selected?`         | `Snippet<[ComboboxOption<NoInfer<Value>, NoInfer<Data>>, ComboboxSelectedState]>` |                                        | Renders a selected value's content in place of its option's `label`. It renders inside the value's element, next to its remove button, so it must not contain interactive content. |
+| `removable?`        | `boolean`                                                                         | `false`                                | Gives each selected value a remove button, and lets Backspace in an empty text field remove the last one. Values of disabled options stay.                                         |
+| `removeLabel?`      | `(option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>) => string`               | `(option) => 'Remove ' + option.label` | The accessible name of a value's remove button.                                                                                                                                    |
+| `allowCustomValue?` | `never`                                                                           |                                        | Not available with `multiple`: every value is one of the options.                                                                                                                  |
+| `oncustomchange?`   | `never`                                                                           |                                        | Not available with `multiple`.                                                                                                                                                     |
+| `onvaluechange?`    | `(change: ComboboxMultipleChange<NoInfer<Value>, NoInfer<Data>>) => void`         |                                        | Called after the user added or removed a value, with the new array. Not called by a form reset or a parent's `value`.                                                              |
+
+### ComboboxSelectedState
+
+What a `multiple` `Combobox`'s `selected` snippet receives about the value it renders.
+
+| Member      | Type      | Default | Description                                                     |
+| ----------- | --------- | ------- | --------------------------------------------------------------- |
+| `removable` | `boolean` |         | Whether the value has a remove button next to it.               |
+| `disabled`  | `boolean` |         | Whether its option is disabled, so the value cannot be removed. |
+
+### ComboboxMultipleChange<Value extends string = string, Data = unknown>
+
+The change of a `multiple` `Combobox`, after the user added or removed one value.
+
+| Member          | Type                          | Default | Description                                                                           |
+| --------------- | ----------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `value`         | `Value[]`                     |         | The selected values after the change, in the order they were selected. A plain array. |
+| `previousValue` | `Value[]`                     |         | The selected values before the change. A plain array.                                 |
+| `option`        | `ComboboxOption<Value, Data>` |         | The option that was added or removed.                                                 |
+| `selected`      | `boolean`                     |         | Whether `option` was added (`true`) or removed (`false`).                             |
+| `source`        | `ComboboxChangeSource`        |         | The interaction that added or removed it.                                             |
+
+### ComboboxControlledValues<Value>
+
+Several selected values held in a bindable `value`.
+
+| Member          | Type               | Default | Description                                                                                                                 |
+| --------------- | ------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `value?`        | `readonly Value[]` |         | Bindable selected values, in the order they were selected; `undefined` is no value. Mutually exclusive with `defaultValue`. |
+| `defaultValue?` | `never`            |         | Not available with `value`; use one or the other.                                                                           |
+
+### ComboboxDefaultValues<Value>
+
+Several selected values the combobox keeps itself, starting from `defaultValue`.
+
+| Member          | Type               | Default | Description                                                 |
+| --------------- | ------------------ | ------- | ----------------------------------------------------------- |
+| `value?`        | `never`            |         | Not available with `defaultValue`; use one or the other.    |
+| `defaultValue?` | `readonly Value[]` |         | Initially selected values, restored by a native form reset. |
+
+### ComboboxMultipleSelectOnly
+
+A `multiple` combobox opened from a button.
+
+| Member      | Type    | Default | Description                                                                       |
+| ----------- | ------- | ------- | --------------------------------------------------------------------------------- |
+| `editable?` | `false` |         | Not set: the listbox opens from a button. Set it to `true` to search the options. |
+| `filter?`   | `never` |         | Not available without `editable`: there is no text to filter by.                  |
+
+Also takes every member of `ComboboxTriggerAttributes`.
+
+### ComboboxMultipleEditable<Value extends string, Data>
+
+A `multiple` combobox whose text field searches the options.
+
+| Member     | Type                                                                                | Default | Description                                                                                                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editable` | `true`                                                                              |         | Makes the combobox a text field that filters the options as the user types.                                                                                                      |
+| `filter?`  | `(option: ComboboxOption<NoInfer<Value>, NoInfer<Data>>, query: string) => boolean` |         | Decides whether an option stays in the listbox for the text typed so far, in place of the default match on the label and `keywords`. It is only called while the user is typing. |
+
+Also takes every member of `ComboboxInputAttributes`.
 
 ## Examples
 
@@ -560,6 +675,118 @@ Takes exactly one of `ComboboxControlledValue<string>` or `ComboboxDefaultValue<
 		options={countries}
 		filter={(entry, query) => entry.label.toLowerCase().startsWith(query.trim().toLowerCase())}
 	/>
+</div>
+```
+
+### Multiple
+
+```svelte
+<script module lang="ts">
+	import { Combobox } from '@tosic/uikit-svelte/combobox';
+
+	const currencies = [
+		{ value: 'sek', label: 'Swedish krona', keywords: ['SEK'], data: { code: 'SEK', rate: 1 } },
+		{ value: 'eur', label: 'Euro', keywords: ['EUR'], data: { code: 'EUR', rate: 11.5 } },
+		{ value: 'usd', label: 'US dollar', keywords: ['USD'], data: { code: 'USD', rate: 10.4 } },
+		{
+			value: 'nzd',
+			label: 'New Zealand dollar',
+			keywords: ['NZD'],
+			data: { code: 'NZD', rate: 6.2 }
+		},
+		{ value: 'gbp', label: 'Pound', disabled: true, data: { code: 'GBP', rate: 13.3 } }
+	];
+</script>
+
+<script lang="ts">
+	let picked = $state<string[]>(['eur', 'usd']);
+	let multipleEvents = $state<string[]>([]);
+</script>
+
+<div class="width">
+	<label for="multiple-currencies">Currencies</label>
+	<Combobox
+		id="multiple-currencies"
+		name="currencies"
+		multiple
+		placeholder="Choose currencies"
+		options={currencies}
+		bind:value={picked}
+		onvaluechange={({ option, selected, source }) =>
+			(multipleEvents = [
+				`${source}: ${selected ? 'added' : 'removed'} ${option.label}`,
+				...multipleEvents
+			])}
+	/>
+	<p>value: {picked.join(', ') || 'none'}</p>
+	<ul>
+		{#each multipleEvents as event, index (index)}<li>{event}</li>{/each}
+	</ul>
+</div>
+```
+
+### Multiple searchable
+
+```svelte
+<script lang="ts">
+	import { Combobox } from '@tosic/uikit-svelte/combobox';
+
+	const countries = Array.from({ length: 60 }, (_, index) => ({
+		value: `country-${index + 1}`,
+		label: `Country ${index + 1}`
+	}));
+</script>
+
+<div class="width">
+	<label for="searchable-countries">Countries</label>
+	<Combobox
+		id="searchable-countries"
+		name="countries"
+		multiple
+		editable
+		removable
+		placeholder="Search countries"
+		options={countries}
+		defaultValue={['country-3', 'country-14']}
+	/>
+</div>
+```
+
+### Removable values
+
+```svelte
+<script lang="ts">
+	import { Combobox } from '@tosic/uikit-svelte/combobox';
+
+	const currencies = [
+		{ value: 'sek', label: 'Swedish krona', keywords: ['SEK'], data: { code: 'SEK', rate: 1 } },
+		{ value: 'eur', label: 'Euro', keywords: ['EUR'], data: { code: 'EUR', rate: 11.5 } },
+		{ value: 'usd', label: 'US dollar', keywords: ['USD'], data: { code: 'USD', rate: 10.4 } },
+		{
+			value: 'nzd',
+			label: 'New Zealand dollar',
+			keywords: ['NZD'],
+			data: { code: 'NZD', rate: 6.2 }
+		},
+		{ value: 'gbp', label: 'Pound', disabled: true, data: { code: 'GBP', rate: 13.3 } }
+	];
+</script>
+
+<div class="width">
+	<label for="removable-currencies">Currencies</label>
+	<Combobox
+		id="removable-currencies"
+		multiple
+		removable
+		placeholder="Choose currencies"
+		options={currencies}
+		defaultValue={['sek', 'nzd', 'gbp']}
+		removeLabel={(entry) => `Remove ${entry.data?.code ?? entry.label}`}
+	>
+		{#snippet selected(entry)}
+			<abbr title={entry.label}>{entry.data?.code}</abbr>
+		{/snippet}
+	</Combobox>
 </div>
 ```
 

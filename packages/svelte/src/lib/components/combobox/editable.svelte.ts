@@ -123,7 +123,8 @@ export class EditableText<Option extends ComboboxOption> {
 			else core.show(() => listbox.selectedOrLast());
 		} else if (key === 'Tab') {
 			// Leaving the field then settles the text in `blur`.
-			if (expanded && this.#moved && active) selection.pick(active, 'keyboard');
+			if (expanded && this.#moved && active && !selection.multiple)
+				selection.pick(active, 'keyboard');
 			return;
 		} else if (key === 'Enter') {
 			// Closed, Enter belongs to the form, which a custom value must reach first.
@@ -140,6 +141,8 @@ export class EditableText<Option extends ComboboxOption> {
 				this.revert();
 				selection.clear();
 			}
+		} else if (key === 'Backspace') {
+			if (event.currentTarget.value || !selection.removeLast?.()) return;
 		} else return;
 		event.preventDefault();
 		core.reveal();
@@ -147,12 +150,13 @@ export class EditableText<Option extends ComboboxOption> {
 
 	/**
 	 * Leaving the field settles the text: a custom value commits, an option whose label the text
-	 * matches exactly is chosen, and anything else reverts.
+	 * matches exactly is chosen (a single value only), and anything else reverts.
 	 */
 	blur(event: FocusEvent): void {
 		this.#call('onblur', event);
 
-		const exact = this.editing ? this.#exact(this.query) : undefined;
+		const exact =
+			this.editing && !this.#host.selection.multiple ? this.#exact(this.query) : undefined;
 
 		if (this.editing && this.#host.custom()) this.commit();
 		else if (exact) this.#host.selection.pick(exact, 'keyboard');

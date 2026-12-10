@@ -8,11 +8,15 @@
 		"text": "data-ui-combobox-text",
 		"input": "data-ui-combobox-input",
 		"listbox": "data-ui-combobox-listbox",
-		"option": "data-ui-combobox-option"
+		"option": "data-ui-combobox-option",
+		"selected": "data-ui-combobox-selected",
+		"tag": "data-ui-combobox-tag",
+		"remove": "data-ui-combobox-remove"
 	},
 	"state": {
 		"data-open": "boolean",
 		"data-disabled": "boolean",
+		"data-multiple": "boolean",
 		"data-placeholder": "boolean",
 		"data-active": "boolean",
 		"data-selected": "boolean"
