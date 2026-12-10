@@ -2,6 +2,8 @@ export { default as Combobox } from './Combobox.svelte';
 export type {
 	ComboboxChange,
 	ComboboxChangeSource,
+	ComboboxClear,
+	ComboboxClearSource,
 	ComboboxControlledValue,
 	ComboboxControlledValues,
 	ComboboxCustomSource,

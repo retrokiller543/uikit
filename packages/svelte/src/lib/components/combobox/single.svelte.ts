@@ -2,6 +2,7 @@ import type { ComboboxCore, ComboboxSelection } from './core.svelte.js';
 import type {
 	ComboboxChange,
 	ComboboxChangeSource,
+	ComboboxClear,
 	ComboboxCustomChange,
 	ComboboxCustomSource,
 	ComboboxOption
@@ -19,6 +20,7 @@ export type SingleHost<Option extends ComboboxOption> = {
 	revert: () => void;
 	onvaluechange: () => ((change: ComboboxChange) => void) | undefined;
 	oncustomchange: () => ((change: ComboboxCustomChange) => void) | undefined;
+	onclear: () => ((clear: ComboboxClear) => void) | undefined;
 };
 
 /**
@@ -66,7 +68,14 @@ export class SingleSelection<Option extends ComboboxOption> implements ComboboxS
 	}
 
 	clear(): void {
+		const host = this.#host;
+		const previousValue = host.value();
+		const previousOption = this.selected;
+
 		this.#change(undefined, undefined, 'clear');
+		// With `allowCustomValue` the clear is already reported to `oncustomchange`.
+		if (previousValue !== undefined && !host.custom())
+			host.onclear()?.({ previousValue, previousOption, source: 'escape' });
 	}
 
 	commitText(text: string | undefined, option?: Option): void {
