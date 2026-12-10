@@ -1,0 +1,26 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "FileUploader",
+	"root": "data-ui-file-uploader",
+	"parts": {
+		"input": "data-ui-file-uploader-input",
+		"trigger": "data-ui-file-uploader-trigger",
+		"hint": "data-ui-file-uploader-hint",
+		"status": "data-ui-file-uploader-status",
+		"rejected": "data-ui-file-uploader-rejected",
+		"rejected-item": "data-ui-file-uploader-rejected-item",
+		"reason": "data-ui-file-uploader-reason",
+		"viewport": "data-ui-file-uploader-viewport",
+		"list": "data-ui-file-uploader-list",
+		"item": "data-ui-file-uploader-item",
+		"name": "data-ui-file-uploader-name",
+		"size": "data-ui-file-uploader-size",
+		"remove": "data-ui-file-uploader-remove",
+		"summary": "data-ui-file-uploader-summary"
+	},
+	"state": {
+		"data-dragging": "boolean",
+		"data-disabled": "boolean",
+		"data-empty": "boolean"
+	}
+}

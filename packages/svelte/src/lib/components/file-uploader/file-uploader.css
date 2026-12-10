@@ -1,0 +1,25 @@
+/*
+ * Structural rules for a file uploader. The file input only carries the files for submission,
+ * reset and validation, so it is visually hidden; the trigger is the control people use. The list
+ * scrolls on its own when a theme caps its height, and the status is read aloud, not shown.
+ * Surface, spacing, the drop highlight and every state look belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-file-uploader-input],
+	[data-ui-file-uploader-status] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	[data-ui-file-uploader-viewport] {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+}
