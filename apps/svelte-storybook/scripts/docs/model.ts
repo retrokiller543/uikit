@@ -32,15 +32,15 @@ export type Entry = EntryInput & {
 	/** Component exports and the `.svelte` file each comes from. */
 	components: Map<string, string>;
 };
-/** Public names to document: value exports (functions and components) and types. */
+/** Public names to document: value exports (functions, constants and components) and types. */
 export type Roots = { values: string[]; types: string[] };
 
 export type Api = {
 	entries: Entry[];
 	/** The most specific entry exporting each public name (the root entry comes last). */
 	home: Map<string, Entry>;
-	/** Whether a public export is a function, a component, a type, or none of them. */
-	kind(name: string): 'function' | 'component' | 'type' | undefined;
+	/** Whether a public export is a function, a component, a constant, a type, or none of them. */
+	kind(name: string): 'function' | 'component' | 'constant' | 'type' | undefined;
 	/** Documents the named public exports plus every own type reachable from them. */
 	document(roots: Roots): Doc[];
 };

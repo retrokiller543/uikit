@@ -14,6 +14,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./attachments": "./src/attachments/index.ts",
+		"./date": "./src/date/index.ts",
 		"./floating": "./src/floating/index.ts",
 		"./overlays": "./src/overlays/index.ts"
 	},
@@ -31,6 +32,10 @@
 			"./attachments": {
 				"types": "./dist/attachments/index.d.ts",
 				"default": "./dist/attachments/index.js"
+			},
+			"./date": {
+				"types": "./dist/date/index.d.ts",
+				"default": "./dist/date/index.js"
 			},
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",

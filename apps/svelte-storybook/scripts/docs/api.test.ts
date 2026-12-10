@@ -289,3 +289,30 @@ export type GaugeProps = Native &
 		});
 	});
 });
+
+describe('createApi constants', () => {
+	const files = {
+		'/virtual/index.ts': `
+/** The default adapter. */
+export const adapter: { read(): string } = { read: () => '' };
+`
+	};
+	const api = createApi({
+		entries: [{ specifier: 'pkg', file: '/virtual/index.ts' }],
+		host: memoryHost(files),
+		isOwn: (name) => name.startsWith('/virtual/')
+	});
+
+	test('documents an exported constant with its type', () => {
+		expect(api.kind('adapter')).toBe('constant');
+		expect(api.document({ values: ['adapter'], types: [] })).toEqual([
+			{
+				kind: 'other',
+				name: 'adapter',
+				heading: 'adapter',
+				description: 'The default adapter.',
+				declaration: 'const adapter: { read(): string; };'
+			}
+		]);
+	});
+});

@@ -280,7 +280,7 @@ None blocking. Calls made here that the user can overrule:
 Each task is one branch, worktree `.claude/worktrees/<branch without port/>`. T2–T4 can run in
 parallel from T1's branch; the lead restacks them in order and reconciles the shared list files.
 
-- [ ] **T1 — DatePicker** (`port/date-picker`). Done when:
+- [x] **T1 — DatePicker** (`port/date-picker`). Done when:
   - the adapters' validation, immutability and Temporal factory rules are tested in core;
   - `bind:value`, the callbacks, `FormData`, `min`/`max`, `readonly`/`disabled`, a `form=` form,
     reset without events and SSR throws are tested.

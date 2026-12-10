@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { createCollector } from './collect.ts';
 import { createContext, FORMAT } from './context.ts';
-import type { Api, ApiOptions, ComponentDoc, Entry, FunctionDoc, Tag } from './model.ts';
+import type { Api, ApiOptions, ComponentDoc, Entry, FunctionDoc, OtherDoc, Tag } from './model.ts';
 import { componentComment, svelteSource } from './svelte.ts';
 import { createTypeDocumenter } from './typedoc.ts';
 
@@ -55,6 +55,9 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 	const isFunction = (symbol: ts.Symbol) =>
 		(symbol.declarations ?? []).some(ts.isFunctionDeclaration);
 
+	const isConstant = (symbol: ts.Symbol) =>
+		(symbol.declarations ?? []).some(ts.isVariableDeclaration);
+
 	function signaturesOf(symbol: ts.Symbol): ts.Signature[] {
 		const declarations = (symbol.declarations ?? []).filter(ts.isFunctionDeclaration);
 		const overloads = declarations.filter((declaration) => !declaration.body);
@@ -99,6 +102,18 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 		};
 	}
 
+	function documentConstant(name: string, symbol: ts.Symbol): OtherDoc {
+		const type = checker.getTypeOfSymbol(symbol);
+
+		return {
+			kind: 'other',
+			name,
+			heading: name,
+			description: description(symbol),
+			declaration: `const ${name}: ${checker.typeToString(type, undefined, FORMAT)};`
+		};
+	}
+
 	function documentComponent(name: string, file: string): ComponentDoc {
 		const props = `${name}Props`;
 
@@ -118,7 +133,9 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			const symbol = home.get(name)?.exports.get(name);
 			if (!symbol) return undefined;
 			if (home.get(name)!.components.has(name)) return 'component';
-			return isFunction(symbol) ? 'function' : typeDeclaration(symbol) ? 'type' : undefined;
+			if (isFunction(symbol)) return 'function';
+			if (isConstant(symbol)) return 'constant';
+			return typeDeclaration(symbol) ? 'type' : undefined;
 		},
 		document(roots) {
 			const lookup = (name: string) => home.get(name)?.exports.get(name);
@@ -129,6 +146,12 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			const components = roots.values.flatMap((name) => {
 				const file = home.get(name)?.components.get(name);
 				return file ? [documentComponent(name, file)] : [];
+			});
+			const constants = roots.values.flatMap((name) => {
+				const symbol = lookup(name);
+				return symbol && !home.get(name)!.components.has(name) && isConstant(symbol)
+					? [{ name, symbol }]
+					: [];
 			});
 			const typeNames = [
 				...roots.types,
@@ -162,6 +185,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			return [
 				...components,
 				...functions.map(({ name, symbol }) => documentFunction(name, symbol)),
+				...constants.map(({ name, symbol }) => documentConstant(name, symbol)),
 				...[...types.keys()].map(documentType)
 			];
 		}

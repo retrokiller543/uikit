@@ -1,0 +1,7 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "DatePicker",
+	"root": "data-ui-date-picker",
+	"parts": {},
+	"state": {}
+}
