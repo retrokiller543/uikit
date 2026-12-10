@@ -1,0 +1,21 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "StepFlow",
+	"root": "data-ui-step-flow",
+	"parts": {
+		"progress": "data-ui-step-flow-progress",
+		"panel": "data-ui-step-flow-panel",
+		"count": "data-ui-step-flow-count",
+		"heading": "data-ui-step-flow-heading",
+		"description": "data-ui-step-flow-description",
+		"content": "data-ui-step-flow-content",
+		"error": "data-ui-step-flow-error",
+		"empty": "data-ui-step-flow-empty",
+		"actions": "data-ui-step-flow-actions",
+		"status": "data-ui-step-flow-status"
+	},
+	"state": {
+		"data-pending": "boolean",
+		"data-completed": "boolean"
+	}
+}

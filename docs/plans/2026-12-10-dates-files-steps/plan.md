@@ -297,7 +297,7 @@ parallel from T1's branch; the lead restacks them in order and reconciles the sh
     fallback, `clear()`, reset and prevented reset, `disabled`, Field wiring, focus after remove,
     the rejected list and the status text are tested;
   - the list becomes a focusable region only while it overflows.
-- [ ] **T4 — Steps and StepFlow** (`port/step-flow`), tier: senior. Async invalidation and focus
+- [x] **T4 — Steps and StepFlow** (`port/step-flow`), tier: senior. Async invalidation and focus
       rules make the model the hardest part of the row. Depends on: T1. Done when:
   - Steps' semantics, statuses, labels, validation and selectable steps are tested;
   - the model's navigation, eligibility fallback, native-then-custom validation, single flight,

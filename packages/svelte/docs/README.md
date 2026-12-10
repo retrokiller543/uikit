@@ -43,6 +43,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/sheet`
 - `@tosic/uikit-svelte/skeleton`
 - `@tosic/uikit-svelte/spinner`
+- `@tosic/uikit-svelte/step-flow`
 - `@tosic/uikit-svelte/steps`
 - `@tosic/uikit-svelte/switch`
 - `@tosic/uikit-svelte/tabs`
@@ -332,13 +333,23 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SortableVisualState`                | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Sortable](attachments/Sortable.md#sortablevisualstateid-extends-sortableid)                                                              |
 | `Spinner`                            | component | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinner)                                                                                                   |
 | `SpinnerProps`                       | type      | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinnerprops)                                                                                              |
+| `StepFlow`                           | component | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflow)                                                                                                |
+| `StepFlowChangeEvent`                | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowchangeeventid-extends-string--string)                                                            |
+| `StepFlowChangeSource`               | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowchangesource)                                                                                    |
+| `StepFlowError`                      | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowerror)                                                                                           |
+| `StepFlowLabels`                     | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowlabels)                                                                                          |
+| `StepFlowProps`                      | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowpropsstate-extends-object-id-extends-string--string)                                             |
+| `StepFlowScope`                      | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowscopestate-extends-object-id-extends-string--string)                                             |
+| `StepFlowStep`                       | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowstepstate-extends-object-id-extends-string--string)                                              |
+| `StepFlowStepInfo`                   | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowstepinfoid-extends-string--string)                                                               |
+| `StepFlowValidation`                 | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowvalidation)                                                                                      |
 | `Steps`                              | component | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#steps)                                                                                                         |
 | `StepsItem`                          | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsitem)                                                                                                     |
 | `StepsItemState`                     | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsitemstate)                                                                                                |
 | `StepsOrientation`                   | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsorientation)                                                                                              |
 | `StepsProps`                         | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepspropsitem-extends-stepsitem--stepsitem)                                                                   |
-| `StepsStatus`                        | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsstatus)                                                                                                   |
-| `StepsStatusLabels`                  | type      | `@tosic/uikit-svelte/steps`              | [components/Steps](components/Steps.md#stepsstatuslabels)                                                                                             |
+| `StepsStatus`                        | type      | `@tosic/uikit-svelte/steps`              | [components/StepFlow](components/StepFlow.md#stepsstatus)                                                                                             |
+| `StepsStatusLabels`                  | type      | `@tosic/uikit-svelte/steps`              | [components/StepFlow](components/StepFlow.md#stepsstatuslabels)                                                                                       |
 | `Switch`                             | component | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switch)                                                                                                      |
 | `SwitchChangeEvent`                  | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchchangeevent)                                                                                           |
 | `SwitchControlledProps`              | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchcontrolledprops)                                                                                       |
