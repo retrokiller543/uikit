@@ -1,0 +1,29 @@
+/*
+ * minimal, the default Storybook theme: the bare minimum to see how a component can look. System
+ * font, colours and sizes, one accent, 1px borders and a small radius; every state is visible and
+ * nothing is decorative. Anything awkward here is a contract gap, never worked around with
+ * !important or structural overrides.
+ *
+ * Declaring the layer order first puts the kit's structural CSS below every theme rule, however
+ * late a component's stylesheet loads.
+ */
+@layer uikit-structure, minimal;
+
+@import './base.css' layer(minimal);
+@import './floating.css' layer(minimal);
+@import './sortable.css' layer(minimal);
+@import './skeleton.css' layer(minimal);
+@import './separator.css' layer(minimal);
+@import './spinner.css' layer(minimal);
+@import './badge.css' layer(minimal);
+@import './tag.css' layer(minimal);
+@import './meter.css' layer(minimal);
+@import './progress-bar.css' layer(minimal);
+@import './button.css' layer(minimal);
+@import './card.css' layer(minimal);
+@import './toggle.css' layer(minimal);
+@import './toggle-group.css' layer(minimal);
+@import './field.css' layer(minimal);
+@import './checkbox.css' layer(minimal);
+@import './switch.css' layer(minimal);
+@import './choice-group.css' layer(minimal);

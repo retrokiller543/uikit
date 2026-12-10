@@ -1,0 +1,41 @@
+/* RadioGroup and CheckboxGroup: a fieldset of native inputs, each with its label beside it. */
+:is([data-ui-radio-group], [data-ui-checkbox-group]) {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+:is([data-ui-radio-group-legend], [data-ui-checkbox-group-legend]) {
+	padding: 0;
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+
+:is([data-ui-radio-group-options], [data-ui-checkbox-group-options]) {
+	display: grid;
+	gap: var(--gap);
+}
+
+:is([data-ui-radio-group-option], [data-ui-checkbox-group-option]) {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	column-gap: 0.5rem;
+}
+
+:is([data-ui-radio-group-input], [data-ui-checkbox-group-input]) {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+	margin: 0.2rem 0 0;
+	accent-color: var(--accent);
+}
+
+:is([data-ui-radio-group-label], [data-ui-checkbox-group-label]) {
+	grid-column: 2;
+	cursor: pointer;
+}
+
+:is([data-ui-radio-group-description], [data-ui-checkbox-group-description]) {
+	grid-column: 2;
+}

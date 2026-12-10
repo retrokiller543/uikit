@@ -1,0 +1,7 @@
+/* Toggle: a button that is pressed when on. */
+[data-ui-toggle][data-state='on'],
+[data-ui-toggle][aria-pressed='true'] {
+	border-color: var(--accent);
+	background: var(--selected);
+	color: var(--text);
+}

@@ -1,0 +1,27 @@
+/* Badge: a small outlined label; the variant sets the text and border colour. */
+[data-ui-badge] {
+	--_tone: var(--text);
+	display: inline-block;
+	padding: 0 0.5rem;
+	border: 1px solid var(--_tone);
+	border-radius: var(--radius);
+	color: var(--_tone);
+	font-size: 0.9em;
+}
+
+[data-ui-badge][data-variant='accent'],
+[data-ui-badge][data-variant='info'] {
+	--_tone: var(--accent);
+}
+
+[data-ui-badge][data-variant='success'] {
+	--_tone: var(--success);
+}
+
+[data-ui-badge][data-variant='warning'] {
+	--_tone: var(--warning);
+}
+
+[data-ui-badge][data-variant='danger'] {
+	--_tone: var(--danger);
+}

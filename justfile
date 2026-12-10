@@ -27,7 +27,7 @@ format:
 size-update:
     pnpm size:update
 
-# The Svelte Storybook with the upwell test theme on http://localhost:6006.
+# The Svelte Storybook with the minimal test theme (upwell and none in the toolbar) on http://localhost:6006.
 storybook:
     pnpm --filter @uikit-apps/svelte-storybook dev
 

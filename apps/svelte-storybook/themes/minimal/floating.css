@@ -1,0 +1,28 @@
+/* Floating layers: a surface, a border and a light shadow; tooltips are inverted. */
+[data-ui-floating-layer] {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow);
+}
+
+[data-ui-floating-layer][data-kind='tooltip'] {
+	padding: 0.25rem 0.5rem;
+	border-color: transparent;
+	background: var(--text);
+	color: var(--surface);
+	font-size: 0.9em;
+}
+
+[data-ui-floating-layer][data-kind='popover'] {
+	padding: 0;
+}
+
+[data-ui-floating-layer][data-kind='popover'] > [data-ui-floating-content] {
+	padding: 0.75rem;
+}
+
+[data-ui-floating-arrow] {
+	display: none;
+}
