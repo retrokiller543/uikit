@@ -17,6 +17,7 @@ export * from './components/progress-bar/index.js';
 export * from './components/query-state/index.js';
 export * from './components/radio-group/index.js';
 export * from './components/separator/index.js';
+export * from './components/sheet/index.js';
 export * from './components/skeleton/index.js';
 export * from './components/spinner/index.js';
 export * from './components/switch/index.js';

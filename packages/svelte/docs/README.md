@@ -28,6 +28,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/query-state`
 - `@tosic/uikit-svelte/radio-group`
 - `@tosic/uikit-svelte/separator`
+- `@tosic/uikit-svelte/sheet`
 - `@tosic/uikit-svelte/skeleton`
 - `@tosic/uikit-svelte/spinner`
 - `@tosic/uikit-svelte/switch`
@@ -172,6 +173,10 @@ Each page below documents one component or attachment: its signatures, option ta
 | `Separator`                          | component | `@tosic/uikit-svelte/separator`          | [components/Separator](components/Separator.md#separator)                                                                                             |
 | `SeparatorOrientation`               | type      | `@tosic/uikit-svelte/separator`          | [components/Separator](components/Separator.md#separatororientation)                                                                                  |
 | `SeparatorProps`                     | type      | `@tosic/uikit-svelte/separator`          | [components/Separator](components/Separator.md#separatorprops)                                                                                        |
+| `Sheet`                              | component | `@tosic/uikit-svelte/sheet`              | [components/Sheet](components/Sheet.md#sheet)                                                                                                         |
+| `SheetProps`                         | type      | `@tosic/uikit-svelte/sheet`              | [components/Sheet](components/Sheet.md#sheetprops)                                                                                                    |
+| `SheetSide`                          | type      | `@tosic/uikit-svelte/sheet`              | [components/Sheet](components/Sheet.md#sheetside)                                                                                                     |
+| `SheetSize`                          | type      | `@tosic/uikit-svelte/sheet`              | [components/Sheet](components/Sheet.md#sheetsize)                                                                                                     |
 | `ShortcutOptions`                    | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Shortcut](attachments/Shortcut.md#shortcutoptions)                                                                                       |
 | `ShortcutScope`                      | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Shortcut](attachments/Shortcut.md#shortcutscope)                                                                                         |
 | `Skeleton`                           | component | `@tosic/uikit-svelte/skeleton`           | [components/QueryState](components/QueryState.md#skeleton)                                                                                            |

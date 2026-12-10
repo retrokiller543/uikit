@@ -1,0 +1,41 @@
+/*
+ * Structural geometry of a sheet: the panel is pinned to its side and fills the cross axis. It
+ * overrides the native modal's centring, margins and viewport caps; the shared layout and body
+ * scroll come from dialog.css. Logical properties make `start` and `end` follow the writing
+ * direction. Panel sizes, surface and motion belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-sheet] {
+		margin: 0;
+
+		&[data-side='start'],
+		&[data-side='end'] {
+			inset-block: 0;
+			block-size: 100%;
+			max-block-size: none;
+		}
+
+		&[data-side='start'] {
+			inset-inline: 0 auto;
+		}
+
+		&[data-side='end'] {
+			inset-inline: auto 0;
+		}
+
+		&[data-side='top'],
+		&[data-side='bottom'] {
+			inset-inline: 0;
+			inline-size: 100%;
+			max-inline-size: none;
+		}
+
+		&[data-side='top'] {
+			inset-block: 0 auto;
+		}
+
+		&[data-side='bottom'] {
+			inset-block: auto 0;
+		}
+	}
+}
