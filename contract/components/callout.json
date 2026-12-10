@@ -1,0 +1,13 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Callout",
+	"root": "data-ui-callout",
+	"parts": {
+		"icon": "data-ui-callout-icon",
+		"content": "data-ui-callout-content"
+	},
+	"state": {
+		"data-variant": ["neutral", "info", "success", "warning", "danger"],
+		"data-announcement": ["none", "polite", "assertive"]
+	}
+}

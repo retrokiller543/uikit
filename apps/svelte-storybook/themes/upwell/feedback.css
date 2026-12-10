@@ -1,0 +1,116 @@
+/*
+ * Callout and Banner: a tone's surface and ink with a border. The message is always in the text,
+ * never in colour alone.
+ */
+[data-ui-callout],
+[data-ui-banner] {
+	--_ink: var(--text);
+	--_surface: var(--surface-sunken);
+
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	color: var(--_ink);
+	background: var(--_surface);
+	border: 1px solid color-mix(in srgb, var(--_ink) 30%, transparent);
+	border-radius: var(--radius-md);
+	overflow-wrap: anywhere;
+}
+
+[data-ui-callout][data-variant='info'],
+[data-ui-banner][data-variant='info'] {
+	--_ink: var(--tone-info);
+	--_surface: var(--tone-info-surface);
+}
+
+[data-ui-callout][data-variant='success'],
+[data-ui-banner][data-variant='success'] {
+	--_ink: var(--tone-success);
+	--_surface: var(--tone-success-surface);
+}
+
+[data-ui-callout][data-variant='warning'],
+[data-ui-banner][data-variant='warning'] {
+	--_ink: var(--tone-warning);
+	--_surface: var(--tone-warning-surface);
+}
+
+[data-ui-callout][data-variant='danger'],
+[data-ui-banner][data-variant='danger'] {
+	--_ink: var(--tone-danger);
+	--_surface: var(--tone-danger-surface);
+}
+
+[data-ui-callout] {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+[data-ui-banner] {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	padding: var(--space-4);
+	border-inline-start-width: var(--space-1);
+}
+
+[data-ui-callout-icon],
+[data-ui-banner-icon] {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 16px;
+	block-size: 18px;
+}
+
+[data-ui-banner-icon] {
+	inline-size: 20px;
+	block-size: 22px;
+}
+
+[data-ui-callout-icon] > svg,
+[data-ui-banner-icon] > svg {
+	display: block;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+}
+
+[data-ui-callout-content],
+[data-ui-banner-content] {
+	min-inline-size: 0;
+}
+
+[data-ui-banner-content] {
+	display: grid;
+	flex: 1 1 auto;
+	gap: var(--space-2);
+}
+
+[data-ui-banner-title] {
+	margin: 0;
+	font-size: inherit;
+	font-weight: 650;
+}
+
+[data-ui-banner-body] > * {
+	margin: 0;
+}
+
+[data-ui-banner-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+@media (forced-colors: active) {
+	[data-ui-callout],
+	[data-ui-banner] {
+		border-color: CanvasText;
+	}
+}

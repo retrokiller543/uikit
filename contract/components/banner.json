@@ -1,0 +1,17 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Banner",
+	"root": "data-ui-banner",
+	"parts": {
+		"icon": "data-ui-banner-icon",
+		"content": "data-ui-banner-content",
+		"title": "data-ui-banner-title",
+		"body": "data-ui-banner-body",
+		"actions": "data-ui-banner-actions"
+	},
+	"state": {
+		"data-variant": ["neutral", "info", "success", "warning", "danger"],
+		"data-announcement": ["none", "polite", "assertive"],
+		"data-has-icon": "boolean"
+	}
+}

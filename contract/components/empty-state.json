@@ -1,0 +1,13 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "EmptyState",
+	"root": "data-ui-empty-state",
+	"parts": {
+		"illustration": "data-ui-empty-state-illustration",
+		"content": "data-ui-empty-state-content",
+		"title": "data-ui-empty-state-title",
+		"description": "data-ui-empty-state-description",
+		"actions": "data-ui-empty-state-actions"
+	},
+	"state": {}
+}

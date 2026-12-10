@@ -11,10 +11,13 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte`
 - `@tosic/uikit-svelte/attachments`
 - `@tosic/uikit-svelte/badge`
+- `@tosic/uikit-svelte/banner`
 - `@tosic/uikit-svelte/button`
+- `@tosic/uikit-svelte/callout`
 - `@tosic/uikit-svelte/card`
 - `@tosic/uikit-svelte/checkbox`
 - `@tosic/uikit-svelte/checkbox-group`
+- `@tosic/uikit-svelte/empty-state`
 - `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/meter`
@@ -38,12 +41,20 @@ Each page below documents one component or attachment: its signatures, option ta
 | `Badge`                              | component | `@tosic/uikit-svelte/badge`          | [components/Badge](components/Badge.md#badge)                                                                                                         |
 | `BadgeProps`                         | type      | `@tosic/uikit-svelte/badge`          | [components/Badge](components/Badge.md#badgeprops)                                                                                                    |
 | `BadgeVariant`                       | type      | `@tosic/uikit-svelte/badge`          | [components/Badge](components/Badge.md#badgevariant)                                                                                                  |
+| `Banner`                             | component | `@tosic/uikit-svelte/banner`         | [components/Banner](components/Banner.md#banner)                                                                                                      |
+| `BannerAnnouncement`                 | type      | `@tosic/uikit-svelte/banner`         | [components/Banner](components/Banner.md#bannerannouncement)                                                                                          |
+| `BannerProps`                        | type      | `@tosic/uikit-svelte/banner`         | [components/Banner](components/Banner.md#bannerprops)                                                                                                 |
+| `BannerVariant`                      | type      | `@tosic/uikit-svelte/banner`         | [components/Banner](components/Banner.md#bannervariant)                                                                                               |
 | `Button`                             | component | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#button)                                                                                                      |
 | `ButtonIconPlacement`                | type      | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#buttoniconplacement)                                                                                         |
 | `ButtonProps`                        | type      | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#buttonprops)                                                                                                 |
 | `ButtonShape`                        | type      | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#buttonshape)                                                                                                 |
 | `ButtonSize`                         | type      | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#buttonsize)                                                                                                  |
 | `ButtonVariant`                      | type      | `@tosic/uikit-svelte/button`         | [components/Button](components/Button.md#buttonvariant)                                                                                               |
+| `Callout`                            | component | `@tosic/uikit-svelte/callout`        | [components/Callout](components/Callout.md#callout)                                                                                                   |
+| `CalloutAnnouncement`                | type      | `@tosic/uikit-svelte/callout`        | [components/Callout](components/Callout.md#calloutannouncement)                                                                                       |
+| `CalloutProps`                       | type      | `@tosic/uikit-svelte/callout`        | [components/Callout](components/Callout.md#calloutprops)                                                                                              |
+| `CalloutVariant`                     | type      | `@tosic/uikit-svelte/callout`        | [components/Callout](components/Callout.md#calloutvariant)                                                                                            |
 | `Card`                               | component | `@tosic/uikit-svelte/card`           | [components/Card](components/Card.md#card)                                                                                                            |
 | `CardAnchorProps`                    | type      | `@tosic/uikit-svelte/card`           | [components/Card](components/Card.md#cardanchorprops)                                                                                                 |
 | `CardBaseProps`                      | type      | `@tosic/uikit-svelte/card`           | [components/Card](components/Card.md#cardbaseprops)                                                                                                   |
@@ -83,8 +94,12 @@ Each page below documents one component or attachment: its signatures, option ta
 | `DragSession`                        | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Draggable](attachments/Draggable.md#dragsessiondata--unknown)                                                                            |
 | `DraggableController`                | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Draggable](attachments/Draggable.md#draggablecontroller)                                                                                 |
 | `DraggableOptions`                   | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Draggable](attachments/Draggable.md#draggableoptionsdata--unknown)                                                                       |
+| `EmptyState`                         | component | `@tosic/uikit-svelte/empty-state`    | [components/EmptyState](components/EmptyState.md#emptystate)                                                                                          |
+| `EmptyStateProps`                    | type      | `@tosic/uikit-svelte/empty-state`    | [components/EmptyState](components/EmptyState.md#emptystateprops)                                                                                     |
 | `ErrorNavigator`                     | type      | `@tosic/uikit-svelte/attachments`    | [attachments/ErrorNavigator](attachments/ErrorNavigator.md#errornavigator)                                                                            |
 | `ErrorNavigatorOptions`              | type      | `@tosic/uikit-svelte/attachments`    | [attachments/ErrorNavigator](attachments/ErrorNavigator.md#errornavigatoroptions)                                                                     |
+| `FeedbackAnnouncement`               | type      | `@tosic/uikit-svelte`                | [components/Banner](components/Banner.md#feedbackannouncement)                                                                                        |
+| `FeedbackVariant`                    | type      | `@tosic/uikit-svelte`                | [components/Banner](components/Banner.md#feedbackvariant)                                                                                             |
 | `Field`                              | component | `@tosic/uikit-svelte/field`          | [components/Field](components/Field.md#field)                                                                                                         |
 | `FieldControlProps`                  | type      | `@tosic/uikit-svelte/field`          | [components/Field](components/Field.md#fieldcontrolprops)                                                                                             |
 | `FieldIssue`                         | type      | `@tosic/uikit-svelte/field`          | [components/Field](components/Field.md#fieldissue)                                                                                                    |
@@ -141,7 +156,7 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SkeletonLength`                     | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Skeleton](attachments/Skeleton.md#skeletonlength)                                                                                        |
 | `SkeletonOptions`                    | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Skeleton](attachments/Skeleton.md#skeletonoptions)                                                                                       |
 | `SkeletonPromiseOptions`             | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Skeleton](attachments/Skeleton.md#skeletonpromiseoptions)                                                                                |
-| `SnippetOrLabel`                     | type      | `@tosic/uikit-svelte`                | [components/Button](components/Button.md#snippetorlabel)                                                                                              |
+| `SnippetOrLabel`                     | type      | `@tosic/uikit-svelte`                | [components/Banner](components/Banner.md#snippetorlabel)                                                                                              |
 | `SortableAutoScrollOptions`          | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Sortable](attachments/Sortable.md#sortableautoscrolloptions)                                                                             |
 | `SortableController`                 | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Sortable](attachments/Sortable.md#sortablecontrollerid-extends-sortableid)                                                               |
 | `SortableHandleOptions`              | type      | `@tosic/uikit-svelte/attachments`    | [attachments/Sortable](attachments/Sortable.md#sortablehandleoptions)                                                                                 |

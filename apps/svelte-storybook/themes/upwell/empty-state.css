@@ -1,0 +1,55 @@
+/* EmptyState: centred title, supporting text and actions. */
+[data-ui-empty-state] {
+	box-sizing: border-box;
+	display: grid;
+	justify-items: center;
+	gap: var(--space-4);
+	min-inline-size: 0;
+	padding: var(--space-6);
+	color: var(--text);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+[data-ui-empty-state-illustration] {
+	display: flex;
+	justify-content: center;
+	max-inline-size: min(100%, 12rem);
+	color: var(--text-muted);
+}
+
+[data-ui-empty-state-illustration] > :is(svg, img) {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+}
+
+[data-ui-empty-state-content] {
+	display: grid;
+	gap: var(--space-2);
+	max-inline-size: 36rem;
+	min-inline-size: 0;
+}
+
+[data-ui-empty-state-title] {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 650;
+	line-height: 26px;
+}
+
+[data-ui-empty-state-description] > * {
+	margin: 0;
+}
+
+[data-ui-empty-state-description] {
+	color: var(--text-muted);
+}
+
+[data-ui-empty-state-actions] {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--space-2);
+	max-inline-size: 100%;
+}
