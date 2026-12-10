@@ -48,6 +48,10 @@
 			"types": "./src/lib/components/card/index.ts",
 			"svelte": "./src/lib/components/card/index.ts"
 		},
+		"./carousel": {
+			"types": "./src/lib/components/carousel/index.ts",
+			"svelte": "./src/lib/components/carousel/index.ts"
+		},
 		"./checkbox": {
 			"types": "./src/lib/components/checkbox/index.ts",
 			"svelte": "./src/lib/components/checkbox/index.ts"
@@ -218,6 +222,10 @@
 			"./card": {
 				"types": "./dist/components/card/index.d.ts",
 				"svelte": "./dist/components/card/index.js"
+			},
+			"./carousel": {
+				"types": "./dist/components/carousel/index.d.ts",
+				"svelte": "./dist/components/carousel/index.js"
 			},
 			"./checkbox": {
 				"types": "./dist/components/checkbox/index.d.ts",

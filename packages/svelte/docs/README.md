@@ -17,6 +17,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/button`
 - `@tosic/uikit-svelte/callout`
 - `@tosic/uikit-svelte/card`
+- `@tosic/uikit-svelte/carousel`
 - `@tosic/uikit-svelte/checkbox`
 - `@tosic/uikit-svelte/checkbox-group`
 - `@tosic/uikit-svelte/combobox`
@@ -107,6 +108,15 @@ Each page below documents one component or attachment: its signatures, option ta
 | `CardProps`                          | type      | `@tosic/uikit-svelte/card`               | [components/Card](components/Card.md#cardprops)                                                                                                       |
 | `CardSize`                           | type      | `@tosic/uikit-svelte/card`               | [components/Card](components/Card.md#cardsize)                                                                                                        |
 | `CardVariant`                        | type      | `@tosic/uikit-svelte/card`               | [components/Card](components/Card.md#cardvariant)                                                                                                     |
+| `Carousel`                           | component | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carousel)                                                                                                |
+| `CarouselChangeEvent`                | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselchangeeventitem-extends-carouselitem--carouselitem)                                              |
+| `CarouselChangeSource`               | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselchangesource)                                                                                    |
+| `CarouselControlledProps`            | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselcontrolledpropsitem-extends-carouselitem--carouselitem)                                          |
+| `CarouselDefaultProps`               | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouseldefaultpropsitem-extends-carouselitem--carouselitem)                                             |
+| `CarouselItem`                       | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselitem)                                                                                            |
+| `CarouselItemState`                  | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselitemstateid-extends-string--string)                                                              |
+| `CarouselLabels`                     | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carousellabels)                                                                                          |
+| `CarouselProps`                      | type      | `@tosic/uikit-svelte/carousel`           | [components/Carousel](components/Carousel.md#carouselpropsitem-extends-carouselitem--carouselitem)                                                    |
 | `Checkbox`                           | component | `@tosic/uikit-svelte/checkbox`           | [components/Checkbox](components/Checkbox.md#checkbox)                                                                                                |
 | `CheckboxChangeEvent`                | type      | `@tosic/uikit-svelte/checkbox`           | [components/Checkbox](components/Checkbox.md#checkboxchangeevent)                                                                                     |
 | `CheckboxControlledProps`            | type      | `@tosic/uikit-svelte/checkbox`           | [components/Checkbox](components/Checkbox.md#checkboxcontrolledprops)                                                                                 |
