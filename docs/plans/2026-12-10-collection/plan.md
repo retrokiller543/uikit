@@ -830,14 +830,14 @@ Shared rules for every step:
 
 ### T1 — Core collection functions
 
-- [ ] **T1 — Core collection functions** (GENERAL-1, 3, 6, 10; AGENTS.md: ship cost) — branch:
+- [x] **T1 — Core collection functions** (GENERAL-1, 3, 6, 10; AGENTS.md: ship cost) — branch:
       `port/collection-core`; estimate: about 700 code lines; done when: every step is ticked,
       `node scripts/size.mjs` passes and `just check test` passes.
       Carries over from uikit-old `controller.svelte.test.ts` and `DataTable.svelte.test.ts`: nested
       optional values read without throwing (now through accessors); search and select combined before
       sort and paging; the `active` list; stable sort with nulls last; an out-of-range page clamped;
       the key validation cases (blank, duplicate, non-finite, non-scalar).
-  - [ ] **T1.1 — Contract: types, errors and stubs** — tier: standard (the mapped and
+  - [x] **T1.1 — Contract: types, errors and stubs** — tier: standard (the mapped and
         conditional generics need judgment); files: `packages/core/src/collection/types.ts`,
         `errors.ts`, and stub bodies (`throw new Error('not implemented')`) in `entries.ts`,
         `criteria.ts`, `sort.ts`, `page.ts`, `local.ts`, `url.ts`; copy: the doc-comment style of
@@ -881,7 +881,7 @@ Shared rules for every step:
 
     done when: `pnpm --filter @tosic/uikit-core check` passes.
 
-  - [ ] **T1.2 — `createEntries`** — tier: junior; depends on: T1.1; files:
+  - [x] **T1.2 — `createEntries`** — tier: junior; depends on: T1.1; files:
         `packages/core/src/collection/entries.ts`, `entries.test.ts`; copy: the test style of
         `packages/core/src/files/policy.test.ts`; adds:
         `createEntries<Item>(items: readonly Item[], key: (item: Item, index: number) => CollectionKey, offset = 0): CollectionEntry<Item>[]`,
@@ -898,7 +898,7 @@ Shared rules for every step:
     done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/entries.test.ts`
     passes.
 
-  - [ ] **T1.3 — Criterion builders** — tier: junior; depends on: T1.1; files:
+  - [x] **T1.3 — Criterion builders** — tier: junior; depends on: T1.1; files:
         `packages/core/src/collection/criteria.ts`, `criteria.test.ts`; adds:
     - `searchCriterion<Item>(options: { label: string; value: Accessor<Item, string | readonly string[] | null | undefined> | readonly Accessor<Item, string | readonly string[] | null | undefined>[]; normalize?: (text: string) => string }): CriterionDefinition<Item, string, 'search'>`:
       default `''`; `normalize` defaults to `text.trim().toLocaleLowerCase()`; active when the
@@ -942,7 +942,7 @@ Shared rules for every step:
     done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/criteria.test.ts`
     passes.
 
-  - [ ] **T1.4 — Sorting** — tier: junior; depends on: T1.1; files:
+  - [x] **T1.4 — Sorting** — tier: junior; depends on: T1.1; files:
         `packages/core/src/collection/sort.ts`, `sort.test.ts`; adds:
     - `sortBy<Item>(options: { label: string; value: Accessor<Item, unknown> } | { label: string; compare: (a: Item, b: Item) => number }): SortDefinition<Item>`
     - `compareValues(a: unknown, b: unknown): number`: both nullish (or `NaN`) → 0; only `a`
@@ -959,7 +959,7 @@ Shared rules for every step:
     `localeCompare`; an unknown id → `unknown-sort`; the input array is not mutated. Done when:
     `pnpm --filter @tosic/uikit-core exec vitest run src/collection/sort.test.ts` passes.
 
-  - [ ] **T1.5 — Paging** — tier: junior; depends on: T1.1; files:
+  - [x] **T1.5 — Paging** — tier: junior; depends on: T1.1; files:
         `packages/core/src/collection/page.ts`, `page.test.ts`; adds:
     - `assertPage(page: number): void`: a positive integer, else `CollectionError` `invalid-page`
     - `assertPageSize(pageSize: number): void`: a positive integer or `Infinity`, else
@@ -985,7 +985,7 @@ Shared rules for every step:
     Done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/page.test.ts`
     passes.
 
-  - [ ] **T1.6 — Local query** — tier: junior; depends on: T1.2, T1.3, T1.4, T1.5; files:
+  - [x] **T1.6 — Local query** — tier: junior; depends on: T1.2, T1.3, T1.4, T1.5; files:
         `packages/core/src/collection/local.ts`, `local.test.ts`; adds:
         `queryLocal<Item>(input: { items: readonly Item[]; key: (item: Item, index: number) => CollectionKey; criteria: CriterionDefinitions<Item>; sorts: SortDefinitions<Item>; query: CollectionQuery }): CollectionResult<Item>`:
         assert the page and page size, build entries, filter with `matchesCriteria`, sort with
@@ -994,7 +994,7 @@ Shared rules for every step:
         before the sort and the page; `pageSize: Infinity` → one page; the input array and query are not
         mutated (compare with a `structuredClone` taken before). Done when:
         `pnpm --filter @tosic/uikit-core exec vitest run src/collection/local.test.ts` passes.
-  - [ ] **T1.7 — URL codec** — tier: junior; depends on: T1.3; files:
+  - [x] **T1.7 — URL codec** — tier: junior; depends on: T1.3; files:
         `packages/core/src/collection/url.ts`, `url.test.ts`; adds:
     - `type SearchParamsOptions = { criteria: CriterionDefinitions<any>; sorts?: SortDefinitions<any>; pageSize?: number; prefix?: string }`,
       where `pageSize` is the default to omit
@@ -1016,7 +1016,7 @@ Shared rules for every step:
     sort id and an unknown option are dropped; `reserved-criterion` for a criterion named `page`.
     Done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/url.test.ts` passes.
 
-  - [ ] **T1.8 — Wiring and budgets** — tier: junior; depends on: T1.2 to T1.7; files:
+  - [x] **T1.8 — Wiring and budgets** — tier: junior; depends on: T1.2 to T1.7; files:
         `packages/core/src/collection/index.ts`, `packages/core/src/index.ts`,
         `packages/core/package.json`, `size-budget.json`; copy: how `./files` is wired in each of
         them; adds: `export * from './<file>.js'` for every collection file in `index.ts` (types with
@@ -1028,6 +1028,9 @@ Shared rules for every step:
 
 ### T2 — Collection model
 
+- [ ] **T1.9 — Review fix-ups** — tier: standard; depends on: T1.8; files: `packages/core/src/collection/*`;
+      fixes gate rows F1–F13 in `.tasks/port+collection-core/review-findings.md`; done when: `just check test` and
+      `node scripts/size.mjs` pass
 - [ ] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; AGENTS.md: collection authoring) —
       branch: `port/collection`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+collection`;
       depends on: T1; estimate: about 780 code lines; done when: every step is ticked, every carried
@@ -1377,3 +1380,14 @@ Shared rules for every step:
       or filed through `workflow:review-gate`.
 
 ## Deviations
+
+- **T1.1:** `queryLocal`'s input names its sort definitions `sorts`, as the T1.6 step line has it;
+  the Approach section's `sort` for that argument is superseded.
+- **T1.3:** decisions the step left open, made by the implementer and kept: a criterion missing
+  from `values` reads as its default; an inactive range encodes to nothing; range `decode` needs
+  exactly one `..`; select `decode` returns options in option order.
+- **T1.7:** the codec writes `size=all` for a `pageSize` of `Infinity` and reads it back, so "show
+  all" survives the URL (found in the lead's review). `fromSearchParams` leaves out every key the
+  URL gives nothing valid for, so the result merges over the defaults.
+- **T1.9:** added after the T1 review gate: one standard step fixes all 13 rows together, because F10 and F12
+  touch every test file and would collide across the per-file steps.
