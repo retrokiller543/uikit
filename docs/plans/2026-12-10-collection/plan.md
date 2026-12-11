@@ -127,7 +127,7 @@ Tests, test hosts, generated docs, markdown and the lockfile are excluded.
   - Numbers compare numerically and everything else with `localeCompare`.
   - An unknown sort id throws.
 - `query.sort` is an array of `{ id, direction }`. Core applies every key in order, while every
-  header and control in this row sets at most one key (decision 1).
+  header and control in this row sets at most one key (#64, answer 1).
 - Paging:
   - Changing the criteria or the sort puts the page back to 1 in the same read, with no
     intermediate render of the old page.
@@ -140,14 +140,14 @@ Tests, test hosts, generated docs, markdown and the lockfile are excluded.
   - `snapshot()` returns a plain, serialisable copy of the query, and `restore(snapshot)` and
     `initial` take it back.
 
-### URL (decision 2)
+### URL (#64, answer 2)
 
 - Two pure core functions, `toSearchParams(query, options)` and `fromSearchParams(params, options)`,
   convert between the query and `URLSearchParams`.
 - Defaults are omitted and malformed values are ignored.
 - There is no router helper.
 
-### Selection (decisions 3 and 4)
+### Selection (#64, answers 3 and 4)
 
 - Selection lives in the model. It is uncontrolled by default, or controlled through a `value`
   getter and `onchange`. In controlled mode a rejected or deferred proposal leaves every checkbox
@@ -234,8 +234,8 @@ Tests, test hosts, generated docs, markdown and the lockfile are excluded.
 
 ### Gates
 
-- Every behaviour uikit-old's tests covered here has a test, apart from the manual Table compound
-  parts and mixing explicit with automatic virtualisers. Both are dropped; see the calls below.
+- Every behaviour uikit-old's tests covered here has a test, apart from the manual compound parts
+  (pending the open question) and mixing explicit with automatic virtualisers (decision 8).
 - `just check test` and the Storybook build pass on every branch.
 
 ## Approach
@@ -285,7 +285,8 @@ This mirrors row 13's `./date` and `./files` split.
 
 - **`types.ts`:**
   - `CollectionKey = string | number`, the single key type, which matches `SortableId`;
-  - `CollectionEntry<Item> { item, key, index }`, where `index` is the absolute position;
+  - `CollectionEntry<Item> { item, key, index }`, where `index` is the position in the source
+    (server offset included), used to break sort ties;
   - `SortDirection`;
   - `SortKey<Id> { id, direction }`;
   - `CollectionQuery<Values, SortId> { criteria, sort: SortKey[], page, pageSize }`;
@@ -331,7 +332,8 @@ This mirrors row 13's `./date` and `./files` split.
   - `pageResult(entries, total, page, pageSize)`;
   - `pageItems(page, pages, { siblings = 1, boundaries = 1 })`, which returns `(number | 'gap')[]`
     for Pagination;
-  - `assertPage` and `assertPageSize`, which throw `RangeError` with stable messages.
+  - `assertPage` and `assertPageSize`, which throw `CollectionError` (`invalid-page`,
+    `invalid-page-size`).
 - **`local.ts`:** `queryLocal({ items, key, criteria, sort, query })` runs entries, then filter, then
   stable sort, then the clamped page. This is the built-in source's whole logic.
 - **`url.ts`:**
@@ -628,6 +630,33 @@ column sorts, with `pageSize: Infinity`. Table and DataView call it when they ge
 - **Structural CSS:** the virtual list scrolls (`overflow: auto; overscroll-behavior: contain`) and
   spacers ignore the pointer. The block size is the theme's.
 
+### Decisions made in this plan
+
+These are settled; say if any should change.
+
+1. **Placement.** Pure functions go in core `./collection`; the runes model in svelte
+   `./collection`, under `lib/collection/` rather than `components/`; `/virtual` is svelte-only
+   and stays out of the root index.
+2. **Eight PRs instead of about five.** Five would put Table, DataView and FilterBar, each
+   carrying selection, well past 1150 lines.
+3. **Page reset is derived.** The stored page is tied to the criteria-and-sort key, so no effect
+   resets it and the server renders the right page. `result.page` is the clamped page;
+   `query.page` the requested one.
+4. **Reorder is DataView only** (uikit-old's DataTable had none), disabled while sorted or
+   loading; a reorderable view declines virtualisation instead of throwing.
+5. **DataView markup.** `role="list"` / `role="listitem"` divs for both layouts, one `item`
+   snippet that gets `layout`, and a structural grid minimum of
+   `--ui-data-view-min-item-width` (16rem).
+6. **FilterBar is a named `<search>`, not a toolbar.** A toolbar's arrow-key roving fights text
+   inputs. Single select closes on a choice, multiple select uses CheckboxGroup, boolean is an
+   inline Checkbox, and chips are not Tags because they need a popover trigger.
+7. **Sort header name.** A sort button is named by its header text; the state comes from
+   `aria-sort`. uikit-old put "not sorted" in the name.
+8. **One virtualizer per DataView**, with `threshold` and `initialRect`, replaces uikit-old's
+   automatic policy and its explicit per-view virtualizers; grid rows exist only as index maths.
+9. **Errors.** Every validation failure is a `CollectionError` whose `code` is a union, so apps and
+   tests match on the code (GENERAL-3).
+
 ## Rules check
 
 AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules by file and topic.
@@ -664,9 +693,8 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
     swallowed;
   - a rejected `onreorder` rolls back and calls `onreordererror`;
   - invalid keys, columns and pages throw.
-- **GENERAL-3:** validation throws `CollectionError` with a `code` union (`'invalid-key'`,
-  `'duplicate-key'`, `'invalid-page'`, `'invalid-column'`, `'invalid-page-size'`), so callers can
-  match on it.
+- **GENERAL-3:** validation throws `CollectionError` whose `code` is the `CollectionErrorCode`
+  union defined in T1.1, so callers and tests match on it.
 - **GENERAL-4:**
   - every request owns an `AbortController`, aborted when superseded and on `destroy()`;
   - debounce timers, sortable controllers and the TanStack virtualizer are released in their
@@ -679,7 +707,7 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
   - standalone Pagination versus model mode is a discriminated union.
 - **GENERAL-7:** Pagination's `href(page)` result is passed to Svelte's attribute binding, which
   escapes it, never concatenated into markup.
-- **GENERAL-10:** `queryFromParams` parses with `URLSearchParams` and per-kind decoders. It never
+- **GENERAL-10:** `fromSearchParams` parses with `URLSearchParams` and per-kind decoders. It never
   evaluates input, and it ignores malformed values instead of throwing.
 - **GENERAL-11** `[manual]`: `@tanstack/svelte-virtual` as an optional peer, plus a
   devDependency for tests and Storybook. Answered: the user agreed to it in #64 ("virtualisation
@@ -707,7 +735,7 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
   - Table, DataView and FilterBar build levels 1 and 2 through `DataDrivenAuthoring`;
   - behaviour (keys, selection, order, sort, paging) is driven by the model, never by the data
     prop, so level 3 stays glue;
-  - uikit-old's manual Table compound is not ported.
+  - uikit-old's manual compound parts are not ported, pending the open question.
 - **Storybook:** one inline stories file each for Table, DataView, Pagination and FilterBar.
   Virtualisation stories live in `DataView.stories.svelte`. Every story is themed in both
   `themes/minimal/` (the default) and `themes/upwell/`.
@@ -719,6 +747,7 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 - **PR size:** about 500–1000 code lines per PR, with tests, docs, md, test hosts and lockfiles
   excluded. The count goes in each PR body.
 - **GitHub stacks:** the eight PRs are one stack.
+- **Worktrees:** new worktrees go beside the project in `/home/tosic-killer/dev/uikit-worktrees/`.
 
 ## Files to touch
 
@@ -750,6 +779,19 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 
 ## Open questions
 
+- **Manual compound parts** (user). uikit-old had hand-composed parts: `Table.Caption`,
+  `Table.Row`, `Table.Cell` and the rest, FilterBar's `FilterBarGroup`, `FilterBarActions`,
+  `FilterBarReset` and `FilterBarSummary`, and plain `List` and `Grid` wrappers. AGENTS.md adds
+  this third authoring level only for a concrete need filed as an issue; the "keep uikit-old's
+  power" preference argues for porting them. The plan drops them: data-driven props and snippets
+  cover the same output, a hand-written `<table data-ui-table>` styles the same, and adding them
+  later is glue over the same model. Porting them adds about 400 code lines and a ninth PR.
+- **When async sources start loading** (user). The plan starts a client or external source when
+  the model is created in the browser, through one effect, so `createCollection` must run in a
+  component script or under `$effect.root`; a local source works anywhere, including module scope.
+  The alternative is uikit-old's: load when the first view mounts, counting mounted views, which
+  lets an async model live at module scope but loads nothing until something renders it and needs
+  the mount bookkeeping back.
 - **Select-all scope** (user). Answered: current page only. Select-all covers the eligible rows of
   the current page and keeps selections on other pages, as uikit-old did. No "select all N
   matching" mode.
@@ -759,324 +801,565 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
   addition to previous, next and "Page X of Y".
 - ~~**GENERAL-11, the `@tanstack/svelte-virtual` optional peer**~~. Answered: agreed in #64.
 
-## Calls the user can overrule
-
-These are settled in the plan; say if any should change.
-
-1. **Placement.** Pure functions go in core `./collection`. The runes model goes in svelte
-   `./collection`, under `lib/collection/` rather than `components/`. `/virtual` is svelte-only,
-   with its window maths, and stays out of the root index.
-2. **Eight PRs instead of about five.** Five would put Table, DataView and FilterBar, each carrying
-   selection, well past 1150 lines. Selection gets its own PR after Table and DataView.
-3. **Sources.**
-   - `localSource(getter)`, a bare loader function, and `externalSource({ initial, onquery })` with
-     `reconcile`.
-   - Async sources start loading when the model is created in the browser (an effect), not when a
-     view mounts, so they must be created in a component or under `$effect.root`.
-   - Local sources need neither.
-4. **Page reset is derived.** The stored page is tied to the criteria-and-sort key, so no effect
-   resets it and the server renders the right page. `result.page` is the clamped page; `query.page`
-   is the requested one.
-
-5. **Reorder is DataView only.** uikit-old's DataTable had none.
-   - The overlay lives in the model.
-   - Reorder is disabled while the view is sorted or loading.
-   - A reorderable view declines virtualisation instead of throwing.
-6. **DataView markup.**
-   - It uses `role="list"` and `role="listitem"` divs for both layouts.
-   - It has one `item` snippet, which gets `layout`, instead of `listItem` and `gridItem`.
-   - The grid's structural track minimum falls back to `--ui-data-view-min-item-width` (16rem).
-7. **FilterBar is a named `<search>` element, not a toolbar.**
-   - A toolbar's arrow-key roving fights text inputs, and uikit-old's test already asserted there was
-     no toolbar.
-   - Single-select criteria are option buttons that close the panel; multiple select uses
-     CheckboxGroup; boolean is an inline Checkbox.
-   - Tag is not used for chips, because a chip needs a popover trigger.
-8. **Table naming and composition.** Table requires a caption or an ARIA name. uikit-old's manual
-   compound (`Table.Caption`, `Table.Row` and the rest) is dropped until an issue shows a need. A
-   hand-written `<table data-ui-table>` styles the same way.
-9. **Sort header name.** A sort header's button is named by its header text, and the state comes
-   from `aria-sort`. uikit-old put "not sorted" in the name.
-
-10. **One virtualizer.** One virtualizer per DataView, with `threshold` plus `initialRect`, replaces
-    uikit-old's automatic policy and its per-view explicit virtualizers.
-    - The check against mixing the two is gone.
-    - Grid rows exist only as index maths, so items never remount on regrouping.
-
 ## Tasks
 
-Each task is one PR and one branch, in the worktree `.claude/worktrees/<branch without port/>`.
+Each task is one PR of the stack, on its own branch. T1 is built in this worktree,
+`/home/tosic-killer/dev/uikit/.claude/worktrees/collection-core`. Every later task gets a new
+worktree beside the project, `/home/tosic-killer/dev/uikit-worktrees/<branch, / replaced by +>`
+(for example `…/uikit-worktrees/port+collection`), created from the branch of the task it depends
+on.
 
-- T1 → T2 → T3 must run in order.
-- T4, T5 and T7 can then run in parallel from T3's branch.
-- T6 needs T4 and T5, and T8 needs T5.
+Task order: T1 → T2 → T3; then T4, T5 and T7 in parallel; T6 after T4 and T5; T8 after T5. The
+lead restacks the branches in that order and reconciles the shared list files (package exports,
+`index.ts`, `size-budget.json`, the theme `index.css` files and the hover test) when rebasing.
 
-The lead restacks the branches in the order below and reconciles the shared list files: package
-exports, `index.ts`, `size-budget.json`, the theme `index.css` files and the hover test.
+Shared rules for every step:
 
-- [ ] **T1 — Core collection functions** (GENERAL-1, 3, 6, 10; ship cost) (`port/collection-core`), with this plan.
-  - **Tier:** standard.
-  - **Depends on:** nothing.
-  - **Estimate:** about 670 code lines.
-  - **Files:**
-    - `packages/core/src/collection/{types,errors,entries,criteria,sort,page,local,url,index}.ts` and
-      their tests;
-    - `packages/core/src/index.ts`;
-    - `packages/core/package.json`;
-    - `size-budget.json`;
-    - `docs/plans/2026-12-10-collection/plan.md`.
-  - **Reuses:** the `./date` and `./files` subpath pattern.
-  - **Carries over** from `controller.svelte.test.ts` and `DataTable.svelte.test.ts`:
-    - "reads deeply nested optional paths without throwing", now through accessors;
-    - "combines search and arbitrary-value criteria before sorting and pagination";
-    - the `active` criteria values;
-    - stable sort with nulls last;
-    - clamping an out-of-range page;
-    - the row-identity validation messages (blank, duplicate, non-finite, non-scalar).
-  - **Done when:**
-    - every validation failure throws `CollectionError` (`errors.ts`), whose `code` is the
-      `CollectionErrorCode` union, and the tests match on `code`, never on the message (GENERAL-3);
-    - every criterion kind's `match` and `active` is tested, including multiple and array-valued
-      select, open-ended ranges and custom `encode` / `decode`;
-    - multi-key `sortEntries` and stable ties are tested;
-    - `pageItems` gaps at the start, middle and end are tested;
-    - the URL round trip for every kind, defaults omitted, a prefix, and malformed input ignored
-      are tested;
-    - `queryLocal` never mutates its input;
-    - `just check test` passes.
-- [ ] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; collection authoring) (`port/collection`).
-  - **Tier:** senior. The async runner, the derived page reset and reconciliation are the risky part
-    of the row.
-  - **Depends on:** T1.
-  - **Estimate:** about 780 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/collection/{collection.svelte,query.svelte,loader.svelte,sources,order.svelte,from-items.svelte,types,index}.ts`;
-    - tests: `collection.svelte.test.ts`, `client.svelte.test.ts`, `external.svelte.test.ts`,
-      `order.svelte.test.ts`, `collection.ssr.test.ts`;
-    - hosts: `CollectionBindHost.svelte`, `CollectionSsrHost.svelte`;
-    - `packages/svelte/package.json`;
-    - `packages/svelte/src/lib/index.ts`;
-    - `size-budget.json`;
-    - `packages/svelte/docs/`.
-  - **Reuses:** T1's functions; `createOrderController`'s intent shape (`ReorderIntent`).
-  - **Carries over** every `controller.svelte.test.ts` case:
-    - "builds a local collection with multiple criteria";
-    - "resets pagination atomically when criteria or sort changes";
-    - "binds search and select criteria to native controls", now through `bind:` in a host;
-    - "ignores stale remote responses and forwards complete query snapshots", plus `signal.aborted`;
-    - "reloads the last valid remote page instead of relabelling an out-of-range response" (requests
-      `[3, 2]`);
-    - "tracks settled empty results and the active load cause";
-    - "defensively snapshots criterion and sort inputs";
-    - "external mode emits query intent and reconciles without fetching";
-    - "external mode ignores stale revisioned results and validates against the incoming page size";
-    - "integrates optional manual order" (`[2, 3, 1]`);
-    - the loader and page validation errors.
-  - **Done when:**
-    - the cases above pass;
-    - the order rollback on rejection, the overlay clearing on a query change, and `canReorder` while
-      sorted or loading are tested;
-    - `refresh()` statuses, `snapshot()` / `restore()` / `initial`, `reset(ids)` and `destroy()`
-      aborting are tested;
-    - a page-size change resetting the page is tested;
-    - the server renders a local first page and an `idle` client.
-- [ ] **T3 — Pagination** (GENERAL-1, 6, 7; headless, structural CSS) (`port/pagination`).
-  - **Tier:** standard.
-  - **Depends on:** T2.
-  - **Estimate:** about 530 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/components/pagination/` (`Pagination.svelte`, `types.ts`,
-      `pagination.css`, `index.ts`, tests, hosts);
-    - `contract/components/pagination.json`;
-    - `Pagination.stories.svelte`;
-    - minimal and upwell `pagination.css`;
-    - the hover test entries;
-    - the exports, `index.ts`, the budget and the docs.
-  - **Reuses:** core `pageItems`; the kit Select.
-  - **Carries over** `PaginationControl`:
-    - previous and next are disabled at the ends;
-    - "Page X of Y" is now the status label;
-    - the page-size control resets to page 1.
-  - **Done when:**
-    - `nav` naming, `aria-current`, gaps and the contract are tested;
-    - the model and standalone `bind:page` modes, `href` links with `aria-disabled` ends, `disabled`
-      and SSR are tested;
-    - the row lays out with no theme.
-- [ ] **T4 — Table** (GENERAL-1, 6; headless, collection authoring) (`port/table`).
-  - **Tier:** standard.
-  - **Depends on:** T3, for its story.
-  - **Estimate:** about 940 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/components/table/` (`Table.svelte`, `TableHead.svelte`,
-      `TableRow.svelte`, `columns.ts`, `types.ts`, `table.css`, `index.ts`, tests, hosts);
-    - `contract/components/table.json`;
-    - `Table.stories.svelte`;
-    - minimal and upwell `table.css`;
-    - the hover test entries for sort buttons;
-    - the exports, the budget and the docs.
-  - **Reuses:** the model, `from-items`, Pagination in stories, `DataDrivenAuthoring`,
-    `AccessibleName` and `SnippetOrLabel`.
-  - **Carries over** from `DataTable.svelte.test.ts`, `DataTable.ssr.test.ts` and
-    `DataTable.types.svelte.test.ts`:
-    - "renders typed data through native semantic table structure";
-    - "forwards table props, attachments, density and column alignment";
-    - "renders a collection-owned full-width empty row";
-    - the sorting, native attributes and row activation parts of "integrates controlled sorting,
-      selection, native attributes, and row activation": `aria-sort` on only the sorted header,
-      activation skipping interactive content, `data-no-row-open` and a prevented default, and the
-      explicit activation button;
-    - the column and row validation messages;
-    - SSR legal structure;
-    - the typed `cell` context.
-  - **Done when:**
-    - the cases above pass;
-    - items mode sorting in memory is tested;
-    - the model mode driving `query.sort` and paging with `aria-rowcount` / `aria-rowindex` is
-      tested;
-    - `aria-busy` while loading is tested;
-    - the required name is a type error when missing;
-    - the contract is checked.
-- [ ] **T5 — DataView with reorder** (GENERAL-2, 4; headless, structural CSS) (`port/data-view`).
-  - **Tier:** standard.
-  - **Depends on:** T3.
-  - **Estimate:** about 910 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/components/data-view/` (`DataView.svelte`, `DataViewItem.svelte`,
-      `data-view-reorder.svelte.ts`, `types.ts`, `data-view.css`, `index.ts`, tests, hosts);
-    - `contract/components/data-view.json`;
-    - `DataView.stories.svelte`;
-    - minimal and upwell `data-view.css`;
-    - the exports, the budget and the docs.
-  - **Reuses:** ToggleGroup; `createSortable` and `createOrderController` in the shape of
-    `tabs-reorder.svelte.ts`; the model's order overlay; `from-items`.
-  - **Carries over:**
-    - from DataCollection:
-      - "switches between list and grid", now through the toggle and `onlayoutchange`;
-      - "renders no toggle when only one view";
-      - "passes the active view to the empty snippet";
-      - "projects managed page entries", as `aria-posinset` / `aria-setsize` across pages;
-    - from DataList:
-      - "renders typed keyed items with metadata and forwards attachments";
-      - "preserves keyed item identity while data order changes";
-      - "renders an empty state within list semantics";
-      - "emits a native skeleton template";
-    - from Grid: "renders a CSS grid without ARIA grid semantics", now with no theme.
-  - **Done when:**
-    - the cases above pass;
-    - a keyboard reorder through the handle and a pointer drag in grid (wrapped) are tested;
-    - a rejected `onreorder` rolling back and calling `onreordererror` is tested;
-    - reorder being disabled while sorted or loading is tested;
-    - SSR and the contract are tested.
-- [ ] **T6 — Selection** (GENERAL-1, 5; headless) (`port/collection-selection`).
-  - **Tier:** standard.
-  - **Depends on:** T4 and T5.
-  - **Estimate:** about 650 code lines.
-  - **Files:**
-    - `packages/core/src/collection/selection.ts` and its test;
-    - `packages/svelte/src/lib/collection/{selection.svelte,selection-input}.ts` and tests;
-    - the Table and DataView components, types, contracts, both theme files each, and stories;
-    - the budget and the docs.
-  - **Reuses:** the kit Checkbox (bindable `indeterminate`); uikit-old `DataTable/selection.ts` as
-    the core set operations.
-  - **Carries over** the selection half of "integrates controlled sorting, selection, …":
-    - a tri-state select-all keeping `outside-page` keys;
-    - a disabled row whose name includes its reason;
-    - "keeps selection controls authoritative when the application rejects a proposal";
-    - "… until the application accepts a deferred proposal".
-  - **Done when:**
-    - the cases above pass in both Table and DataView;
-    - Shift+click and Shift+Space ranges from the model's anchor, skipping ineligible rows, are
-      tested;
-    - DataView selection is off by default;
-    - items-mode `bind:selected` is tested;
-    - the empty row's `colspan` includes the selection column.
-- [ ] **T7 — FilterBar** (GENERAL-4; headless, ship cost) (`port/filter-bar`).
-  - **Tier:** standard.
-  - **Depends on:** T3.
-  - **Estimate:** about 980 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/components/filter-bar/` (`FilterBar.svelte`,
-      `FilterBarCriterion.svelte`, `FilterBarPanel.svelte`, `FilterBarSearch.svelte`, `types.ts`,
-      `filter-bar.css`, `index.ts`, tests, hosts);
-    - `contract/components/filter-bar.json`;
-    - `FilterBar.stories.svelte`, whose results are a plain list, so it does not depend on T4 or T5;
-    - minimal and upwell `filter-bar.css`;
-    - the hover test entries for the trigger and reset;
-    - the exports, the budget (with a reason) and the docs.
-  - **Reuses:** Popover, CheckboxGroup, Checkbox, Select, Input, `announcementAttributes`, and
-    Tag's `×` convention.
-  - **Carries over:**
-    - FilterBar: "labelled … without toolbar semantics", now a named `search` with no
-      `role="toolbar"`;
-    - FilterChip:
-      - "keeps criterion and value in its trigger name and exposes a distinct clear button";
-      - "returns focus to the criterion trigger after selection and Escape";
-      - "moves focus to the trigger before clearing and leaves options in normal tab order";
-      - SSR "renders the stable criterion trigger";
-    - CriterionControl:
-      - "renders option-backed custom criteria and preserves scalar values";
-      - "provides typed custom rendering without transferring controller ownership";
-      - "includes custom criteria in active state and reset scope";
-    - CollectionSearch: the debounce;
-    - CollectionSort: one sort key, and "Default" clears it.
-  - **Done when:**
-    - the cases above pass;
-    - a multiple select through CheckboxGroup is tested;
-    - partial range `min` and `max` are tested;
-    - boolean checked or `null` is tested;
-    - the polite result count is tested;
-    - the wrapping row lays out with no theme;
-    - the contract is checked.
-- [ ] **T8 — Virtualisation** (GENERAL-4, 11; ship cost, structural CSS) (`port/virtual`).
-  - **Tier:** senior. It covers the TanStack binding, focus pinning, SSR ranges and the grid row
-    maths.
-  - **Depends on:** T5.
-  - **Estimate:** about 860 code lines.
-  - **Files:**
-    - `packages/svelte/src/lib/virtual/{virtualizer,window,index}.ts` and tests;
-    - `packages/svelte/src/lib/components/data-view/{virtual-types.ts,data-view-virtual.svelte.ts,grid-rows.ts}`;
-    - DataView, its CSS, contract and story;
-    - `packages/svelte/package.json`, `apps/svelte-storybook/package.json`, `pnpm-workspace.yaml`
-      and `pnpm-lock.yaml`;
-    - the budget and the docs.
-  - **Reuses:** uikit-old `virtual.ts` (`focusPinnedRange`, `createWindow`); core `observeResize`.
-  - **Carries over:**
-    - `virtual.test.ts`:
-      - initial-rect and offset ranges without browser globals;
-      - count and key updates;
-      - one active binding, released on destroy;
-      - the default and validated threshold;
-    - `virtual.svelte.test.ts`: measurement attachment release;
-    - DataList virtual tests:
-      - local measurement indexes;
-      - empty and placeholder states from the actual items;
-      - consumer attachments cleaned up as items leave the range;
-      - a focused item kept mounted;
-      - posinset preserved for slices;
-      - removing, restoring and replacing the virtualizer;
-      - a gap refresh on layout change;
-      - pinning by key after a prepend;
-      - the last of 400 items reachable;
-    - DataGrid virtual tests:
-      - stable row grouping;
-      - complete row-major rows;
-      - regrouping on narrowing and resize;
-      - focus and input value kept through regrouping;
-      - regrouping when empty items load;
-      - a focused row kept mounted while scrolling;
-    - DataCollection:
-      - activation only above the threshold, and inactive at it;
-      - a custom threshold;
-      - returning to normal below it;
-      - focus kept through the transition;
-      - counting loaded items, not the total;
-      - declining with reorder;
-      - SSR rendering everything without `initialRect` and a bounded range with it.
-  - **Done when:**
-    - the cases above pass;
-    - only `./virtual` imports the peer, which a test or size check of the root entry shows;
-    - one virtualizer serves a layout switch;
-    - `just check test` and the Storybook build pass with the peer installed as a devDependency.
-- [ ] **Review** — `workflow:review` passes on each PR before it is opened; findings are fixed or filed through `workflow:review-gate`.
+- **Code shape:** GENERAL-13, 14, 15 and 16 apply to every file. Every exported type and function
+  has a doc comment; no comments inside function bodies; files stay under about 400 lines.
+- **Tests:** GENERAL-17, 19 and 20. Tests assert outcomes (values, markup, ARIA), share fixtures,
+  and never sleep, retry or skip. Errors are matched on `code`, never on the message.
+- **Commands:** core tests run with `pnpm --filter @tosic/uikit-core exec vitest run <file>`;
+  svelte tests with `pnpm --filter @tosic/uikit-svelte exec vitest run <file>`; type checks with
+  `pnpm --filter <package> check`. A task's done-when also runs `just check test`.
+- **Nothing is committed by an implementer.** The lead commits each task and opens its PR.
+
+### T1 — Core collection functions
+
+- [ ] **T1 — Core collection functions** (GENERAL-1, 3, 6, 10; AGENTS.md: ship cost) — branch:
+  `port/collection-core`; estimate: about 700 code lines; done when: every step is ticked,
+  `node scripts/size.mjs` passes and `just check test` passes.
+  Carries over from uikit-old `controller.svelte.test.ts` and `DataTable.svelte.test.ts`: nested
+  optional values read without throwing (now through accessors); search and select combined before
+  sort and paging; the `active` list; stable sort with nulls last; an out-of-range page clamped;
+  the key validation cases (blank, duplicate, non-finite, non-scalar).
+  - [ ] **T1.1 — Contract: types, errors and stubs** — tier: standard (the mapped and
+    conditional generics need judgment); files: `packages/core/src/collection/types.ts`,
+    `errors.ts`, and stub bodies (`throw new Error('not implemented')`) in `entries.ts`,
+    `criteria.ts`, `sort.ts`, `page.ts`, `local.ts`, `url.ts`; copy: the doc-comment style of
+    `packages/core/src/files/policy.ts`; adds, exactly:
+    - `types.ts`:
+      - `type CollectionKey = string | number`
+      - `type SortDirection = 'ascending' | 'descending'`
+      - `type SortKey<Id extends string = string> = { id: Id; direction: SortDirection }`
+      - `type CriterionScalar = string | number | boolean | null`
+      - `type CriterionValue = CriterionScalar | readonly CriterionValue[] | { readonly [key: string]: CriterionValue | undefined }`
+      - `type CollectionEntry<Item> = { item: Item; key: CollectionKey; index: number }`, where
+        `index` is the item's position in its source (the server offset included), used to break
+        sort ties
+      - `type CollectionQuery<Values extends Record<string, CriterionValue> = Record<string, CriterionValue>, SortId extends string = string> = { criteria: Values; sort: SortKey<SortId>[]; page: number; pageSize: number }`
+      - `type CollectionSnapshot<Values, SortId> = CollectionQuery<Values, SortId>` (a plain copy)
+      - `type CollectionPage<Item> = { items: readonly Item[]; total: number }`
+      - `type CollectionResult<Item> = { entries: CollectionEntry<Item>[]; total: number; page: number; pageSize: number; pages: number; from: number; to: number }`,
+        where `from` and `to` are one-based positions of the first and last shown entry, both 0
+        when empty
+    - `errors.ts`:
+      - `type CollectionErrorCode = 'invalid-key' | 'duplicate-key' | 'invalid-page' | 'invalid-page-size' | 'unknown-sort' | 'reserved-criterion' | 'invalid-response' | 'invalid-column' | 'duplicate-column' | 'invalid-threshold' | 'virtualizer-bound'`
+        (the later tasks use the last five)
+      - `class CollectionError extends Error { readonly code: CollectionErrorCode; constructor(code: CollectionErrorCode, message: string) }`
+        with `name = 'CollectionError'`
+    - `criteria.ts` types:
+      - `type CriterionKind = 'search' | 'select' | 'boolean' | 'range' | 'custom'`
+      - `type CriterionOption<Value extends CriterionScalar = CriterionScalar> = { value: Value; label: string }`
+      - `type RangeValue = { min?: number; max?: number }`
+      - `type Accessor<Item, Value> = (item: Item) => Value`
+      - `type CriterionDefinition<Item, Value extends CriterionValue, Kind extends CriterionKind = CriterionKind>`
+        with `kind`, `label`, `defaultValue`, `multiple?: boolean`,
+        `options?: readonly CriterionOption[]`, and the methods (method syntax, so they stay
+        bivariant) `active(value: Value): boolean`, `match(item: Item, value: Value): boolean`,
+        `encode?(value: Value): string[]`, `decode?(values: readonly string[]): Value | undefined`
+      - `type CriterionDefinitions<Item> = Record<string, CriterionDefinition<Item, CriterionValue>>`
+      - `type CriteriaValues<Definitions> = { -readonly [Id in keyof Definitions]: Definitions[Id] extends CriterionDefinition<any, infer Value> ? Value : never }`
+      - `type ActiveCriterion = { id: string; kind: CriterionKind; label: string; value: CriterionValue }`
+    - `sort.ts` types: `type SortDefinition<Item> = { label: string; value?: Accessor<Item, unknown>; compare?: (a: Item, b: Item) => number }`
+      and `type SortDefinitions<Item> = Record<string, SortDefinition<Item>>`
+    - the function signatures of T1.2 to T1.7, with stub bodies;
+
+    done when: `pnpm --filter @tosic/uikit-core check` passes.
+  - [ ] **T1.2 — `createEntries`** — tier: junior; depends on: T1.1; files:
+    `packages/core/src/collection/entries.ts`, `entries.test.ts`; copy: the test style of
+    `packages/core/src/files/policy.test.ts`; adds:
+    `createEntries<Item>(items: readonly Item[], key: (item: Item, index: number) => CollectionKey, offset = 0): CollectionEntry<Item>[]`,
+    with `index = offset + position`; tests:
+    - `[{id:'a'},{id:'b'}]`, key `i => i.id` → `[{ item, key: 'a', index: 0 }, { item, key: 'b', index: 1 }]`
+    - offset `20` → indexes `20, 21`
+    - a key `{}` → `CollectionError` code `invalid-key`
+    - a key `'  '` → `invalid-key`
+    - a key `NaN` or `Infinity` → `invalid-key`
+    - keys `'a', 'a'` → `duplicate-key`
+    - keys `1` and `'1'` → no error (different keys)
+    - `[]` → `[]`
+
+    done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/entries.test.ts`
+    passes.
+  - [ ] **T1.3 — Criterion builders** — tier: junior; depends on: T1.1; files:
+    `packages/core/src/collection/criteria.ts`, `criteria.test.ts`; adds:
+    - `searchCriterion<Item>(options: { label: string; value: Accessor<Item, string | readonly string[] | null | undefined> | readonly Accessor<Item, string | readonly string[] | null | undefined>[]; normalize?: (text: string) => string }): CriterionDefinition<Item, string, 'search'>`:
+      default `''`; `normalize` defaults to `text.trim().toLocaleLowerCase()`; active when the
+      normalized text is not empty; matches when any accessor value, normalized, contains it;
+      `encode(v) = v ? [v] : []`, `decode(values) = values[0]`
+    - `selectCriterion` with two overloads:
+      `selectCriterion<Item, Value extends CriterionScalar>(options: { label: string; value: Accessor<Item, Value | readonly Value[] | null | undefined>; options: readonly CriterionOption<Value>[]; multiple?: false; match?: (itemValue: Value, selected: Value) => boolean }): CriterionDefinition<Item, Value | null, 'select'>`
+      and the same with `multiple: true` returning `CriterionDefinition<Item, Value[], 'select'>`.
+      Default `null` (or `[]`); active when not `null` (or non-empty); an array-valued item
+      matches when any element matches; `match` defaults to `===`; `encode` maps the values with
+      `String`; `decode` keeps the options whose `String(option.value)` is in the values, so
+      numbers and booleans keep their types, and returns `undefined` when none match
+    - `booleanCriterion<Item>(options: { label: string; value: Accessor<Item, boolean | null | undefined> }): CriterionDefinition<Item, boolean | null, 'boolean'>`:
+      default `null` (any); `encode` → `['true']` or `['false']`; `decode` accepts only those two
+    - `rangeCriterion<Item>(options: { label: string; value: Accessor<Item, number | null | undefined> }): CriterionDefinition<Item, RangeValue, 'range'>`:
+      default `{}`; active when `min` or `max` is a number; bounds are inclusive; a non-number item
+      value fails while active; `encode` → `['<min>..<max>']` with an empty side left blank;
+      `decode` reads `a..b`, keeps finite numbers, and returns `undefined` when both sides are
+      empty or invalid
+    - `customCriterion<Item, Value extends CriterionValue>(options: { label: string; defaultValue: Value; match: (item: Item, value: Value) => boolean; active?: (value: Value) => boolean; options?: readonly CriterionOption[]; encode?: (value: Value) => string[]; decode?: (values: readonly string[]) => Value | undefined }): CriterionDefinition<Item, Value, 'custom'>`:
+      `active` defaults to `JSON.stringify(value) !== JSON.stringify(defaultValue)`
+    - `matchesCriteria<Item>(item: Item, definitions: CriterionDefinitions<Item>, values: Record<string, CriterionValue>): boolean`:
+      every active criterion matches (AND)
+    - `activeCriteria(definitions: CriterionDefinitions<unknown>, values: Record<string, CriterionValue>): ActiveCriterion[]`,
+      in definition order
+
+    tests, with items `{ name, city, tags: string[], active, balance, owner?: { city } }`:
+    - search `'  ANN '` matches `name: 'Anna'` and not `'Bo'`; an accessor list
+      `[i => i.name, i => i.owner?.city]` matches an owner city; a missing `owner` does not throw;
+      `''` is inactive
+    - single select `'Malmö'` matches only Malmö; multiple `['Malmö', 'Lund']` matches both; an
+      array accessor `i => i.tags` matches when the tags intersect; `[]` and `null` are inactive;
+      decode `['2']` with options `[{ value: 2 }]` → `2` (a number)
+    - boolean `true` matches active items, `null` matches all
+    - range `{ min: 10 }`, `{ max: 10 }` and `{ min: 10, max: 10 }` are inclusive; `{}` inactive;
+      encode `{ max: 5 }` → `['..5']`; decode `['x..']` → `undefined`
+    - custom with and without `active`; encode and decode round trip
+    - `matchesCriteria` needs every active criterion; `activeCriteria` lists id, kind, label and
+      value in definition order
+
+    done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/criteria.test.ts`
+    passes.
+  - [ ] **T1.4 — Sorting** — tier: junior; depends on: T1.1; files:
+    `packages/core/src/collection/sort.ts`, `sort.test.ts`; adds:
+    - `sortBy<Item>(options: { label: string; value: Accessor<Item, unknown> } | { label: string; compare: (a: Item, b: Item) => number }): SortDefinition<Item>`
+    - `compareValues(a: unknown, b: unknown): number`: both nullish (or `NaN`) → 0; only `a`
+      nullish → 1; only `b` → -1; two numbers → `a - b`; two Dates → difference of `getTime()`;
+      two booleans → `false` before `true`; otherwise `String(a).localeCompare(String(b))`
+    - `sortEntries<Item>(entries: readonly CollectionEntry<Item>[], definitions: SortDefinitions<Item>, keys: readonly SortKey[]): CollectionEntry<Item>[]`:
+      returns a new array; applies the keys in order; `descending` reverses the comparison of
+      present values but nullish values stay last; ties break by `index`; an id missing from
+      `definitions` throws `CollectionError` `unknown-sort`
+
+    tests: numbers `[3, null, 1, 2]` ascending → `[1, 2, 3, null]` and descending →
+    `[3, 2, 1, null]`; equal values keep source order in both directions; two keys
+    (`city` ascending, then `balance` descending); a custom `compare`; Dates; `'b' > 'a'` through
+    `localeCompare`; an unknown id → `unknown-sort`; the input array is not mutated. Done when:
+    `pnpm --filter @tosic/uikit-core exec vitest run src/collection/sort.test.ts` passes.
+  - [ ] **T1.5 — Paging** — tier: junior; depends on: T1.1; files:
+    `packages/core/src/collection/page.ts`, `page.test.ts`; adds:
+    - `assertPage(page: number): void`: a positive integer, else `CollectionError` `invalid-page`
+    - `assertPageSize(pageSize: number): void`: a positive integer or `Infinity`, else
+      `invalid-page-size`
+    - `pageCount(total: number, pageSize: number): number`: `Math.max(1, Math.ceil(total / pageSize))`,
+      1 for `Infinity`
+    - `clampPage(page: number, pages: number): number`: between 1 and `pages`
+    - `pageResult<Item>(entries: CollectionEntry<Item>[], total: number, page: number, pageSize: number): CollectionResult<Item>`,
+      where `entries` is the shown page: `pages = pageCount(total, pageSize)`,
+      `page = clampPage(page, pages)`, `from = total === 0 ? 0 : (page - 1) * pageSize + 1`
+      (`1` when `pageSize` is `Infinity`), `to = entries.length === 0 ? 0 : from + entries.length - 1`
+    - `pageItems(page: number, pages: number, options?: { siblings?: number; boundaries?: number }): (number | 'gap')[]`:
+      defaults 1 and 1; clamps `page`; takes the first and last `boundaries` pages and `siblings`
+      on each side of `page`, sorted and unique; between two numbers more than 2 apart it puts
+      `'gap'`, and exactly 2 apart it puts the missing number
+
+    tests: `pageItems(1, 1)` → `[1]`; `(1, 5)` → `[1, 2, 'gap', 5]`; `(3, 10)` →
+    `[1, 2, 3, 4, 'gap', 10]`; `(4, 10)` → `[1, 2, 3, 4, 5, 'gap', 10]`; `(5, 10)` →
+    `[1, 'gap', 4, 5, 6, 'gap', 10]`; `(10, 10)` → `[1, 'gap', 9, 10]`; `(2, 3)` → `[1, 2, 3]`;
+    `(12, 10)` → same as `(10, 10)`; `pageCount(0, 20)` → 1, `(41, 20)` → 3, `(5, Infinity)` → 1;
+    `assertPage(0)`, `(1.5)` → `invalid-page`; `assertPageSize(0)`, `(-1)` →
+    `invalid-page-size`, `(Infinity)` passes; `pageResult` with 0 total → `from 0, to 0, pages 1`.
+    Done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/page.test.ts`
+    passes.
+  - [ ] **T1.6 — Local query** — tier: junior; depends on: T1.2, T1.3, T1.4, T1.5; files:
+    `packages/core/src/collection/local.ts`, `local.test.ts`; adds:
+    `queryLocal<Item>(input: { items: readonly Item[]; key: (item: Item, index: number) => CollectionKey; criteria: CriterionDefinitions<Item>; sorts: SortDefinitions<Item>; query: CollectionQuery }): CollectionResult<Item>`:
+    assert the page and page size, build entries, filter with `matchesCriteria`, sort with
+    `sortEntries`, clamp the page, slice it, return `pageResult`. Tests: 45 items, page size 20,
+    page 3 → 5 entries, `from 41`, `to 45`; page 9 → clamped to 3; a search plus a select narrowing
+    before the sort and the page; `pageSize: Infinity` → one page; the input array and query are not
+    mutated (compare with a `structuredClone` taken before). Done when:
+    `pnpm --filter @tosic/uikit-core exec vitest run src/collection/local.test.ts` passes.
+  - [ ] **T1.7 — URL codec** — tier: junior; depends on: T1.3; files:
+    `packages/core/src/collection/url.ts`, `url.test.ts`; adds:
+    - `type SearchParamsOptions = { criteria: CriterionDefinitions<any>; sorts?: SortDefinitions<any>; pageSize?: number; prefix?: string }`,
+      where `pageSize` is the default to omit
+    - `toSearchParams(query: CollectionQuery, options: SearchParamsOptions): URLSearchParams`:
+      for each active criterion with an `encode`, appends every encoded value under
+      `<prefix><id>`; appends `<prefix>sort` as the keys joined by `,`, each `-<id>` when
+      descending, when the sort is not empty; `<prefix>page` when not 1; `<prefix>size` when not
+      `options.pageSize`. A criterion id `sort`, `page` or `size` throws `CollectionError`
+      `reserved-criterion`
+    - `fromSearchParams(params: URLSearchParams, options: SearchParamsOptions): Partial<CollectionSnapshot>`:
+      reads each criterion with `params.getAll` and its `decode`, leaving out `undefined`; parses
+      the sort, dropping ids missing from `options.sorts`; keeps `page` and `size` only when they
+      are positive integers. It never throws on malformed input
+
+    tests: a round trip of every kind (search, single select with a number option, multiple select,
+    boolean, a half-open range, a custom with `encode`); a custom without `encode` is left out;
+    defaults are left out (empty params for the default query); `prefix: 'a.'` gives `a.q`,
+    `a.sort`; `sort=name,-balance` → two keys; malformed `page=-1`, `page=x`, `size=0`, an unknown
+    sort id and an unknown option are dropped; `reserved-criterion` for a criterion named `page`.
+    Done when: `pnpm --filter @tosic/uikit-core exec vitest run src/collection/url.test.ts` passes.
+  - [ ] **T1.8 — Wiring and budgets** — tier: junior; depends on: T1.2 to T1.7; files:
+    `packages/core/src/collection/index.ts`, `packages/core/src/index.ts`,
+    `packages/core/package.json`, `size-budget.json`; copy: how `./files` is wired in each of
+    them; adds: `export * from './<file>.js'` for every collection file in `index.ts` (types with
+    `export type *` where a file has only types); `export * from './collection/index.js'` in the
+    core index; a `./collection` entry in both `exports` and `publishConfig.exports`; one budget
+    key `"@tosic/uikit-core <export>"` per new runtime export, set to the size `node scripts/size.mjs`
+    reports × 1.05 rounded up to tens, leaving every other key untouched. Done when:
+    `node scripts/size.mjs` passes and `just check test` passes.
+
+### T2 — Collection model
+
+- [ ] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; AGENTS.md: collection authoring) —
+  branch: `port/collection`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+collection`;
+  depends on: T1; estimate: about 780 code lines; done when: every step is ticked, every carried
+  case passes, and `just check test` passes.
+  Carries over every case of uikit-old `controller.svelte.test.ts`: a local collection with
+  several criteria; the atomic page reset on criteria or sort changes; binding search and select to
+  native controls (now `bind:` in a host); stale remote responses ignored and full query snapshots
+  forwarded (plus `signal.aborted`); reloading the last valid page instead of relabelling an
+  out-of-range response (requests `[3, 2]`); settled empty results and the load cause; defensive
+  snapshots of criterion and sort inputs; external intents reconciled without fetching; stale
+  external revisions ignored and validation against the incoming page size; manual order
+  `[2, 3, 1]`; the loader and page validation errors.
+  - [ ] **T2.1 — Contract: model types and sources** — tier: standard (generics); files:
+    `packages/svelte/src/lib/collection/types.ts`, `sources.ts`, and a stub
+    `collection.svelte.ts`; adds, exactly:
+    - `type CollectionStatus = 'idle' | 'loading' | 'ready' | 'refreshing' | 'error'`
+    - `type CollectionCause = 'initialize' | 'criteria' | 'sort' | 'page' | 'page-size' | 'refresh'`
+    - `type CollectionLoader<Item, Query> = (query: Query, signal: AbortSignal, cause: CollectionCause) => Promise<CollectionPage<Item>>`
+    - `type CollectionIntent<Query> = { query: Query; previous: Query | undefined; cause: CollectionCause; revision: number }`
+    - `type LocalSource<Item> = { kind: 'local'; items: () => readonly Item[] }`
+    - `type ExternalSource<Item, Query> = { kind: 'external'; initial: CollectionPage<Item> & { query: Query; revision?: number }; onquery: (intent: CollectionIntent<Query>) => void | Promise<void> }`
+    - `type CollectionSource<Item, Query> = LocalSource<Item> | CollectionLoader<Item, Query> | ExternalSource<Item, Query>`
+    - `type CollectionOptions<Item, Criteria extends CriterionDefinitions<Item>, Sorts extends SortDefinitions<Item>> = { key: (item: Item, index: number) => CollectionKey; source: CollectionSource<Item, CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>>; criteria?: Criteria; sort?: Sorts; pageSize?: number; initial?: Partial<CollectionSnapshot<CriteriaValues<Criteria>, keyof Sorts & string>> }`,
+      with `pageSize` defaulting to `Infinity`
+    - `interface Collection<Item, Criteria, Sorts>` with `readonly` `query`, `result`, `status`,
+      `error: unknown`, `settled: boolean`, `cause: CollectionCause | undefined`,
+      `active: ActiveCriterion[]`, `definitions: { criteria: Criteria; sort: Sorts }`,
+      `canReorder: boolean`, and `refresh(): void`, `reset(ids?: (keyof Criteria & string)[]): void`,
+      `snapshot()`, `restore(snapshot)`, `reconcile(page)`,
+      `reorder(intent: ReorderIntent<CollectionKey>, apply: (intent: ReorderIntent<CollectionKey>) => void | Promise<void>): Promise<void>`,
+      `destroy(): void`
+    - `localSource<Item>(items: () => readonly Item[]): LocalSource<Item>` and
+      `externalSource<Item, Query>(options: Omit<ExternalSource<Item, Query>, 'kind'>): ExternalSource<Item, Query>`,
+      both implemented (they only tag their argument)
+    - `createCollection<Item, Criteria extends CriterionDefinitions<Item> = {}, Sorts extends SortDefinitions<Item> = {}>(options: CollectionOptions<Item, Criteria, Sorts>): Collection<Item, Criteria, Sorts>`
+      as a stub
+
+    done when: `pnpm --filter @tosic/uikit-svelte check` passes.
+  - [ ] **T2.2 — Query state with the derived page reset** — tier: standard (rune semantics);
+    depends on: T2.1; files: `packages/svelte/src/lib/collection/query.svelte.ts`,
+    `query.svelte.test.ts`; adds `class CollectionQueryState<Values, SortId>` holding `criteria`
+    and `sort` as deep `$state`, `pageSize` as `$state`, and `page` as an accessor whose stored
+    value remembers the `JSON.stringify` of `$state.snapshot(criteria)` and `sort` it was set
+    under, reading 1 once that key changes; setting `pageSize` resets the page; invalid pages and
+    page sizes throw through `assertPage` and `assertPageSize`; `snapshot()` returns a plain copy.
+    Tests: page 3, then a criterion change → page reads 1 in the same tick; a sort change → 1; a
+    page-size change → 1; setting the page again after a change sticks; `snapshot()` is not
+    affected by later mutation. Done when the test file passes.
+  - [ ] **T2.3 — Order overlay** — tier: standard; depends on: T2.1; files:
+    `packages/svelte/src/lib/collection/order.svelte.ts`, `order.svelte.test.ts`; copy:
+    `createOrderController` in `packages/svelte/src/lib/attachments/sortable/order.svelte.ts` for
+    the intent shape; adds `class OrderOverlay` with `apply<Item>(entries: CollectionEntry<Item>[]): CollectionEntry<Item>[]`,
+    `clear(): void` and `reorder(intent, commit): Promise<void>`, which moves at once, awaits
+    `commit`, restores the previous overlay when `commit` throws or rejects, and rethrows. Tests:
+    keys `[1, 2, 3]`, moving 1 after 3 → `[2, 3, 1]`; a rejected commit → back to `[1, 2, 3]` and
+    the rejection propagates; `clear()` → source order; keys missing from the overlay keep source
+    order after the ordered ones. Done when the test file passes.
+  - [ ] **T2.4 — The model and its loader** — tier: senior (the async runner, abort and stale
+    handling, the out-of-range reload, and external reconciliation interact); depends on: T2.2,
+    T2.3; files: `packages/svelte/src/lib/collection/collection.svelte.ts`, `loader.svelte.ts`,
+    `collection.svelte.test.ts`, `client.svelte.test.ts`, `external.svelte.test.ts`,
+    `collection.ssr.test.ts`, `CollectionBindHost.svelte`, `CollectionSsrHost.svelte`; follows the
+    Approach sections "Sources", "Async runner" and "Order overlay"; `canReorder` is false while
+    `query.sort` is non-empty or the status is `loading` or `refreshing`; a response that is not an
+    array, has a non-integer or negative total, or more items than the page size sets status
+    `error` with a `CollectionError` `invalid-response`. Done when: the carried cases pass; the
+    rollback, the overlay clearing on a query change, `refresh()` statuses, `snapshot()` /
+    `restore()` / `initial`, `reset(ids)` and `destroy()` aborting are tested; the server renders a
+    local first page and an `idle` client source.
+  - [ ] **T2.5 — Items-mode helper** — tier: junior; depends on: T2.4; files:
+    `packages/svelte/src/lib/collection/from-items.svelte.ts`, `from-items.svelte.test.ts`; adds
+    `createItemsCollection<Item>(options: { items: () => readonly Item[]; key: (item: Item, index: number) => CollectionKey; sort?: SortDefinitions<Item> }): Collection<Item, {}, SortDefinitions<Item>>`,
+    which calls `createCollection` with `localSource(options.items)` and `pageSize: Infinity`.
+    Tests: changing the items getter's array updates `result.entries`; setting
+    `query.sort = [{ id: 'name', direction: 'descending' }]` reorders them. Done when the test file
+    passes.
+  - [ ] **T2.6 — Wiring, budgets and docs** — tier: junior; depends on: T2.5; files:
+    `packages/svelte/src/lib/collection/index.ts`, `packages/svelte/src/lib/index.ts`,
+    `packages/svelte/package.json`, `size-budget.json`, `packages/svelte/docs/`; copy: how
+    `floating/` is wired; adds: `index.ts` exporting the model, sources and types, and re-exporting
+    core `./collection`'s builders, codec, errors and types (not `from-items`, which stays
+    internal); the root index export; `./collection` in both export maps; budgets as in T1.8; then
+    `just docs`. Done when: `node scripts/size.mjs` and `just check test` pass.
+
+### T3 — Pagination
+
+- [ ] **T3 — Pagination** (GENERAL-1, 6, 7; AGENTS.md: headless, structural CSS) — branch:
+  `port/pagination`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+pagination`; depends
+  on: T2; estimate: about 530 code lines; done when: every step is ticked and `just check test`
+  and the Storybook build pass.
+  Carries over uikit-old `PaginationControl`: previous and next disabled at the ends; "Page X of Y"
+  as the status; the page-size control resetting to page 1.
+  - [ ] **T3.1 — Contract and types** — tier: junior; files:
+    `contract/components/pagination.json`, `packages/svelte/src/lib/components/pagination/types.ts`;
+    copy: `contract/components/steps.json` and `components/steps/types.ts`; adds the contract with
+    root `data-ui-pagination`, parts `list`, `previous`, `next`, `page`, `gap`, `status`,
+    `page-size` (each `data-ui-pagination-<part>`) and state `data-current: "boolean"`,
+    `data-disabled: "boolean"`; and the types:
+    - `type PaginationLabels = { nav: string; previous: string; next: string; page: (page: number) => string; status: (state: { page: number; pages: number; from: number; to: number; total: number }) => string; pageSize: string }`
+    - `type PaginationPageChange = { page: number; previousPage: number }`
+    - `type PaginationProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & ({ collection: Collection<any, any, any>; page?: never; pages?: never } | { collection?: never; page?: number; pages: number }) & { siblings?: number; boundaries?: number; status?: boolean; pageSizes?: readonly number[]; href?: (page: number) => string; disabled?: boolean; labels?: Partial<PaginationLabels>; onpagechange?: (change: PaginationPageChange) => void }`
+
+    done when: `pnpm --filter @tosic/uikit-svelte check` passes.
+  - [ ] **T3.2 — Component and structural CSS** — tier: standard; depends on: T3.1; files:
+    `components/pagination/Pagination.svelte`, `pagination.css`, `Pagination.svelte.test.ts`,
+    `Pagination.ssr.test.ts`, `PaginationTestHost.svelte`; follows the Approach section
+    "Pagination"; reuses core `pageItems` and the kit Select. Done when: `nav` naming,
+    `aria-current`, gaps, the contract, both modes with `bind:page`, `href` links with
+    `aria-disabled` ends, `disabled` and SSR are tested, and the row wraps with no theme.
+  - [ ] **T3.3 — Stories and themes** — tier: standard (the look is a judgment); depends on:
+    T3.2; files: `apps/svelte-storybook/stories/components/Pagination.stories.svelte`,
+    `apps/svelte-storybook/themes/minimal/pagination.css` and `index.css`,
+    `apps/svelte-storybook/themes/upwell/pagination.css`, `index.css`, `hover.test.ts`,
+    `hover-fixture.svelte`; copy: `Steps.stories.svelte` and `themes/*/steps.css`; stories:
+    model mode, standalone, links, with status and page sizes, disabled. Done when: the Storybook
+    tests and build pass, including the hover test for page buttons.
+  - [ ] **T3.4 — Wiring, budget and docs** — tier: junior; depends on: T3.3; files:
+    `components/pagination/index.ts`, `packages/svelte/src/lib/index.ts`,
+    `packages/svelte/package.json`, `size-budget.json`, `packages/svelte/docs/`; copy: how
+    `steps` is wired; budget as in T1.8; then `just docs`. Done when: `node scripts/size.mjs` and
+    `just check test` pass.
+
+### T4 — Table
+
+- [ ] **T4 — Table** (GENERAL-1, 3, 6; AGENTS.md: headless, collection authoring) — branch:
+  `port/table`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+table`; depends on: T3
+  (its story uses Pagination); estimate: about 940 code lines; done when: every step is ticked and
+  `just check test` and the Storybook build pass.
+  Carries over from uikit-old `DataTable.svelte.test.ts`, `DataTable.ssr.test.ts` and
+  `DataTable.types.svelte.test.ts`: typed data in native table structure; forwarded props,
+  density and column alignment; the full-width empty row; `aria-sort` on only the sorted header;
+  activation skipping interactive content, `data-no-row-open` and a prevented default; the explicit
+  activation button; column and row validation; SSR structure; the typed `cell` context.
+  - [ ] **T4.1 — Contract and types** — tier: standard (the prop union); files:
+    `contract/components/table.json`, `components/table/types.ts`; adds the contract with root
+    `data-ui-table`, parts `header`, `sort`, `sort-indicator`, `row`, `cell`, `activate`, `empty`,
+    state `data-status` (the five statuses), `data-density` (`compact`, `comfortable`),
+    `data-align` (`start`, `center`, `end`), `data-sort` (`ascending`, `descending`),
+    `data-key: "string"`, `data-activatable: "boolean"`; and the types `TableColumn<Item, Id>`,
+    `TableCellContext`, `TableRowContext`, `TableLabels` and `TableProps` as listed in the
+    Approach section "Table". Done when: the package check passes.
+  - [ ] **T4.2 — Column helpers** — tier: junior; depends on: T4.1; files:
+    `components/table/columns.ts`, `columns.test.ts`; adds:
+    - `validateColumns(columns: readonly TableColumn<any, string>[]): void`: throws
+      `CollectionError` `invalid-column` for an empty id and `duplicate-column` for a repeated one
+    - `columnSortId(column: TableColumn<any, string>): string | undefined`: `column.id` for
+      `sort: true`, the string for `sort: '<id>'`, else `undefined`
+    - `isActivationTarget(event: MouseEvent, row: HTMLElement): boolean`: false when the default
+      was prevented, or when the target, up to `row`, is inside `a`, `button`, `input`, `select`,
+      `textarea`, `[contenteditable]`, or `[data-no-row-open]`
+
+    tests: `[{ id: '' }]` → `invalid-column`; `[{ id: 'a' }, { id: 'a' }]` →
+    `duplicate-column`; `columnSortId` for `true`, `'balance'` and absent; `isActivationTarget` on
+    a cell text node → true, on a link, a button inside the row, a `data-no-row-open` wrapper and a
+    prevented event → false. Done when the test file passes.
+  - [ ] **T4.3 — Components and structural CSS** — tier: standard; depends on: T4.2; files:
+    `components/table/Table.svelte`, `TableHead.svelte`, `TableRow.svelte`, `table.css`,
+    `Table.svelte.test.ts`, `Table.ssr.test.ts`, `Table.types.svelte.test.ts`,
+    `TableTestHost.svelte`; follows the Approach section "Table"; reuses `createItemsCollection`,
+    `DataDrivenAuthoring`, `AccessibleName` and `SnippetOrLabel`. Done when: the carried cases
+    pass; items mode sorting, model mode driving `query.sort` and paging with `aria-rowcount` and
+    `aria-rowindex`, and `aria-busy` while loading are tested; a missing name is a type error.
+  - [ ] **T4.4 — Stories and themes** — tier: standard; depends on: T4.3; files:
+    `Table.stories.svelte`, `themes/minimal/table.css`, `themes/upwell/table.css`, both
+    `index.css`, `hover.test.ts`, `hover-fixture.svelte`; stories: items mode, model with
+    Pagination, async loading, empty, row activation, custom cells. Done when: the Storybook tests
+    and build pass, including the hover test for sort buttons.
+  - [ ] **T4.5 — Wiring, budget and docs** — tier: junior; depends on: T4.4; as T3.4 for `table`.
+
+### T5 — DataView with reorder
+
+- [ ] **T5 — DataView with reorder** (GENERAL-2, 4; AGENTS.md: headless, structural CSS) —
+  branch: `port/data-view`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+data-view`;
+  depends on: T3; estimate: about 910 code lines; done when: every step is ticked and
+  `just check test` and the Storybook build pass.
+  Carries over from DataCollection: switching layouts (through the toggle and
+  `onlayoutchange`); no toggle with one layout; the layout passed to the empty snippet;
+  `aria-posinset` and `aria-setsize` across pages. From DataList: typed keyed items with metadata;
+  identity kept while the order changes; the empty state inside list semantics; the native
+  skeleton template. From Grid: a CSS grid without ARIA grid semantics, with no theme.
+  - [ ] **T5.1 — Contract and types** — tier: standard; files: `contract/components/data-view.json`,
+    `components/data-view/types.ts`; adds the contract with root `data-ui-data-view`, parts
+    `toggle`, `list`, `item`, `empty`, `handle`, state `data-layout` (`list`, `grid`),
+    `data-status`, `data-key: "string"`, `data-reorderable: "boolean"`; and `DataViewLayout`,
+    `DataViewItemContext`, `DataViewLayoutChange`, `DataViewReorderEvent`, `DataViewLabels` and
+    `DataViewProps` as listed in the Approach section "DataView". Done when the package check
+    passes.
+  - [ ] **T5.2 — View and structural CSS** — tier: standard; depends on: T5.1; files:
+    `components/data-view/DataView.svelte`, `DataViewItem.svelte`, `data-view.css`,
+    `DataView.svelte.test.ts`, `DataView.ssr.test.ts`, `DataViewTestHost.svelte`; reuses
+    ToggleGroup and `createItemsCollection`. Done when the carried cases pass, SSR and the contract
+    are tested, and both layouts lay out with no theme.
+  - [ ] **T5.3 — Reorder** — tier: standard; depends on: T5.2; files:
+    `components/data-view/data-view-reorder.svelte.ts`, `DataView.reorder.svelte.test.ts`, and the
+    reorder wiring in `DataView.svelte` and `DataViewItem.svelte`; copy:
+    `components/tabs/tabs-reorder.svelte.ts`; uses the model's `reorder` and `canReorder`. Done
+    when: a keyboard reorder through the handle, a pointer drag in grid (`layout: 'wrapped'`), a
+    rejected `onreorder` rolling back and calling `onreordererror`, and reorder disabled while
+    sorted or loading are tested, with a promise gate for timing.
+  - [ ] **T5.4 — Stories and themes** — tier: standard; depends on: T5.3; files:
+    `DataView.stories.svelte`, `themes/minimal/data-view.css`, `themes/upwell/data-view.css`, both
+    `index.css`, `hover.test.ts`, `hover-fixture.svelte`; stories: list, grid, toggle, async with
+    placeholder, empty, reorder in both layouts. Done when the Storybook tests and build pass.
+  - [ ] **T5.5 — Wiring, budget and docs** — tier: junior; depends on: T5.4; as T3.4 for
+    `data-view`.
+
+### T6 — Selection
+
+- [ ] **T6 — Selection** (GENERAL-1, 5; AGENTS.md: headless) — branch:
+  `port/collection-selection`; worktree:
+  `/home/tosic-killer/dev/uikit-worktrees/port+collection-selection`; depends on: T4, T5;
+  estimate: about 650 code lines; done when: every step is ticked and `just check test` and the
+  Storybook build pass.
+  Carries over the selection half of uikit-old's "integrates controlled sorting, selection, …": a
+  tri-state select-all keeping keys from other pages; a disabled row named with its reason; the
+  controls staying authoritative when the app rejects a proposal, and until it accepts a deferred
+  one.
+  - [ ] **T6.1 — Core set operations** — tier: junior; files:
+    `packages/core/src/collection/selection.ts`, `selection.test.ts`, and its line in
+    `packages/core/src/collection/index.ts`; copy: uikit-old `DataTable/selection.ts`; adds:
+    - `toggleKey(selected: ReadonlySet<CollectionKey>, key: CollectionKey, on: boolean): Set<CollectionKey>`
+    - `setKeys(selected: ReadonlySet<CollectionKey>, keys: readonly CollectionKey[], on: boolean): Set<CollectionKey>`
+    - `rangeKeys(ordered: readonly CollectionKey[], anchor: CollectionKey, target: CollectionKey): CollectionKey[]`:
+      the keys between the two, inclusive, in `ordered` order; `[target]` when the anchor is not
+      in `ordered`
+    - `selectionState(selected: ReadonlySet<CollectionKey>, eligible: readonly CollectionKey[]): 'none' | 'some' | 'all'`:
+      `'none'` when `eligible` is empty
+
+    tests: each returns a new set and leaves the input alone; `rangeKeys(['a','b','c','d'], 'c', 'a')`
+    → `['a', 'b', 'c']`; a missing anchor → `['d']` for target `'d'`; `selectionState` with
+    `{a}` over `[a, b]` → `'some'`, over `[a]` → `'all'`, over `[]` → `'none'`. Done when the test
+    file passes.
+  - [ ] **T6.2 — Model selection and the checkbox handler** — tier: standard (controlled mode and
+    the deferred-proposal resync); depends on: T6.1; files:
+    `packages/svelte/src/lib/collection/selection.svelte.ts`, `selection-input.ts`,
+    `collection.svelte.ts` (the `selection` option and member), `types.ts`, and their tests;
+    follows the Approach section "Selection". Done when: uncontrolled and controlled modes,
+    `onchange` reasons, the anchor, ranges skipping ineligible keys, `togglePage`, and keys kept
+    when their items vanish are tested.
+  - [ ] **T6.3 — Table selection** — tier: standard; depends on: T6.2; files: `Table.svelte`,
+    `TableHead.svelte`, `TableRow.svelte`, `components/table/types.ts`,
+    `contract/components/table.json` (parts `select-all`, `select`; state `data-selected`,
+    `data-unavailable`), `Table.selection.svelte.test.ts`. Done when the carried cases, Shift+click
+    and Shift+Space ranges, items-mode `bind:selected`, and the empty row's `colspan` are tested.
+  - [ ] **T6.4 — DataView selection** — tier: standard; depends on: T6.2; files:
+    `DataView.svelte`, `DataViewItem.svelte`, `components/data-view/types.ts`,
+    `contract/components/data-view.json` (parts `select-all`, `select`; state `data-selected`,
+    `data-unavailable`), `DataView.selection.svelte.test.ts`. Done when the carried cases pass in
+    DataView, selection is off by default, and ranges and `bind:selected` are tested.
+  - [ ] **T6.5 — Stories and themes** — tier: standard; depends on: T6.3, T6.4; files: the Table
+    and DataView stories, both themes' `table.css` and `data-view.css`, `hover.test.ts`. Done when
+    the Storybook tests and build pass.
+  - [ ] **T6.6 — Budgets and docs** — tier: junior; depends on: T6.5; files: `size-budget.json`,
+    `packages/svelte/docs/`; budgets as in T1.8 for the new core exports and raised Table and
+    DataView budgets, with the reason in the PR; then `just docs`. Done when:
+    `node scripts/size.mjs` and `just check test` pass.
+
+### T7 — FilterBar
+
+- [ ] **T7 — FilterBar** (GENERAL-4; AGENTS.md: headless, ship cost) — branch:
+  `port/filter-bar`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+filter-bar`; depends
+  on: T3; estimate: about 980 code lines; done when: every step is ticked and `just check test`
+  and the Storybook build pass.
+  Carries over: FilterBar's "labelled … without toolbar semantics" (now a named `search`, no
+  `role="toolbar"`); FilterChip's trigger name with criterion and value and a distinct clear
+  button, focus returning to the trigger after a choice and Escape, focus moving to the trigger
+  before clearing, and SSR's stable trigger; CriterionControl's option-backed custom criteria
+  keeping scalar values, typed custom rendering, and custom criteria in active state and reset;
+  CollectionSearch's debounce; CollectionSort's one key with "Default" clearing it.
+  - [ ] **T7.1 — Contract and types** — tier: standard; files:
+    `contract/components/filter-bar.json`, `components/filter-bar/types.ts`; adds the contract with
+    root `data-ui-filter-bar`, parts `search`, `toggle`, `criterion`, `trigger`, `panel`, `option`,
+    `clear`, `sort`, `reset`, `summary`, state `data-kind` (the five kinds),
+    `data-active: "boolean"`; and `FilterBarLabels`, `FilterBarCriterionContext` and
+    `FilterBarProps` as listed in the Approach section "FilterBar". Done when the package check
+    passes.
+  - [ ] **T7.2 — Search field** — tier: standard; depends on: T7.1; files:
+    `components/filter-bar/FilterBarSearch.svelte`, `FilterBar.search.svelte.test.ts`; a kit
+    `Input type="search"` with local text written to the query after `debounce` (timer cleared on
+    destroy) and resynced when the query changes from outside. Done when the debounce (with fake
+    timers), the outside resync and the cleanup are tested.
+  - [ ] **T7.3 — Criterion chip and panel** — tier: standard; depends on: T7.1; files:
+    `FilterBarCriterion.svelte`, `FilterBarPanel.svelte`, `FilterBar.criterion.svelte.test.ts`;
+    reuses Popover, CheckboxGroup and Input. Done when the FilterChip and CriterionControl cases,
+    multiple select, and a half-open range are tested.
+  - [ ] **T7.4 — The bar** — tier: standard; depends on: T7.2, T7.3; files: `FilterBar.svelte`,
+    `filter-bar.css`, `FilterBar.svelte.test.ts`, `FilterBar.ssr.test.ts`,
+    `FilterBarTestHost.svelte`; composes the search, inline boolean Checkboxes, chips, the sort
+    Select, reset and the polite summary. Done when the bar cases, boolean `true` or `null`, the
+    polite count, the contract, and the wrapping row with no theme are tested.
+  - [ ] **T7.5 — Stories and themes** — tier: standard; depends on: T7.4; files:
+    `FilterBar.stories.svelte` (results shown as a plain list, so it needs neither Table nor
+    DataView), both themes' `filter-bar.css` and `index.css`, `hover.test.ts`,
+    `hover-fixture.svelte`. Done when the Storybook tests and build pass, including the hover test
+    for triggers and reset.
+  - [ ] **T7.6 — Wiring, budget and docs** — tier: junior; depends on: T7.5; as T3.4 for
+    `filter-bar`, with the budget reason (it composes Popover, CheckboxGroup, Select, Checkbox and
+    Input) in the PR.
+
+### T8 — Virtualisation
+
+- [ ] **T8 — Virtualisation** (GENERAL-4, 11; AGENTS.md: ship cost, structural CSS) — branch:
+  `port/virtual`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+virtual`; depends on:
+  T5; estimate: about 860 code lines; done when: every step is ticked, only `./virtual` imports the
+  peer (the root entry's size check shows it), and `just check test` and the Storybook build pass.
+  Carries over uikit-old `virtual.test.ts` (ranges from `initialRect` and offset without browser
+  globals; count and key updates; one active binding, released on destroy; the default and
+  validated threshold), `virtual.svelte.test.ts` (measurement release), the DataList, DataGrid
+  and DataCollection virtual cases listed in the Acceptance criteria "Virtualisation".
+  - [ ] **T8.1 — Peer setup** — tier: junior; files: `pnpm-workspace.yaml`,
+    `packages/svelte/package.json`, `apps/svelte-storybook/package.json`, `pnpm-lock.yaml`; adds
+    `@tanstack/svelte-virtual` at the latest 3.x to the catalog, as a devDependency of both
+    packages (`catalog:`), and to `peerDependencies` (`^3`) with
+    `peerDependenciesMeta: { "@tanstack/svelte-virtual": { "optional": true } }` in the svelte
+    package; then `pnpm install`. Done when `pnpm install --frozen-lockfile` and
+    `node scripts/size.mjs` pass.
+  - [ ] **T8.2 — Window maths** — tier: standard; files: `packages/svelte/src/lib/virtual/window.ts`,
+    `window.test.ts`; copy: uikit-old `src/lib/virtual.ts` `createWindow` and
+    `focusPinnedRange`; pure functions for the visible range with a pinned index and the
+    `before`, `between` and `after` spacer sizes. Done when the empty, shrinking and pinned cases
+    are tested.
+  - [ ] **T8.3 — Virtualizer binding** — tier: senior (TanStack lifecycle, SSR ranges, one live
+    binding); depends on: T8.1, T8.2; files: `packages/svelte/src/lib/virtual/virtualizer.ts`,
+    `virtualizer.test.ts`, `components/data-view/virtual-types.ts` (the peer-free
+    `DataViewVirtualizer` interface); `createVirtualizer` throws `CollectionError`
+    `invalid-threshold` and `virtualizer-bound`. Done when the carried `virtual.test.ts` cases
+    pass.
+  - [ ] **T8.4 — DataView virtual rendering** — tier: senior (focus pinning, grid regrouping
+    without remounts); depends on: T8.3; files: `components/data-view/data-view-virtual.svelte.ts`,
+    `grid-rows.ts`, `DataView.svelte`, `data-view.css`, `contract/components/data-view.json`
+    (part `spacer`, state `data-virtual`, `data-position`), `DataView.virtual.svelte.test.ts`,
+    `DataView.virtual-grid.svelte.test.ts`. Done when the DataList, DataGrid and DataCollection
+    cases pass and one virtualizer serves a layout switch.
+  - [ ] **T8.5 — Stories** — tier: standard; depends on: T8.4; files: the virtual stories in
+    `DataView.stories.svelte` and both themes' `data-view.css`. Done when the Storybook tests and
+    build pass.
+  - [ ] **T8.6 — Wiring, budget and docs** — tier: junior; depends on: T8.5; files:
+    `packages/svelte/src/lib/virtual/index.ts`, `packages/svelte/package.json` (`./virtual` in both
+    export maps, not in the root index), `size-budget.json`, `packages/svelte/docs/`. Done when
+    `node scripts/size.mjs` and `just check test` pass.
+
+- [ ] **Review** — `workflow:review` passes on each PR before it is opened; findings are fixed
+  or filed through `workflow:review-gate`.
 
 ## Deviations
