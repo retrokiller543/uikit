@@ -1031,7 +1031,7 @@ Shared rules for every step:
 - [ ] **T1.9 — Review fix-ups** — tier: standard; depends on: T1.8; files: `packages/core/src/collection/*`;
       fixes gate rows F1–F13 in `.tasks/port+collection-core/review-findings.md`; done when: `just check test` and
       `node scripts/size.mjs` pass
-- [ ] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; AGENTS.md: collection authoring) —
+- [x] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; AGENTS.md: collection authoring) —
       branch: `port/collection`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+collection`;
       depends on: T1; estimate: about 780 code lines; done when: every step is ticked, every carried
       case passes, and `just check test` passes.
@@ -1043,7 +1043,7 @@ Shared rules for every step:
       snapshots of criterion and sort inputs; external intents reconciled without fetching; stale
       external revisions ignored and validation against the incoming page size; manual order
       `[2, 3, 1]`; the loader and page validation errors.
-  - [ ] **T2.1 — Contract: model types and sources** — tier: standard (generics); files:
+  - [x] **T2.1 — Contract: model types and sources** — tier: standard (generics); files:
         `packages/svelte/src/lib/collection/types.ts`, `sources.ts`, and a stub
         `collection.svelte.ts`; adds, exactly:
     - `type CollectionStatus = 'idle' | 'loading' | 'ready' | 'refreshing' | 'error'`
@@ -1070,7 +1070,7 @@ Shared rules for every step:
 
     done when: `pnpm --filter @tosic/uikit-svelte check` passes.
 
-  - [ ] **T2.2 — Query state with the derived page reset** — tier: standard (rune semantics);
+  - [x] **T2.2 — Query state with the derived page reset** — tier: standard (rune semantics);
         depends on: T2.1; files: `packages/svelte/src/lib/collection/query.svelte.ts`,
         `query.svelte.test.ts`; adds `class CollectionQueryState<Values, SortId>` holding `criteria`
         and `sort` as deep `$state`, `pageSize` as `$state`, and `page` as an accessor whose stored
@@ -1080,7 +1080,7 @@ Shared rules for every step:
         Tests: page 3, then a criterion change → page reads 1 in the same tick; a sort change → 1; a
         page-size change → 1; setting the page again after a change sticks; `snapshot()` is not
         affected by later mutation. Done when the test file passes.
-  - [ ] **T2.3 — Order overlay** — tier: standard; depends on: T2.1; files:
+  - [x] **T2.3 — Order overlay** — tier: standard; depends on: T2.1; files:
         `packages/svelte/src/lib/collection/order.svelte.ts`, `order.svelte.test.ts`; copy:
         `createOrderController` in `packages/svelte/src/lib/attachments/sortable/order.svelte.ts` for
         the intent shape; adds `class OrderOverlay` with `apply<Item>(entries: CollectionEntry<Item>[]): CollectionEntry<Item>[]`,
@@ -1089,7 +1089,7 @@ Shared rules for every step:
         keys `[1, 2, 3]`, moving 1 after 3 → `[2, 3, 1]`; a rejected commit → back to `[1, 2, 3]` and
         the rejection propagates; `clear()` → source order; keys missing from the overlay keep source
         order after the ordered ones. Done when the test file passes.
-  - [ ] **T2.4 — The model and its loader** — tier: senior (the async runner, abort and stale
+  - [x] **T2.4 — The model and its loader** — tier: senior (the async runner, abort and stale
         handling, the out-of-range reload, and external reconciliation interact); depends on: T2.2,
         T2.3; files: `packages/svelte/src/lib/collection/collection.svelte.ts`, `loader.svelte.ts`,
         `collection.svelte.test.ts`, `client.svelte.test.ts`, `external.svelte.test.ts`,
@@ -1101,20 +1101,25 @@ Shared rules for every step:
         rollback, the overlay clearing on a query change, `refresh()` statuses, `snapshot()` /
         `restore()` / `initial`, `reset(ids)` and `destroy()` aborting are tested; the server renders a
         local first page and an `idle` client source.
-  - [ ] **T2.5 — Items-mode helper** — tier: junior; depends on: T2.4; files:
+  - [x] **T2.5 — Items-mode helper** — tier: junior; depends on: T2.4; files:
         `packages/svelte/src/lib/collection/from-items.svelte.ts`, `from-items.svelte.test.ts`; adds
         `createItemsCollection<Item>(options: { items: () => readonly Item[]; key: (item: Item, index: number) => CollectionKey; sort?: SortDefinitions<Item> }): Collection<Item, {}, SortDefinitions<Item>>`,
         which calls `createCollection` with `localSource(options.items)` and `pageSize: Infinity`.
         Tests: changing the items getter's array updates `result.entries`; setting
         `query.sort = [{ id: 'name', direction: 'descending' }]` reorders them. Done when the test file
         passes.
-  - [ ] **T2.6 — Wiring, budgets and docs** — tier: junior; depends on: T2.5; files:
+  - [x] **T2.6 — Wiring, budgets and docs** — tier: junior; depends on: T2.5; files:
         `packages/svelte/src/lib/collection/index.ts`, `packages/svelte/src/lib/index.ts`,
         `packages/svelte/package.json`, `size-budget.json`, `packages/svelte/docs/`; copy: how
         `floating/` is wired; adds: `index.ts` exporting the model, sources and types, and re-exporting
         core `./collection`'s builders, codec, errors and types (not `from-items`, which stays
         internal); the root index export; `./collection` in both export maps; budgets as in T1.8; then
         `just docs`. Done when: `node scripts/size.mjs` and `just check test` pass.
+
+  - [x] **T2.7 — Document classes in the API docs** — tier: standard; depends on: T2.6; files:
+        `apps/svelte-storybook/scripts/docs/*`; the generator gives an exported class (`CollectionError`)
+        a reference page with its constructor, properties and TSDoc; done when: `just docs` and
+        `just check test` pass.
 
 ### T3 — Pagination
 
@@ -1408,3 +1413,27 @@ Shared rules for every step:
   (d) A page size is a positive safe integer or `Infinity`, like a page; `assertPageSize` throws
   `invalid-page-size` otherwise, and the URL codec round-trips every accepted size, writing
   `Infinity` as `size=all`.
+- **T2.3:** `OrderOverlay.apply()` remembers the order it last returned and `reorder` moves the
+  active key within it, so T2.4 calls `apply` before `reorder`. A public `generation` getter
+  guards rollback; T2.4 clears the overlay (raising it) on a query change, page apply or reconcile.
+- **T2.2:** `page` resets lazily when read under a new key; the T2.4 runner reads it on every query
+  change, which closes A → B → A with no read in between (T2.4 adds that test). JSON-safe "show
+  all" (PR #88 review) lands in T2.4: `snapshot()` writes `pageSize: 'all'` for `Infinity` and
+  `restore()` accepts `'all'`; the core `CollectionSnapshot` stays numeric, so the model's
+  snapshot type widens `pageSize` to `number | 'all'` in `types.ts`.
+- **T2.4:** core gains the code `unsupported-source` (`reconcile` on a local or loader source).
+  `types.ts` adds `ExternalPage` (what `reconcile` takes) and `CollectionModelSnapshot` (pageSize
+  `number | 'all'`), and `initial.criteria` is `Partial`. Shared test fixtures live in
+  `packages/svelte/src/lib/test/collection-fixtures.svelte.ts`. The runner uses a pre-effect plus a
+  teardown effect; invalid data from a loader, `reconcile` or the initial page becomes status
+  `error`, not a throw.
+- **T2.7:** added after T2.6: the docs generator had no case for an exported class, so re-exporting
+  `CollectionError` from the Svelte package stopped `just docs`. Teaching it classes keeps the
+  rule that every export is documented.
+- **T2 review:** core gains a second code, `reorder-unavailable`: `reorder()` rejects with it while
+  `canReorder` is false, before touching the overlay. `restore` checks sort ids (`unknown-sort`). An
+  invalid external initial page or query sets status `error`; the runner marks that query as
+  requested so it is not loaded again. `reconcile` after `destroy()` still updates state (an explicit
+  owner call); a test pins it.
+- **T2 PR split:** T2 came to about 1170 code lines, over the PR size limit, so T2.7 (class support
+  in the docs generator) ships as its own PR in the stack, between T1 and the rest of T2.

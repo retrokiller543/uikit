@@ -8,6 +8,8 @@ export type CollectionErrorCode =
 	| 'reserved-criterion'
 	| 'ambiguous-option'
 	| 'invalid-response'
+	| 'unsupported-source'
+	| 'reorder-unavailable'
 	| 'invalid-column'
 	| 'duplicate-column'
 	| 'invalid-threshold'
