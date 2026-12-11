@@ -779,19 +779,19 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 
 ## Open questions
 
-- **Manual compound parts** (user). uikit-old had hand-composed parts: `Table.Caption`,
-  `Table.Row`, `Table.Cell` and the rest, FilterBar's `FilterBarGroup`, `FilterBarActions`,
-  `FilterBarReset` and `FilterBarSummary`, and plain `List` and `Grid` wrappers. AGENTS.md adds
-  this third authoring level only for a concrete need filed as an issue; the "keep uikit-old's
-  power" preference argues for porting them. The plan drops them: data-driven props and snippets
-  cover the same output, a hand-written `<table data-ui-table>` styles the same, and adding them
-  later is glue over the same model. Porting them adds about 400 code lines and a ninth PR.
-- **When async sources start loading** (user). The plan starts a client or external source when
-  the model is created in the browser, through one effect, so `createCollection` must run in a
-  component script or under `$effect.root`; a local source works anywhere, including module scope.
-  The alternative is uikit-old's: load when the first view mounts, counting mounted views, which
-  lets an async model live at module scope but loads nothing until something renders it and needs
-  the mount bookkeeping back.
+- **Port uikit-old's manual compound parts now, or drop them until an issue needs them?** (user)
+  The parts are `Table.Caption`, `Table.Row`, `Table.Cell` and the rest; FilterBar's
+  `FilterBarGroup`, `FilterBarActions`, `FilterBarReset` and `FilterBarSummary`; and the plain
+  `List` and `Grid` wrappers. The plan drops them, because AGENTS.md adds this authoring level only
+  for a need filed as an issue: props and snippets produce the same markup, a hand-written
+  `<table data-ui-table>` styles the same, and adding them later is glue over the same model.
+  Porting them follows the "keep uikit-old's power" preference and costs about 400 code lines and a
+  ninth PR.
+- **Should async sources load when the model is created, or when the first view mounts?** (user)
+  The plan loads on creation, through one effect, so a model with a client or external source must
+  be created in a component script or under `$effect.root`; local sources work anywhere. Loading on
+  first mount, as uikit-old did, lets an async model live at module scope, but nothing loads until
+  a view renders it, and the mount counting comes back.
 - **Select-all scope** (user). Answered: current page only. Select-all covers the eligible rows of
   the current page and keeps selections on other pages, as uikit-old did. No "select all N
   matching" mode.
