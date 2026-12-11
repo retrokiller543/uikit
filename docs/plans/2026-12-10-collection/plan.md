@@ -786,12 +786,16 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
   for a need filed as an issue: props and snippets produce the same markup, a hand-written
   `<table data-ui-table>` styles the same, and adding them later is glue over the same model.
   Porting them follows the "keep uikit-old's power" preference and costs about 400 code lines and a
-  ninth PR.
+  ninth PR. Answered: drop them in this row and track them in #87 (lead's call, delegated by
+  the user): AGENTS.md wants a concrete need first, and the model-driven internals keep adding them
+  cheap.
 - **Should async sources load when the model is created, or when the first view mounts?** (user)
   The plan loads on creation, through one effect, so a model with a client or external source must
   be created in a component script or under `$effect.root`; local sources work anywhere. Loading on
   first mount, as uikit-old did, lets an async model live at module scope, but nothing loads until
-  a view renders it, and the mount counting comes back.
+  a view renders it, and the mount counting comes back. Answered: load on creation (lead's call,
+  delegated by the user): no mount bookkeeping, SSR-safe, and simpler internals with the same
+  features.
 - **Select-all scope** (user). Answered: current page only. Select-all covers the eligible rows of
   the current page and keeps selections on other pages, as uikit-old did. No "select all N
   matching" mode.
