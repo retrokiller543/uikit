@@ -147,6 +147,14 @@ test('a page size of Infinity is written as all and read back', () => {
 	});
 });
 
+test('the largest safe page size round-trips through the codec', () => {
+	const query = queryOf({ pageSize: Number.MAX_SAFE_INTEGER });
+
+	const params = toSearchParams(query, options);
+
+	expect(fromSearchParams(params, options)).toEqual({ pageSize: Number.MAX_SAFE_INTEGER });
+});
+
 test('a page size of Infinity is left out when it is the default', () => {
 	const query = queryOf({ pageSize: Infinity });
 

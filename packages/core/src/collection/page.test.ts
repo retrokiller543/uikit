@@ -105,6 +105,16 @@ describe('assertPageSize', () => {
 		expect(code).toBe('invalid-page-size');
 	});
 
+	it('rejects a size beyond the safe integers with invalid-page-size', () => {
+		const code = errorCodeOf(() => assertPageSize(1e20));
+
+		expect(code).toBe('invalid-page-size');
+	});
+
+	it('accepts the largest safe size', () => {
+		expect(() => assertPageSize(Number.MAX_SAFE_INTEGER)).not.toThrow();
+	});
+
 	it('accepts an infinite page size', () => {
 		expect(() => assertPageSize(Infinity)).not.toThrow();
 	});

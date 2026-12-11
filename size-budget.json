@@ -14,7 +14,7 @@
 	"@tosic/uikit-core createErrorNavigator": 880,
 	"@tosic/uikit-core createHoverIntent": 660,
 	"@tosic/uikit-core createTemporalPlainDateAdapter": 680,
-	"@tosic/uikit-core customCriterion": 330,
+	"@tosic/uikit-core customCriterion": 370,
 	"@tosic/uikit-core distance": 170,
 	"@tosic/uikit-core fileDrop": 350,
 	"@tosic/uikit-core focusWithin": 310,

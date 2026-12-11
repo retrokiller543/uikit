@@ -277,3 +277,26 @@ test('custom criterion treats an object with the same members in another key ord
 	expect(criterion.active({ to: '', from: '' })).toBe(false);
 	expect(criterion.active({ to: 'x', from: '' })).toBe(true);
 });
+
+test('a custom criterion treats an own undefined member as the default, not an inherited one', () => {
+	const criterion = customCriterion<Item, { [key: string]: string | undefined }>({
+		label: 'Extra',
+		defaultValue: {},
+		match: () => true
+	});
+
+	expect(criterion.active({ toString: undefined })).toBe(false);
+	expect(criterion.active({ toString: 'x' })).toBe(true);
+});
+
+test('a null select option throws ambiguous-option', () => {
+	const code = errorCodeOf(() =>
+		selectCriterion<Item, string | null>({
+			label: 'City',
+			value: (i) => i.city,
+			options: [{ value: null, label: 'None' }]
+		})
+	);
+
+	expect(code).toBe('ambiguous-option');
+});

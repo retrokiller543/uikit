@@ -1,3 +1,4 @@
+import { sameValue } from './equal.js';
 import { CollectionError } from './errors.js';
 import type { CriterionScalar, CriterionValue } from './types.js';
 
@@ -75,6 +76,7 @@ export type ActiveCriterion = {
 type SelectOptions<Item, Value extends CriterionScalar> = {
 	label: string;
 	value: Accessor<Item, Value | readonly Value[] | null | undefined>;
+	/** The choices. A value must be unique by its text and must not be `null`, which means no selection. */
 	options: readonly CriterionOption<Value>[];
 	match?: (itemValue: Value, selected: Value) => boolean;
 };
@@ -109,7 +111,7 @@ export function searchCriterion<Item>(options: {
 	};
 }
 
-/** A choice of one option. Its item accessor may return an array that matches by intersection. */
+/** A choice of one option. Its item accessor may return an array that matches by intersection. Throws `CollectionError` `ambiguous-option` when two option values share a text or an option value is `null`, because `null` means no selection. */
 export function selectCriterion<Item, Value extends CriterionScalar>(
 	options: SelectOptions<Item, Value> & { multiple?: false }
 ): CriterionDefinition<Item, Value | null, 'select'>;
@@ -254,28 +256,6 @@ export function activeCriteria(
 	});
 }
 
-/** Structural equality: arrays by index, objects by own keys in any order, `undefined` members ignored. */
-function sameValue(a: unknown, b: unknown): boolean {
-	if (Array.isArray(a) || Array.isArray(b)) {
-		return (
-			Array.isArray(a) &&
-			Array.isArray(b) &&
-			a.length === b.length &&
-			a.every((member, index) => sameValue(member, b[index]))
-		);
-	}
-
-	if (typeof a === 'object' && typeof b === 'object' && a !== null && b !== null) {
-		const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-
-		return [...keys].every((key) =>
-			sameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])
-		);
-	}
-
-	return Object.is(a, b);
-}
-
 function defaultNormalize(text: string): string {
 	return text.trim().toLocaleLowerCase();
 }
@@ -311,6 +291,13 @@ function assertDistinctOptions(choices: readonly CriterionOption[]): void {
 	const texts = new Set<string>();
 
 	for (const choice of choices) {
+		if (choice.value === null) {
+			throw new CollectionError(
+				'ambiguous-option',
+				'A select option value must not be null, because null means no selection.'
+			);
+		}
+
 		const text = String(choice.value);
 
 		if (texts.has(text)) {

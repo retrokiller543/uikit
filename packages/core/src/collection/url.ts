@@ -155,7 +155,7 @@ function unescapeSortId(text: string): string | undefined {
 	}
 }
 
-/** Parses a page size: `all` is one page of every item, anything else must be a positive integer. */
+/** Parses a page size: `all` is one page of every item, anything else must be a positive safe integer. */
 function readPageSize(text: string | null): number | undefined {
 	if (text === 'all') {
 		return Infinity;

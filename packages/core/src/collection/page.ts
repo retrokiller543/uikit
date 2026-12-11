@@ -8,12 +8,12 @@ export function assertPage(page: number): void {
 	}
 }
 
-/** Throws `CollectionError` `invalid-page-size` unless the size is a positive integer or `Infinity`. */
+/** Throws `CollectionError` `invalid-page-size` unless the size is a positive safe integer or `Infinity`. */
 export function assertPageSize(pageSize: number): void {
-	if (pageSize !== Infinity && (!Number.isInteger(pageSize) || pageSize < 1)) {
+	if (pageSize !== Infinity && (!Number.isSafeInteger(pageSize) || pageSize < 1)) {
 		throw new CollectionError(
 			'invalid-page-size',
-			`Page size must be a positive integer or Infinity, got ${pageSize}.`
+			`Page size must be a positive safe integer or Infinity, got ${pageSize}.`
 		);
 	}
 }

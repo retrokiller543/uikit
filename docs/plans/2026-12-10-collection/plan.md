@@ -1395,3 +1395,16 @@ Shared rules for every step:
   page size JSON-safe (`'all'`, not `Infinity`, which serialises to `null`); the page accessor
   resets on a key change A → B → A, with a test; a reorder rollback checks the overlay generation
   so it never restores an overlay that a query change already cleared, with a test.
+- **PR #88 CodeRabbit (round 2):** the implemented contract, which supersedes any looser wording
+  above. (a) `CollectionError` codes include `ambiguous-option`, thrown by `selectCriterion` when
+  two option values have the same string form (such as `1` and `'1'`, which a URL cannot tell
+  apart) and also when an option value is `null`, because `null` already means no selection.
+  (b) `customCriterion` activity is structural equality with the default value over own members,
+  so `{ a: 1, b: 2 }` equals `{ b: 2, a: 1 }`, an absent member counts as `undefined`, `undefined`
+  members are ignored and inherited members such as `toString` are never read. (c) `compareValues`
+  puts missing values (nullish, `NaN`, invalid `Date`) apart, orders two numbers, two dates or two
+  booleans by value, and ranks values of mixed types instead of comparing them as text: numbers
+  first, then dates, then booleans, then everything else compared as text with `localeCompare`.
+  (d) A page size is a positive safe integer or `Infinity`, like a page; `assertPageSize` throws
+  `invalid-page-size` otherwise, and the URL codec round-trips every accepted size, writing
+  `Infinity` as `size=all`.
