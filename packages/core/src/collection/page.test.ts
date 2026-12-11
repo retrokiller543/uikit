@@ -79,6 +79,12 @@ describe('assertPage', () => {
 		expect(code).toBe('invalid-page');
 	});
 
+	it('rejects a page that is not a safe integer with invalid-page', () => {
+		const code = errorCodeOf(() => assertPage(1e20));
+
+		expect(code).toBe('invalid-page');
+	});
+
 	it('rejects a fraction with invalid-page', () => {
 		const code = errorCodeOf(() => assertPage(1.5));
 
@@ -190,6 +196,7 @@ describe('pageItems and clampPage with unusual numbers', () => {
 	it('rejects pages that are not a positive integer', () => {
 		expect(errorCodeOf(() => pageItems(1, Infinity))).toBe('invalid-page');
 		expect(errorCodeOf(() => pageItems(1, NaN))).toBe('invalid-page');
+		expect(errorCodeOf(() => pageItems(1, 1e20))).toBe('invalid-page');
 	});
 
 	it('shows pages 1 to 10 for a huge siblings count', () => {

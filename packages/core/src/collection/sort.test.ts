@@ -190,3 +190,32 @@ test('a sort definition needs a value or a compare', () => {
 
 	expect(neither.label).toBe('X');
 });
+
+test('mixed types order numbers, dates, booleans, then text, so the order is transitive', () => {
+	const date = new Date(0);
+
+	const values = ['11', true, date, 10, 2].sort(compareValues);
+
+	expect(values).toEqual([2, 10, date, true, '11']);
+});
+
+test('a comparator that returns NaN ties and lets the next key decide', () => {
+	const tied: SortDefinitions<{ name: string; weight: number }> = {
+		weight: sortBy({
+			label: 'Weight',
+			compare: (a: { weight: number }, b: { weight: number }) => a.weight - b.weight
+		}),
+		name: sortBy({ label: 'Name', value: (item: { name: string }) => item.name })
+	};
+	const items = [
+		{ name: 'b', weight: Infinity },
+		{ name: 'a', weight: Infinity }
+	];
+
+	const sorted = sortEntries(entriesOf(items), tied, [
+		{ id: 'weight', direction: 'ascending' },
+		{ id: 'name', direction: 'ascending' }
+	]);
+
+	expect(sorted.map((entry) => entry.item.name)).toEqual(['a', 'b']);
+});

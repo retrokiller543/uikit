@@ -97,9 +97,11 @@ function assertNoReservedIds(definitions: CriterionDefinitions<any>): void {
 	}
 }
 
-/** Formats one sort key as `id`, or `-id` when descending. */
+/** Formats one sort key as `id`, or `-id` when descending, escaping `%` and `,` in the id and a leading `-`. */
 function formatSortKey(key: SortKey): string {
-	return key.direction === 'descending' ? '-' + key.id : key.id;
+	const id = key.id.replace(/[%,]/g, encodeURIComponent).replace(/^-/, '%2D');
+
+	return key.direction === 'descending' ? '-' + id : id;
 }
 
 /** Decodes every criterion that has a decoder, leaving out the ones whose values are invalid. */
@@ -114,7 +116,12 @@ function readCriteria(
 		const value = definitions[id].decode?.(params.getAll(prefix + id));
 
 		if (value !== undefined) {
-			criteria[id] = value;
+			Object.defineProperty(criteria, id, {
+				value,
+				enumerable: true,
+				writable: true,
+				configurable: true
+			});
 		}
 	}
 
@@ -129,14 +136,23 @@ function readSort(text: string | null, sorts: SortDefinitions<any>): SortKey[] {
 
 	return text.split(',').flatMap((part): SortKey[] => {
 		const descending = part.startsWith('-');
-		const id = descending ? part.slice(1) : part;
+		const id = unescapeSortId(descending ? part.slice(1) : part);
 
-		if (!hasSort(sorts, id)) {
+		if (id === undefined || !hasSort(sorts, id)) {
 			return [];
 		}
 
 		return [{ id, direction: descending ? 'descending' : 'ascending' }];
 	});
+}
+
+/** Reverses the escaping of a sort id, or returns `undefined` when it is malformed. */
+function unescapeSortId(text: string): string | undefined {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return undefined;
+	}
 }
 
 /** Parses a page size: `all` is one page of every item, anything else must be a positive integer. */

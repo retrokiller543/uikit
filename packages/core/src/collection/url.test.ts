@@ -208,3 +208,33 @@ test('toSearchParams rejects a sort id that has no definition', () => {
 
 	expect(code).toBe('unknown-sort');
 });
+
+test('sort ids with commas, percent signs or a leading minus survive a round trip', () => {
+	const odd: SortDefinitions<Account> = {
+		'a,b': sortBy({ label: 'A', value: (account: Account) => account.name }),
+		'-name': sortBy({ label: 'Name', value: (account: Account) => account.name }),
+		'100%': sortBy({ label: 'Pct', value: (account: Account) => account.name })
+	};
+	const options: SearchParamsOptions = { criteria, sorts: odd, pageSize: 20 };
+	const sort = [
+		{ id: 'a,b', direction: 'ascending' as const },
+		{ id: '-name', direction: 'ascending' as const },
+		{ id: '100%', direction: 'descending' as const }
+	];
+
+	const params = toSearchParams(queryOf({ sort }), options);
+	const restored = fromSearchParams(new URLSearchParams(params.toString()), options);
+
+	expect(restored.sort).toEqual(sort);
+});
+
+test('a criterion named __proto__ survives a round trip', () => {
+	const proto: CriterionDefinitions<Account> = {
+		['__proto__']: searchCriterion<Account>({ label: 'Proto', value: (account) => account.name })
+	};
+	const options: SearchParamsOptions = { criteria: proto, sorts, pageSize: 20 };
+
+	const restored = fromSearchParams(new URLSearchParams('__proto__=alice'), options);
+
+	expect(Object.keys(restored.criteria ?? {})).toEqual(['__proto__']);
+});

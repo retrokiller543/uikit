@@ -1391,3 +1391,7 @@ Shared rules for every step:
   URL gives nothing valid for, so the result merges over the defaults.
 - **T1.9:** added after the T1 review gate: one standard step fixes all 13 rows together, because F10 and F12
   touch every test file and would collide across the per-file steps.
+- **PR #88 review (CodeRabbit), for later tasks:** the state task makes the snapshot's "show all"
+  page size JSON-safe (`'all'`, not `Infinity`, which serialises to `null`); the page accessor
+  resets on a key change A → B → A, with a test; a reorder rollback checks the overlay generation
+  so it never restores an overlay that a query change already cleared, with a test.

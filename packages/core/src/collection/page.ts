@@ -1,10 +1,10 @@
 import { CollectionError } from './errors.js';
 import type { CollectionEntry, CollectionResult } from './types.js';
 
-/** Throws `CollectionError` `invalid-page` unless the page is a positive integer. */
+/** Throws `CollectionError` `invalid-page` unless the page is a positive safe integer. */
 export function assertPage(page: number): void {
-	if (!Number.isInteger(page) || page < 1) {
-		throw new CollectionError('invalid-page', `Page must be a positive integer, got ${page}.`);
+	if (!Number.isSafeInteger(page) || page < 1) {
+		throw new CollectionError('invalid-page', `Page must be a positive safe integer, got ${page}.`);
 	}
 }
 

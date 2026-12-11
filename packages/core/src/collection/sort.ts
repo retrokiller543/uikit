@@ -64,7 +64,9 @@ export function compareValues(a: unknown, b: unknown): number {
 		return orderOf(Number(a), Number(b));
 	}
 
-	return String(a).localeCompare(String(b));
+	const rankOrder = orderOf(rankOf(a), rankOf(b));
+
+	return rankOrder !== 0 ? rankOrder : String(a).localeCompare(String(b));
 }
 
 /** Whether a sort definition exists for the id, ignoring inherited object keys. */
@@ -96,7 +98,7 @@ export function sortEntries<Item>(
 		for (const key of keys) {
 			const order = compareByKey(a.item, b.item, definitions[key.id], key);
 
-			if (order !== 0) {
+			if (order !== 0 && !Number.isNaN(order)) {
 				return order;
 			}
 		}
@@ -112,6 +114,19 @@ function orderOf(a: number, b: number): number {
 	}
 
 	return a < b ? -1 : 1;
+}
+
+/** The place of a value's type when values of different types meet: numbers, dates, booleans, then everything else as text. */
+function rankOf(value: unknown): number {
+	if (typeof value === 'number') {
+		return 0;
+	}
+
+	if (value instanceof Date) {
+		return 1;
+	}
+
+	return typeof value === 'boolean' ? 2 : 3;
 }
 
 /** Whether a value counts as missing for ordering: nullish, `NaN` or an invalid `Date`. */

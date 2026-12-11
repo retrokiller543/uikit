@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { errorCodeOf } from './test-helpers.fixtures.js';
 import {
 	activeCriteria,
 	booleanCriterion,
@@ -122,6 +123,33 @@ test('select decodes a value back to its option type', () => {
 	});
 
 	expect(criterion.decode?.(['2'])).toBe(2);
+});
+
+test('select options that share a text are rejected as ambiguous', () => {
+	const code = errorCodeOf(() =>
+		selectCriterion<Item, string | number>({
+			label: 'Mixed',
+			value: (i) => i.balance,
+			options: [
+				{ value: 1, label: 'Number' },
+				{ value: '1', label: 'Text' }
+			]
+		})
+	);
+
+	expect(code).toBe('ambiguous-option');
+});
+
+test('an inherited property is not a criterion value', () => {
+	const definitions: CriterionDefinitions<Item> = {
+		toString: searchCriterion<Item>({ label: 'Name', value: (i) => i.name })
+	};
+
+	const matches = matchesCriteria(anna, definitions, {});
+	const active = activeCriteria(definitions, {});
+
+	expect(matches).toBe(true);
+	expect(active).toEqual([]);
 });
 
 test('boolean true matches active items and null matches all items', () => {

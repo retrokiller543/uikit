@@ -6,6 +6,7 @@ export type CollectionErrorCode =
 	| 'invalid-page-size'
 	| 'unknown-sort'
 	| 'reserved-criterion'
+	| 'ambiguous-option'
 	| 'invalid-response'
 	| 'invalid-column'
 	| 'duplicate-column'

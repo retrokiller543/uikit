@@ -1,3 +1,4 @@
+import { CollectionError } from './errors.js';
 import type { CriterionScalar, CriterionValue } from './types.js';
 
 /** The kind of a criterion. */
@@ -120,6 +121,8 @@ export function selectCriterion<Item, Value extends CriterionScalar>(
 	options: SelectOptions<Item, Value> & { multiple?: boolean }
 ):
 	CriterionDefinition<Item, Value | null, 'select'> | CriterionDefinition<Item, Value[], 'select'> {
+	assertDistinctOptions(options.options);
+
 	return options.multiple === true ? multipleSelect(options) : singleSelect(options);
 }
 
@@ -228,7 +231,7 @@ export function matchesCriteria<Item>(
 ): boolean {
 	return Object.keys(definitions).every((id) => {
 		const definition = definitions[id];
-		const value = valueFor(definition.defaultValue, values[id]);
+		const value = valueFor(definition.defaultValue, ownValue(values, id));
 
 		return !definition.active(value) || definition.match(item, value);
 	});
@@ -241,7 +244,7 @@ export function activeCriteria(
 ): ActiveCriterion[] {
 	return Object.keys(definitions).flatMap((id): ActiveCriterion[] => {
 		const definition = definitions[id];
-		const value = valueFor(definition.defaultValue, values[id]);
+		const value = valueFor(definition.defaultValue, ownValue(values, id));
 
 		if (!definition.active(value)) {
 			return [];
@@ -304,6 +307,23 @@ function selectMatcher<Item, Value extends CriterionScalar>(
 		scalarsOf(options.value(item)).some((itemValue) => match(itemValue, selected));
 }
 
+function assertDistinctOptions(choices: readonly CriterionOption[]): void {
+	const texts = new Set<string>();
+
+	for (const choice of choices) {
+		const text = String(choice.value);
+
+		if (texts.has(text)) {
+			throw new CollectionError(
+				'ambiguous-option',
+				`Select options share the text "${text}", so a URL cannot tell them apart.`
+			);
+		}
+
+		texts.add(text);
+	}
+}
+
 function pickOptions<Value extends CriterionScalar>(
 	choices: readonly CriterionOption<Value>[],
 	values: readonly string[]
@@ -348,6 +368,10 @@ function multipleSelect<Item, Value extends CriterionScalar>(
 			return picked.length > 0 ? picked : undefined;
 		}
 	};
+}
+
+function ownValue(values: Record<string, CriterionValue>, id: string): CriterionValue | undefined {
+	return Object.prototype.hasOwnProperty.call(values, id) ? values[id] : undefined;
 }
 
 function valueFor(defaultValue: CriterionValue, value: CriterionValue | undefined): CriterionValue {
