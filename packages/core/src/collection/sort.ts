@@ -9,6 +9,7 @@ export type SortDefinition<Item> =
 			label: string;
 			/** Reads the value to order by. */
 			value: Accessor<Item, unknown>;
+			/** Not allowed with `value`. */
 			compare?: never;
 	  }
 	| {
@@ -16,6 +17,7 @@ export type SortDefinition<Item> =
 			label: string;
 			/** Orders two items. */
 			compare: (a: Item, b: Item) => number;
+			/** Not allowed with `compare`. */
 			value?: never;
 	  };
 
