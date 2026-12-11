@@ -1,4 +1,5 @@
 import type {
+	ClassDoc,
 	ComponentDoc,
 	Doc,
 	FunctionDoc,
@@ -41,7 +42,7 @@ function fenceExample(text: string): string {
 	return text.includes(SVELTE_FENCE) ? text : `${SVELTE_FENCE}svelte\n${text}\n${SVELTE_FENCE}`;
 }
 
-function renderFunction(doc: FunctionDoc): string {
+function renderFunction(doc: FunctionDoc | ClassDoc): string {
 	const parts = [`### ${doc.heading}`, links(doc.description)];
 
 	parts.push(['```ts', ...doc.signatures, '```'].join('\n'));
@@ -67,6 +68,9 @@ function renderFunction(doc: FunctionDoc): string {
 
 	return parts.filter(Boolean).join('\n\n');
 }
+
+const renderClass = (doc: ClassDoc) =>
+	[renderFunction(doc), table('Member', doc.rows)].filter(Boolean).join('\n\n');
 
 function renderComponent(doc: ComponentDoc): string {
 	return [`### ${doc.heading}`, doc.description, doc.props ? `**Props:** ${code(doc.props)}` : '']
@@ -132,6 +136,7 @@ export function renderDocs(docs: Doc[]): string {
 	return docs
 		.map((doc) => {
 			if (doc.kind === 'function') return renderFunction(doc);
+			if (doc.kind === 'class') return renderClass(doc);
 			if (doc.kind === 'component') return renderComponent(doc);
 			if (doc.kind === 'object') return renderObject(doc);
 			if (doc.kind === 'union') return renderUnion(doc);
@@ -146,7 +151,11 @@ export function renderDocs(docs: Doc[]): string {
 /** Declarations and members that have no description: `Name` and `Name.member`. */
 export function findGaps(docs: Doc[]): string[] {
 	const members = (doc: Doc): Row[] =>
-		doc.kind === 'object' ? doc.rows : doc.kind === 'union' ? doc.alternatives.flat() : [];
+		doc.kind === 'object' || doc.kind === 'class'
+			? doc.rows
+			: doc.kind === 'union'
+				? doc.alternatives.flat()
+				: [];
 
 	return docs.flatMap((doc) => [
 		...new Set([
