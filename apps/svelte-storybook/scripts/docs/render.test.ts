@@ -203,3 +203,31 @@ describe('slug', () => {
 		expect(slug('OrderOptions<Id extends SortableId>')).toBe('orderoptionsid-extends-sortableid');
 	});
 });
+
+describe('class pages', () => {
+	const doc: Doc = {
+		kind: 'class',
+		name: 'Failure',
+		heading: 'Failure',
+		description: 'Fails with a code.',
+		signatures: ['new Failure(code: string): Failure;'],
+		tags: [{ name: 'param', param: 'code', text: 'The reason.' }],
+		rows: [
+			{ name: 'code', type: 'string', defaultValue: '', description: 'The reason.' },
+			{ name: 'reset', type: '() => void', defaultValue: '', description: '' }
+		]
+	};
+
+	test('renders the constructor, its parameters and the member table', () => {
+		const text = renderDocs([doc]);
+
+		expect(text).toContain('### Failure');
+		expect(text).toContain('new Failure(code: string): Failure;');
+		expect(text).toContain('- `code` The reason.');
+		expect(text).toContain('| `code` | `string` |');
+	});
+
+	test('reports a class without a description and its members without one', () => {
+		expect(findGaps([{ ...doc, description: '' }])).toEqual(['Failure', 'Failure.reset']);
+	});
+});
