@@ -10,7 +10,8 @@
 		"placeholder": "data-ui-skeleton-template",
 		"handle": "data-ui-data-view-handle",
 		"selectAll": "data-ui-data-view-select-all",
-		"select": "data-ui-data-view-select"
+		"select": "data-ui-data-view-select",
+		"spacer": "data-ui-data-view-spacer"
 	},
 	"state": {
 		"data-layout": ["list", "grid"],
@@ -18,6 +19,8 @@
 		"data-key": "string",
 		"data-reorderable": "boolean",
 		"data-selected": "boolean",
-		"data-unavailable": "boolean"
+		"data-unavailable": "boolean",
+		"data-virtual": "boolean",
+		"data-position": ["before", "between", "after"]
 	}
 }

@@ -86,12 +86,21 @@ checkbox never starts a drag or picks the item up, with the handle and with
 `{ pointer: 'item' }`, and a press anywhere in its part does not start one either. The
 checkboxes belong to no form, so a surrounding form neither submits nor resets them.
 
+With a `virtualizer`, made by `createVirtualizer` from `@tosic/uikit-svelte/virtual`, a view with
+more loaded items than its `threshold` (200) renders only the items in view. The list has
+`data-virtual` and scrolls, so give it a height; without one it grows to show every item. Space
+the items with `gap`, not with margins. The item that holds focus stays rendered, and the items of
+a grid keep their element when the number of columns changes. Positions, counts, select-all and
+ranges cover all loaded items. A `reorderable` view renders every item. On the server every item
+is rendered, unless the virtualizer has an `initialRect`: then the first range is.
+
 The component ships only structural CSS: the grid's tracks are as wide as
-`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
+`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles `[data-ui-data-view]`, its `toggle`,
 `list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
 elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
-the `data-layout`, `data-status`, `data-reorderable`, `data-selected` and `data-unavailable`
-states. While items are reordered it also styles the sortable's
+the `data-layout`, `data-status`, `data-reorderable`, `data-selected`, `data-unavailable` and
+`data-virtual` states. The `spacer` parts, with `data-position` (`before`, `between` or `after`),
+stand in for items that are not rendered; leave their size alone. While items are reordered it also styles the sortable's
 `data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 **Example: A collection as a list or a grid**
@@ -115,6 +124,26 @@ states. While items are reordered it also styles the sortable's
 	itemLabel={(product) => product.name}
 	onreorder={({ item, intent }) => save(item.id, intent.toIndex)}
 	onreordererror={(error) => toast('Could not save the order')}
+>
+	{#snippet item(product)}{product.name}{/snippet}
+</DataView>
+```
+
+**Example: Only the items in view**
+
+```svelte
+<script>
+	import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
+
+	const virtualizer = createVirtualizer({
+		estimateSize: (index, layout) => (layout === 'grid' ? 240 : 64)
+	});
+</script>
+
+<DataView
+	collection={products}
+	{virtualizer}
+	listProps={{ 'aria-label': 'Products', style: 'height: 30rem' }}
 >
 	{#snippet item(product)}{product.name}{/snippet}
 </DataView>
@@ -385,17 +414,18 @@ Takes exactly one alternative of `ButtonName`.
 Props of `DataView`. It takes either a `collection` or `items` with a `key`, an `item`
 snippet and a `listProps` name. `class` and every other attribute go to the root `<div>`.
 
-| Member            | Type                                                                                                                 | Default  | Description                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listProps`       | `Omit< HTMLAttributes<HTMLDivElement>, 'children' \| 'role' \| 'aria-label' \| 'aria-labelledby' > & AccessibleName` |          | Attributes of the `role="list"` element, with its required accessible name.                                                                                                                                                                                                                                                                                                       |
-| `layout?`         | `DataViewLayout`                                                                                                     | `'list'` | The layout in use. Bindable.                                                                                                                                                                                                                                                                                                                                                      |
-| `toggle?`         | `boolean`                                                                                                            | `false`  | Shows the layout toggle, a ToggleGroup that cannot be emptied.                                                                                                                                                                                                                                                                                                                    |
-| `onlayoutchange?` | `(change: DataViewLayoutChange) => void`                                                                             |          | Called when a person switches the layout with the toggle, not when the app sets `layout`.                                                                                                                                                                                                                                                                                         |
-| `reorderable?`    | `boolean \| DataViewReorderOptions`                                                                                  | `false`  | Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items` too, because the view makes its own collection from them. It is off while the query is sorted, while anything loads or while an earlier move is being stored.                                                                                                                         |
-| `onreorder?`      | `(event: DataViewReorderEvent<Item>) => void \| Promise<unknown>`                                                    |          | Called to store a move, which already shows. A throw or rejection undoes the move.                                                                                                                                                                                                                                                                                                |
-| `onreordererror?` | `(error: unknown, event: DataViewReorderEvent<Item>) => void`                                                        |          | Called with the error when `onreorder` throws or rejects and the move was rolled back. An error it does not receive goes to `reportError`, so the window gets an `error` event: a failed `onreorder` without this callback, an error this callback throws itself, and a move that the collection refuses.                                                                         |
-| `selection?`      | `boolean`                                                                                                            | `false`  | Adds a checkbox to every item and a select-all checkbox, outside the list, that selects the items of the shown page and shows none, some or all of them. With a `collection` it must have been created with the `selection` option, otherwise the view throws `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable` and `onselectionchange`. |
-| `labels?`         | `Partial<DataViewLabels>`                                                                                            |          | The texts of the view's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                                                                                                 |
+| Member            | Type                                                                                                                 | Default  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listProps`       | `Omit< HTMLAttributes<HTMLDivElement>, 'children' \| 'role' \| 'aria-label' \| 'aria-labelledby' > & AccessibleName` |          | Attributes of the `role="list"` element, with its required accessible name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `layout?`         | `DataViewLayout`                                                                                                     | `'list'` | The layout in use. Bindable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `toggle?`         | `boolean`                                                                                                            | `false`  | Shows the layout toggle, a ToggleGroup that cannot be emptied.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `onlayoutchange?` | `(change: DataViewLayoutChange) => void`                                                                             |          | Called when a person switches the layout with the toggle, not when the app sets `layout`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `reorderable?`    | `boolean \| DataViewReorderOptions`                                                                                  | `false`  | Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items` too, because the view makes its own collection from them. It is off while the query is sorted, while anything loads or while an earlier move is being stored. Every item is rendered, also with a `virtualizer`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `onreorder?`      | `(event: DataViewReorderEvent<Item>) => void \| Promise<unknown>`                                                    |          | Called to store a move, which already shows. A throw or rejection undoes the move.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `onreordererror?` | `(error: unknown, event: DataViewReorderEvent<Item>) => void`                                                        |          | Called with the error when `onreorder` throws or rejects and the move was rolled back. An error it does not receive goes to `reportError`, so the window gets an `error` event: a failed `onreorder` without this callback, an error this callback throws itself, and a move that the collection refuses.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `virtualizer?`    | `DataViewVirtualizer`                                                                                                |          | Renders only the items in view, once the view holds more loaded items than the virtualizer's `threshold`. Create it with `createVirtualizer` from `@tosic/uikit-svelte/virtual`, one per view; it serves both layouts. The list then scrolls, so the app or the theme must give it a height, for example through `listProps`; a list without one grows to show every item. Give it `tabindex: 0` there too when its items hold nothing that takes focus, so that the keyboard can scroll it in every browser. A `reorderable` view renders every item. On the server, and until the view is mounted, every item is rendered, unless the virtualizer has an `initialRect`: then the first range is. The number of columns of a grid is not known before it is mounted, so that range counts every item as a row of its own. Make the height of `initialRect` as many times larger as there are columns to fill the view. |
+| `selection?`      | `boolean`                                                                                                            | `false`  | Adds a checkbox to every item and a select-all checkbox, outside the list, that selects the items of the shown page and shows none, some or all of them. With a `collection` it must have been created with the `selection` option, otherwise the view throws `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable` and `onselectionchange`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `labels?`         | `Partial<DataViewLabels>`                                                                                            |          | The texts of the view's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `placeholder`, `onselectionchange`.
 
@@ -511,6 +541,63 @@ Options of `reorderable`.
 | Option     | Type                 | Default    | Description                                                                                                                                            |
 | ---------- | -------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pointer?` | `'handle' \| 'item'` | `'handle'` | Where a mouse or pen drag starts: on the handle only, or anywhere on the item. The keyboard always moves items through their handle, whatever this is. |
+
+### DataViewVirtualizer
+
+Limits what a DataView renders to the part in view. Create one with `createVirtualizer` from
+`@tosic/uikit-svelte/virtual`.
+
+| Member            | Type                                                                        | Default | Description                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threshold`       | `number`                                                                    |         | The view virtualizes when it holds more loaded items than this.                                                                                                |
+| `hasInitialRange` | `boolean`                                                                   |         | Whether a range is known without a browser, so the server can render it.                                                                                       |
+| `bind`            | `(layout: DataViewLayout, rows: VirtualRows) => DataViewVirtualizerBinding` |         | Connects the virtualizer to a view until the binding is destroyed. Sizes belong to one layout, so destroy the binding and bind again when the layout switches. |
+
+### VirtualRows
+
+The rows a `DataViewVirtualizerBinding` virtualizes.
+
+| Member         | Type                       | Default | Description                                                                                                                                                                                                                                     |
+| -------------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`         | `readonly CollectionKey[]` |         | The unique key of every loaded row, in order: the item keys in a list, the key of each row's first item in a grid. Pass a new array when the rows change, and the same one when they do not: the layout is only computed again for a new array. |
+| `pinnedIndex?` | `number`                   |         | Index of a row to keep rendered wherever the range is, such as the one holding focus.                                                                                                                                                           |
+
+### DataViewVirtualizerBinding
+
+A live connection between a virtualizer and one rendered list or grid.
+
+| Member    | Type                                         | Default | Description                                                                                                                                                    |
+| --------- | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window`  | `Readable<VirtualWindow>`                    |         | The rows to render and the spacers around them.                                                                                                                |
+| `root`    | `Attachment<HTMLElement>`                    |         | Attach to the scrolling list element. The window is up to date when it returns, so attaching right after `bind` gives the first range before anything renders. |
+| `measure` | `(index: number) => Attachment<HTMLElement>` |         | Measures the row at an index. Attach to the list item, or to the first item of a grid row. The same attachment is returned for an index while it is attached.  |
+| `update`  | `(rows: VirtualRows) => void`                |         | Replaces the rows or the pinned row. Measured sizes are kept by key.                                                                                           |
+| `destroy` | `() => void`                                 |         | Releases every listener and observer and frees the virtualizer. Safe to call again.                                                                            |
+
+### VirtualWindow
+
+The rendered slice of a virtual collection and the spacers that stand in for the rest.
+
+| Member         | Type                     | Default | Description                                                                             |
+| -------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.               |
+| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                               |
+| `before`       | `number`                 |         | Size of the spacer before the first rendered row.                                       |
+| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; zero when contiguous. |
+| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.    |
+| `after`        | `number`                 |         | Size of the spacer after the last rendered row.                                         |
+
+### VirtualItem
+
+One virtualized row with its position along the scroll axis: an item in a list, a row in a grid.
+
+| Member  | Type            | Default | Description                                                         |
+| ------- | --------------- | ------- | ------------------------------------------------------------------- |
+| `key`   | `CollectionKey` |         | Stable key of the row.                                              |
+| `index` | `number`        |         | Index of the row among all loaded rows.                             |
+| `start` | `number`        |         | Offset of the row's start from the start of the scrollable content. |
+| `end`   | `number`        |         | Offset of the row's end from the start of the scrollable content.   |
+| `size`  | `number`        |         | Measured or estimated size of the row.                              |
 
 ### DataViewLabels
 

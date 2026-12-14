@@ -1,6 +1,19 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import type { BrowserCommand } from 'vitest/node';
+
+/** Renders a component of this package on the server, so a browser test can hydrate the markup. */
+const renderOnServer: BrowserCommand<[file: string, props: Record<string, unknown>]> = async (
+	{ project },
+	file,
+	props
+) => {
+	const { render } = await project.vite.ssrLoadModule('svelte/server');
+	const { default: component } = await project.vite.ssrLoadModule(file);
+
+	return render(component, { props }).body;
+};
 
 export default defineConfig({
 	test: {
@@ -17,6 +30,7 @@ export default defineConfig({
 						enabled: true,
 						provider: playwright(),
 						headless: true,
+						commands: { renderOnServer },
 						instances: [{ browser: 'chromium' }]
 					}
 				}

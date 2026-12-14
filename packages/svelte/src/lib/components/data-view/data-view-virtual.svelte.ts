@@ -1,0 +1,268 @@
+import type { CollectionEntry, CollectionKey } from '@tosic/uikit-core/collection';
+import { untrack } from 'svelte';
+import type { Attachment } from 'svelte/attachments';
+import { columnsOf, itemsOfRows } from './grid-rows.js';
+import type { DataViewLayout } from './types.js';
+import type {
+	DataViewVirtualizer,
+	DataViewVirtualizerBinding,
+	VirtualRows,
+	VirtualWindow
+} from './virtual-types.js';
+
+/** What a {@link DataViewVirtual} reads from its DataView, each read again on every use. */
+type DataViewVirtualOptions = {
+	virtualizer: () => DataViewVirtualizer | undefined;
+	entries: () => readonly CollectionEntry<unknown>[];
+	layout: () => DataViewLayout;
+	/** Whether the view is reorderable, which needs every item rendered. */
+	reorderable: () => boolean;
+	/** Reads the props that can change the list's columns or gap without resizing it. */
+	styling: () => unknown;
+};
+
+/** The spacers to render around and between the items. */
+type DataViewSpacers = {
+	before: number;
+	between: number;
+	/** Index of the item that the `between` spacer goes in front of. */
+	betweenBefore: number | undefined;
+	after: number;
+};
+
+const noSpacers: DataViewSpacers = { before: 0, between: 0, betweenBefore: undefined, after: 0 };
+
+/**
+ * Virtual rendering of a DataView's items: which of them to render, and the spacers for the rest.
+ * The items stay direct children of the list, so the rows of a grid are only index maths, and items
+ * keep their element when the columns change. Without a virtualizer, at or below its threshold and
+ * while reordering is on, every item is rendered.
+ *
+ * A published window can be rendered once more after the items changed and before the binding knows,
+ * so its rows are found by key. The column count needs no such care: whatever sets it updates or
+ * replaces the binding at once, so the window always has rows of that many items.
+ */
+export class DataViewVirtual {
+	readonly #options: DataViewVirtualOptions;
+	#binding = $state.raw<DataViewVirtualizerBinding>();
+	#window = $state.raw<VirtualWindow>();
+	#columns = $state(1);
+	#focusedKey = $state.raw<CollectionKey>();
+	#list: HTMLElement | undefined;
+
+	readonly #virtualizer = $derived.by(() => {
+		const virtualizer = this.#options.virtualizer();
+
+		return virtualizer &&
+			!this.#options.reorderable() &&
+			this.#options.entries().length > virtualizer.threshold
+			? virtualizer
+			: undefined;
+	});
+
+	readonly #layout = $derived.by(() => this.#options.layout());
+
+	readonly #all = $derived.by(() => this.#options.entries().map((_, index) => index));
+
+	readonly #positions = $derived.by(
+		() => new Map(this.#options.entries().map((entry, index) => [entry.key, index]))
+	);
+
+	readonly #rowKeys = $derived.by(() =>
+		this.#options
+			.entries()
+			.filter((_, index) => index % this.#columns === 0)
+			.map((entry) => entry.key)
+	);
+
+	readonly #rows = $derived.by((): VirtualRows => {
+		const focused =
+			this.#focusedKey === undefined ? undefined : this.#positions.get(this.#focusedKey);
+
+		return {
+			keys: this.#rowKeys,
+			pinnedIndex: focused === undefined ? undefined : Math.floor(focused / this.#columns)
+		};
+	});
+
+	/**
+	 * Whether the view is virtual. The list is marked as soon as a mounted view passes the threshold,
+	 * so a theme's height for a virtual list applies before the first range is computed.
+	 */
+	readonly active = $derived.by(
+		() =>
+			this.#virtualizer !== undefined && (this.#window !== undefined || this.#list !== undefined)
+	);
+
+	/**
+	 * The indexes of the items to render, in order. A mounted view that has just passed the threshold
+	 * has no range until its list is bound, and renders only the items it already shows: those keep
+	 * their state, and the others may never be needed.
+	 */
+	readonly indexes = $derived.by((): readonly number[] => {
+		if (!this.active) return this.#all;
+
+		if (!this.#window) return this.#shown();
+
+		const starts = this.#window.items.flatMap((row) => this.#positions.get(row.key) ?? []);
+
+		return itemsOfRows(starts, this.#columns, this.#all);
+	});
+
+	/**
+	 * The spacers of the rendered range. A list without a height has no range either, so the space of
+	 * all its rows is kept, which gives it one.
+	 */
+	readonly spacers = $derived.by((): DataViewSpacers => {
+		if (!this.active || !this.#window) return noSpacers;
+
+		const { items, before, between, betweenAfter, after, totalSize } = this.#window;
+		const next = between > 0 ? items[betweenAfter + 1] : undefined;
+
+		return {
+			before,
+			between,
+			betweenBefore: next && this.#positions.get(next.key),
+			after: items.length > 0 ? after : totalSize
+		};
+	});
+
+	constructor(options: DataViewVirtualOptions) {
+		this.#options = options;
+
+		this.#publishInitialRange();
+
+		$effect.pre(() => {
+			const rows = this.#rows;
+
+			if (this.#focusedKey !== undefined && rows.pinnedIndex === undefined) {
+				this.#focusedKey = undefined;
+			}
+
+			untrack(() => this.#binding?.update(rows));
+		});
+
+		$effect(() => {
+			if (!this.#binding) return;
+
+			this.#options.styling();
+			untrack(() => this.#readLayout());
+		});
+	}
+
+	/** Attach to the list element: binds the virtualizer, again for another one or another layout. */
+	readonly list: Attachment<HTMLElement> = (element) => {
+		const virtualizer = this.#virtualizer;
+
+		this.#list = element;
+
+		if (!virtualizer) return;
+
+		const layout = this.#layout;
+
+		return untrack(() => this.#bind(virtualizer, layout, element));
+	};
+
+	/** What to attach to an item to measure its row: only the first item of a row is measured. */
+	measure(index: number): Attachment<HTMLElement> | undefined {
+		const row = index / this.#columns;
+
+		return this.active && Number.isInteger(row) ? this.#binding?.measure(row) : undefined;
+	}
+
+	/**
+	 * Renders the range a virtualizer knows without a browser, on the server and while hydrating. The
+	 * virtualizer is let go at once, so a render on the server leaves nothing bound.
+	 */
+	#publishInitialRange(): void {
+		const virtualizer = this.#virtualizer;
+
+		if (!virtualizer?.hasInitialRange) return;
+
+		const binding = virtualizer.bind(this.#layout, this.#rows);
+
+		this.#follow(binding)();
+		binding.destroy();
+	}
+
+	#bind(
+		virtualizer: DataViewVirtualizer,
+		layout: DataViewLayout,
+		element: HTMLElement
+	): () => void {
+		const followFocus = ({ type, target, relatedTarget }: FocusEvent) => {
+			this.#focusedKey = this.#keyOf(
+				type === 'focusin' ? target : (relatedTarget ?? focusedElement(element))
+			);
+		};
+
+		this.#columns = layout === 'grid' ? (columnsOf(element) ?? this.#columns) : 1;
+		this.#focusedKey = this.#keyOf(focusedElement(element));
+
+		const binding = virtualizer.bind(layout, this.#rows);
+
+		binding.root(element);
+
+		const unfollow = this.#follow(binding);
+		const observer = layout === 'grid' ? new ResizeObserver(() => this.#readLayout()) : undefined;
+
+		element.addEventListener('focusin', followFocus);
+		element.addEventListener('focusout', followFocus);
+		observer?.observe(element);
+		this.#binding = binding;
+
+		return () => {
+			element.removeEventListener('focusin', followFocus);
+			element.removeEventListener('focusout', followFocus);
+			observer?.disconnect();
+			unfollow();
+			binding.destroy();
+			this.#binding = undefined;
+			this.#window = undefined;
+		};
+	}
+
+	#follow(binding: DataViewVirtualizerBinding): () => void {
+		return binding.window.subscribe((window) => {
+			this.#window = window;
+		});
+	}
+
+	/** Reads the columns of the rendered grid; the update makes the binding read the gap. */
+	#readLayout(): void {
+		if (this.#list && this.#layout === 'grid') {
+			this.#columns = columnsOf(this.#list) ?? this.#columns;
+		}
+
+		this.#binding?.update(this.#rows);
+	}
+
+	/** The indexes of the items that are in the list now. */
+	#shown(): number[] {
+		const entries = this.#options.entries();
+		const keys = new Set(
+			[...(this.#list?.children ?? [])].map((child) => child.getAttribute('data-key'))
+		);
+
+		return this.#all.filter((index) => keys.has(String(entries[index].key)));
+	}
+
+	/**
+	 * The key of the item that holds a node, read from the item's `data-key`. That is text, so of the
+	 * keys `1` and `'1'` in one collection it finds the first.
+	 */
+	#keyOf(target: EventTarget | null | undefined): CollectionKey | undefined {
+		let element = target instanceof Element ? target : null;
+
+		while (element && element.parentElement !== this.#list) element = element.parentElement;
+
+		const key = element?.getAttribute('data-key');
+
+		return this.#options.entries().find((entry) => String(entry.key) === key)?.key;
+	}
+}
+
+/** The focused element of the document or shadow tree an element is in. */
+function focusedElement(element: HTMLElement): Element | null | undefined {
+	return (element.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement;
+}

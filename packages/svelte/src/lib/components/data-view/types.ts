@@ -5,6 +5,7 @@ import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { ReorderIntent } from '../../attachments/sortable/types.js';
 import type { Collection, SelectionChange } from '../../collection/types.js';
 import type { AccessibleName } from '../../utils/index.js';
+import type { DataViewVirtualizer } from './virtual-types.js';
 
 /** How a {@link DataView} lays its items out: one per line, or wrapped into a grid. */
 export type DataViewLayout = 'list' | 'grid';
@@ -210,7 +211,8 @@ export type DataViewProps<Item> = Omit<
 		/**
 		 * Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items`
 		 * too, because the view makes its own collection from them. It is off while the query is
-		 * sorted, while anything loads or while an earlier move is being stored.
+		 * sorted, while anything loads or while an earlier move is being stored. Every item is rendered,
+		 * also with a `virtualizer`.
 		 * @default false
 		 */
 		reorderable?: boolean | DataViewReorderOptions;
@@ -225,6 +227,20 @@ export type DataViewProps<Item> = Omit<
 		 * that the collection refuses.
 		 */
 		onreordererror?: (error: unknown, event: DataViewReorderEvent<Item>) => void;
+		/**
+		 * Renders only the items in view, once the view holds more loaded items than the virtualizer's
+		 * `threshold`. Create it with `createVirtualizer` from `@tosic/uikit-svelte/virtual`, one per
+		 * view; it serves both layouts. The list then scrolls, so the app or the theme must give it a
+		 * height, for example through `listProps`; a list without one grows to show every item. Give it
+		 * `tabindex: 0` there too when its items hold nothing that takes focus, so that the keyboard can
+		 * scroll it in every browser. A `reorderable` view renders every item.
+		 *
+		 * On the server, and until the view is mounted, every item is rendered, unless the virtualizer
+		 * has an `initialRect`: then the first range is. The number of columns of a grid is not known
+		 * before it is mounted, so that range counts every item as a row of its own. Make the height of
+		 * `initialRect` as many times larger as there are columns to fill the view.
+		 */
+		virtualizer?: DataViewVirtualizer;
 		/**
 		 * Adds a checkbox to every item and a select-all checkbox, outside the list, that selects the
 		 * items of the shown page and shows none, some or all of them. With a `collection` it must
