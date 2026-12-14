@@ -1581,3 +1581,7 @@ Shared rules for every step:
 - **T6.5:** the stories have no play tests, like the other Table and DataView stories; the component
   tests cover the behaviour. The themes show select-all in the layout toggle's row, and place an
   item's checkbox after the reorder handle in a list.
+- **T6 (two pull requests):** T6 came to 1291 code lines, about twice the estimate and over the size
+  limit, so it is split where its steps already divide. T6.1 and T6.2, with their budgets, are on the
+  extra branch `port/selection-model`; T6.3 to T6.6 stay on `port/collection-selection`, which is
+  based on it.
