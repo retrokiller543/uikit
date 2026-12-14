@@ -127,9 +127,20 @@ and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<
 `preventDefault` stops the activation. The `cell` snippet renders a cell, `empty` the full-width
 row shown when there are no rows, and `labels` replaces the texts.
 
+With `selection`, a leading column holds a checkbox per row and, in the header, a select-all
+checkbox that selects the rows of the shown page and is checked, indeterminate or unchecked as all,
+some or none of them are selected; selected rows of other pages stay. Shift+click or Shift+Space
+selects the range from the row toggled last. A row that `selectable` rejects has a disabled
+checkbox named with the reason, and select-all and ranges leave it as it is. With a `collection`,
+create it with the `selection` option, which owns the selected keys and `onchange`; with plain
+`items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and `onselectionchange`. A
+checkbox never activates its row.
+
 The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
-`sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
-`data-density`, `data-align`, `data-sort` and `data-activatable` states.
+`sort-indicator`, `row`, `cell`, `activate`, `empty`, `select-all` and `select` parts (the last two
+are the header and body cells holding the checkboxes), and the `data-status`, `data-density`,
+`data-align`, `data-sort`, `data-activatable`, `data-selected` and `data-unavailable` states. The
+checkboxes are the kit's Checkbox, which a theme styles by its own parts.
 
 **Example: Items sorted in memory**
 
@@ -377,13 +388,14 @@ Standalone Pagination: the app supplies the current page and the page count.
 Props of `Table`. It takes either a `collection` or `items` with a `key`, a `columns` list
 and a name. `class` and every other attribute go to the `<table>`.
 
-| Member     | Type                               | Default         | Description                                                                        |
-| ---------- | ---------------------------------- | --------------- | ---------------------------------------------------------------------------------- |
-| `columns`  | `readonly TableColumn<Item, Id>[]` |                 | The columns, in order. Ids must be non-empty and unique.                           |
-| `density?` | `'compact' \| 'comfortable'`       | `'comfortable'` | The spacing density, as `data-density`.                                            |
-| `labels?`  | `Partial<TableLabels>`             |                 | The texts of the table's parts. A partial set is merged over the English defaults. |
+| Member       | Type                               | Default         | Description                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`    | `readonly TableColumn<Item, Id>[]` |                 | The columns, in order. Ids must be non-empty and unique.                                                                                                                                                                                                                                                                                                                                 |
+| `density?`   | `'compact' \| 'comfortable'`       | `'comfortable'` | The spacing density, as `data-density`.                                                                                                                                                                                                                                                                                                                                                  |
+| `selection?` | `boolean`                          | `false`         | Adds a leading column of checkboxes: one per row and a select-all in the header, which selects the rows of the shown page and shows none, some or all of them. With a `collection` it must have been created with the `selection` option, otherwise the table throws `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable` and `onselectionchange`. |
+| `labels?`    | `Partial<TableLabels>`             |                 | The texts of the table's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                                                                                                       |
 
-Also takes every `HTMLAttributes<HTMLTableElement>` member except `children`, `aria-label`, `aria-labelledby`.
+Also takes every `HTMLAttributes<HTMLTableElement>` member except `children`, `aria-label`, `aria-labelledby`, `onselectionchange`.
 
 Takes exactly one alternative of `DataDrivenAuthoring<TableSourceProps<Item>, TableTemplates<Item, Id>>`.
 
@@ -408,33 +420,39 @@ Exactly one of these alternatives applies.
 
 **Alternative 1**
 
-| Member       | Type                         | Default | Description                                                                               |
-| ------------ | ---------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `collection` | `Collection<Item, any, any>` |         | The collection to show. Its sort, page and status are read and written through the model. |
-| `items?`     | `never`                      |         | Not available with a collection.                                                          |
-| `key?`       | `never`                      |         | Not available with a collection: the collection owns the item keys.                       |
+| Member               | Type                         | Default | Description                                                                               |
+| -------------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `collection`         | `Collection<Item, any, any>` |         | The collection to show. Its sort, page and status are read and written through the model. |
+| `items?`             | `never`                      |         | Not available with a collection.                                                          |
+| `key?`               | `never`                      |         | Not available with a collection: the collection owns the item keys.                       |
+| `selected?`          | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
+| `selectable?`        | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
+| `onselectionchange?` | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
 
 **Alternative 2**
 
-| Member        | Type                                           | Default | Description                                                               |
-| ------------- | ---------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| `collection?` | `never`                                        |         | Not available with plain items.                                           |
-| `items`       | `readonly Item[]`                              |         | The rows. The table sorts them in memory by the columns that have `sort`. |
-| `key`         | `(item: Item, index: number) => CollectionKey` |         | Reads the unique key of an item.                                          |
+| Member               | Type                                                                  | Default        | Description                                                                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection?`        | `never`                                                               |                | Not available with plain items.                                                                                                                                                                                        |
+| `items`              | `readonly Item[]`                                                     |                | The rows. The table sorts them in memory by the columns that have `sort`.                                                                                                                                              |
+| `key`                | `(item: Item, index: number) => CollectionKey`                        |                | Reads the unique key of an item.                                                                                                                                                                                       |
+| `selected?`          | `ReadonlySet<CollectionKey>`                                          | `an empty set` | The selected keys, with `selection`. Bindable: the table writes a new set when the user changes the selection, and shows the keys it holds. Keys of rows that are not in `items` stay.                                 |
+| `selectable?`        | `(item: Item) => boolean \| string`                                   |                | Tells whether a row can be selected: `true`, or `false` or the reason it cannot, which names its disabled checkbox. Without it every row can. A row that stops being selectable stays selected until it is deselected. |
+| `onselectionchange?` | `(next: ReadonlySet<CollectionKey>, change: SelectionChange) => void` |                | Called with the new keys and what changed, after the user changes the selection and `selected` was written, but not when nothing would change.                                                                         |
 
 ### TableTemplates<Item, Id extends string>
 
 Optional snippets and callbacks that customise a `Table`'s presentation, not its
 structure.
 
-| Member            | Type                                                                                                       | Default       | Description                                                                                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                  |
-| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`.                                                                      |
-| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.            |
-| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored. |
-| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.        |
-| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                      |
+| Member            | Type                                                                                                       | Default       | Description                                                                                                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                                               |
+| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`. `columnCount` is the number of columns the row spans, with the checkbox column when there is one. |
+| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.                                         |
+| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored.                              |
+| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.                                     |
+| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                                                   |
 
 ### TableCellContext
 
@@ -502,10 +520,13 @@ Exactly one of these alternatives applies.
 The texts and accessible names of a Table's parts. A partial set is merged over the English
 defaults.
 
-| Member        | Type                       | Default                          | Description                                                                                    |
-| ------------- | -------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `empty`       | `string`                   | `'No results'`                   | The text of the full-width row shown when there are no rows.                                   |
-| `activateRow` | `(name: string) => string` | `'Open row 7' for a row named 7` | The accessible name of a row's hidden activation button, given the row's name from `rowLabel`. |
+| Member           | Type                                       | Default                                                                        | Description                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `empty`          | `string`                                   | `'No results'`                                                                 | The text of the full-width row shown when there are no rows.                                                                                                                                                       |
+| `activateRow`    | `(name: string) => string`                 | `'Open row 7' for a row named 7`                                               | The accessible name of a row's hidden activation button, given the row's name from `rowLabel`.                                                                                                                     |
+| `selectAll`      | `string`                                   | `'Select all rows'`                                                            | The accessible name of the select-all checkbox, which selects the rows of the shown page.                                                                                                                          |
+| `selectRow`      | `(name: string) => string`                 | `'Select row 7' for a row named 7`                                             | The accessible name of a row's checkbox, given the row's name from `rowLabel`.                                                                                                                                     |
+| `unavailableRow` | `(name: string, reason: string) => string` | `'Row 7 cannot be selected: Locked' for a row named 7 and the reason 'Locked'` | The accessible name of the disabled checkbox of a row that cannot be selected, given the row's name and the reason `selectable` returned. A row that cannot be selected and has no reason is named by `selectRow`. |
 
 ## Examples
 

@@ -10,6 +10,7 @@ export type CollectionErrorCode =
 	| 'invalid-response'
 	| 'unsupported-source'
 	| 'reorder-unavailable'
+	| 'selection-unavailable'
 	| 'invalid-column'
 	| 'duplicate-column'
 	| 'invalid-threshold'

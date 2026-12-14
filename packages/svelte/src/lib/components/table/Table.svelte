@@ -21,9 +21,20 @@
 	`preventDefault` stops the activation. The `cell` snippet renders a cell, `empty` the full-width
 	row shown when there are no rows, and `labels` replaces the texts.
 
+	With `selection`, a leading column holds a checkbox per row and, in the header, a select-all
+	checkbox that selects the rows of the shown page and is checked, indeterminate or unchecked as all,
+	some or none of them are selected; selected rows of other pages stay. Shift+click or Shift+Space
+	selects the range from the row toggled last. A row that `selectable` rejects has a disabled
+	checkbox named with the reason, and select-all and ranges leave it as it is. With a `collection`,
+	create it with the `selection` option, which owns the selected keys and `onchange`; with plain
+	`items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and `onselectionchange`. A
+	checkbox never activates its row.
+
 	The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
-	`sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
-	`data-density`, `data-align`, `data-sort` and `data-activatable` states.
+	`sort-indicator`, `row`, `cell`, `activate`, `empty`, `select-all` and `select` parts (the last two
+	are the header and body cells holding the checkboxes), and the `data-status`, `data-density`,
+	`data-align`, `data-sort`, `data-activatable`, `data-selected` and `data-unavailable` states. The
+	checkboxes are the kit's Checkbox, which a theme styles by its own parts.
 
 	@example Items sorted in memory
 	```svelte
@@ -39,7 +50,13 @@
 	```
 -->
 <script lang="ts" generics="Item, Id extends string = string">
-	import { sortBy, type SortDefinition, type SortDefinitions } from '@tosic/uikit-core/collection';
+	import {
+		CollectionError,
+		sortBy,
+		type CollectionKey,
+		type SortDefinition,
+		type SortDefinitions
+	} from '@tosic/uikit-core/collection';
 	import { untrack } from 'svelte';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
 	import { columnSortId, validateColumns } from './columns.js';
@@ -50,7 +67,10 @@
 
 	const defaultLabels: TableLabels = {
 		empty: 'No results',
-		activateRow: (name) => `Open row ${name}`
+		activateRow: (name) => `Open row ${name}`,
+		selectAll: 'Select all rows',
+		selectRow: (name) => `Select row ${name}`,
+		unavailableRow: (name, reason) => `Row ${name} cannot be selected: ${reason}`
 	};
 
 	let {
@@ -65,6 +85,10 @@
 		cellAttributes,
 		onrowactivate,
 		rowLabel,
+		selection = false,
+		selected = $bindable(new Set<CollectionKey>()),
+		selectable,
+		onselectionchange,
 		density = 'comfortable',
 		labels,
 		children: _children,
@@ -103,11 +127,35 @@
 		createItemsCollection<Item>({
 			items: () => items ?? [],
 			key: (item, index) => key!(item, index),
-			sort: sorts
+			sort: sorts,
+			selection: {
+				selectable: (item) => selectable?.(item) ?? true,
+				value: () => selected,
+				onchange: (next, change) => {
+					selected = next;
+					onselectionchange?.(next, change);
+				}
+			}
 		})
 	);
-	const model = $derived(collection ?? own);
+	const model = $derived.by(() => {
+		const chosen = collection ?? own;
+
+		if (selection && !chosen.selection) {
+			throw new CollectionError(
+				'selection-unavailable',
+				'The table has `selection`, but its collection was created without the `selection` option.'
+			);
+		}
+
+		return chosen;
+	});
+	const picking = $derived(selection ? model.selection : undefined);
 	const result = $derived(model.result);
+	const canSelectAny = $derived(
+		picking !== undefined &&
+			result.entries.some((entry) => picking.eligibility(entry.item) === true)
+	);
 	const status = $derived(model.status);
 	const sortKey = $derived(model.query.sort[0]);
 	const text = $derived({ ...defaultLabels, ...labels });
@@ -115,6 +163,19 @@
 	const showEmpty = $derived(
 		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
 	);
+
+	function nameOf(item: Item, entryKey: CollectionKey): string {
+		return rowLabel ? rowLabel(item) : String(entryKey);
+	}
+
+	function selectLabelOf(item: Item, entryKey: CollectionKey): string {
+		const name = nameOf(item, entryKey);
+		const reason = picking?.eligibility(item);
+
+		return typeof reason === 'string' && reason !== ''
+			? text.unavailableRow(name, reason)
+			: text.selectRow(name);
+	}
 
 	function sortIdOf(column: TableColumn<Item, Id>): string | undefined {
 		const id = columnSortId(column);
@@ -152,7 +213,16 @@
 			{#if typeof caption === 'string'}{caption}{:else}{@render caption()}{/if}
 		</caption>
 	{/if}
-	<TableHead columns={checked} sort={sortKey} sortId={sortIdOf} onsort={toggleSort} {indexed} />
+	<TableHead
+		columns={checked}
+		sort={sortKey}
+		sortId={sortIdOf}
+		onsort={toggleSort}
+		{indexed}
+		selection={picking}
+		selectLabel={text.selectAll}
+		selectDisabled={!canSelectAny}
+	/>
 	<tbody>
 		{#each result.entries as entry, index (entry.key)}
 			{@const context = contextOf(index, entry.key)}
@@ -161,7 +231,9 @@
 				columns={checked}
 				{context}
 				{indexed}
-				activateLabel={text.activateRow(rowLabel ? rowLabel(entry.item) : String(entry.key))}
+				activateLabel={text.activateRow(nameOf(entry.item, entry.key))}
+				selection={picking}
+				selectLabel={selectLabelOf(entry.item, entry.key)}
 				{cell}
 				{rowAttributes}
 				{cellAttributes}
@@ -170,8 +242,10 @@
 		{/each}
 		{#if showEmpty}
 			<tr data-ui-table-empty>
-				<td colspan={checked.length}>
-					{#if empty}{@render empty({ columnCount: checked.length })}{:else}{text.empty}{/if}
+				<td colspan={checked.length + (picking ? 1 : 0)}>
+					{#if empty}{@render empty({
+							columnCount: checked.length + (picking ? 1 : 0)
+						})}{:else}{text.empty}{/if}
 				</td>
 			</tr>
 		{/if}

@@ -9,7 +9,9 @@
 		"row": "data-ui-table-row",
 		"cell": "data-ui-table-cell",
 		"activate": "data-ui-table-activate",
-		"empty": "data-ui-table-empty"
+		"empty": "data-ui-table-empty",
+		"selectAll": "data-ui-table-select-all",
+		"select": "data-ui-table-select"
 	},
 	"state": {
 		"data-status": ["idle", "loading", "ready", "refreshing", "error"],
@@ -17,6 +19,8 @@
 		"data-align": ["start", "center", "end"],
 		"data-sort": ["ascending", "descending"],
 		"data-key": "string",
-		"data-activatable": "boolean"
+		"data-activatable": "boolean",
+		"data-selected": "boolean",
+		"data-unavailable": "boolean"
 	}
 }

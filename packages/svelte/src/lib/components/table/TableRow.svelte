@@ -1,6 +1,8 @@
 <!-- @component Internal: one body row of a Table, its cells and its activation. -->
 <script lang="ts" generics="Item, Id extends string">
+	import type { CollectionSelection } from '../../collection/types.js';
 	import { opensRow } from './columns.js';
+	import TableSelect from './TableSelect.svelte';
 	import type { TableColumn, TableRowContext, TableTemplates } from './types.js';
 
 	type Props = {
@@ -9,6 +11,10 @@
 		context: TableRowContext;
 		indexed: boolean;
 		activateLabel: string;
+		/** The selection to show a checkbox for, when the table has one. */
+		selection: CollectionSelection<Item> | undefined;
+		/** The accessible name of the row's checkbox. */
+		selectLabel: string;
 		cell: TableTemplates<Item, Id>['cell'];
 		rowAttributes: TableTemplates<Item, Id>['rowAttributes'];
 		cellAttributes: TableTemplates<Item, Id>['cellAttributes'];
@@ -21,6 +27,8 @@
 		context,
 		indexed,
 		activateLabel,
+		selection,
+		selectLabel,
 		cell,
 		rowAttributes,
 		cellAttributes,
@@ -30,6 +38,8 @@
 	const extra = $derived(rowAttributes?.(item, context));
 	const locked = $derived(![undefined, null, false, 'false'].includes(extra?.['data-no-row-open']));
 	const activatable = $derived(context.activatable && !locked);
+	const selected = $derived(selection?.has(context.key) ?? false);
+	const unavailable = $derived(selection !== undefined && selection.eligibility(item) !== true);
 	const rowContext = $derived({ ...context, activatable });
 
 	function clicked(event: MouseEvent & { currentTarget: HTMLTableRowElement }): void {
@@ -55,9 +65,14 @@
 	data-no-row-open={locked ? extra?.['data-no-row-open'] : undefined}
 	data-key={context.key}
 	data-activatable={activatable || undefined}
+	data-selected={selected || undefined}
+	data-unavailable={unavailable || undefined}
 	aria-rowindex={indexed ? context.rowIndex + 1 : undefined}
 	onclick={clicked}
 >
+	{#if selection}
+		<TableSelect {selection} rowKey={context.key} label={selectLabel} disabled={unavailable} />
+	{/if}
 	{#each columns as column, position (column.id)}
 		{@const value = column.value(item)}
 		<svelte:element

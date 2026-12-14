@@ -19,6 +19,34 @@ const cell = (() => undefined) as unknown as Snippet<
 >;
 const collection = {} as Collection<Account, any, any>;
 
+test('selection props belong to items mode and are unavailable with a collection', () => {
+	const selected = new Set<string>();
+	const owned = {
+		items,
+		key,
+		columns,
+		caption: 'A',
+		selection: true,
+		selected,
+		selectable: (account) => (account.balance > 0 ? true : 'Empty'),
+		onselectionchange: (next, change) => [next.size, change.reason]
+	} satisfies Props;
+	const flag = { collection, columns, caption: 'A', selection: true } satisfies Props;
+	// @ts-expect-error A collection owns its selection.
+	const bad: Props = { collection, columns, caption: 'A', selected };
+	// @ts-expect-error A collection owns its selection.
+	const badSelectable: Props = { collection, columns, caption: 'A', selectable: () => true };
+	// @ts-expect-error A collection owns its selection.
+	const badChange: Props = {
+		collection,
+		columns,
+		caption: 'A',
+		onselectionchange: () => undefined
+	};
+
+	expect([owned, flag, bad, badSelectable, badChange]).toHaveLength(5);
+});
+
 test('typed data, templates and the three ways to name a table', () => {
 	const named = {
 		items,
