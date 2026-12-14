@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { createApi, type Doc } from './api.ts';
 import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
+import { documentStory, referencePage } from './reference.ts';
 import { examplesOnly, listStories, restoreTypeImports, storybookPage } from './stories.ts';
 
 // Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
 // stories file plus a TypeScript-checker API section, reference pages for the exports no story
-// covers, and an index.
+// covers and for the entries in REFERENCE_ENTRIES, and an index.
 //
 //   node scripts/docs/main.ts            write docs (removes files it no longer produces)
 //   node scripts/docs/main.ts --check    exit 1 when docs are stale, write nothing
@@ -61,10 +62,12 @@ function addPage(page: string, docs: Doc[], content: string) {
 }
 
 stories.forEach((story, index) => {
-	const { values, types } = story.imports;
-	const docs = api.document({
-		values: values.map((item) => item.name),
-		types: [...types, ...values].map((item) => item.name)
+	const { types } = story.imports;
+	const { docs, note } = documentStory({
+		api,
+		imports: story.imports,
+		page: story.page,
+		root: PACKAGE
 	});
 	// A component page's description and props come from the API section; Storybook adds examples.
 	const page = restoreTypeImports(markdown[index], types);
@@ -75,9 +78,12 @@ stories.forEach((story, index) => {
 		docs,
 		renderPage({
 			title: story.title.split('/').pop()!,
-			imports: importPaths(docs, [...new Set([...values, ...types].map((item) => item.specifier))]),
+			imports: importPaths(docs, [
+				...new Set([...story.imports.values, ...types].map((item) => item.specifier))
+			]),
 			docs,
-			storybook
+			storybook,
+			note
 		})
 	);
 });
@@ -92,10 +98,9 @@ for (const entry of api.entries) {
 		values: names.filter((name) => api.kind(name) !== 'type'),
 		types: names.filter((name) => api.kind(name) === 'type')
 	});
-	const name = entry.specifier === PACKAGE ? 'index' : entry.specifier.split('/').pop()!;
 
 	addPage(
-		`reference/${name}.md`,
+		referencePage(entry.specifier, PACKAGE),
 		docs,
 		renderPage({
 			title: `Reference: ${entry.specifier}`,

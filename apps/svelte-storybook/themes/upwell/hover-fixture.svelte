@@ -4,6 +4,7 @@
 	import { Checkbox } from '@tosic/uikit-svelte/checkbox';
 	import { Menu } from '@tosic/uikit-svelte/menu';
 	import { Nav } from '@tosic/uikit-svelte/nav';
+	import { Pagination } from '@tosic/uikit-svelte/pagination';
 	import { Tabs } from '@tosic/uikit-svelte/tabs';
 </script>
 
@@ -52,6 +53,7 @@
 		{ value: 'b', label: 'Second', content: 'Two' }
 	]}
 />
+<Pagination pages={5} page={2} />
 <Checkbox name="terms">
 	{#snippet label()}Accept{/snippet}
 </Checkbox>

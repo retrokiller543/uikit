@@ -1491,3 +1491,8 @@ Shared rules for every step:
   it. The generator now keeps `/collection` on its own reference page and component pages link to it.
   It also renders a titled `@example`, and `PaginationProps` names its two alternatives
   (`PaginationCollectionProps`, `PaginationStandaloneProps`), as `CardProps` does.
+- **T3 review:** choosing the page size already in use does nothing, so a form reset no longer reports
+  a move; `previousPage` after a size change is the page the query had, not the clamped one shown;
+  focus moves to the current page only when the app has not moved it in `onpagechange`. The
+  structural CSS lost its two `pointer-events` rules, which the behaviour does not need. The docs
+  generator's story wiring became `documentStory`, so it can be tested.

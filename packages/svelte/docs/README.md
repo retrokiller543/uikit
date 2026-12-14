@@ -35,6 +35,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/nav`
 - `@tosic/uikit-svelte/option-card`
 - `@tosic/uikit-svelte/page-header`
+- `@tosic/uikit-svelte/pagination`
 - `@tosic/uikit-svelte/popover`
 - `@tosic/uikit-svelte/progress-bar`
 - `@tosic/uikit-svelte/query-state`
@@ -295,6 +296,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `OrderMutation`                      | type      | `@tosic/uikit-svelte/attachments`        | [attachments/OrderController](attachments/OrderController.md#ordermutationid-extends-sortableid)                                                                             |
 | `PageHeader`                         | component | `@tosic/uikit-svelte/page-header`        | [components/PageHeader](components/PageHeader.md#pageheader)                                                                                                                 |
 | `PageHeaderProps`                    | type      | `@tosic/uikit-svelte/page-header`        | [components/PageHeader](components/PageHeader.md#pageheaderprops)                                                                                                            |
+| `Pagination`                         | component | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#pagination)                                                                                                                 |
+| `PaginationBaseProps`                | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationbaseprops)                                                                                                        |
+| `PaginationCollectionProps`          | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationcollectionprops)                                                                                                  |
+| `PaginationLabels`                   | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationlabels)                                                                                                           |
+| `PaginationPageChange`               | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationpagechange)                                                                                                       |
+| `PaginationProps`                    | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationprops)                                                                                                            |
+| `PaginationStandaloneProps`          | type      | `@tosic/uikit-svelte/pagination`         | [components/Pagination](components/Pagination.md#paginationstandaloneprops)                                                                                                  |
 | `PendingGeometry`                    | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendinggeometry)                                                                                                            |
 | `PendingKind`                        | type      | `@tosic/uikit-svelte/query-state`        | [components/QueryState](components/QueryState.md#pendingkind)                                                                                                                |
 | `PlainDateFactory`                   | type      | `@tosic/uikit-svelte/date-picker`        | [reference/date-picker](reference/date-picker.md#plaindatefactoryvalue-extends-plaindatelike)                                                                                |

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Doc } from './api.ts';
-import { findGaps, renderDocs, slug } from './render.ts';
+import { findGaps, renderDocs, renderPage, slug } from './render.ts';
 
 const docs: Doc[] = [
 	{
@@ -229,5 +229,24 @@ describe('class pages', () => {
 
 	test('reports a class without a description and its members without one', () => {
 		expect(findGaps([{ ...doc, description: '' }])).toEqual(['Failure', 'Failure.reset']);
+	});
+});
+
+describe('renderPage note', () => {
+	const page = (note?: string) => renderPage({ title: 'Widget', imports: ['pkg'], docs: [], note });
+
+	test('puts the note in its own paragraph between the import line and the API heading', () => {
+		const markdown = page('See the reference.');
+
+		expect(markdown).toContain(
+			'The exports documented here come from `pkg`.\n\nSee the reference.\n\n## API'
+		);
+	});
+
+	test('leaves no gap between the import line and the API heading without a note', () => {
+		const markdown = page();
+
+		expect(markdown).toContain('The exports documented here come from `pkg`.\n\n## API');
+		expect(markdown).not.toContain('\n\n\n');
 	});
 });

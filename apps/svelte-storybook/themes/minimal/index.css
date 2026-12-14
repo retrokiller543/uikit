@@ -47,3 +47,4 @@
 @import './file-uploader.css' layer(minimal);
 @import './steps.css' layer(minimal);
 @import './step-flow.css' layer(minimal);
+@import './pagination.css' layer(minimal);

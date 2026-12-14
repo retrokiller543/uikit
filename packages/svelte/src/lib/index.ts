@@ -23,6 +23,7 @@ export * from './components/meter/index.js';
 export * from './components/nav/index.js';
 export * from './components/option-card/index.js';
 export * from './components/page-header/index.js';
+export * from './components/pagination/index.js';
 export * from './components/popover/index.js';
 export * from './components/progress-bar/index.js';
 export * from './components/query-state/index.js';
