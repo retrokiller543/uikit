@@ -21,6 +21,7 @@ import type { ReorderIntent } from '../attachments/sortable/types.js';
 import { AsyncRunner, queryKey } from './loader.svelte.js';
 import { OrderOverlay } from './order.svelte.js';
 import { CollectionQueryState } from './query.svelte.js';
+import { SelectionModel } from './selection.svelte.js';
 import type {
 	Collection,
 	CollectionCause,
@@ -30,6 +31,7 @@ import type {
 	CollectionStatus,
 	ExternalPage,
 	ExternalSource,
+	CollectionSelection,
 	LocalSource
 } from './types.js';
 
@@ -57,6 +59,8 @@ class CollectionModel<
 > implements Collection<Item, Criteria, Sorts> {
 	/** The criterion and sort definitions the collection was created with. */
 	readonly definitions: { criteria: Criteria; sort: Sorts };
+	/** The selection, when the collection was created with the `selection` option. */
+	readonly selection: CollectionSelection<Item> | undefined;
 
 	readonly #key: (item: Item, index: number) => CollectionKey;
 	readonly #defaults: Values;
@@ -110,6 +114,9 @@ class CollectionModel<
 		this.#query = new CollectionQueryState(
 			this.#queryFrom(options.initial as Snapshot | undefined, options.pageSize ?? Infinity)
 		);
+		this.selection = options.selection
+			? new SelectionModel(() => this.#result.entries, options.selection)
+			: undefined;
 		this.#items = local ? local.items : () => [];
 		this.#runner = local
 			? undefined
