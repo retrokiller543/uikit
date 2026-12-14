@@ -8,6 +8,10 @@ function gate() {
 	return { promise, open };
 }
 
+async function fail(): Promise<never> {
+	throw new Error('boom');
+}
+
 describe('limit', () => {
 	test('never runs more than max tasks at once', async () => {
 		const run = limit(2);
@@ -29,18 +33,12 @@ describe('limit', () => {
 		const run = limit(1);
 
 		expect(await run(async () => 'value')).toBe('value');
-		await expect(
-			run(async () => {
-				throw new Error('boom');
-			})
-		).rejects.toThrow('boom');
+		await expect(run(fail)).rejects.toThrow('boom');
 	});
 
 	test('frees the slot of a failed task', async () => {
 		const run = limit(1);
-		const failed = run(async () => {
-			throw new Error('boom');
-		});
+		const failed = run(fail);
 		const next = run(async () => 'after');
 
 		await expect(failed).rejects.toThrow('boom');
