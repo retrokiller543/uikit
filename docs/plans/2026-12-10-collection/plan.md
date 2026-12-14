@@ -1262,7 +1262,7 @@ Shared rules for every step:
 
 ### T6 — Selection
 
-- [ ] **T6 — Selection** (GENERAL-1, 5; AGENTS.md: headless) — branch:
+- [x] **T6 — Selection** (GENERAL-1, 5; AGENTS.md: headless) — branch:
       `port/collection-selection`; worktree:
       `/home/tosic-killer/dev/uikit-worktrees/port+collection-selection`; depends on: T4, T5;
       estimate: about 650 code lines; done when: every step is ticked and `just check test` and the
@@ -1271,7 +1271,7 @@ Shared rules for every step:
       tri-state select-all keeping keys from other pages; a disabled row named with its reason; the
       controls staying authoritative when the app rejects a proposal, and until it accepts a deferred
       one.
-  - [ ] **T6.1 — Core set operations** — tier: junior; files:
+  - [x] **T6.1 — Core set operations** — tier: junior; files:
         `packages/core/src/collection/selection.ts`, `selection.test.ts`, and its line in
         `packages/core/src/collection/index.ts`; copy: uikit-old `DataTable/selection.ts`; adds:
     - `toggleKey(selected: ReadonlySet<CollectionKey>, key: CollectionKey, on: boolean): Set<CollectionKey>`
@@ -1287,27 +1287,27 @@ Shared rules for every step:
     `{a}` over `[a, b]` → `'some'`, over `[a]` → `'all'`, over `[]` → `'none'`. Done when the test
     file passes.
 
-  - [ ] **T6.2 — Model selection and the checkbox handler** — tier: standard (controlled mode and
+  - [x] **T6.2 — Model selection and the checkbox handler** — tier: standard (controlled mode and
         the deferred-proposal resync); depends on: T6.1; files:
         `packages/svelte/src/lib/collection/selection.svelte.ts`, `selection-input.ts`,
         `collection.svelte.ts` (the `selection` option and member), `types.ts`, and their tests;
         follows the Approach section "Selection". Done when: uncontrolled and controlled modes,
         `onchange` reasons, the anchor, ranges skipping ineligible keys, `togglePage`, and keys kept
         when their items vanish are tested.
-  - [ ] **T6.3 — Table selection** — tier: standard; depends on: T6.2; files: `Table.svelte`,
+  - [x] **T6.3 — Table selection** — tier: standard; depends on: T6.2; files: `Table.svelte`,
         `TableHead.svelte`, `TableRow.svelte`, `components/table/types.ts`,
         `contract/components/table.json` (parts `select-all`, `select`; state `data-selected`,
         `data-unavailable`), `Table.selection.svelte.test.ts`. Done when the carried cases, Shift+click
         and Shift+Space ranges, items-mode `bind:selected`, and the empty row's `colspan` are tested.
-  - [ ] **T6.4 — DataView selection** — tier: standard; depends on: T6.2; files:
+  - [x] **T6.4 — DataView selection** — tier: standard; depends on: T6.2; files:
         `DataView.svelte`, `DataViewItem.svelte`, `components/data-view/types.ts`,
         `contract/components/data-view.json` (parts `select-all`, `select`; state `data-selected`,
         `data-unavailable`), `DataView.selection.svelte.test.ts`. Done when the carried cases pass in
         DataView, selection is off by default, and ranges and `bind:selected` are tested.
-  - [ ] **T6.5 — Stories and themes** — tier: standard; depends on: T6.3, T6.4; files: the Table
+  - [x] **T6.5 — Stories and themes** — tier: standard; depends on: T6.3, T6.4; files: the Table
         and DataView stories, both themes' `table.css` and `data-view.css`, `hover.test.ts`. Done when
         the Storybook tests and build pass.
-  - [ ] **T6.6 — Budgets and docs** — tier: junior; depends on: T6.5; files: `size-budget.json`,
+  - [x] **T6.6 — Budgets and docs** — tier: junior; depends on: T6.5; files: `size-budget.json`,
         `packages/svelte/docs/`; budgets as in T1.8 for the new core exports and raised Table and
         DataView budgets, with the reason in the PR; then `just docs`. Done when:
         `node scripts/size.mjs` and `just check test` pass.
@@ -1548,3 +1548,36 @@ Shared rules for every step:
   hook it uses. `DataViewStatus` is gone, as `TableStatus` is.
 - **T5.4:** as for Table, the index file and the package wiring came with this step. The handle's
   icon has a size of `1em` in the markup, because it collapsed to nothing without a theme.
+- **T6.1:** `rangeKeys` throws `invalid-key` when the target is not in `ordered`; the plan named only a
+  missing anchor. The functions are written from the plan's signatures, not copied, because
+  uikit-old's have other shapes.
+- **T6.2:** `selectable` returns `true`, or `false` or a reason; `value` and `onchange` use a
+  `ReadonlySet`. Selecting needs a selectable item on the shown page, and anything else does nothing
+  instead of throwing. Select-all and ranges skip rows that cannot be selected both ways, so they
+  never drop a locked row the user could not select again. `onchange` is not called when nothing
+  would change. The checkboxes use function bindings (`bind:checked={() => selection.has(key), ignoreWrite}`),
+  because a one-way `checked` kept Checkbox's own last click when the app accepted a proposal later.
+- **T6.2 (Shift+Space):** the keydown only remembers Shift, and the checkbox toggles itself once on
+  release. Cancelling the keydown, as planned, would toggle again while the key is held, and may not
+  stop the click on release in every browser.
+- **T6.2 (size):** every collection carries the selection model, about 450 B, also without the
+  `selection` option, because the option is a plain object. `createCollection`'s budget is raised for
+  it in T6.6.
+- **T6.3:** `selection` on a collection created without the option throws the new `CollectionError`
+  `selection-unavailable`. A click anywhere in a checkbox cell leaves the row closed, so a near miss
+  does not open it. Select-all is disabled when no row of the page can be selected. `selected` is
+  shown on the row as `data-selected`, and a row that cannot be selected as `data-unavailable`. The
+  contract parts are `selectAll` and `select`, since part names are camelCase.
+- **T6.3 (items mode):** `createItemsCollection` takes the `selection` option, so Table and DataView
+  share it. The table's props omit the DOM's own `onselectionchange`, whose name clashed.
+- **T6.3 (size):** Table grows by about 1.9 KB, because it now contains Checkbox and the handlers
+  also when `selection` is off.
+- **T6.4:** select-all sits between the layout toggle and the list, outside the list, so it is not an
+  item and works in both layouts. The labels are `selectItem` and `unavailableItem`. A press anywhere
+  in an item's select part starts no drag, so its `pointerdown` does not reach the item.
+- **T6.4 (shared code):** Table and DataView share the new `collection/selection-use.ts`: the missing
+  option's error, the checkbox names and the eligibility checks. DataView grows by about 1.9 KB, for
+  the same reason as Table.
+- **T6.5:** the stories have no play tests, like the other Table and DataView stories; the component
+  tests cover the behaviour. The themes show select-all in the layout toggle's row, and place an
+  item's checkbox after the reorder handle in a list.
