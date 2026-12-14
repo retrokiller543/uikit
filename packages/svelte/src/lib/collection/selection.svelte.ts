@@ -73,7 +73,7 @@ export class SelectionModel<Item> implements CollectionSelection<Item> {
 			this.#anchor = key;
 		}
 
-		this.#apply(on ? keys.filter((each) => this.#eligible.has(each)) : keys, on, {
+		this.#apply(keys.length > 1 ? keys.filter((each) => this.#eligible.has(each)) : keys, on, {
 			reason: keys.length > 1 ? 'range' : 'row',
 			key
 		});

@@ -1,3 +1,4 @@
+import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
 	accountCollection,
@@ -208,6 +209,7 @@ describe('a locked row that is selected', () => {
 
 		result.selection.togglePage(true);
 		lock.on = true;
+		flushSync();
 
 		return result;
 	}
@@ -215,7 +217,7 @@ describe('a locked row that is selected', () => {
 	test('stays selected when the page is deselected', () => {
 		const { collection, selection } = locked();
 
-		expect(selection.pageState).toBe('some');
+		expect(selection.pageState).toBe('all');
 		selection.togglePage(false);
 
 		expect(keys(collection)).toEqual([3]);
