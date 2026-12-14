@@ -11,10 +11,14 @@
 	the total it sets `aria-rowcount` and `aria-rowindex`, counting the header as row 1.
 
 	With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
-	visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls, labels, `<summary>`, editable content and anything in `data-no-row-open` do not. `rowAttributes` and `cellAttributes`
-	add attributes to the native `<tr>` and `<td>`, but never replace the table's own; an `onclick`
-	there runs first and its `preventDefault` stops the activation. The `cell` snippet renders a
-	cell, `empty` the full-width row shown when there are no rows, and `labels` replaces the texts.
+	visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls,
+	labels, `<summary>`, editable content, widgets with an interactive `role`, popovers, dialogs and
+	anything in `data-no-row-open` do not, and a click in a nested table belongs to the nested row.
+	A row whose `rowAttributes` give `data-no-row-open` cannot be activated at all. `rowAttributes`
+	and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<th>` for a
+	`rowHeader` column), but never replace the table's own; an `onclick` there runs first and its
+	`preventDefault` stops the activation. The `cell` snippet renders a cell, `empty` the full-width
+	row shown when there are no rows, and `labels` replaces the texts.
 
 	The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
 	`sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
@@ -41,7 +45,7 @@
 	import './table.css';
 	import TableHead from './TableHead.svelte';
 	import TableRow from './TableRow.svelte';
-	import type { TableLabels, TableProps, TableRowContext } from './types.js';
+	import type { TableColumn, TableLabels, TableProps, TableRowContext } from './types.js';
 
 	const defaultLabels: TableLabels = {
 		empty: 'No results',
@@ -72,11 +76,11 @@
 		return columns;
 	});
 	const definitions = $derived(
-		new Map(
+		new Map<string, SortDefinition<Item>>(
 			checked.flatMap((column) => {
-				const id = columnSortId(column);
-
-				return id === undefined ? [] : [[id, sortBy<Item>({ label: id, value: column.value })]];
+				return columnSortId(column) === undefined
+					? []
+					: [[column.id, sortBy<Item>({ label: column.id, value: column.value })]];
 			})
 		)
 	);
@@ -111,6 +115,12 @@
 		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
 	);
 
+	function sortIdOf(column: TableColumn<Item, Id>): string | undefined {
+		const id = columnSortId(column);
+
+		return collection || id === undefined ? id : column.id;
+	}
+
 	function toggleSort(id: string): void {
 		const current = model.query.sort[0];
 		const ascending = current?.id === id && current.direction === 'ascending';
@@ -141,7 +151,7 @@
 			{#if typeof caption === 'string'}{caption}{:else}{@render caption()}{/if}
 		</caption>
 	{/if}
-	<TableHead columns={checked} sort={sortKey} onsort={toggleSort} {indexed} />
+	<TableHead columns={checked} sort={sortKey} sortId={sortIdOf} onsort={toggleSort} {indexed} />
 	<tbody>
 		{#each result.entries as entry, index (entry.key)}
 			{@const context = contextOf(index, entry.key)}

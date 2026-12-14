@@ -117,10 +117,14 @@ ascending and descending; only the header of the active sort has `aria-sort`. Th
 the total it sets `aria-rowcount` and `aria-rowindex`, counting the header as row 1.
 
 With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
-visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls, labels, `<summary>`, editable content and anything in `data-no-row-open` do not. `rowAttributes` and `cellAttributes`
-add attributes to the native `<tr>` and `<td>`, but never replace the table's own; an `onclick`
-there runs first and its `preventDefault` stops the activation. The `cell` snippet renders a
-cell, `empty` the full-width row shown when there are no rows, and `labels` replaces the texts.
+visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls,
+labels, `<summary>`, editable content, widgets with an interactive `role`, popovers, dialogs and
+anything in `data-no-row-open` do not, and a click in a nested table belongs to the nested row.
+A row whose `rowAttributes` give `data-no-row-open` cannot be activated at all. `rowAttributes`
+and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<th>` for a
+`rowHeader` column), but never replace the table's own; an `onclick` there runs first and its
+`preventDefault` stops the activation. The `cell` snippet renders a cell, `empty` the full-width
+row shown when there are no rows, and `labels` replaces the texts.
 
 The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
 `sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
@@ -150,16 +154,17 @@ The component ships only structural CSS. A theme styles `[data-ui-table]`, its `
 
 ### TableColumn<Item, Id extends string = string>
 
-A column of a `Table`. Columns are data: the table renders one header and one cell per row for each.
+A column of a `Table`. Columns are data: the table renders one header and one cell per row
+for each.
 
-| Member       | Type                           | Default   | Description                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------ | ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`         | `Id`                           |           | The unique, non-empty id of the column. Two columns with one id throw `duplicate-column`.                                                                                                                                                                                                                                                                                                                                            |
-| `header`     | `SnippetOrLabel`               |           | The header content: a text or a snippet.                                                                                                                                                                                                                                                                                                                                                                                             |
-| `value`      | `(item: Item) => unknown`      |           | Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet renders it. With plain `items` a sortable column also sorts by it, so return the number or `Date` itself and format it in `cell`.                                                                                                                                                                                                    |
-| `align?`     | `'start' \| 'center' \| 'end'` | `'start'` | The alignment of the header and its cells, as `data-align`.                                                                                                                                                                                                                                                                                                                                                                          |
-| `sort?`      | `true \| string`               |           | Makes the header sortable. `true` sorts by the column's `id`; a string names the sort id of the collection to use instead, such as a column whose sort has another id. With a `collection`, the id must be one of the collection's sorts. The table does not check this: with an unknown one, a local collection throws `unknown-sort` when it renders after the press, and a loader or an external source receives the id as it is. |
-| `rowHeader?` | `boolean`                      | `false`   | Renders the column's cells as `<th scope="row">` in place of `<td>`, so each names its row.                                                                                                                                                                                                                                                                                                                                          |
+| Member       | Type                           | Default   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------ | ------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | `Id`                           |           | The unique, non-empty id of the column. Two columns with one id throw `duplicate-column`.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `header`     | `SnippetOrLabel`               |           | The header content: a text or a snippet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `value`      | `(item: Item) => unknown`      |           | Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet renders it. With plain `items` a sortable column also sorts by it, so return the number or `Date` itself and format it in `cell`.                                                                                                                                                                                                                                                                                                                   |
+| `align?`     | `'start' \| 'center' \| 'end'` | `'start'` | The alignment of the header and its cells, as `data-align`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `sort?`      | `true \| string`               |           | Makes the header sortable. `true` sorts by the column's `id`; a string names the sort id of the collection to use instead, such as a column whose sort has another id. With a `collection`, the id must be one of the collection's sorts. The table does not check this: with an unknown one, a local collection throws `unknown-sort` when it renders after the press, and a loader or an external source receives the id as it is. With plain `items` there is no collection to name, so any value just makes the column sortable by its `value`. |
+| `rowHeader?` | `boolean`                      | `false`   | Renders the column's cells as `<th scope="row">` in place of `<td>`, so each names its row.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### SnippetOrLabel
 
@@ -418,39 +423,40 @@ Exactly one of these alternatives applies.
 
 ### TableTemplates<Item, Id extends string>
 
-Optional snippets and callbacks that customise a `Table`'s presentation, not its structure.
+Optional snippets and callbacks that customise a `Table`'s presentation, not its
+structure.
 
-| Member            | Type                                                                                                       | Default       | Description                                                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                           |
-| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`.                                                               |
-| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row.                                                                                         |
-| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native `<td>` of a cell.                                                                                        |
-| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`. |
-| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                               |
+| Member            | Type                                                                                                       | Default       | Description                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                  |
+| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`.                                                                      |
+| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`) makes the row not activatable.                         |
+| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored. |
+| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.        |
+| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                      |
 
 ### TableCellContext
 
 What a `Table` tells about a cell to its `cell` snippet and `cellAttributes`.
 
-| Member        | Type            | Default | Description                                                                                                                                               |
-| ------------- | --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`         | `CollectionKey` |         | The key of the row's item.                                                                                                                                |
-| `index`       | `number`        |         | The zero-based position of the row on the shown page.                                                                                                     |
-| `rowIndex`    | `number`        |         | The one-based position of the row in the whole collection, counting earlier pages. The header is not counted: the row's `aria-rowindex` is this plus one. |
-| `activatable` | `boolean`       |         | Whether activating the row calls `onrowactivate`.                                                                                                         |
-| `value`       | `unknown`       |         | What the column's `value` returned for the row's item.                                                                                                    |
+| Member        | Type            | Default | Description                                                                                                                                                                                                                                                          |
+| ------------- | --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`         | `CollectionKey` |         | The key of the row's item.                                                                                                                                                                                                                                           |
+| `index`       | `number`        |         | The zero-based position of the row on the shown page.                                                                                                                                                                                                                |
+| `rowIndex`    | `number`        |         | The one-based position of the row in the whole collection, counting earlier pages. The header is not counted: the row's `aria-rowindex` is this plus one.                                                                                                            |
+| `activatable` | `boolean`       |         | Whether activating the row calls `onrowactivate`. In `rowAttributes` it only says whether `onrowactivate` is given, because that callback is what can lock the row with `data-no-row-open`; in `cell`, `cellAttributes` and `onrowactivate` a locked row is `false`. |
+| `value`       | `unknown`       |         | What the column's `value` returned for the row's item.                                                                                                                                                                                                               |
 
 ### TableRowContext
 
 What a `Table` tells about a row to its snippets and attribute callbacks.
 
-| Member        | Type            | Default | Description                                                                                                                                               |
-| ------------- | --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`         | `CollectionKey` |         | The key of the row's item.                                                                                                                                |
-| `index`       | `number`        |         | The zero-based position of the row on the shown page.                                                                                                     |
-| `rowIndex`    | `number`        |         | The one-based position of the row in the whole collection, counting earlier pages. The header is not counted: the row's `aria-rowindex` is this plus one. |
-| `activatable` | `boolean`       |         | Whether activating the row calls `onrowactivate`.                                                                                                         |
+| Member        | Type            | Default | Description                                                                                                                                                                                                                                                          |
+| ------------- | --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`         | `CollectionKey` |         | The key of the row's item.                                                                                                                                                                                                                                           |
+| `index`       | `number`        |         | The zero-based position of the row on the shown page.                                                                                                                                                                                                                |
+| `rowIndex`    | `number`        |         | The one-based position of the row in the whole collection, counting earlier pages. The header is not counted: the row's `aria-rowindex` is this plus one.                                                                                                            |
+| `activatable` | `boolean`       |         | Whether activating the row calls `onrowactivate`. In `rowAttributes` it only says whether `onrowactivate` is given, because that callback is what can lock the row with `data-no-row-open`; in `cell`, `cellAttributes` and `onrowactivate` a locked row is `false`. |
 
 ### TableName
 
@@ -492,7 +498,8 @@ Exactly one of these alternatives applies.
 
 ### TableLabels
 
-The texts and accessible names of a Table's parts. A partial set is merged over the English defaults.
+The texts and accessible names of a Table's parts. A partial set is merged over the English
+defaults.
 
 | Member        | Type                       | Default                          | Description                                                                                    |
 | ------------- | -------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -669,7 +676,7 @@ The texts and accessible names of a Table's parts. A partial set is merged over 
 	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
 	import { Button } from '@tosic/uikit-svelte/button';
-	import { createCollection, sortBy } from '@tosic/uikit-svelte/collection';
+	import { createCollection, sortBy, type SortKey } from '@tosic/uikit-svelte/collection';
 
 	type Account = {
 		id: number;
@@ -710,6 +717,13 @@ The texts and accessible names of a Table's parts. A partial set is merged over 
 		owner: sortBy<Account>({ label: 'Owner', value: (account) => account.owner }),
 		balance: sortBy<Account>({ label: 'Balance', value: (account) => account.balance })
 	};
+	function compareBy(sort: SortKey | undefined): (left: Account, right: Account) => number {
+		const field = (sort?.id ?? 'id') as keyof Account;
+		const direction = sort?.direction === 'descending' ? -1 : 1;
+
+		return (left, right) =>
+			direction * (left[field] < right[field] ? -1 : Number(left[field] > right[field]));
+	}
 	let loads = $state(0);
 	const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 	const remote = createCollection({
@@ -717,18 +731,12 @@ The texts and accessible names of a Table's parts. A partial set is merged over 
 		sort: sorts,
 		pageSize: 8,
 		source: async (query, signal) => {
+			const rows = [...accounts].sort(compareBy(query.sort[0]));
+			const start = (query.page - 1) * (query.pageSize as number);
+
 			loads += 1;
 			await delay(1200);
 			signal.throwIfAborted();
-			const sort = query.sort[0];
-			const rows = [...accounts].sort((left, right) => {
-				if (!sort) return left.id - right.id;
-				const a = left[sort.id as keyof Account];
-				const b = right[sort.id as keyof Account];
-				const order = a < b ? -1 : a > b ? 1 : 0;
-				return sort.direction === 'descending' ? -order : order;
-			});
-			const start = (query.page - 1) * (query.pageSize as number);
 
 			return { items: rows.slice(start, start + (query.pageSize as number)), total: rows.length };
 		}

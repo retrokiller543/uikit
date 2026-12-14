@@ -1,33 +1,27 @@
 <script lang="ts">
-	import type { HTMLAttributes, HTMLTdAttributes } from 'svelte/elements';
 	import {
 		accounts,
 		type Account,
 		type AccountCollection
 	} from '../../test/collection-fixtures.svelte.js';
+	import type { SnippetOrLabel } from '../../utils/index.js';
 	import Table from './Table.svelte';
-	import type { TableColumn, TableLabels, TableRowContext } from './types.js';
+	import type { TableColumn, TableLabels, TableProps, TableTemplates } from './types.js';
 
-	type Props = {
-		nested?: (item: Account, context: TableRowContext, event: MouseEvent) => void;
+	type Props = Pick<
+		TableTemplates<Account, string>,
+		'rowAttributes' | 'cellAttributes' | 'onrowactivate' | 'rowLabel'
+	> & {
+		nested?: TableTemplates<Account, string>['onrowactivate'];
 		items?: readonly Account[];
 		collection?: AccountCollection;
 		columns?: readonly TableColumn<Account>[];
 		key?: (account: Account) => number | string;
-		density?: 'compact' | 'comfortable';
+		density?: TableProps<Account>['density'];
 		labels?: Partial<TableLabels>;
 		custom?: boolean;
 		customEmpty?: boolean;
-		rowAttributes?: (
-			item: Account,
-			context: TableRowContext
-		) => HTMLAttributes<HTMLTableRowElement> | undefined;
-		cellAttributes?: (
-			item: Account,
-			column: TableColumn<Account>,
-			context: TableRowContext
-		) => HTMLTdAttributes | undefined;
-		onrowactivate?: (item: Account, context: TableRowContext, event: MouseEvent) => void;
+		caption?: SnippetOrLabel;
 	};
 
 	const defaultColumns: readonly TableColumn<Account>[] = [
@@ -55,6 +49,7 @@
 		key = (account) => account.id,
 		custom = false,
 		customEmpty = false,
+		caption = 'Accounts',
 		nested,
 		...rest
 	}: Props = $props();
@@ -81,7 +76,7 @@
 			{...rest}
 			{collection}
 			{columns}
-			caption="Accounts"
+			{caption}
 			cell={custom || nested ? cell : undefined}
 			empty={customEmpty ? empty : undefined}
 			class="consumer"
@@ -93,7 +88,7 @@
 			{items}
 			{key}
 			{columns}
-			caption="Accounts"
+			{caption}
 			cell={custom || nested ? cell : undefined}
 			empty={customEmpty ? empty : undefined}
 			class="consumer"

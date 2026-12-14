@@ -1,5 +1,6 @@
+<!-- @component Internal: one body row of a Table, its cells and its activation. -->
 <script lang="ts" generics="Item, Id extends string">
-	import { isActivationTarget } from './columns.js';
+	import { opensRow } from './columns.js';
 	import type { TableColumn, TableRowContext, TableTemplates } from './types.js';
 
 	type Props = {
@@ -27,23 +28,22 @@
 	}: Props = $props();
 
 	const extra = $derived(rowAttributes?.(item, context));
+	const locked = $derived((extra?.['data-no-row-open'] ?? false) !== false);
+	const activatable = $derived(context.activatable && !locked);
+	const rowContext = $derived({ ...context, activatable });
 
 	function clicked(event: MouseEvent & { currentTarget: HTMLTableRowElement }): void {
 		(extra?.onclick as ((event: MouseEvent) => void) | null | undefined)?.(event);
 
-		const row = event.currentTarget;
-		const target = event.target instanceof Element ? event.target : null;
-		const own = target?.closest('[data-ui-table-activate]')?.closest('tr') === row;
-
-		if (onrowactivate && !event.defaultPrevented && (own || isActivationTarget(event, row))) {
-			onrowactivate(item, context, event);
+		if (activatable && onrowactivate && opensRow(event, event.currentTarget)) {
+			onrowactivate(item, rowContext, event);
 		}
 	}
 </script>
 
 {#snippet content(column: TableColumn<Item, Id>, value: unknown)}
 	{#if cell}
-		{@render cell(item, column, { ...context, value })}
+		{@render cell(item, column, { ...rowContext, value })}
 	{:else}
 		{value}
 	{/if}
@@ -52,8 +52,9 @@
 <tr
 	{...extra}
 	data-ui-table-row
+	data-no-row-open={locked ? extra?.['data-no-row-open'] : undefined}
 	data-key={context.key}
-	data-activatable={context.activatable || undefined}
+	data-activatable={activatable || undefined}
 	aria-rowindex={indexed ? context.rowIndex + 1 : undefined}
 	onclick={clicked}
 >
@@ -61,13 +62,13 @@
 		{@const value = column.value(item)}
 		<svelte:element
 			this={column.rowHeader ? 'th' : 'td'}
-			{...cellAttributes?.(item, column, context)}
+			{...cellAttributes?.(item, column, rowContext)}
 			data-ui-table-cell
 			data-align={column.align ?? 'start'}
 			scope={column.rowHeader ? 'row' : undefined}
 			colspan={undefined}
 		>
-			{#if context.activatable && position === 0}
+			{#if activatable && position === 0}
 				<button type="button" data-ui-table-activate aria-label={activateLabel}></button>
 			{/if}
 			{@render content(column, value)}

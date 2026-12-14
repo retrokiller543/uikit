@@ -2,7 +2,12 @@
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { Badge } from '@tosic/uikit-svelte/badge';
 	import { Button } from '@tosic/uikit-svelte/button';
-	import { createCollection, localSource, sortBy } from '@tosic/uikit-svelte/collection';
+	import {
+		createCollection,
+		localSource,
+		sortBy,
+		type SortKey
+	} from '@tosic/uikit-svelte/collection';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
 	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
 
@@ -64,6 +69,14 @@
 		pageSize: 8
 	});
 
+	function compareBy(sort: SortKey | undefined): (left: Account, right: Account) => number {
+		const field = (sort?.id ?? 'id') as keyof Account;
+		const direction = sort?.direction === 'descending' ? -1 : 1;
+
+		return (left, right) =>
+			direction * (left[field] < right[field] ? -1 : Number(left[field] > right[field]));
+	}
+
 	let loads = $state(0);
 	const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 	const remote = createCollection({
@@ -71,18 +84,12 @@
 		sort: sorts,
 		pageSize: 8,
 		source: async (query, signal) => {
+			const rows = [...accounts].sort(compareBy(query.sort[0]));
+			const start = (query.page - 1) * (query.pageSize as number);
+
 			loads += 1;
 			await delay(1200);
 			signal.throwIfAborted();
-			const sort = query.sort[0];
-			const rows = [...accounts].sort((left, right) => {
-				if (!sort) return left.id - right.id;
-				const a = left[sort.id as keyof Account];
-				const b = right[sort.id as keyof Account];
-				const order = a < b ? -1 : a > b ? 1 : 0;
-				return sort.direction === 'descending' ? -order : order;
-			});
-			const start = (query.page - 1) * (query.pageSize as number);
 
 			return { items: rows.slice(start, start + (query.pageSize as number)), total: rows.length };
 		}

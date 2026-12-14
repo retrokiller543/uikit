@@ -5,14 +5,19 @@ import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { Collection, CollectionStatus } from '../../collection/types.js';
 import type { AccessibleName, SnippetOrLabel } from '../../utils/index.js';
 
-/** A column of a {@link Table}. Columns are data: the table renders one header and one cell per row for each. */
+/**
+ * A column of a {@link Table}. Columns are data: the table renders one header and one cell per row
+ * for each.
+ */
 export type TableColumn<Item, Id extends string = string> = {
 	/** The unique, non-empty id of the column. Two columns with one id throw `duplicate-column`. */
 	id: Id;
 	/** The header content: a text or a snippet. */
 	header: SnippetOrLabel;
 	/**
-	 * Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet renders it. With plain `items` a sortable column also sorts by it, so return the number or `Date` itself and format it in `cell`.
+	 * Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet
+	 * renders it. With plain `items` a sortable column also sorts by it, so return the number or
+	 * `Date` itself and format it in `cell`.
 	 */
 	value: (item: Item) => unknown;
 	/**
@@ -22,7 +27,11 @@ export type TableColumn<Item, Id extends string = string> = {
 	align?: 'start' | 'center' | 'end';
 	/**
 	 * Makes the header sortable. `true` sorts by the column's `id`; a string names the sort id of the
-	 * collection to use instead, such as a column whose sort has another id. With a `collection`, the id must be one of the collection's sorts. The table does not check this: with an unknown one, a local collection throws `unknown-sort` when it renders after the press, and a loader or an external source receives the id as it is.
+	 * collection to use instead, such as a column whose sort has another id. With a `collection`, the
+	 * id must be one of the collection's sorts. The table does not check this: with an unknown one, a
+	 * local collection throws `unknown-sort` when it renders after the press, and a loader or an
+	 * external source receives the id as it is. With plain `items` there is no collection to name, so
+	 * any value just makes the column sortable by its `value`.
 	 */
 	sort?: true | string;
 	/**
@@ -43,7 +52,11 @@ export type TableRowContext = {
 	 * is not counted: the row's `aria-rowindex` is this plus one.
 	 */
 	rowIndex: number;
-	/** Whether activating the row calls `onrowactivate`. */
+	/**
+	 * Whether activating the row calls `onrowactivate`. In `rowAttributes` it only says whether
+	 * `onrowactivate` is given, because that callback is what can lock the row with
+	 * `data-no-row-open`; in `cell`, `cellAttributes` and `onrowactivate` a locked row is `false`.
+	 */
 	activatable: boolean;
 };
 
@@ -53,7 +66,10 @@ export type TableCellContext = TableRowContext & {
 	value: unknown;
 };
 
-/** The texts and accessible names of a Table's parts. A partial set is merged over the English defaults. */
+/**
+ * The texts and accessible names of a Table's parts. A partial set is merged over the English
+ * defaults.
+ */
 export type TableLabels = {
 	/**
 	 * The text of the full-width row shown when there are no rows.
@@ -86,18 +102,27 @@ export type TableSourceProps<Item> =
 			key: (item: Item, index: number) => CollectionKey;
 	  };
 
-/** Optional snippets and callbacks that customise a {@link Table}'s presentation, not its structure. */
+/**
+ * Optional snippets and callbacks that customise a {@link Table}'s presentation, not its
+ * structure.
+ */
 export type TableTemplates<Item, Id extends string> = {
 	/** Renders a cell in place of its column's `value`. */
 	cell?: Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>;
 	/** Renders the content of the full-width empty row. It replaces `labels.empty`. */
 	empty?: Snippet<[context: { columnCount: number }]>;
-	/** Returns attributes for the native `<tr>` of a row. */
+	/**
+	 * Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`)
+	 * makes the row not activatable.
+	 */
 	rowAttributes?: (
 		item: Item,
 		context: TableRowContext
 	) => HTMLAttributes<HTMLTableRowElement> | undefined;
-	/** Returns attributes for the native `<td>` of a cell. */
+	/**
+	 * Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The
+	 * table's own attributes win, and `colspan` is ignored.
+	 */
 	cellAttributes?: (
 		item: Item,
 		column: TableColumn<Item, Id>,

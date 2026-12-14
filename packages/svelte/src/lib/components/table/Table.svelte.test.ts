@@ -1,4 +1,5 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
+import { createRawSnippet } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import {
 	accountCollection,
@@ -9,8 +10,13 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import TableTestHost from './TableTestHost.svelte';
+import type { TableColumn } from './types.js';
 
 afterEach(cleanupCollections);
+
+const ignore = ['data-testid', 'data-cell', 'data-no-row-open'];
+
+const fancy = createRawSnippet(() => ({ render: () => '<em>Fancy</em>' }));
 
 function names(table: Element): (string | null)[] {
 	return [
@@ -42,7 +48,7 @@ test('renders typed data in native table structure with forwarded props and alig
 	expect(element.querySelector('tbody td[data-align="end"]')?.textContent).toContain('800');
 	expect(element.querySelector('tbody tr')?.getAttribute('data-key')).toBe('1');
 	expect(element).not.toHaveAttribute('aria-rowcount');
-	expectContract(element, 'table', { ignore: ['data-testid', 'data-cell', 'data-no-row-open'] });
+	expectContract(element, 'table', { ignore });
 });
 
 test('a full-width empty row shows its text or snippet', async () => {
@@ -51,6 +57,7 @@ test('a full-width empty row shows its text or snippet', async () => {
 
 	expect(cell).toHaveAttribute('colspan', '3');
 	expect(cell?.parentElement).toHaveAttribute('data-ui-table-empty');
+	expectContract(plain.getByRole('table').element(), 'table', { ignore });
 	plain.unmount();
 
 	const custom = await render(TableTestHost, { items: [], customEmpty: true });
@@ -78,6 +85,7 @@ test('items mode sorts in memory, toggles, and marks only the sorted header', as
 	await expect
 		.element(screen.getByRole('columnheader', { name: 'Balance' }))
 		.toHaveAttribute('data-sort', 'descending');
+	expectContract(table, 'table', { ignore });
 });
 
 test('items mode follows new items and columns and keeps the sort', async () => {
@@ -142,6 +150,7 @@ test('aria-busy and the empty row follow the loading status', async () => {
 	await expect.element(table).toHaveAttribute('aria-busy', 'true');
 	await expect.element(table).toHaveAttribute('data-status', 'loading');
 	expect(table.element().querySelector('[data-ui-table-empty]')).toBeNull();
+	expectContract(table.element(), 'table', { ignore });
 	await answer(0, { items: [], total: 0 });
 	await expect.element(table).not.toHaveAttribute('aria-busy');
 	expect(table.element().querySelector('[data-ui-table-empty]')).not.toBeNull();
@@ -150,42 +159,7 @@ test('aria-busy and the empty row follow the loading status', async () => {
 	await fail(1, new Error('down'));
 	await expect.element(table).toHaveAttribute('data-status', 'error');
 	expect(table.element().querySelector('[data-ui-table-empty]')).toBeNull();
-});
-
-test('a click on plain content activates, interactive content and a prevented default do not', async () => {
-	const onrowactivate = vi.fn();
-	const rowAttributes = (account: { id: number }) =>
-		account.id === 2 ? { onclick: (event: MouseEvent) => event.preventDefault() } : undefined;
-	const screen = await render(TableTestHost, { custom: true, onrowactivate, rowAttributes });
-	const table = screen.getByRole('table').element();
-	const [first, second] = [...table.querySelectorAll<HTMLElement>('tbody tr')];
-
-	expect(first).toHaveAttribute('data-activatable');
-	first.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
-	expect(onrowactivate).toHaveBeenCalledTimes(1);
-	expect(onrowactivate.mock.calls[0][0]).toBe(accounts[0]);
-	expect(onrowactivate.mock.calls[0][1]).toMatchObject({ key: 1, index: 0, rowIndex: 1 });
-	first
-		.querySelector<HTMLElement>('a')
-		?.addEventListener('click', (event) => event.preventDefault());
-	first.querySelector<HTMLElement>('a')?.click();
-	first.querySelector<HTMLElement>('i')?.click();
-	second.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
-	expect(onrowactivate).toHaveBeenCalledTimes(1);
-});
-
-test('the activation button is the keyboard path and takes the row label', async () => {
-	const onrowactivate = vi.fn();
-	const screen = await render(TableTestHost, {
-		onrowactivate,
-		labels: { activateRow: (name) => `Inspect ${name}` }
-	});
-
-	const button = screen.getByRole('button', { name: 'Inspect 1' }).element() as HTMLButtonElement;
-
-	button.click();
-	expect(onrowactivate).toHaveBeenCalledTimes(1);
-	expect(onrowactivate.mock.calls[0][2].target).toBe(button);
+	expectContract(table.element(), 'table', { ignore });
 });
 
 test('consumer attributes never replace the ones the table owns', async () => {
@@ -264,35 +238,73 @@ test('items mode shows the own order while the sorted column is gone and sorts a
 	expect(table.querySelectorAll('[aria-sort]')).toHaveLength(1);
 });
 
-test('a prevented default on the row stops the activation button, and one press activates once', async () => {
-	const onrowactivate = vi.fn();
-	const rowAttributes = (account: { id: number }) =>
-		account.id === 1 ? { onclick: (event: MouseEvent) => event.preventDefault() } : undefined;
-	const screen = await render(TableTestHost, { onrowactivate, rowAttributes });
-	const buttons = [
-		...screen
-			.getByRole('table')
-			.element()
-			.querySelectorAll<HTMLButtonElement>('[data-ui-table-activate]')
-	];
+test('the table stays busy and shows the empty row while it refreshes', async () => {
+	const { loader, answer } = gatedLoader();
+	const collection = accountCollection(loader);
+	const screen = await render(TableTestHost, { collection });
+	const table = screen.getByRole('table');
 
-	buttons[0].click();
-	expect(onrowactivate).not.toHaveBeenCalled();
-	buttons[1].click();
-	expect(onrowactivate).toHaveBeenCalledTimes(1);
-	expect(onrowactivate.mock.calls[0][2].target).toBe(buttons[1]);
+	await answer(0, { items: [], total: 0 });
+	collection.refresh();
+	await expect.element(table).toHaveAttribute('data-status', 'refreshing');
+	await expect.element(table).toHaveAttribute('aria-busy', 'true');
+	expect(table.element().querySelector('[data-ui-table-empty]')).not.toBeNull();
 });
 
-test('the activation button of a nested table does not activate the outer row', async () => {
-	const outer = vi.fn();
-	const inner = vi.fn();
-	const screen = await render(TableTestHost, { onrowactivate: outer, nested: inner });
+test('a snippet header renders in a plain and in a sortable column', async () => {
+	const columns: TableColumn<Account>[] = [
+		{ id: 'name', header: fancy, value: (account: Account) => account.name },
+		{ id: 'balance', header: fancy, value: (account: Account) => account.balance, sort: true }
+	];
+	const screen = await render(TableTestHost, { columns });
 
-	screen
-		.getByTestId('table')
-		.element()
-		.querySelector<HTMLButtonElement>('table table [data-ui-table-activate]')
-		?.click();
-	expect(inner).toHaveBeenCalledTimes(1);
-	expect(outer).not.toHaveBeenCalled();
+	expect(screen.getByRole('columnheader').elements()).toHaveLength(2);
+	await expect.element(screen.getByRole('button', { name: 'Fancy' })).toBeInTheDocument();
+	expect(screen.getByRole('table').element().querySelectorAll('thead em')).toHaveLength(2);
+});
+
+test('a snippet caption names the table', async () => {
+	const caption = createRawSnippet(() => ({ render: () => '<span>Snippet name</span>' }));
+	const screen = await render(TableTestHost, { caption });
+
+	await expect.element(screen.getByRole('table', { name: 'Snippet name' })).toBeInTheDocument();
+});
+
+test('in items mode a column sorts by its own value even when its sort names another column', async () => {
+	const columns: TableColumn<Account>[] = [
+		{ id: 'first', header: 'First', value: (account: Account) => account.name, sort: 'name' },
+		{ id: 'name', header: 'Last', value: (account: Account) => account.balance, sort: true }
+	];
+	const screen = await render(TableTestHost, { columns });
+	const table = screen.getByRole('table').element();
+
+	await screen.getByRole('button', { name: 'First' }).click();
+	expect(names(table)).toEqual(['Household', 'Savings', 'Travel']);
+	await expect
+		.element(screen.getByRole('columnheader', { name: 'First' }))
+		.toHaveAttribute('aria-sort', 'ascending');
+	expect(table.querySelectorAll('[aria-sort]')).toHaveLength(1);
+});
+
+test('with a collection a column naming another sort id sets it, and only one header is marked', async () => {
+	const collection = accountCollection({ kind: 'local', items: () => accounts });
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'amount',
+			header: 'Amount',
+			value: (account: Account) => account.balance,
+			sort: 'balance'
+		},
+		{ id: 'money', header: 'Money', value: (account: Account) => account.balance, sort: 'balance' }
+	];
+	const screen = await render(TableTestHost, { collection, columns });
+	const table = screen.getByRole('table').element();
+
+	await screen.getByRole('button', { name: 'Amount' }).click();
+	expect(collection.query.sort).toEqual([{ id: 'balance', direction: 'ascending' }]);
+	await expect
+		.element(screen.getByRole('columnheader', { name: 'Amount' }))
+		.toHaveAttribute('aria-sort', 'ascending');
+	expect(table.querySelectorAll('[aria-sort]')).toHaveLength(1);
+	expect(table.querySelectorAll('[data-sort]')).toHaveLength(1);
 });

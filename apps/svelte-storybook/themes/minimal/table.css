@@ -118,6 +118,7 @@
 }
 
 [data-ui-table-activate]:focus-visible {
+	pointer-events: none;
 	position: absolute;
 	inset: 0;
 	box-sizing: border-box;
