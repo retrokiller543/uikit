@@ -47,13 +47,14 @@
 	is rendered, unless the virtualizer has an `initialRect`: then the first range is.
 
 	The component ships only structural CSS: the grid's tracks are as wide as
-	`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles `[data-ui-data-view]`, its `toggle`,
-	`list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
-	elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
-	the `data-layout`, `data-status`, `data-reorderable`, `data-selected`, `data-unavailable` and
-	`data-virtual` states. The `spacer` parts, with `data-position` (`before`, `between` or `after`),
-	stand in for items that are not rendered; leave their size alone. While items are reordered it also styles the sortable's
-	`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
+	`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles
+	`[data-ui-data-view]`, its `toggle`, `list`, `item`, `empty`, `handle`, `select-all` and `select`
+	parts (the last two are the elements holding the checkboxes, which are the kit's Checkbox, styled
+	by its own parts), and the `data-layout`, `data-status`, `data-reorderable`, `data-selected`,
+	`data-unavailable` and `data-virtual` states. The `spacer` parts, with `data-position` (`before`,
+	`between` or `after`), stand in for items that are not rendered; leave their size alone. While
+	items are reordered it also styles the sortable's `data-ui-sortable-dragging`,
+	`data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 	@example A collection as a list or a grid
 	```svelte

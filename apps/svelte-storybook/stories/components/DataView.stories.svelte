@@ -11,6 +11,7 @@
 		type DataViewLayout,
 		type DataViewReorderEvent
 	} from '@tosic/uikit-svelte/data-view';
+	import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
 
 	const { Story } = defineMeta({
 		title: 'Components/DataView',
@@ -34,6 +35,22 @@
 		{ id: 6, name: 'Planter', summary: 'Glazed clay with a drainage hole.' }
 	];
 	const key = (product: Product) => product.id;
+	const notes = [
+		'Short.',
+		'A little longer, to take two lines in a narrow view.',
+		'A long note that keeps going so that this item is taller than most of the others around it.',
+		'Another short one.'
+	];
+	const many: Product[] = Array.from({ length: 2000 }, (_, index) => ({
+		id: index + 1,
+		name: `Product ${index + 1}`,
+		summary: notes[index % notes.length]
+	}));
+	const listVirtualizer = createVirtualizer({ estimateSize: () => 96 });
+	const gridVirtualizer = createVirtualizer({ estimateSize: () => 96 });
+	const switchVirtualizer = createVirtualizer({
+		estimateSize: (index, layout) => (layout === 'grid' ? 96 : 112)
+	});
 	const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	let layout = $state<DataViewLayout>('list');
@@ -42,6 +59,7 @@
 	let message = $state('');
 	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
 	let ordered = $state<ReadonlySet<CollectionKey>>(new Set());
+	let virtualChosen = $state<ReadonlySet<CollectionKey>>(new Set());
 	let selectionOrder = $state(catalog);
 	let listOrder = $state(catalog);
 	let gridOrder = $state(catalog);
@@ -253,6 +271,64 @@
 			{ordered.size} selected. The handle moves an item and the checkbox selects it; the selection follows
 			the item. Shift+click selects a range.
 		</p>
+	</div>
+</Story>
+
+<Story name="Virtual list" asChild>
+	<div class="frame">
+		<DataView
+			items={many}
+			{key}
+			virtualizer={listVirtualizer}
+			listProps={{ 'aria-label': 'Many products' }}
+		>
+			{#snippet item(product)}
+				<strong>{product.name}</strong>
+				<p>{product.summary}</p>
+				<Button label="Open" variant="secondary" />
+			{/snippet}
+		</DataView>
+		<p>2,000 items of different heights. Focus a button and scroll: its item stays rendered.</p>
+	</div>
+</Story>
+
+<Story name="Virtual grid" asChild>
+	<div class="frame">
+		<DataView
+			items={many}
+			{key}
+			layout="grid"
+			virtualizer={gridVirtualizer}
+			listProps={{ 'aria-label': 'Many products', tabindex: 0 }}
+		>
+			{#snippet item(product)}
+				<strong>{product.name}</strong>
+				<p>{product.summary}</p>
+			{/snippet}
+		</DataView>
+		<p>The list takes focus, so the arrow keys scroll it.</p>
+	</div>
+</Story>
+
+<Story name="Virtual layout toggle" asChild>
+	<div class="frame">
+		<DataView
+			items={many}
+			{key}
+			bind:layout
+			toggle
+			selection
+			bind:selected={virtualChosen}
+			virtualizer={switchVirtualizer}
+			listProps={{ 'aria-label': 'Many products' }}
+			itemLabel={(product) => product.name}
+		>
+			{#snippet item(product, context)}
+				<strong>{product.name}</strong>
+				{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
+			{/snippet}
+		</DataView>
+		<p>{virtualChosen.size} selected in the {layout}. One virtualizer serves both layouts.</p>
 	</div>
 </Story>
 

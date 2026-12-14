@@ -13,6 +13,17 @@
 	gap: var(--space-3);
 }
 
+/*
+ * A virtual list scrolls, so it gets a height unless the app sets one. Its padding keeps the borders
+ * and focus rings of the first and last item inside the scroll container; the spacers stand in
+ * for the items that are not rendered; a few pixels of padding stay within the overscan.
+ */
+[data-ui-data-view-list][data-virtual] {
+	box-sizing: border-box;
+	block-size: min(28rem, 70dvh);
+	padding: var(--space-1);
+}
+
 [data-ui-data-view-toggle] {
 	justify-self: end;
 }

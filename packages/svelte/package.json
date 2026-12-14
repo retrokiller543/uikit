@@ -104,6 +104,10 @@
 			"types": "./src/lib/floating/index.ts",
 			"svelte": "./src/lib/floating/index.ts"
 		},
+		"./virtual": {
+			"types": "./src/lib/virtual/index.ts",
+			"svelte": "./src/lib/virtual/index.ts"
+		},
 		"./collection": {
 			"types": "./src/lib/collection/index.ts",
 			"svelte": "./src/lib/collection/index.ts"
@@ -310,6 +314,10 @@
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",
 				"svelte": "./dist/floating/index.js"
+			},
+			"./virtual": {
+				"types": "./dist/virtual/index.d.ts",
+				"svelte": "./dist/virtual/index.js"
 			},
 			"./collection": {
 				"types": "./dist/collection/index.d.ts",

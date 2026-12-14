@@ -2,7 +2,7 @@
 
 <!-- Generated from this package's TypeScript declarations and Storybook stories. Do not edit by hand. -->
 
-The exports documented here come from `@tosic/uikit-svelte/attachments`, `@tosic/uikit-svelte/button`, `@tosic/uikit-svelte/data-view`, `@tosic/uikit-svelte`.
+The exports documented here come from `@tosic/uikit-svelte/attachments`, `@tosic/uikit-svelte/button`, `@tosic/uikit-svelte/data-view`, `@tosic/uikit-svelte/virtual`, `@tosic/uikit-svelte`.
 
 The exports of [`@tosic/uikit-svelte/collection`](../reference/collection.md) are documented on their own reference page.
 
@@ -95,13 +95,14 @@ ranges cover all loaded items. A `reorderable` view renders every item. On the s
 is rendered, unless the virtualizer has an `initialRect`: then the first range is.
 
 The component ships only structural CSS: the grid's tracks are as wide as
-`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles `[data-ui-data-view]`, its `toggle`,
-`list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
-elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
-the `data-layout`, `data-status`, `data-reorderable`, `data-selected`, `data-unavailable` and
-`data-virtual` states. The `spacer` parts, with `data-position` (`before`, `between` or `after`),
-stand in for items that are not rendered; leave their size alone. While items are reordered it also styles the sortable's
-`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
+`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles
+`[data-ui-data-view]`, its `toggle`, `list`, `item`, `empty`, `handle`, `select-all` and `select`
+parts (the last two are the elements holding the checkboxes, which are the kit's Checkbox, styled
+by its own parts), and the `data-layout`, `data-status`, `data-reorderable`, `data-selected`,
+`data-unavailable` and `data-virtual` states. The `spacer` parts, with `data-position` (`before`,
+`between` or `after`), stand in for items that are not rendered; leave their size alone. While
+items are reordered it also styles the sortable's `data-ui-sortable-dragging`,
+`data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 **Example: A collection as a list or a grid**
 
@@ -151,6 +152,29 @@ stand in for items that are not rendered; leave their size alone. While items ar
 
 **Props:** `DataViewProps`
 
+### createVirtualizer
+
+Creates a virtualizer for a DataView, backed by TanStack Virtual. One virtualizer serves one view
+at a time, in both of its layouts.
+
+```ts
+function createVirtualizer(options: VirtualizerOptions): DataViewVirtualizer;
+```
+
+**Parameters**
+
+- `options` - The size estimate, and when and how much to virtualize.
+
+**Returns:** The virtualizer to pass to the view.
+
+**Example**
+
+```svelte
+const virtualizer = createVirtualizer({
+	estimateSize: (index, layout) => (layout === 'grid' ? 240 : 64)
+});
+```
+
 ### skeleton
 
 Replaces an element's content with a loading skeleton while it is attached.
@@ -186,6 +210,83 @@ function skeleton(
 ```svelte
 <ul {@attach skeleton({ expectedCount: 5, placeholderHeight: '3rem' })}>...</ul>
 ```
+
+### VirtualizerOptions
+
+Options of `createVirtualizer`.
+
+| Option           | Type                                                | Default | Description                                                                                                                                                                   |
+| ---------------- | --------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimateSize`   | `(index: number, layout: DataViewLayout) => number` |         | The expected height in pixels of a row that has not been measured yet: an item in a list, a whole row of items in a grid, where `index` counts rows.                          |
+| `overscan?`      | `number`                                            | `1`     | How many rows to render beyond each edge of the visible range.                                                                                                                |
+| `initialRect?`   | `{ width: number; height: number }`                 |         | The size of the list assumed until it is mounted. With it the server renders the first range; without it the server renders every item and virtualization starts after mount. |
+| `initialOffset?` | `number \| (() => number)`                          | `0`     | The scroll position in pixels a view starts at, unless its list is already scrolled.                                                                                          |
+| `threshold?`     | `number`                                            | `200`   | A view virtualizes when it holds more loaded items than this. A non-negative integer.                                                                                         |
+
+### DataViewLayout
+
+How a `DataView` lays its items out: one per line, or wrapped into a grid.
+
+```ts
+type DataViewLayout = 'list' | 'grid';
+```
+
+### DataViewVirtualizer
+
+Limits what a DataView renders to the part in view. Create one with `createVirtualizer` from
+`@tosic/uikit-svelte/virtual`.
+
+| Member            | Type                                                                        | Default | Description                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threshold`       | `number`                                                                    |         | The view virtualizes when it holds more loaded items than this.                                                                                                |
+| `hasInitialRange` | `boolean`                                                                   |         | Whether a range is known without a browser, so the server can render it.                                                                                       |
+| `bind`            | `(layout: DataViewLayout, rows: VirtualRows) => DataViewVirtualizerBinding` |         | Connects the virtualizer to a view until the binding is destroyed. Sizes belong to one layout, so destroy the binding and bind again when the layout switches. |
+
+### VirtualRows
+
+The rows a `DataViewVirtualizerBinding` virtualizes.
+
+| Member         | Type                       | Default | Description                                                                                                                                                                                                                                     |
+| -------------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`         | `readonly CollectionKey[]` |         | The unique key of every loaded row, in order: the item keys in a list, the key of each row's first item in a grid. Pass a new array when the rows change, and the same one when they do not: the layout is only computed again for a new array. |
+| `pinnedIndex?` | `number`                   |         | Index of a row to keep rendered wherever the range is, such as the one holding focus.                                                                                                                                                           |
+
+### DataViewVirtualizerBinding
+
+A live connection between a virtualizer and one rendered list or grid.
+
+| Member    | Type                                         | Default | Description                                                                                                                                                    |
+| --------- | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window`  | `Readable<VirtualWindow>`                    |         | The rows to render and the spacers around them.                                                                                                                |
+| `root`    | `Attachment<HTMLElement>`                    |         | Attach to the scrolling list element. The window is up to date when it returns, so attaching right after `bind` gives the first range before anything renders. |
+| `measure` | `(index: number) => Attachment<HTMLElement>` |         | Measures the row at an index. Attach to the list item, or to the first item of a grid row. The same attachment is returned for an index while it is attached.  |
+| `update`  | `(rows: VirtualRows) => void`                |         | Replaces the rows or the pinned row. Measured sizes are kept by key.                                                                                           |
+| `destroy` | `() => void`                                 |         | Releases every listener and observer and frees the virtualizer. Safe to call again.                                                                            |
+
+### VirtualWindow
+
+The rendered slice of a virtual collection and the spacers that stand in for the rest.
+
+| Member         | Type                     | Default | Description                                                                             |
+| -------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.               |
+| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                               |
+| `before`       | `number`                 |         | Size of the spacer before the first rendered row.                                       |
+| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; zero when contiguous. |
+| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.    |
+| `after`        | `number`                 |         | Size of the spacer after the last rendered row.                                         |
+
+### VirtualItem
+
+One virtualized row with its position along the scroll axis: an item in a list, a row in a grid.
+
+| Member  | Type            | Default | Description                                                         |
+| ------- | --------------- | ------- | ------------------------------------------------------------------- |
+| `key`   | `CollectionKey` |         | Stable key of the row.                                              |
+| `index` | `number`        |         | Index of the row among all loaded rows.                             |
+| `start` | `number`        |         | Offset of the row's start from the start of the scrollable content. |
+| `end`   | `number`        |         | Offset of the row's end from the start of the scrollable content.   |
+| `size`  | `number`        |         | Measured or estimated size of the row.                              |
 
 ### SkeletonOptions
 
@@ -254,14 +355,6 @@ Options for the `skeleton(promise, options)` form: every `SkeletonOptions` field
 | `inert?`               | `boolean`           | `true`      | Removes the loading subtree from interaction and sequential focus.                             |
 | `busy?`                | `boolean`           | `true`      | Sets aria-busy while the attachment is active.                                                 |
 | `disabled?`            | `boolean`           | `false`     | Skips the attachment when true, leaving the content untouched. Read when the element mounts.   |
-
-### DataViewLayout
-
-How a `DataView` lays its items out: one per line, or wrapped into a grid.
-
-```ts
-type DataViewLayout = 'list' | 'grid';
-```
 
 ### DataViewReorderEvent<Item>
 
@@ -541,63 +634,6 @@ Options of `reorderable`.
 | Option     | Type                 | Default    | Description                                                                                                                                            |
 | ---------- | -------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pointer?` | `'handle' \| 'item'` | `'handle'` | Where a mouse or pen drag starts: on the handle only, or anywhere on the item. The keyboard always moves items through their handle, whatever this is. |
-
-### DataViewVirtualizer
-
-Limits what a DataView renders to the part in view. Create one with `createVirtualizer` from
-`@tosic/uikit-svelte/virtual`.
-
-| Member            | Type                                                                        | Default | Description                                                                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `threshold`       | `number`                                                                    |         | The view virtualizes when it holds more loaded items than this.                                                                                                |
-| `hasInitialRange` | `boolean`                                                                   |         | Whether a range is known without a browser, so the server can render it.                                                                                       |
-| `bind`            | `(layout: DataViewLayout, rows: VirtualRows) => DataViewVirtualizerBinding` |         | Connects the virtualizer to a view until the binding is destroyed. Sizes belong to one layout, so destroy the binding and bind again when the layout switches. |
-
-### VirtualRows
-
-The rows a `DataViewVirtualizerBinding` virtualizes.
-
-| Member         | Type                       | Default | Description                                                                                                                                                                                                                                     |
-| -------------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keys`         | `readonly CollectionKey[]` |         | The unique key of every loaded row, in order: the item keys in a list, the key of each row's first item in a grid. Pass a new array when the rows change, and the same one when they do not: the layout is only computed again for a new array. |
-| `pinnedIndex?` | `number`                   |         | Index of a row to keep rendered wherever the range is, such as the one holding focus.                                                                                                                                                           |
-
-### DataViewVirtualizerBinding
-
-A live connection between a virtualizer and one rendered list or grid.
-
-| Member    | Type                                         | Default | Description                                                                                                                                                    |
-| --------- | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `window`  | `Readable<VirtualWindow>`                    |         | The rows to render and the spacers around them.                                                                                                                |
-| `root`    | `Attachment<HTMLElement>`                    |         | Attach to the scrolling list element. The window is up to date when it returns, so attaching right after `bind` gives the first range before anything renders. |
-| `measure` | `(index: number) => Attachment<HTMLElement>` |         | Measures the row at an index. Attach to the list item, or to the first item of a grid row. The same attachment is returned for an index while it is attached.  |
-| `update`  | `(rows: VirtualRows) => void`                |         | Replaces the rows or the pinned row. Measured sizes are kept by key.                                                                                           |
-| `destroy` | `() => void`                                 |         | Releases every listener and observer and frees the virtualizer. Safe to call again.                                                                            |
-
-### VirtualWindow
-
-The rendered slice of a virtual collection and the spacers that stand in for the rest.
-
-| Member         | Type                     | Default | Description                                                                             |
-| -------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.               |
-| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                               |
-| `before`       | `number`                 |         | Size of the spacer before the first rendered row.                                       |
-| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; zero when contiguous. |
-| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.    |
-| `after`        | `number`                 |         | Size of the spacer after the last rendered row.                                         |
-
-### VirtualItem
-
-One virtualized row with its position along the scroll axis: an item in a list, a row in a grid.
-
-| Member  | Type            | Default | Description                                                         |
-| ------- | --------------- | ------- | ------------------------------------------------------------------- |
-| `key`   | `CollectionKey` |         | Stable key of the row.                                              |
-| `index` | `number`        |         | Index of the row among all loaded rows.                             |
-| `start` | `number`        |         | Offset of the row's start from the start of the scrollable content. |
-| `end`   | `number`        |         | Offset of the row's end from the start of the scrollable content.   |
-| `size`  | `number`        |         | Measured or estimated size of the row.                              |
 
 ### DataViewLabels
 
@@ -1002,5 +1038,135 @@ defaults.
 		{ordered.size} selected. The handle moves an item and the checkbox selects it; the selection follows
 		the item. Shift+click selects a range.
 	</p>
+</div>
+```
+
+### Virtual list
+
+```svelte
+<script lang="ts">
+	import { DataView } from '@tosic/uikit-svelte/data-view';
+	import { Button } from '@tosic/uikit-svelte/button';
+	import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
+
+	type Product = { id: number; name: string; summary: string };
+	const key = (product: Product) => product.id;
+	const notes = [
+		'Short.',
+		'A little longer, to take two lines in a narrow view.',
+		'A long note that keeps going so that this item is taller than most of the others around it.',
+		'Another short one.'
+	];
+	const many: Product[] = Array.from({ length: 2000 }, (_, index) => ({
+		id: index + 1,
+		name: `Product ${index + 1}`,
+		summary: notes[index % notes.length]
+	}));
+	const listVirtualizer = createVirtualizer({ estimateSize: () => 96 });
+</script>
+
+<div class="frame">
+	<DataView
+		items={many}
+		{key}
+		virtualizer={listVirtualizer}
+		listProps={{ 'aria-label': 'Many products' }}
+	>
+		{#snippet item(product)}
+			<strong>{product.name}</strong>
+			<p>{product.summary}</p>
+			<Button label="Open" variant="secondary" />
+		{/snippet}
+	</DataView>
+	<p>2,000 items of different heights. Focus a button and scroll: its item stays rendered.</p>
+</div>
+```
+
+### Virtual grid
+
+```svelte
+<script lang="ts">
+	import { DataView } from '@tosic/uikit-svelte/data-view';
+	import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
+
+	type Product = { id: number; name: string; summary: string };
+	const key = (product: Product) => product.id;
+	const notes = [
+		'Short.',
+		'A little longer, to take two lines in a narrow view.',
+		'A long note that keeps going so that this item is taller than most of the others around it.',
+		'Another short one.'
+	];
+	const many: Product[] = Array.from({ length: 2000 }, (_, index) => ({
+		id: index + 1,
+		name: `Product ${index + 1}`,
+		summary: notes[index % notes.length]
+	}));
+	const gridVirtualizer = createVirtualizer({ estimateSize: () => 96 });
+</script>
+
+<div class="frame">
+	<DataView
+		items={many}
+		{key}
+		layout="grid"
+		virtualizer={gridVirtualizer}
+		listProps={{ 'aria-label': 'Many products', tabindex: 0 }}
+	>
+		{#snippet item(product)}
+			<strong>{product.name}</strong>
+			<p>{product.summary}</p>
+		{/snippet}
+	</DataView>
+	<p>The list takes focus, so the arrow keys scroll it.</p>
+</div>
+```
+
+### Virtual layout toggle
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { DataView, type DataViewLayout } from '@tosic/uikit-svelte/data-view';
+	import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
+
+	type Product = { id: number; name: string; summary: string };
+	const key = (product: Product) => product.id;
+	const notes = [
+		'Short.',
+		'A little longer, to take two lines in a narrow view.',
+		'A long note that keeps going so that this item is taller than most of the others around it.',
+		'Another short one.'
+	];
+	const many: Product[] = Array.from({ length: 2000 }, (_, index) => ({
+		id: index + 1,
+		name: `Product ${index + 1}`,
+		summary: notes[index % notes.length]
+	}));
+	const switchVirtualizer = createVirtualizer({
+		estimateSize: (index, layout) => (layout === 'grid' ? 96 : 112)
+	});
+	let layout = $state<DataViewLayout>('list');
+	let virtualChosen = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<DataView
+		items={many}
+		{key}
+		bind:layout
+		toggle
+		selection
+		bind:selected={virtualChosen}
+		virtualizer={switchVirtualizer}
+		listProps={{ 'aria-label': 'Many products' }}
+		itemLabel={(product) => product.name}
+	>
+		{#snippet item(product, context)}
+			<strong>{product.name}</strong>
+			{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
+		{/snippet}
+	</DataView>
+	<p>{virtualChosen.size} selected in the {layout}. One virtualizer serves both layouts.</p>
 </div>
 ```
