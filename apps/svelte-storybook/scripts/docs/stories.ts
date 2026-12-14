@@ -1,11 +1,13 @@
 import { execFile } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { createIndexer } from '@storybook/svelte/internal/svelte-csf/indexer';
 import { sanitize } from 'storybook/internal/csf';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
+import { limit } from './limit.ts';
 
 // Everything about the story files: finding them, what they import from the package, and
 // Storybook's own Markdown for each one.
@@ -22,6 +24,7 @@ export type ImportedName = { specifier: string; name: string };
 
 const PACKAGE = '@tosic/uikit-svelte';
 const run = promisify(execFile);
+const withSlot = limit(Math.min(4, availableParallelism()));
 
 /** The names a story file imports from the package, split into value and type imports. */
 export function parseStoryImports(source: string): StoryImports {
@@ -185,11 +188,13 @@ export async function inlineOtherStories(
 }
 
 async function storybookTool(appRoot: string, args: string[]): Promise<string> {
-	const { stdout } = await run('pnpm', ['exec', 'storybook', 'tools', 'docs', ...args], {
-		cwd: appRoot,
-		env: { ...process.env, STORYBOOK_DISABLE_TELEMETRY: '1' },
-		maxBuffer: 16 * 1024 * 1024
-	});
+	const { stdout } = await withSlot(() =>
+		run('pnpm', ['exec', 'storybook', 'tools', 'docs', ...args], {
+			cwd: appRoot,
+			env: { ...process.env, STORYBOOK_DISABLE_TELEMETRY: '1' },
+			maxBuffer: 16 * 1024 * 1024
+		})
+	);
 
 	return stdout;
 }
