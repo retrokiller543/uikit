@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { press } from '../../test/press.js';
+import { typeOver } from '../../test/typeOver.js';
 import InputKindsHost from './InputKindsHost.svelte';
 
 async function renderKind(props: ComponentProps<typeof InputKindsHost>, role: string) {
@@ -59,10 +60,39 @@ test('a native form reset of a number input agrees with the bound value', async 
 		'spinbutton'
 	);
 
-	await userEvent.keyboard('{Control>}a{/Control}9');
+	await typeOver('9');
 	await expect.element(value).toHaveTextContent('9');
 	press(screen, 'Reset');
 
 	await expect.element(input).toHaveValue(5);
 	await expect.element(value).toHaveTextContent('5');
+});
+
+test('a rounding function binding keeps what is typed and is never given a string', async () => {
+	const received: unknown[] = [];
+	const { input, value } = await renderKind(
+		{ type: 'number', round: true, received },
+		'spinbutton'
+	);
+
+	await userEvent.keyboard('1.05{Backspace}6');
+
+	await expect.element(input).toHaveValue(1.06);
+	await expect.element(value).toHaveTextContent('1.06');
+	expect(received.length).toBeGreaterThan(0);
+	expect(received).not.toContain('string');
+});
+
+test('text typed after the type changes from number to text is kept', async () => {
+	const { screen, value } = await renderKind({ type: 'number' }, 'spinbutton');
+
+	await userEvent.keyboard('12');
+	await expect.element(value).toHaveTextContent('12');
+	press(screen, 'Make text');
+	const text = screen.getByRole('textbox', { name: 'Field' });
+	await text.click();
+	await typeOver('012');
+
+	await expect.element(text).toHaveValue('012');
+	await expect.element(value).toHaveTextContent('012');
 });

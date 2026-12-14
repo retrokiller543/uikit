@@ -31,7 +31,7 @@
 
 	// "-" reads back as '' and "1." as 1, so writing the bound number to the element would erase what
 	// the user is typing. While the typed number text still equals the bound value (a numeric string
-	// too), it is shown as typed. Only number and range inputs set `text`; an untouched input has
+	// too), it is shown as typed. Only number and range inputs keep `text`; an untouched input has
 	// none, so an undefined value writes nothing and `defaultValue` and a form reset keep working.
 	const shown = $derived(text && value !== '' && +text == value ? text : (value ?? (text && '')));
 
@@ -40,9 +40,12 @@
 			checked = element.checked;
 		} else if (element.type === 'file') {
 			files = element.files;
+		} else if (/number|range/.test(element.type)) {
+			text = element.value;
+			value = text ? +text : undefined;
 		} else {
+			text = undefined;
 			value = element.value;
-			if (/number|range/.test(element.type)) value = (text = value) ? +text : undefined;
 		}
 	}
 

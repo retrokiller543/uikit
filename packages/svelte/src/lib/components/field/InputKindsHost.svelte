@@ -4,23 +4,37 @@
 	let {
 		type,
 		asString = false,
+		round = false,
+		received = [],
 		defaultValue
-	}: { type: 'number' | 'range' | 'text'; asString?: boolean; defaultValue?: number } = $props();
+	}: {
+		type: 'number' | 'range' | 'text';
+		asString?: boolean;
+		round?: boolean;
+		received?: unknown[];
+		defaultValue?: number;
+	} = $props();
+	let kind = $state<'text'>();
 	let value = $state<number | string | undefined>(undefined);
 </script>
 
 <form>
 	<Input
-		{type}
+		type={kind ?? type}
 		{defaultValue}
 		step="any"
 		aria-label="Field"
 		bind:value={
-			() => (asString && value !== undefined ? String(value) : value), (next) => (value = next)
+			() => (asString && value !== undefined ? String(value) : value),
+			(next) => {
+				received.push(typeof next);
+				value = round && typeof next === 'number' ? Math.round(next * 100) / 100 : next;
+			}
 		}
 	/>
 	<button type="reset">Reset</button>
 </form>
+<button type="button" onclick={() => (kind = 'text')}>Make text</button>
 <button type="button" onclick={() => (value = 0)}>Set zero</button>
 <button type="button" onclick={() => (value = 4)}>Set four</button>
 <button type="button" onclick={() => (value = undefined)}>Clear</button>

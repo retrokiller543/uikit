@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { userEvent } from 'vitest/browser';
 import { press } from '../../test/press.js';
+import { typeOver } from '../../test/typeOver.js';
 import InputNumberHost from './InputNumberHost.svelte';
 
 async function renderAmount() {
@@ -12,11 +12,6 @@ async function renderAmount() {
 	await input.click();
 
 	return { screen, input, value: screen.getByTestId('value') };
-}
-
-async function typeOver(text: string) {
-	await userEvent.keyboard('{Control>}a{/Control}');
-	await userEvent.keyboard(text);
 }
 
 test.each([
