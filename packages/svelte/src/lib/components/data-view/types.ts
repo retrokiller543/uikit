@@ -167,7 +167,12 @@ export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children
 		 * Called to store a move, which already shows. A throw or rejection undoes the move.
 		 */
 		onreorder?: (event: DataViewReorderEvent<Item>) => void | Promise<unknown>;
-		/** Called with the error when `onreorder` throws or rejects and the move was rolled back. */
+		/**
+		 * Called with the error when `onreorder` throws or rejects and the move was rolled back. An
+		 * error it does not receive goes to `reportError`, so the window gets an `error` event: a
+		 * failed `onreorder` without this callback, an error this callback throws itself, and a move
+		 * that the collection refuses.
+		 */
 		onreordererror?: (error: unknown, event: DataViewReorderEvent<Item>) => void;
 		/** The texts of the view's parts. A partial set is merged over the English defaults. */
 		labels?: Partial<DataViewLabels>;

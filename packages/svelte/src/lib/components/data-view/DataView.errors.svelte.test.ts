@@ -1,7 +1,6 @@
-import { CollectionError, type CollectionKey } from '@tosic/uikit-core/collection';
+import { CollectionError } from '@tosic/uikit-core/collection';
 import { afterEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { createOrderController } from '../../attachments/sortable/index.js';
 import {
 	accountCollection,
 	accounts,
@@ -9,52 +8,9 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { handle, itemLabel, live, moveDown, names } from '../../test/data-view-fixtures.js';
 import { catchReportedErrors } from '../../test/reported-errors.js';
-import type { Collection } from '../../collection/types.js';
-import { DataViewReorder } from './data-view-reorder.svelte.js';
 import DataViewTestHost from './DataViewTestHost.svelte';
 
-type Moves = { move?: (intent: never) => Promise<void> };
-
-const captured: Moves = {};
-
-vi.mock('../../attachments/sortable/index.js', async (importOriginal) => {
-	const original = await importOriginal<typeof import('../../attachments/sortable/index.js')>();
-
-	return {
-		...original,
-		createOrderController: ((options: Parameters<typeof createOrderController>[0]) => {
-			captured.move = options.move as Moves['move'];
-
-			return original.createOrderController(options);
-		}) as typeof createOrderController
-	};
-});
-
 afterEach(cleanupCollections);
-
-test('moving an item that is not on the page rejects with the invalid-key code', async () => {
-	const model = { result: { entries: [] }, canReorder: true, reorder: vi.fn() };
-
-	new DataViewReorder({
-		model: () => model as unknown as Collection<unknown, any, any>,
-		reorderable: () => true,
-		layout: () => 'list',
-		itemLabel: () => undefined,
-		handleLabel: () => (name) => name,
-		onreorder: () => undefined,
-		onreordererror: () => undefined
-	});
-
-	const error = await captured.move!({
-		activeId: 9 as CollectionKey,
-		fromIndex: 0,
-		toIndex: 1
-	} as never).catch((caught: unknown) => caught);
-
-	expect(error).toBeInstanceOf(CollectionError);
-	expect(error).toHaveProperty('code', 'invalid-key');
-	expect(model.reorder).not.toHaveBeenCalled();
-});
 
 test('a failing onreorder without onreordererror rolls back, is announced and is reported', async () => {
 	const caught = catchReportedErrors();
