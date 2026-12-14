@@ -1,0 +1,21 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "FilterBar",
+	"root": "data-ui-filter-bar",
+	"parts": {
+		"search": "data-ui-filter-bar-search",
+		"toggle": "data-ui-filter-bar-toggle",
+		"criterion": "data-ui-filter-bar-criterion",
+		"trigger": "data-ui-filter-bar-trigger",
+		"panel": "data-ui-filter-bar-panel",
+		"option": "data-ui-filter-bar-option",
+		"clear": "data-ui-filter-bar-clear",
+		"sort": "data-ui-filter-bar-sort",
+		"reset": "data-ui-filter-bar-reset",
+		"summary": "data-ui-filter-bar-summary"
+	},
+	"state": {
+		"data-kind": ["search", "select", "boolean", "range", "custom"],
+		"data-active": "boolean"
+	}
+}
