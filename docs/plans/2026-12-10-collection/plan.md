@@ -1516,3 +1516,10 @@ Shared rules for every step:
   T4.5, because the stories import the published subpath. The stories add "Compact". The themes lay
   the focused activation button over its cell, so nothing shifts when it appears, and mark a table
   in the `error` status with a rule under its body.
+- **T4 review:** one function, `opensRow`, decides from the click's path whether it opens the row, so
+  an element that removed itself still counts and only the nearest activatable row of nested tables
+  reacts. Dialogs, popovers and elements with an interactive role count as interactive too. A row
+  whose `rowAttributes` set `data-no-row-open` is not activatable at all: no `data-activatable`, no
+  activation button, and `activatable: false` in the later contexts; `false` does not lock it. In
+  items mode a column always sorts by its own `value`, whatever its `sort` names. When several
+  columns name one sort of a collection, only the first is marked.
