@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import {
 	accountCollection,
+	type Account,
 	accounts,
 	cleanupCollections,
 	gatedLoader
@@ -244,4 +245,54 @@ test('a loader collection with a repeated key ends in the error status', async (
 
 	await answer(0, { items: [accounts[0], accounts[0]], total: 2 });
 	await expect.element(screen.getByRole('table')).toHaveAttribute('data-status', 'error');
+});
+
+test('items mode shows the own order while the sorted column is gone and sorts again when it returns', async () => {
+	const screen = await render(TableTestHost, { custom: true });
+	const table = screen.getByRole('table').element();
+	const columns = [
+		{ id: 'name', header: 'Account', value: (account: Account) => account.name, rowHeader: true }
+	];
+
+	await screen.getByRole('button', { name: 'Balance' }).click();
+	expect(names(table)).toEqual(['Travel', 'Household', 'Savings']);
+	await screen.rerender({ custom: true, columns });
+	expect(names(table)).toEqual(['Household', 'Travel', 'Savings']);
+	expect(table.querySelectorAll('[aria-sort]')).toHaveLength(0);
+	await screen.rerender({ custom: true, columns: undefined });
+	expect(names(table)).toEqual(['Travel', 'Household', 'Savings']);
+	expect(table.querySelectorAll('[aria-sort]')).toHaveLength(1);
+});
+
+test('a prevented default on the row stops the activation button, and one press activates once', async () => {
+	const onrowactivate = vi.fn();
+	const rowAttributes = (account: { id: number }) =>
+		account.id === 1 ? { onclick: (event: MouseEvent) => event.preventDefault() } : undefined;
+	const screen = await render(TableTestHost, { onrowactivate, rowAttributes });
+	const buttons = [
+		...screen
+			.getByRole('table')
+			.element()
+			.querySelectorAll<HTMLButtonElement>('[data-ui-table-activate]')
+	];
+
+	buttons[0].click();
+	expect(onrowactivate).not.toHaveBeenCalled();
+	buttons[1].click();
+	expect(onrowactivate).toHaveBeenCalledTimes(1);
+	expect(onrowactivate.mock.calls[0][2].target).toBe(buttons[1]);
+});
+
+test('the activation button of a nested table does not activate the outer row', async () => {
+	const outer = vi.fn();
+	const inner = vi.fn();
+	const screen = await render(TableTestHost, { onrowactivate: outer, nested: inner });
+
+	screen
+		.getByTestId('table')
+		.element()
+		.querySelector<HTMLButtonElement>('table table [data-ui-table-activate]')
+		?.click();
+	expect(inner).toHaveBeenCalledTimes(1);
+	expect(outer).not.toHaveBeenCalled();
 });

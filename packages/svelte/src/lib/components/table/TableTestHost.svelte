@@ -9,6 +9,7 @@
 	import type { TableColumn, TableLabels, TableRowContext } from './types.js';
 
 	type Props = {
+		nested?: (item: Account, context: TableRowContext, event: MouseEvent) => void;
 		items?: readonly Account[];
 		collection?: AccountCollection;
 		columns?: readonly TableColumn<Account>[];
@@ -54,12 +55,16 @@
 		key = (account) => account.id,
 		custom = false,
 		customEmpty = false,
+		nested,
 		...rest
 	}: Props = $props();
 </script>
 
 {#snippet cell(account: Account, column: TableColumn<Account>, context: { value: unknown })}
 	<span data-cell={column.id}>{context.value}</span>
+	{#if nested && column.id === 'name' && account.id === 1}
+		<Table items={[account]} key={(a) => a.id} {columns} caption="Inner" onrowactivate={nested} />
+	{/if}
 	{#if column.id === 'name'}
 		<a href="#{account.id}">Link</a>
 		<span data-no-row-open><i>Skip</i></span>
@@ -77,7 +82,7 @@
 			{collection}
 			{columns}
 			caption="Accounts"
-			cell={custom ? cell : undefined}
+			cell={custom || nested ? cell : undefined}
 			empty={customEmpty ? empty : undefined}
 			class="consumer"
 			data-testid="table"
@@ -89,7 +94,7 @@
 			{key}
 			{columns}
 			caption="Accounts"
-			cell={custom ? cell : undefined}
+			cell={custom || nested ? cell : undefined}
 			empty={customEmpty ? empty : undefined}
 			class="consumer"
 			data-testid="table"

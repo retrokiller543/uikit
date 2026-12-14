@@ -31,7 +31,11 @@
 	function clicked(event: MouseEvent & { currentTarget: HTMLTableRowElement }): void {
 		(extra?.onclick as ((event: MouseEvent) => void) | null | undefined)?.(event);
 
-		if (onrowactivate && isActivationTarget(event, event.currentTarget)) {
+		const row = event.currentTarget;
+		const target = event.target instanceof Element ? event.target : null;
+		const own = target?.closest('[data-ui-table-activate]')?.closest('tr') === row;
+
+		if (onrowactivate && !event.defaultPrevented && (own || isActivationTarget(event, row))) {
 			onrowactivate(item, context, event);
 		}
 	}
@@ -64,12 +68,7 @@
 			colspan={undefined}
 		>
 			{#if context.activatable && position === 0}
-				<button
-					type="button"
-					data-ui-table-activate
-					aria-label={activateLabel}
-					onclick={(event) => onrowactivate?.(item, context, event)}
-				></button>
+				<button type="button" data-ui-table-activate aria-label={activateLabel}></button>
 			{/if}
 			{@render content(column, value)}
 		</svelte:element>

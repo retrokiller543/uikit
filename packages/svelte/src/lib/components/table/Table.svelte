@@ -35,7 +35,7 @@
 	```
 -->
 <script lang="ts" generics="Item, Id extends string = string">
-	import { sortBy, type SortDefinitions } from '@tosic/uikit-core/collection';
+	import { sortBy, type SortDefinition, type SortDefinitions } from '@tosic/uikit-core/collection';
 	import { untrack } from 'svelte';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
 	import { columnSortId, validateColumns } from './columns.js';
@@ -73,32 +73,39 @@
 		return columns;
 	});
 	const definitions = $derived(
-		Object.fromEntries(
+		new Map(
 			checked.flatMap((column) => {
 				const id = columnSortId(column);
 
 				return id === undefined ? [] : [[id, sortBy<Item>({ label: id, value: column.value })]];
 			})
-		) as SortDefinitions<Item>
+		)
 	);
+	const unsorted: SortDefinition<Item> = { label: '', compare: () => 0 };
+	/**
+	 * The sort definitions of items mode. The collection reads its definitions once and keeps them,
+	 * but the columns can change; this answers from the current columns, and treats the id of a
+	 * column that is gone as a sort that keeps the items in their own order, so the sort applies
+	 * again when the column returns.
+	 */
+	const sorts = new Proxy({} as SortDefinitions<Item>, {
+		get: (_, id) => (typeof id === 'string' ? (definitions.get(id) ?? unsorted) : undefined),
+		getOwnPropertyDescriptor: (_, id) =>
+			typeof id === 'string'
+				? { value: definitions.get(id) ?? unsorted, enumerable: true, configurable: true }
+				: undefined
+	});
 	const own = untrack(() =>
 		createItemsCollection<Item>({
 			items: () => items ?? [],
 			key: (item, index) => key!(item, index),
-			sort: new Proxy({} as SortDefinitions<Item>, {
-				get: (_, id) => (typeof id === 'string' ? definitions[id] : undefined),
-				has: (_, id) => typeof id === 'string' && Object.hasOwn(definitions, id),
-				ownKeys: () => Object.keys(definitions),
-				getOwnPropertyDescriptor: (_, id) =>
-					typeof id === 'string' && Object.hasOwn(definitions, id)
-						? { value: definitions[id], enumerable: true, configurable: true, writable: true }
-						: undefined
-			})
+			sort: sorts
 		})
 	);
 	const model = $derived(collection ?? own);
 	const result = $derived(model.result);
 	const status = $derived(model.status);
+	const sortKey = $derived(model.query.sort[0]);
 	const text = $derived({ ...defaultLabels, ...labels });
 	const indexed = $derived(result.entries.length < result.total);
 	const showEmpty = $derived(
@@ -135,7 +142,7 @@
 			{#if typeof caption === 'string'}{caption}{:else}{@render caption()}{/if}
 		</caption>
 	{/if}
-	<TableHead columns={checked} sort={model.query.sort[0]} onsort={toggleSort} {indexed} />
+	<TableHead columns={checked} sort={sortKey} onsort={toggleSort} {indexed} />
 	<tbody>
 		{#each result.entries as entry, index (entry.key)}
 			{@const context = contextOf(index, entry.key)}
