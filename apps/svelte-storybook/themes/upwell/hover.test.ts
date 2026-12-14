@@ -76,15 +76,17 @@ describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 	test.each(Object.entries(targets))('%s changes', async (_name, selector) => {
 		setup();
 		const element = document.querySelector(selector);
+
 		expect(element, selector).not.toBeNull();
+
 		const watchedElement = watchedControl.has(selector)
 			? element!.closest('[data-ui-checkbox]')!.querySelector('[data-ui-checkbox-control]')!
 			: element!;
-		const probe = element!;
+
 		await userEvent.unhover(document.body);
 		await settle();
 		const before = look(watchedElement);
-		await userEvent.hover(probe);
+		await userEvent.hover(element!);
 		await settle();
 		expect(look(watchedElement)).not.toBe(before);
 	});
