@@ -1,0 +1,130 @@
+/*
+ * DataView: the toggle sits above the items, items are bordered cards in a column or a grid. The
+ * handle is always visible, beside the content in the list and in the corner of a grid item. The
+ * dragged item lifts and the landing place is marked by an accent edge on the item it lands next
+ * to; a busy view dims.
+ */
+[data-ui-data-view] {
+	display: grid;
+	gap: var(--gap);
+}
+
+[data-ui-data-view-toggle] {
+	justify-self: end;
+}
+
+[data-ui-data-view-list] {
+	gap: var(--gap);
+}
+
+[data-ui-data-view-item] {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--gap);
+	padding: var(--gap);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+[data-ui-data-view-list][data-layout='grid'] > [data-ui-data-view-item] {
+	display: block;
+	padding-inline-end: 2.5rem;
+}
+
+[data-ui-data-view-empty] {
+	padding: 1.5rem;
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+	color: var(--muted);
+	text-align: center;
+}
+
+[data-ui-data-view-list][aria-busy='true'],
+[data-ui-data-view][data-status='refreshing'] > [data-ui-data-view-list] {
+	opacity: 0.6;
+}
+
+[data-ui-data-view-handle] {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	box-sizing: border-box;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: none;
+	color: var(--muted);
+	cursor: grab;
+	touch-action: none;
+}
+
+[data-ui-data-view-handle] > svg {
+	width: 1em;
+	height: 1em;
+}
+
+[data-ui-data-view-list][data-layout='grid']
+	> [data-ui-data-view-item]
+	> [data-ui-data-view-handle] {
+	position: absolute;
+	inset-block-start: var(--gap);
+	inset-inline-end: var(--gap);
+}
+
+[data-ui-data-view-handle]:hover {
+	background: var(--hover);
+	color: var(--text);
+}
+
+[data-ui-data-view-handle]:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+[data-ui-data-view-handle][aria-disabled='true'] {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+[data-ui-data-view-handle]:active:not([aria-disabled='true']),
+[data-ui-data-view-item][data-ui-drag-source-active] [data-ui-data-view-handle] {
+	cursor: grabbing;
+}
+
+[data-ui-data-view-item][data-ui-sortable-dragging] {
+	border-color: var(--accent);
+	background: var(--selected);
+}
+
+[data-ui-data-view-list]:not([data-layout='grid'])
+	[data-ui-sortable-target][data-ui-sortable-placement='before'] {
+	box-shadow: inset 0 2px 0 var(--accent);
+}
+
+[data-ui-data-view-list]:not([data-layout='grid'])
+	[data-ui-sortable-target][data-ui-sortable-placement='after'] {
+	box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+[data-ui-data-view-list][data-layout='grid']
+	[data-ui-sortable-target][data-ui-sortable-placement='before'] {
+	box-shadow: inset 2px 0 0 var(--accent);
+}
+
+[data-ui-data-view-list][data-layout='grid']
+	[data-ui-sortable-target][data-ui-sortable-placement='after'] {
+	box-shadow: inset -2px 0 0 var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-data-view-list],
+	[data-ui-data-view-handle] {
+		transition:
+			background-color 120ms ease,
+			opacity 150ms ease;
+	}
+}

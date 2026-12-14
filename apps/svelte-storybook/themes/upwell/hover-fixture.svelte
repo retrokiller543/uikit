@@ -2,6 +2,7 @@
 	import { Accordion } from '@tosic/uikit-svelte/accordion';
 	import { Button } from '@tosic/uikit-svelte/button';
 	import { Checkbox } from '@tosic/uikit-svelte/checkbox';
+	import { DataView } from '@tosic/uikit-svelte/data-view';
 	import { Menu } from '@tosic/uikit-svelte/menu';
 	import { Nav } from '@tosic/uikit-svelte/nav';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
@@ -65,6 +66,14 @@
 	columns={[{ id: 'name', header: 'Name', value: (account) => account.name, sort: true }]}
 	onrowactivate={() => {}}
 />
+<DataView
+	items={[{ id: 1, name: 'Lamp' }]}
+	key={(product) => product.id}
+	reorderable
+	listProps={{ 'aria-label': 'Products' }}
+>
+	{#snippet item(product)}{product.name}{/snippet}
+</DataView>
 <Checkbox name="terms">
 	{#snippet label()}Accept{/snippet}
 </Checkbox>

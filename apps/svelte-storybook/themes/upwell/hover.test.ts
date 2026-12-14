@@ -54,6 +54,7 @@ const targets: Record<string, string> = {
 	'page button': '[data-ui-pagination-page]:not([data-current])',
 	'table sort button': '[data-ui-table-sort]',
 	'activatable table row': '[data-ui-table-row][data-activatable]',
+	'data view handle': '[data-ui-data-view-handle]',
 	checkbox: '[data-ui-checkbox-label]'
 };
 

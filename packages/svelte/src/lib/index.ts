@@ -12,6 +12,7 @@ export * from './components/checkbox/index.js';
 export * from './components/checkbox-group/index.js';
 export * from './components/combobox/index.js';
 export * from './components/confirm-dialog/index.js';
+export * from './components/data-view/index.js';
 export * from './components/date-picker/index.js';
 export * from './components/dialog/index.js';
 export * from './components/disclosure/index.js';
