@@ -1,8 +1,6 @@
 /*
- * DataView: the toggle sits above the items, items are bordered cards in a column or a grid. The
- * handle is always visible, beside the content in the list and in the corner of a grid item. The
- * dragged item lifts and the landing place is marked by an accent edge on the item it lands next
- * to; a busy view dims.
+ * DataView: bordered blocks in a column or grid, an always-visible handle placed absolutely (room
+ * reserved only while reorderable), a tinted dragged item and an accent landing edge.
  */
 [data-ui-data-view] {
 	display: grid;
@@ -11,27 +9,31 @@
 	font: 400 14px/20px var(--font-sans);
 }
 
-[data-ui-data-view-toggle] {
-	justify-self: end;
-}
-
 [data-ui-data-view-list] {
 	gap: var(--space-3);
 }
 
+[data-ui-data-view-toggle] {
+	justify-self: end;
+}
+
 [data-ui-data-view-item] {
 	position: relative;
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-3);
 	padding: var(--space-4);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-md);
 	background: var(--surface);
 }
 
-[data-ui-data-view-list][data-layout='grid'] > [data-ui-data-view-item] {
-	display: block;
+[data-ui-data-view][data-reorderable]
+	> [data-ui-data-view-list]:not([data-layout='grid'])
+	> [data-ui-data-view-item] {
+	padding-inline-start: var(--space-12);
+}
+
+[data-ui-data-view][data-reorderable]
+	> [data-ui-data-view-list][data-layout='grid']
+	> [data-ui-data-view-item] {
 	padding-inline-end: var(--space-12);
 }
 
@@ -44,27 +46,32 @@
 	text-align: center;
 }
 
-[data-ui-data-view-list][aria-busy='true'],
-[data-ui-data-view][data-status='refreshing'] > [data-ui-data-view-list] {
+[data-ui-data-view-list][aria-busy='true'] {
 	opacity: 0.6;
 }
 
-[data-ui-data-view-handle],
-[data-ui-data-view-handle]:hover:not([aria-disabled='true']) {
+[data-ui-data-view-handle] {
+	position: absolute;
+	inset-block-start: var(--space-4);
+	inset-inline-start: var(--space-4);
 	display: inline-grid;
-	flex: none;
 	place-items: center;
 	box-sizing: border-box;
 	width: 24px;
-	min-height: 0;
 	height: 24px;
+	min-height: 0;
 	padding: 0;
 	border: 0;
 	border-radius: var(--radius-sm);
 	background: none;
 	color: var(--text-subtle);
-	cursor: grab;
-	touch-action: none;
+}
+
+[data-ui-data-view-list][data-layout='grid']
+	> [data-ui-data-view-item]
+	> [data-ui-data-view-handle] {
+	inset-inline-start: auto;
+	inset-inline-end: var(--space-4);
 }
 
 [data-ui-data-view-handle] > svg {
@@ -72,32 +79,13 @@
 	height: 14px;
 }
 
-[data-ui-data-view-list][data-layout='grid']
-	> [data-ui-data-view-item]
-	> [data-ui-data-view-handle] {
-	position: absolute;
-	inset-block-start: var(--space-3);
-	inset-inline-end: var(--space-3);
-}
-
 [data-ui-data-view-handle]:hover:not([aria-disabled='true']) {
 	background: var(--hover-tint-strong);
 	color: var(--text);
 }
 
-[data-ui-data-view-handle]:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-
 [data-ui-data-view-handle][aria-disabled='true'] {
 	opacity: 0.4;
-	cursor: not-allowed;
-}
-
-[data-ui-data-view-handle]:active:not([aria-disabled='true']),
-[data-ui-data-view-item][data-ui-drag-source-active] [data-ui-data-view-handle] {
-	cursor: grabbing;
 }
 
 [data-ui-data-view-item][data-ui-sortable-dragging] {
@@ -105,31 +93,18 @@
 	background: var(--accent-surface);
 }
 
-[data-ui-data-view-list]:not([data-layout='grid'])
-	[data-ui-sortable-target][data-ui-sortable-placement='before'] {
-	box-shadow: inset 0 2px 0 var(--accent);
+[data-ui-sortable-placement='after'] {
+	--edge: -1;
 }
 
-[data-ui-data-view-list]:not([data-layout='grid'])
-	[data-ui-sortable-target][data-ui-sortable-placement='after'] {
-	box-shadow: inset 0 -2px 0 var(--accent);
+[data-ui-data-view-list]:not([data-layout='grid']) > [data-ui-sortable-target] {
+	box-shadow: inset 0 calc(var(--edge, 1) * 2px) 0 var(--accent);
 }
 
-[data-ui-data-view-list][data-layout='grid']
-	[data-ui-sortable-target][data-ui-sortable-placement='before'] {
-	box-shadow: inset 2px 0 0 var(--accent);
+[data-ui-data-view-list][data-layout='grid'] > [data-ui-sortable-target] {
+	box-shadow: inset calc(var(--edge, 1) * var(--dir, 1) * 2px) 0 0 var(--accent);
 }
 
-[data-ui-data-view-list][data-layout='grid']
-	[data-ui-sortable-target][data-ui-sortable-placement='after'] {
-	box-shadow: inset -2px 0 0 var(--accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	[data-ui-data-view-list],
-	[data-ui-data-view-handle] {
-		transition:
-			background-color 120ms ease,
-			opacity 150ms ease;
-	}
+[data-ui-data-view-list][data-layout='grid'] > [data-ui-sortable-target]:dir(rtl) {
+	--dir: -1;
 }

@@ -60,7 +60,7 @@
 		return next;
 	}
 
-	async function store(event: DataViewReorderEvent<Product>, apply: () => void): Promise<void> {
+	async function store(apply: () => void): Promise<void> {
 		message = '';
 		await delay(400);
 
@@ -76,10 +76,8 @@
 	<div class="frame">
 		<DataView items={catalog} {key} listProps={{ 'aria-label': 'Products' }}>
 			{#snippet item(product)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					<span>{product.summary}</span>
-				</div>
+				<strong>{product.name}</strong>
+				<p>{product.summary}</p>
 			{/snippet}
 		</DataView>
 	</div>
@@ -89,10 +87,8 @@
 	<div class="frame">
 		<DataView items={catalog} {key} layout="grid" listProps={{ 'aria-label': 'Products' }}>
 			{#snippet item(product)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					<span>{product.summary}</span>
-				</div>
+				<strong>{product.name}</strong>
+				<p>{product.summary}</p>
 			{/snippet}
 		</DataView>
 	</div>
@@ -108,10 +104,8 @@
 			onlayoutchange={({ layout, previousLayout }) => (changes = `${previousLayout} to ${layout}`)}
 		>
 			{#snippet item(product, context)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					{#if context.layout === 'list'}<span>{product.summary}</span>{/if}
-				</div>
+				<strong>{product.name}</strong>
+				{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
 			{/snippet}
 		</DataView>
 		<p>layout: {layout}, last switch: {changes}</p>
@@ -131,13 +125,12 @@
 			}}
 		>
 			{#snippet placeholder()}
-				<div class="content"><strong>Loading a product</strong><span>Loading a summary</span></div>
+				<strong>Loading a product</strong>
+				<p>Loading a summary</p>
 			{/snippet}
 			{#snippet item(product)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					<span>{product.summary}</span>
-				</div>
+				<strong>{product.name}</strong>
+				<p>{product.summary}</p>
 			{/snippet}
 		</DataView>
 		<div class="row">
@@ -175,15 +168,10 @@
 			reorderable
 			listProps={{ 'aria-label': 'Products in order' }}
 			itemLabel={(product) => product.name}
-			onreorder={(event) => store(event, () => (listOrder = movedBy(listOrder, event)))}
+			onreorder={(event) => store(() => (listOrder = movedBy(listOrder, event)))}
 			onreordererror={fail}
 		>
-			{#snippet item(product)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					<span>{product.summary}</span>
-				</div>
-			{/snippet}
+			{#snippet item(product)}{product.name}{/snippet}
 		</DataView>
 		<p role="alert">{message}</p>
 		<p>order: {listOrder.map((product) => product.name).join(', ')}</p>
@@ -192,9 +180,6 @@
 
 <Story name="Reorder in a grid" asChild>
 	<div class="frame">
-		<label class="row">
-			<input type="checkbox" bind:checked={failing} /> The store fails
-		</label>
 		<DataView
 			items={gridOrder}
 			{key}
@@ -202,17 +187,10 @@
 			reorderable={{ pointer: 'item' }}
 			listProps={{ 'aria-label': 'Products in order' }}
 			itemLabel={(product) => product.name}
-			onreorder={(event) => store(event, () => (gridOrder = movedBy(gridOrder, event)))}
-			onreordererror={fail}
+			onreorder={(event) => void (gridOrder = movedBy(gridOrder, event))}
 		>
-			{#snippet item(product)}
-				<div class="content">
-					<strong>{product.name}</strong>
-					<span>{product.summary}</span>
-				</div>
-			{/snippet}
+			{#snippet item(product)}{product.name}{/snippet}
 		</DataView>
-		<p role="alert">{message}</p>
 		<p>order: {gridOrder.map((product) => product.name).join(', ')}</p>
 	</div>
 </Story>
@@ -222,11 +200,6 @@
 		display: grid;
 		gap: 1rem;
 		width: min(840px, 92vw);
-	}
-
-	.content {
-		display: grid;
-		gap: 0.25rem;
 	}
 
 	.row {
