@@ -174,6 +174,24 @@ describe('what stays reactive', () => {
 		expect(keysOf(collection)).toEqual([2]);
 	});
 
+	test('an effect runs again when a row is added to a dropped page it reconciles', () => {
+		const collection = external();
+		const page = $state({
+			items: accounts.slice(0, 1),
+			total: 1,
+			query: accountQuery(),
+			revision: 0
+		});
+
+		collection.query.page = 2;
+		flushSync();
+		const runs = watch(() => collection.reconcile(page));
+		page.items.push(accounts[1]);
+		flushSync();
+
+		expect(runs()).toBe(2);
+	});
+
 	test('an effect that sets one criterion does not undo a restore', () => {
 		const collection = local();
 		const term = $state({ value: 'a' });

@@ -17,12 +17,14 @@ import {
 } from '@tosic/uikit-core/collection';
 import { flushSync } from 'svelte';
 import { createCollection } from '../collection/collection.svelte.js';
+import { externalSource } from '../collection/sources.js';
 import type {
 	Collection,
 	CollectionCause,
 	CollectionIntent,
 	CollectionOptions,
-	CollectionSource
+	CollectionSource,
+	ExternalPage
 } from '../collection/types.js';
 
 /** A sample item with optional nested data. */
@@ -112,6 +114,14 @@ export function accountCollection(
 	flushSync();
 
 	return collection;
+}
+
+/** Creates an account collection over an external source with the given initial page. */
+export function externalCollection(
+	initial: ExternalPage<Account, AccountQuery>,
+	onquery: (intent: CollectionIntent<AccountQuery>) => Promise<void> = intentLog().onquery
+): AccountCollection {
+	return accountCollection(externalSource({ initial, onquery }));
 }
 
 /** Destroys every effect root {@link accountCollection} created. Call it after each test. */

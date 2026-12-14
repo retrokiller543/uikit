@@ -158,7 +158,7 @@ export class AsyncRunner<Item> {
 
 	/** Whether the shown page answers the current query. */
 	get settled(): boolean {
-		return this.#settledKey === queryKey(this.#options.query.snapshot());
+		return this.#settledKey === this.#currentKey();
 	}
 
 	/** Asks for the current query again, as `refreshing` when a result has settled. */
@@ -167,28 +167,35 @@ export class AsyncRunner<Item> {
 	}
 
 	/**
-	 * Shows a page an external owner produced, unless an intent newer than the page was emitted. A
+	 * Shows a page an external owner produced, unless its revision is older than the latest intent or
+	 * it answers it after the query has changed again. A page without a revision is always taken. A
 	 * calling effect depends on the properties of `page` and the rows in `items`, not on fields
 	 * inside a row or its `query`, and on nothing the collection reads.
 	 */
 	reconcile(page: ExternalPage<Item, Query>): void {
-		const { revision = this.#revision, ...given } = page;
+		const { revision, ...given } = (page ?? {}) as Partial<ExternalPage<Item, Query>>;
 
 		if (Array.isArray(given.items)) {
 			given.items = [...given.items];
 		}
 
-		if (revision < this.#revision) {
+		if (this.#superseded(revision)) {
 			return;
 		}
 
-		this.#revision = revision;
+		if (!page?.query) {
+			this.#fail(new CollectionError('invalid-response', 'A page must be an object with a query.'));
+
+			return;
+		}
+
+		this.#revision = revision ?? this.#revision;
 
 		try {
 			untrack(() => {
-				this.#options.restore(given.query);
+				this.#options.restore(given.query as Query);
 				this.#requested = this.#options.query.snapshot();
-				this.#receive(given, this.#requested);
+				this.#receive(given as CollectionPage<Item>, this.#requested);
 			});
 		} catch (error) {
 			this.#fail(error);
@@ -199,6 +206,23 @@ export class AsyncRunner<Item> {
 	destroy(): void {
 		this.#destroyed = true;
 		this.#controller?.abort();
+	}
+
+	#currentKey(): string {
+		return queryKey(this.#options.query.snapshot());
+	}
+
+	#superseded(revision: number | undefined): boolean {
+		if (revision === undefined) {
+			return false;
+		}
+
+		return (
+			revision < this.#revision ||
+			(revision === this.#revision &&
+				!this.#destroyed &&
+				untrack(() => this.#currentKey()) !== queryKey(this.#requested as Query))
+		);
 	}
 
 	#request(query: Query, cause: CollectionCause | undefined): void {
@@ -226,11 +250,16 @@ export class AsyncRunner<Item> {
 		cause: CollectionCause
 	): Promise<void> {
 		const controller = new AbortController();
-		const current = () =>
-			!controller.signal.aborted && queryKey(query) === queryKey(this.#options.query.snapshot());
+		const current = () => !controller.signal.aborted && queryKey(query) === this.#currentKey();
 
-		this.#controller?.abort();
+		const previous = this.#controller;
+
 		this.#controller = controller;
+		previous?.abort();
+
+		if (controller.signal.aborted) {
+			return;
+		}
 
 		try {
 			const page = await loader($state.snapshot(query), controller.signal, cause);

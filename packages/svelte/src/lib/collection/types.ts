@@ -52,7 +52,11 @@ export type ExternalPage<Item, Query> = CollectionPage<Item> & {
 	 * the last page makes the collection ask for the last one.
 	 */
 	query: Query;
-	/** The revision of the intent the page answers. A page older than the latest intent is dropped. */
+	/**
+	 * The revision of the intent the page answers. A page older than the latest intent is dropped,
+	 * and so is one that answers it after the query has changed again. Without a revision the page
+	 * is always taken.
+	 */
 	revision?: number;
 };
 
@@ -134,7 +138,11 @@ export interface Collection<
 	 * a `pageSize` that is neither that nor `Infinity` throws `invalid-page-size`.
 	 */
 	readonly query: CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>;
-	/** The shown page, in the manual order while one applies (see {@link Collection.reorder}). */
+	/**
+	 * The shown page, in the manual order while one applies (see {@link Collection.reorder}). With a
+	 * loader or an external source the previous page stays shown until the next arrives, and
+	 * {@link Collection.settled} says whether the shown page answers the current query.
+	 */
 	readonly result: CollectionResult<Item>;
 	/**
 	 * Where loading stands. A local source is always `ready`; a loader is `idle` until its first
@@ -177,8 +185,9 @@ export interface Collection<
 	/**
 	 * Shows a page an external owner produced and makes its query the collection's query, without
 	 * asking the owner again. The exception is a query past the last page: the collection then turns
-	 * to the last page and asks for it, unless it was destroyed. A page whose revision is older than
-	 * the latest intent is dropped, and an invalid page sets the `error` status. Throws
+	 * to the last page and asks for it, unless it was destroyed. A page is dropped
+	 * when its revision is older than the latest intent, or answers it after the query has changed
+	 * again; one without a revision is always taken. An invalid page sets the `error` status. Throws
 	 * `CollectionError` `unsupported-source` unless the source is external.
 	 */
 	reconcile(
