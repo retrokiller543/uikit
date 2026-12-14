@@ -1,0 +1,18 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "DataView",
+	"root": "data-ui-data-view",
+	"parts": {
+		"toggle": "data-ui-data-view-toggle",
+		"list": "data-ui-data-view-list",
+		"item": "data-ui-data-view-item",
+		"empty": "data-ui-data-view-empty",
+		"handle": "data-ui-data-view-handle"
+	},
+	"state": {
+		"data-layout": ["list", "grid"],
+		"data-status": ["idle", "loading", "ready", "refreshing", "error"],
+		"data-key": "string",
+		"data-reorderable": "boolean"
+	}
+}
