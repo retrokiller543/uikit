@@ -1,0 +1,29 @@
+/*
+ * Structural rules for the data view: the list is a column, the grid wraps items into as many
+ * tracks as fit, each at least --ui-data-view-min-item-width wide. Gaps, sizes and looks belong
+ * to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-data-view-list] {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	[data-ui-data-view-list][data-layout='grid'] {
+		display: grid;
+		grid-template-columns: repeat(
+			auto-fill,
+			minmax(min(100%, var(--ui-data-view-min-item-width, 16rem)), 1fr)
+		);
+	}
+
+	[data-ui-data-view-item],
+	[data-ui-data-view-empty] {
+		min-width: 0;
+	}
+
+	[data-ui-data-view-list][data-layout='grid'] > [data-ui-data-view-empty] {
+		grid-column: 1 / -1;
+	}
+}

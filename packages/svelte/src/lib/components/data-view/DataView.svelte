@@ -1,0 +1,150 @@
+<!--
+	@component
+	One list or grid of items. Give it a `collection`, or plain `items` with a `key`, an `item`
+	snippet that renders the content of one item in either layout, and a `listProps` name. `class`
+	and every other attribute go to the root `<div>`; `listProps` go to the `role="list"` element.
+
+	The items are `role="listitem"` elements in both layouts, each with `aria-posinset` and
+	`aria-setsize` that count across pages. `layout` (`'list'` or `'grid'`) is bindable, and `toggle`
+	adds a ToggleGroup, named by `labels.toggle`, that switches it and calls `onlayoutchange`. The
+	list is `aria-busy` while the collection loads or refreshes. When there are no items an empty
+	item inside the list shows `labels.empty`, or the `empty` snippet. A `placeholder` snippet is
+	emitted as `<template data-ui-skeleton-template>` for the skeleton attachment. `itemAttributes`
+	adds attributes to an item, but never replaces the view's own. An item keeps its element, and
+	so its input state, when the order or the layout changes.
+
+	The component ships only structural CSS: the grid's tracks are as wide as
+	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
+	`list`, `item` and `empty` parts, and the `data-layout` and `data-status` states.
+
+	@example A collection as a list or a grid
+	```svelte
+	<DataView
+		collection={products}
+		listProps={{ 'aria-label': 'Products' }}
+		toggle
+		bind:layout
+	>
+		{#snippet item(product, { layout })}
+			<h3>{product.name}</h3>
+			{#if layout === 'list'}<p>{product.summary}</p>{/if}
+		{/snippet}
+	</DataView>
+	```
+-->
+<script lang="ts" generics="Item">
+	import { untrack } from 'svelte';
+	import { createItemsCollection } from '../../collection/from-items.svelte.js';
+	import { ToggleGroup } from '../toggle-group/index.js';
+	import './data-view.css';
+	import DataViewItem from './DataViewItem.svelte';
+	import type {
+		DataViewItemContext,
+		DataViewLabels,
+		DataViewLayout,
+		DataViewProps
+	} from './types.js';
+
+	const defaultLabels: DataViewLabels = {
+		toggle: 'Layout',
+		list: 'List',
+		grid: 'Grid',
+		empty: 'No results',
+		reorder: (name) => `Reorder ${name}`
+	};
+
+	let {
+		collection,
+		items,
+		key,
+		item,
+		empty,
+		placeholder,
+		itemAttributes,
+		itemLabel: _itemLabel,
+		listProps,
+		layout = $bindable('list'),
+		toggle = false,
+		onlayoutchange,
+		reorderable: _reorderable,
+		onreorder: _onreorder,
+		onreordererror: _onreordererror,
+		labels,
+		children: _children,
+		...rest
+	}: DataViewProps<Item> = $props();
+
+	const own = untrack(() =>
+		createItemsCollection<Item>({
+			items: () => items ?? [],
+			key: (entry, index) => key!(entry, index)
+		})
+	);
+	const model = $derived(collection ?? own);
+	const result = $derived(model.result);
+	const status = $derived(model.status);
+	const text = $derived({ ...defaultLabels, ...labels });
+	const busy = $derived(status === 'loading' || status === 'refreshing');
+	const showEmpty = $derived(
+		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
+	);
+	const options = $derived([
+		{ value: 'list' as const, label: text.list },
+		{ value: 'grid' as const, label: text.grid }
+	]);
+
+	function contextOf(index: number, entryKey: DataViewItemContext['key']): DataViewItemContext {
+		return { key: entryKey, index, count: result.total, layout };
+	}
+
+	function switchLayout(next: DataViewLayout | undefined): void {
+		if (next === undefined || next === layout) return;
+
+		const previousLayout = layout;
+
+		layout = next;
+		onlayoutchange?.({ layout: next, previousLayout });
+	}
+</script>
+
+<div {...rest} data-ui-data-view data-layout={layout} data-status={status}>
+	{#if toggle}
+		<div data-ui-data-view-toggle>
+			<ToggleGroup
+				type="single"
+				required
+				aria-label={text.toggle}
+				{options}
+				value={layout}
+				onvaluechange={(change) => switchLayout(change.value)}
+			/>
+		</div>
+	{/if}
+	<div
+		{...listProps}
+		role="list"
+		data-ui-data-view-list
+		data-layout={layout}
+		aria-busy={busy ? 'true' : undefined}
+	>
+		{#if placeholder}
+			<template data-ui-skeleton-template>{@render placeholder()}</template>
+		{/if}
+		{#each result.entries as entry, index (entry.key)}
+			{@const context = contextOf(index, entry.key)}
+			<DataViewItem
+				item={entry.item}
+				{context}
+				position={result.from + index}
+				size={result.total}
+				attributes={itemAttributes?.(entry.item, context)}
+				content={item}
+			/>
+		{/each}
+		{#if showEmpty}
+			<div role="listitem" data-ui-data-view-empty>
+				{#if empty}{@render empty({ layout })}{:else}{text.empty}{/if}
+			</div>
+		{/if}
+	</div>
+</div>

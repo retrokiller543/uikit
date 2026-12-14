@@ -123,8 +123,8 @@ export type DataViewTemplates<Item> = {
 /** Options of `reorderable`. */
 export type DataViewReorderOptions = {
 	/**
-	 * Adds dragging with a mouse or pen: from the handle only, or from the whole item. Without
-	 * it items move by the keyboard through their handle only.
+	 * Where a mouse or pen drag starts: on the handle only, or anywhere on the item. The keyboard
+	 * always moves items through their handle, whatever this is.
 	 * @default 'handle'
 	 */
 	pointer?: 'handle' | 'item';
@@ -134,7 +134,7 @@ export type DataViewReorderOptions = {
  * Props of {@link DataView}. It takes either a `collection` or `items` with a `key`, an `item`
  * snippet and a `listProps` name. `class` and every other attribute go to the root `<div>`.
  */
-export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
+export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'placeholder'> &
 	DataDrivenAuthoring<DataViewSourceProps<Item>, DataViewTemplates<Item>> & {
 		/** Attributes of the `role="list"` element, with its required accessible name. */
 		listProps: Omit<
@@ -152,15 +152,18 @@ export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children
 		 * @default false
 		 */
 		toggle?: boolean;
-		/** Called when the layout switches through the toggle or a change of `layout`. */
+		/** Called when a person switches the layout with the toggle, not when the app sets `layout`. */
 		onlayoutchange?: (change: DataViewLayoutChange) => void;
 		/**
-		 * Lets items be moved by drag or keyboard, as `data-reorderable`. It needs a collection that
-		 * can reorder, and is off while the query is sorted or loading.
+		 * Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items`
+		 * too, because the view makes its own collection from them. It is off while the query is
+		 * sorted, while anything loads or while an earlier move is being stored.
 		 * @default false
 		 */
 		reorderable?: boolean | DataViewReorderOptions;
-		/** Called with the move before it shows. A throw or rejection rolls the move back. */
+		/**
+		 * Called to store a move, which already shows. A throw or rejection undoes the move.
+		 */
 		onreorder?: (event: DataViewReorderEvent<Item>) => void | Promise<unknown>;
 		/** Called with the error when `onreorder` throws or rejects and the move was rolled back. */
 		onreordererror?: (error: unknown, event: DataViewReorderEvent<Item>) => void;
