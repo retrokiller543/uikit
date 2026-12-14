@@ -1,0 +1,162 @@
+<!--
+	@component
+	A native `<table>` whose columns are data. Give it a `collection`, or plain `items` with a `key`
+	(the table then sorts them in memory by the columns that have `sort`), a list of `columns` and a
+	name: a `caption`, or `aria-label` or `aria-labelledby`. `class` and every other attribute go to
+	the `<table>`.
+
+	A sortable header holds a button that sets `query.sort` of the collection and toggles between
+	ascending and descending; only the header of the active sort has `aria-sort`. The table is
+	`aria-busy` while the collection loads or refreshes, and when the page shows fewer rows than
+	the total it sets `aria-rowcount` and `aria-rowindex`, counting the header as row 1.
+
+	With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
+	visually hidden button in the row's first cell, the keyboard path. Links, buttons, inputs,
+	editable content and anything in `data-no-row-open` do not. `rowAttributes` and `cellAttributes`
+	add attributes to the native `<tr>` and `<td>`, but never replace the table's own; an `onclick`
+	there runs first and its `preventDefault` stops the activation. The `cell` snippet renders a
+	cell, `empty` the full-width row shown when there are no rows, and `labels` replaces the texts.
+
+	The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
+	`sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
+	`data-density`, `data-align`, `data-sort` and `data-activatable` states.
+
+	@example Items sorted in memory
+	```svelte
+	<Table
+		caption="Accounts"
+		items={accounts}
+		key={(account) => account.id}
+		columns={[
+			{ id: 'name', header: 'Name', value: (account) => account.name, sort: true },
+			{ id: 'balance', header: 'Balance', value: (account) => account.balance, align: 'end', sort: true }
+		]}
+	/>
+	```
+-->
+<script lang="ts" generics="Item, Id extends string = string">
+	import { sortBy, type SortDefinitions } from '@tosic/uikit-core/collection';
+	import { untrack } from 'svelte';
+	import { createItemsCollection } from '../../collection/from-items.svelte.js';
+	import { columnSortId, validateColumns } from './columns.js';
+	import './table.css';
+	import TableHead from './TableHead.svelte';
+	import TableRow from './TableRow.svelte';
+	import type { TableLabels, TableProps, TableRowContext } from './types.js';
+
+	const defaultLabels: TableLabels = {
+		empty: 'No results',
+		activateRow: (name) => `Open row ${name}`
+	};
+
+	let {
+		collection,
+		items,
+		key,
+		columns,
+		caption,
+		cell,
+		empty,
+		rowAttributes,
+		cellAttributes,
+		onrowactivate,
+		rowLabel,
+		density = 'comfortable',
+		labels,
+		children: _children,
+		...rest
+	}: TableProps<Item, Id> = $props();
+
+	const checked = $derived.by(() => {
+		validateColumns(columns);
+
+		return columns;
+	});
+	const definitions = $derived(
+		Object.fromEntries(
+			checked.flatMap((column) => {
+				const id = columnSortId(column);
+
+				return id === undefined ? [] : [[id, sortBy<Item>({ label: id, value: column.value })]];
+			})
+		) as SortDefinitions<Item>
+	);
+	const own = untrack(() =>
+		createItemsCollection<Item>({
+			items: () => items ?? [],
+			key: (item, index) => key!(item, index),
+			sort: new Proxy({} as SortDefinitions<Item>, {
+				get: (_, id) => (typeof id === 'string' ? definitions[id] : undefined),
+				has: (_, id) => typeof id === 'string' && Object.hasOwn(definitions, id),
+				ownKeys: () => Object.keys(definitions),
+				getOwnPropertyDescriptor: (_, id) =>
+					typeof id === 'string' && Object.hasOwn(definitions, id)
+						? { value: definitions[id], enumerable: true, configurable: true, writable: true }
+						: undefined
+			})
+		})
+	);
+	const model = $derived(collection ?? own);
+	const result = $derived(model.result);
+	const status = $derived(model.status);
+	const text = $derived({ ...defaultLabels, ...labels });
+	const indexed = $derived(result.entries.length < result.total);
+	const showEmpty = $derived(
+		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
+	);
+
+	function toggleSort(id: string): void {
+		const current = model.query.sort[0];
+		const ascending = current?.id === id && current.direction === 'ascending';
+
+		model.query.sort = [{ id, direction: ascending ? 'descending' : 'ascending' }];
+	}
+
+	function contextOf(index: number, entryKey: TableRowContext['key']): TableRowContext {
+		return {
+			key: entryKey,
+			index,
+			rowIndex: result.from + index,
+			activatable: onrowactivate !== undefined
+		};
+	}
+</script>
+
+<table
+	{...rest}
+	data-ui-table
+	data-status={status}
+	data-density={density}
+	aria-busy={status === 'loading' || status === 'refreshing' ? 'true' : undefined}
+	aria-rowcount={indexed ? result.total + 1 : undefined}
+>
+	{#if caption !== undefined}
+		<caption>
+			{#if typeof caption === 'string'}{caption}{:else}{@render caption()}{/if}
+		</caption>
+	{/if}
+	<TableHead columns={checked} sort={model.query.sort[0]} onsort={toggleSort} {indexed} />
+	<tbody>
+		{#each result.entries as entry, index (entry.key)}
+			{@const context = contextOf(index, entry.key)}
+			<TableRow
+				item={entry.item}
+				columns={checked}
+				{context}
+				{indexed}
+				activateLabel={text.activateRow(rowLabel ? rowLabel(entry.item) : String(entry.key))}
+				{cell}
+				{rowAttributes}
+				{cellAttributes}
+				{onrowactivate}
+			/>
+		{/each}
+		{#if showEmpty}
+			<tr data-ui-table-empty>
+				<td colspan={checked.length}>
+					{#if empty}{@render empty({ columnCount: checked.length })}{:else}{text.empty}{/if}
+				</td>
+			</tr>
+		{/if}
+	</tbody>
+</table>

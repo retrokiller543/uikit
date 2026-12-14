@@ -36,7 +36,10 @@ export type TableRowContext = {
 	key: CollectionKey;
 	/** The zero-based position of the row on the shown page. */
 	index: number;
-	/** The one-based position of the row in the whole collection, counting earlier pages. */
+	/**
+	 * The one-based position of the row in the whole collection, counting earlier pages. The header
+	 * is not counted: the row's `aria-rowindex` is this plus one.
+	 */
 	rowIndex: number;
 	/** Whether activating the row calls `onrowactivate`. */
 	activatable: boolean;

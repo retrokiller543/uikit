@@ -5,7 +5,9 @@ const interactiveSelector = [
 	'a',
 	'button',
 	'input',
+	'label',
 	'select',
+	'summary',
 	'textarea',
 	'[contenteditable]:not([contenteditable="false"])',
 	'[data-no-row-open]'

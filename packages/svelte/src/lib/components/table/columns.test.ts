@@ -125,6 +125,18 @@ describe('isActivationTarget', () => {
 		expect(activationAt(find(row, 'button'), row)).toBe(false);
 	});
 
+	test('rejects a click on a label inside the row', () => {
+		const row = mountRow('<label>Name <span>Ada</span></label>');
+
+		expect(activationAt(find(row, 'span'), row)).toBe(false);
+	});
+
+	test('rejects a click on a summary inside the row', () => {
+		const row = mountRow('<details><summary><span>More</span></summary></details>');
+
+		expect(activationAt(find(row, 'span'), row)).toBe(false);
+	});
+
 	test('rejects a click inside a data-no-row-open wrapper in the row', () => {
 		const row = mountRow('<div data-no-row-open><span>Menu</span></div>');
 
