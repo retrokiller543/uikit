@@ -127,9 +127,6 @@
 	box-sizing: border-box;
 	inline-size: 24px;
 	block-size: 24px;
-}
-
-[data-ui-data-view-select] {
 	position: absolute;
 	inset-block-start: var(--space-4);
 	inset-inline-start: var(--space-4);
