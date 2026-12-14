@@ -37,8 +37,9 @@ async function show(
 /**
  * Handlers for the checkbox of one row: Shift+click and Shift+Space select the range from the
  * anchor to the row, a plain click or Space toggles the row. The native checkbox toggles once on
- * release, so a held key or an early release of Shift cannot toggle twice. The checkbox always shows `has(key)`
- * once the app has answered. Bind the checkbox with a function binding,
+ * release, so a held key or an early release of Shift cannot toggle twice. The checkbox always
+ * shows `has(key)` once the app has answered, also when its `onchange` throws; the error still
+ * reaches the app. Bind the checkbox with a function binding,
  * `bind:checked={() => selection.has(key), noop}`, so the checkbox follows the selection and not its
  * own last click.
  */
@@ -63,9 +64,12 @@ export function rowSelectionHandlers(selection: Target, key: CollectionKey): Row
 		onchange(event) {
 			const input = event.currentTarget as HTMLInputElement;
 
-			selection.toggle(key, input.checked, { range: shift });
-			shift = false;
-			void resync(input);
+			try {
+				selection.toggle(key, input.checked, { range: shift });
+			} finally {
+				shift = false;
+				void resync(input);
+			}
 		}
 	};
 }
@@ -78,10 +82,13 @@ export function pageSelectionHandler(selection: Target): (event: Event) => void 
 	return (event) => {
 		const input = event.currentTarget as HTMLInputElement;
 
-		selection.togglePage(input.checked);
-		void show(input, () => ({
-			checked: selection.pageState === 'all',
-			indeterminate: selection.pageState === 'some'
-		}));
+		try {
+			selection.togglePage(input.checked);
+		} finally {
+			void show(input, () => ({
+				checked: selection.pageState === 'all',
+				indeterminate: selection.pageState === 'some'
+			}));
+		}
 	};
 }

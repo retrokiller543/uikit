@@ -1,5 +1,6 @@
-import type { CollectionEntry, CollectionKey } from '@tosic/uikit-core/collection';
+import type { CollectionEntry, CollectionKey, SelectionState } from '@tosic/uikit-core/collection';
 import { rangeKeys, selectionState, setKeys } from '@tosic/uikit-core/collection';
+import { untrack } from 'svelte';
 import type { CollectionSelection, SelectionChange, SelectionOptions } from './types.js';
 
 /** The selection model behind `createCollection({ selection })`. */
@@ -33,13 +34,13 @@ export class SelectionModel<Item> implements CollectionSelection<Item> {
 		return this.#options.value ? this.#options.value() : this.#local;
 	}
 
-	/** The row toggled last. */
+	/** The row of the shown page toggled last, until `clear`. */
 	get anchor(): CollectionKey | undefined {
 		return this.#anchor;
 	}
 
 	/** Whether the shown page's selectable items are none, some or all selected. */
-	get pageState(): 'none' | 'some' | 'all' {
+	get pageState(): SelectionState {
 		return selectionState(this.keys, [...this.#eligible]);
 	}
 
@@ -55,39 +56,46 @@ export class SelectionModel<Item> implements CollectionSelection<Item> {
 		return selectable ? selectable(item) || false : true;
 	}
 
-	/** Selects or deselects one key, or with `range` the keys from the anchor to it. */
+	/**
+	 * Selects or deselects one key, or with `range` the keys from the anchor to it. Reads nothing
+	 * tracked, so an effect that calls it depends only on what it passes in.
+	 */
 	toggle(key: CollectionKey, on: boolean, { range = false }: { range?: boolean } = {}): void {
-		if (on && !this.#eligible.has(key)) {
-			return;
-		}
+		untrack(() => {
+			let keys = [key];
 
-		let keys = [key];
-
-		if (this.#page.includes(key)) {
-			const anchor = this.#anchor;
-
-			if (range && anchor !== undefined) {
-				keys = rangeKeys(this.#page, anchor, key);
+			if (on && !this.#eligible.has(key)) {
+				return;
 			}
 
-			this.#anchor = key;
-		}
+			if (this.#page.includes(key)) {
+				const anchor = this.#anchor;
 
-		this.#apply(keys.length > 1 ? keys.filter((each) => this.#eligible.has(each)) : keys, on, {
-			reason: keys.length > 1 ? 'range' : 'row',
-			key
+				if (range && anchor !== undefined) {
+					keys = rangeKeys(this.#page, anchor, key);
+				}
+
+				this.#anchor = key;
+			}
+
+			this.#apply(keys.length > 1 ? keys.filter((each) => this.#eligible.has(each)) : keys, on, {
+				reason: keys.length > 1 ? 'range' : 'row',
+				key
+			});
 		});
 	}
 
-	/** Selects or deselects the shown page's selectable items. */
+	/** Selects or deselects the shown page's selectable items. Reads nothing tracked. */
 	togglePage(on: boolean): void {
-		this.#apply([...this.#eligible], on, { reason: 'page' });
+		untrack(() => this.#apply([...this.#eligible], on, { reason: 'page' }));
 	}
 
-	/** Deselects every key and forgets the anchor. */
+	/** Deselects every key and forgets the anchor. Reads nothing tracked. */
 	clear(): void {
-		this.#anchor = undefined;
-		this.#apply([...this.keys], false, { reason: 'clear' });
+		untrack(() => {
+			this.#anchor = undefined;
+			this.#apply([...this.keys], false, { reason: 'clear' });
+		});
 	}
 
 	/** Proposes the change of the keys that would differ, and does nothing when none would. */

@@ -31,6 +31,7 @@ export type {
 	CriterionValue,
 	RangeValue,
 	SearchParamsOptions,
+	SelectionState,
 	SortDefinition,
 	SortDefinitions,
 	SortDirection,

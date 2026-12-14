@@ -8,6 +8,7 @@ import type {
 	CriteriaValues,
 	CriterionDefinitions,
 	CriterionValue,
+	SelectionState,
 	SortDefinitions
 } from '@tosic/uikit-core/collection';
 import type { ReorderIntent } from '../attachments/sortable/types.js';
@@ -127,10 +128,10 @@ export type SelectionOptions<Item> = {
 export interface CollectionSelection<Item> {
 	/** The selected keys. */
 	readonly keys: ReadonlySet<CollectionKey>;
-	/** The key a range starts from: the row toggled last, until `clear`. */
+	/** The key a range starts from: the row of the shown page toggled last, until `clear`. */
 	readonly anchor: CollectionKey | undefined;
 	/** Whether the shown page's selectable items are none, some or all selected. */
-	readonly pageState: 'none' | 'some' | 'all';
+	readonly pageState: SelectionState;
 	/** Whether the key is selected. */
 	has(key: CollectionKey): boolean;
 	/** `true` when the item can be selected, otherwise `false` or the reason it cannot. */

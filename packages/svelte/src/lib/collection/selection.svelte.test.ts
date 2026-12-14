@@ -4,6 +4,7 @@ import {
 	accountCollection,
 	accounts,
 	cleanupCollections,
+	fiveAccounts,
 	type Account,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
@@ -13,19 +14,16 @@ import type { SelectionChange } from './types.js';
 
 afterEach(cleanupCollections);
 
-/** Five accounts with ids 1 to 5, over pages of two. */
-const five: Account[] = [1, 2, 3, 4, 5].map((id) => ({
-	id,
-	name: `Account ${id}`,
-	balance: id,
-	active: true
-}));
+/** A controlled app's selection, holding the given keys. */
+function appSet(...keys: CollectionKey[]): { current: ReadonlySet<CollectionKey> } {
+	return { current: new Set(keys) };
+}
 
 type Call = [ReadonlySet<CollectionKey>, SelectionChange];
 
 function selecting(
 	options: {
-		items?: Account[];
+		items?: readonly Account[];
 		selectable?: (account: Account) => boolean | string;
 		pageSize?: number;
 		controlled?: { current: ReadonlySet<CollectionKey> };
@@ -35,7 +33,7 @@ function selecting(
 	const calls: Call[] = [];
 	const { controlled } = options;
 	const collection = accountCollection(
-		localSource(() => options.items ?? five),
+		localSource(() => options.items ?? fiveAccounts),
 		{
 			pageSize: options.pageSize ?? 2,
 			selection: {
@@ -106,15 +104,18 @@ describe('uncontrolled', () => {
 });
 
 describe('ranges', () => {
-	test('select from the anchor to the row in page order, either way round', () => {
+	test.each([
+		['backwards', 4, 2, [4, 2, 3]],
+		['forwards', 2, 4, [2, 3, 4]]
+	])('select from the anchor to the row in page order, %s', (_direction, from, to, expected) => {
 		const { collection, selection, calls } = selecting({ pageSize: 5 });
 
-		selection.toggle(4, true);
-		selection.toggle(2, true, { range: true });
+		selection.toggle(from, true);
+		selection.toggle(to, true, { range: true });
 
-		expect(keys(collection)).toEqual([4, 2, 3]);
-		expect(calls[1][1]).toEqual({ reason: 'range', key: 2 });
-		expect(selection.anchor).toBe(2);
+		expect(keys(collection)).toEqual(expected);
+		expect(calls[1][1]).toEqual({ reason: 'range', key: to });
+		expect(selection.anchor).toBe(to);
 	});
 
 	test('a range deselects when the row is deselected', () => {
@@ -157,9 +158,9 @@ describe('rows that cannot be selected', () => {
 	test('report false or a reason', () => {
 		const { selection } = selecting({ selectable });
 
-		expect(selection.eligibility(five[0])).toBe(false);
-		expect(selection.eligibility(five[1])).toBe('Closed');
-		expect(selection.eligibility(five[2])).toBe(true);
+		expect(selection.eligibility(fiveAccounts[0])).toBe(false);
+		expect(selection.eligibility(fiveAccounts[1])).toBe('Closed');
+		expect(selection.eligibility(fiveAccounts[2])).toBe(true);
 	});
 
 	test('are not selected by toggle, or counted by the page', () => {
@@ -232,17 +233,20 @@ describe('a locked row that is selected', () => {
 		expect(keys(collection)).toEqual([3]);
 	});
 
-	test('can still be deselected itself, and by clear', () => {
+	test('can still be deselected itself', () => {
 		const { collection, selection } = locked();
 
 		selection.toggle(3, false);
-		expect(selection.has(3)).toBe(false);
 
-		const again = locked();
-
-		again.selection.clear();
-		expect(keys(again.collection)).toEqual([]);
 		expect(keys(collection)).toEqual([1, 2, 4, 5]);
+	});
+
+	test('is deselected by clear', () => {
+		const { collection, selection } = locked();
+
+		selection.clear();
+
+		expect(keys(collection)).toEqual([]);
 	});
 });
 
@@ -271,7 +275,7 @@ describe('page and other pages', () => {
 	});
 
 	test('keys stay selected when their items vanish, and clear drops them all', () => {
-		const items = $state([...five]);
+		const items = $state([...fiveAccounts]);
 		const { collection, selection } = selecting({ items });
 
 		selection.toggle(1, true);
@@ -316,17 +320,18 @@ describe('page and other pages', () => {
 
 describe('controlled', () => {
 	test('shows the app set and proposes changes without keeping them', () => {
-		const controlled = { current: new Set<CollectionKey>([5]) as ReadonlySet<CollectionKey> };
-		const { selection } = selecting({ controlled, accept: false });
+		const controlled = appSet(5);
+		const { selection, calls } = selecting({ controlled, accept: false });
 
 		selection.toggle(1, true);
 
+		expect([...calls[0][0]]).toEqual([5, 1]);
 		expect([...selection.keys]).toEqual([5]);
 		expect(selection.has(1)).toBe(false);
 	});
 
 	test('a rejected proposal leaves the app set', () => {
-		const controlled = { current: new Set<CollectionKey>() as ReadonlySet<CollectionKey> };
+		const controlled = appSet();
 		const { selection, calls } = selecting({ controlled, accept: false });
 
 		selection.togglePage(true);
@@ -337,7 +342,7 @@ describe('controlled', () => {
 	});
 
 	test('a deferred proposal takes effect when the app accepts it', () => {
-		const controlled = { current: new Set<CollectionKey>() as ReadonlySet<CollectionKey> };
+		const controlled = appSet();
 		const { selection, calls } = selecting({ controlled, accept: false });
 
 		selection.toggle(1, true);
@@ -348,7 +353,7 @@ describe('controlled', () => {
 	});
 
 	test('an accepted proposal shows, and later proposals build on the app set', () => {
-		const controlled = { current: new Set<CollectionKey>([5]) as ReadonlySet<CollectionKey> };
+		const controlled = appSet(5);
 		const { selection, calls } = selecting({ controlled });
 
 		selection.toggle(1, true);
@@ -360,7 +365,7 @@ describe('controlled', () => {
 	});
 
 	test('the app set can change on its own', () => {
-		const state = $state({ current: new Set<CollectionKey>() as ReadonlySet<CollectionKey> });
+		const state = $state(appSet());
 		const { selection } = selecting({ controlled: state });
 
 		state.current = new Set([1, 2]);

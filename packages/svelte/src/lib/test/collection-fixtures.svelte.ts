@@ -43,6 +43,14 @@ export const accounts: readonly Account[] = [
 	{ id: 3, name: 'Savings', balance: 1200, active: true }
 ];
 
+/** Five accounts with ids 1 to 5, over three pages of two. */
+export const fiveAccounts: readonly Account[] = [1, 2, 3, 4, 5].map((id) => ({
+	id,
+	name: `Account ${id}`,
+	balance: id,
+	active: true
+}));
+
 /** Search, single select, boolean and range criteria over the accounts. */
 export const accountCriteria = {
 	q: searchCriterion<Account>({

@@ -1,6 +1,9 @@
 import { CollectionError } from './errors.js';
 import type { CollectionKey } from './types.js';
 
+/** How many of a set of keys are selected: none of them, some of them, or all of them. */
+export type SelectionState = 'none' | 'some' | 'all';
+
 /** Returns a new set with the key added when `on` is true, and removed otherwise. The input is left alone. */
 export function toggleKey(
 	selected: ReadonlySet<CollectionKey>,
@@ -36,12 +39,11 @@ export function rangeKeys(
 	target: CollectionKey
 ): CollectionKey[] {
 	const targetIndex = ordered.indexOf(target);
+	const anchorIndex = ordered.indexOf(anchor);
 
 	if (targetIndex === -1) {
 		throw new CollectionError('invalid-key', `Key ${String(target)} is not in the collection.`);
 	}
-
-	const anchorIndex = ordered.indexOf(anchor);
 
 	if (anchorIndex === -1) {
 		return [target];
@@ -60,7 +62,7 @@ export function rangeKeys(
 export function selectionState(
 	selected: ReadonlySet<CollectionKey>,
 	eligible: readonly CollectionKey[]
-): 'none' | 'some' | 'all' {
+): SelectionState {
 	let count = 0;
 
 	for (const key of eligible) {

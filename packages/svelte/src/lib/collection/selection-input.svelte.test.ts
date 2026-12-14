@@ -4,31 +4,20 @@ import { render } from 'vitest-browser-svelte';
 import {
 	accountCollection,
 	cleanupCollections,
+	fiveAccounts,
 	type Account
 } from '../test/collection-fixtures.svelte.js';
 import type { CollectionKey } from '@tosic/uikit-core/collection';
+import type { SelectionOptions } from './types.js';
 import { localSource } from './sources.js';
 import SelectionHost from './SelectionHost.svelte';
 import { tick } from 'svelte';
 
 afterEach(cleanupCollections);
 
-const items: Account[] = [1, 2, 3, 4, 5].map((id) => ({
-	id,
-	name: `Account ${id}`,
-	balance: id,
-	active: true
-}));
-
-async function setup(
-	options: {
-		selectable?: (account: Account) => boolean | string;
-		onchange?: (next: ReadonlySet<CollectionKey>) => void;
-		value?: () => ReadonlySet<CollectionKey>;
-	} = {}
-) {
+async function setup(options: SelectionOptions<Account> = {}) {
 	const collection = accountCollection(
-		localSource(() => items),
+		localSource(() => fiveAccounts),
 		{ pageSize: 5, selection: options }
 	);
 	const screen = await render(SelectionHost, { collection });
@@ -80,11 +69,13 @@ describe('row checkboxes', () => {
 		await row(screen, 1).click();
 		input.focus();
 		await userEvent.keyboard('{Shift>}');
+
 		for (let count = 0; count < 3; count += 1) {
 			input.dispatchEvent(
 				new KeyboardEvent('keydown', { key: ' ', shiftKey: true, repeat: true, bubbles: true })
 			);
 		}
+
 		await userEvent.keyboard('{Shift>} {/Shift}');
 
 		expect([...selection.keys]).toEqual([1, 2, 3, 4]);
@@ -102,10 +93,9 @@ describe('row checkboxes', () => {
 
 	test('a plain click after an abandoned Shift+Space toggles only the row', async () => {
 		const { screen, selection } = await setup();
-
-		await row(screen, 1).click();
 		const input = row(screen, 4).element();
 
+		await row(screen, 1).click();
 		input.focus();
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', shiftKey: true, bubbles: true }));
 		input.blur();

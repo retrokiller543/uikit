@@ -547,13 +547,21 @@ itself with `toggle`, and `clear`, drop it.
 | Member        | Type                                                                        | Default | Description                                                                                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `keys`        | `ReadonlySet<CollectionKey>`                                                |         | The selected keys.                                                                                                                                                                                                                                            |
-| `anchor`      | `CollectionKey \| undefined`                                                |         | The key a range starts from: the row toggled last, until `clear`.                                                                                                                                                                                             |
-| `pageState`   | `'none' \| 'some' \| 'all'`                                                 |         | Whether the shown page's selectable items are none, some or all selected.                                                                                                                                                                                     |
+| `anchor`      | `CollectionKey \| undefined`                                                |         | The key a range starts from: the row of the shown page toggled last, until `clear`.                                                                                                                                                                           |
+| `pageState`   | `SelectionState`                                                            |         | Whether the shown page's selectable items are none, some or all selected.                                                                                                                                                                                     |
 | `has`         | `(key: CollectionKey) => boolean`                                           |         | Whether the key is selected.                                                                                                                                                                                                                                  |
 | `eligibility` | `(item: Item) => boolean \| string`                                         |         | `true` when the item can be selected, otherwise `false` or the reason it cannot.                                                                                                                                                                              |
 | `toggle`      | `(key: CollectionKey, on: boolean, options?: { range?: boolean; }) => void` |         | Selects or deselects a key. With `range` the shown page's keys from the anchor to the key change together, skipping those that are not selectable. A key that is not selectable, or not on the shown page, cannot be selected: nothing changes. Never throws. |
 | `togglePage`  | `(on: boolean) => void`                                                     |         | Selects or deselects the shown page's selectable items; other keys are left alone.                                                                                                                                                                            |
 | `clear`       | `() => void`                                                                |         | Deselects every key, those of other pages too, and forgets the anchor.                                                                                                                                                                                        |
+
+### SelectionState
+
+How many of a set of keys are selected: none of them, some of them, or all of them.
+
+```ts
+type SelectionState = 'none' | 'some' | 'all';
+```
 
 ### SearchParamsOptions
 
