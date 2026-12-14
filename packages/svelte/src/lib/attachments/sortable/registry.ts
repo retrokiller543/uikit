@@ -27,8 +27,7 @@ export function createSortableRegistry<Id extends SortableId>(
 	const handleOptionsByElement = new SvelteMap<HTMLElement, SortableHandleOptions>();
 	const itemOptionsById = new SvelteMap<Id, SortableItemOptions>();
 	const handleCleanups = new SvelteMap<HTMLElement, () => void>();
-	const itemKeyboardCleanups = new SvelteMap<Id, () => void>();
-	const itemActivationStyleCleanups = new SvelteMap<Id, () => void>();
+	const itemSourceCleanups = new SvelteMap<Id, () => void>();
 
 	const hasHandles = (id: Id) => (handleNodes.get(id)?.size ?? 0) > 0;
 
@@ -69,21 +68,20 @@ export function createSortableRegistry<Id extends SortableId>(
 	function restoreItemSource(id: Id, options: SortableItemOptions): void {
 		const item = nodes.get(id);
 
-		if (!item || hasHandles(id)) return;
-		if (options.keyboard !== false && !itemKeyboardCleanups.has(id)) {
-			itemKeyboardCleanups.set(id, keyboard(id, item, false));
-		}
+		if (!item || hasHandles(id) || itemSourceCleanups.has(id)) return;
 
-		if (options.pointer !== false && !itemActivationStyleCleanups.has(id)) {
-			itemActivationStyleCleanups.set(id, activationStyle(item, 'item'));
-		}
+		const keyboardCleanup = options.keyboard === false ? noop : keyboard(id, item, false);
+		const activationStyleCleanup = options.pointer === false ? noop : activationStyle(item, 'item');
+
+		itemSourceCleanups.set(id, () => {
+			activationStyleCleanup();
+			keyboardCleanup();
+		});
 	}
 
 	function releaseItemSource(id: Id): void {
-		itemKeyboardCleanups.get(id)?.();
-		itemKeyboardCleanups.delete(id);
-		itemActivationStyleCleanups.get(id)?.();
-		itemActivationStyleCleanups.delete(id);
+		itemSourceCleanups.get(id)?.();
+		itemSourceCleanups.delete(id);
 	}
 
 	return {
@@ -165,11 +163,9 @@ export function createSortableRegistry<Id extends SortableId>(
 				}),
 		destroy(): void {
 			for (const cleanup of handleCleanups.values()) cleanup();
-			for (const cleanup of itemKeyboardCleanups.values()) cleanup();
-			for (const cleanup of itemActivationStyleCleanups.values()) cleanup();
+			for (const cleanup of itemSourceCleanups.values()) cleanup();
 			handleCleanups.clear();
-			itemKeyboardCleanups.clear();
-			itemActivationStyleCleanups.clear();
+			itemSourceCleanups.clear();
 			nodes.clear();
 			handleNodes.clear();
 			handleOptionsByElement.clear();
