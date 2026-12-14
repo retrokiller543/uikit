@@ -69,9 +69,9 @@ export type FilterBarLabels = {
 };
 
 /** What a FilterBar tells the `criterion` snippet about a custom criterion that has no options. */
-export type FilterBarCriterionContext = {
+export type FilterBarCriterionContext<Id extends string = string> = {
 	/** The id of the criterion in the collection's definitions. */
-	id: string;
+	id: Id;
 	/** The criterion's definition, with its label, kind and default value. */
 	definition: CriterionDefinition<any, CriterionValue>;
 	/** The criterion's current value. */
@@ -86,19 +86,19 @@ export type FilterBarCriterionContext = {
  * Props of {@link FilterBar}. It is a named `<search>` element that renders a collection's criteria
  * and sort. `class` and every other attribute go to the `<search>`.
  */
-export type FilterBarProps = Omit<
+export type FilterBarProps<Id extends string = string> = Omit<
 	HTMLAttributes<HTMLElement>,
 	'children' | 'aria-label' | 'aria-labelledby'
 > &
 	AccessibleName & {
 		/** The collection whose criteria and sort the bar edits, through its `query`. */
-		collection: Collection<any, any, any>;
+		collection: Collection<any, Record<Id, CriterionDefinition<any, any>>, any>;
 		/**
 		 * The ids of the criteria to show, in order. Criteria not listed are left out of the bar but
 		 * still apply.
 		 * @default every criterion, in the order of the collection's definitions
 		 */
-		criteria?: string[];
+		criteria?: readonly NoInfer<Id>[];
 		/**
 		 * Shows the sort select when the collection defines at least one sort.
 		 * @default true
@@ -119,7 +119,7 @@ export type FilterBarProps = Omit<
 		 * Renders a custom criterion that has no `options`. Custom criteria with `options` render as
 		 * a select.
 		 */
-		criterion?: Snippet<[FilterBarCriterionContext]>;
+		criterion?: Snippet<[FilterBarCriterionContext<NoInfer<Id>>]>;
 		/** Extra content placed after the sort and the reset button, such as a layout toggle. */
 		actions?: Snippet;
 		/** The texts and accessible names of the bar's parts. A partial set is merged over the English defaults. */
