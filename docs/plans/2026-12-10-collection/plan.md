@@ -1324,23 +1324,23 @@ Shared rules for every step:
       before clearing, and SSR's stable trigger; CriterionControl's option-backed custom criteria
       keeping scalar values, typed custom rendering, and custom criteria in active state and reset;
       CollectionSearch's debounce; CollectionSort's one key with "Default" clearing it.
-  - [ ] **T7.1 — Contract and types** — tier: standard; files:
+  - [x] **T7.1 — Contract and types** — tier: standard; files:
         `contract/components/filter-bar.json`, `components/filter-bar/types.ts`; adds the contract with
         root `data-ui-filter-bar`, parts `search`, `toggle`, `criterion`, `trigger`, `panel`, `option`,
         `clear`, `sort`, `reset`, `summary`, state `data-kind` (the five kinds),
         `data-active: "boolean"`; and `FilterBarLabels`, `FilterBarCriterionContext` and
         `FilterBarProps` as listed in the Approach section "FilterBar". Done when the package check
         passes.
-  - [ ] **T7.2 — Search field** — tier: standard; depends on: T7.1; files:
+  - [x] **T7.2 — Search field** — tier: standard; depends on: T7.1; files:
         `components/filter-bar/FilterBarSearch.svelte`, `FilterBar.search.svelte.test.ts`; a kit
         `Input type="search"` with local text written to the query after `debounce` (timer cleared on
         destroy) and resynced when the query changes from outside. Done when the debounce (with fake
         timers), the outside resync and the cleanup are tested.
-  - [ ] **T7.3 — Criterion chip and panel** — tier: standard; depends on: T7.1; files:
+  - [x] **T7.3 — Criterion chip and panel** — tier: standard; depends on: T7.1; files:
         `FilterBarCriterion.svelte`, `FilterBarPanel.svelte`, `FilterBar.criterion.svelte.test.ts`;
         reuses Popover, CheckboxGroup and Input. Done when the FilterChip and CriterionControl cases,
         multiple select, and a half-open range are tested.
-  - [ ] **T7.4 — The bar** — tier: standard; depends on: T7.2, T7.3; files: `FilterBar.svelte`,
+  - [x] **T7.4 — The bar** — tier: standard; depends on: T7.2, T7.3; files: `FilterBar.svelte`,
         `filter-bar.css`, `FilterBar.svelte.test.ts`, `FilterBar.ssr.test.ts`,
         `FilterBarTestHost.svelte`; composes the search, inline boolean Checkboxes, chips, the sort
         Select, reset and the polite summary. Done when the bar cases, boolean `true` or `null`, the
@@ -1587,3 +1587,29 @@ Shared rules for every step:
   limit, so it is split where its steps already divide. T6.1 and T6.2, with their budgets, are on the
   extra branch `port/selection-model`; T6.3 to T6.6 stay on `port/collection-selection`, which is
   based on it.
+- **T7.1:** `FilterBarProps` takes the collection's id type from `collection`, so `criteria` only
+  accepts ids the collection has.
+- **T7.2:** leaving the field writes pending text at once, so a click on Reset within the debounce
+  comes after it and wins. Switching to another window does not count as leaving. The Enter that
+  confirms an input composition is left alone.
+- **T7.3:** the range's two inputs are in their own `FilterBarRange.svelte`. A pending range is also
+  written when the panel closes. The labels gained `range(min, max)`, and `value` takes
+  `{ id, value }` as a third argument so an app can name a custom value; an object value without
+  options has an empty text, since showing its JSON would be noise.
+- **T7.2 and T7.3 (forms):** no control of the bar belongs to a surrounding form, like the selection
+  checkboxes, because a form reset would change them without changing the query.
+- **T7.3 (Input):** the kit Input lost the minus sign typed into a bound number input, which made
+  negative ranges impossible. It is fixed here, within Input's budget.
+- **T7.4 to T7.6:** the stories import the published subpath, so T7.4 adds the `index.ts` and the
+  subpath wiring, and T7.6 keeps the budget and the docs.
+- **T7.4:** the `search`, `toggle` and `sort` parts are elements around the kit controls, because a
+  control carries its own component's contract. Search and boolean criteria also have the `criterion`
+  element, so `data-kind` and `data-active` mean the same for all five kinds. Reset clears the
+  criteria and keeps the sort, and moves focus to the search field, or to the bar without one, since
+  the button disappears. An id in `criteria` that the collection does not have throws the new
+  `CollectionError` `unknown-criterion`.
+- **T7.5:** the hover test does not fail without the new hover rules, because upwell's base button rule
+  already changes every button; it still guards against a rule that cancels the hover. The stories
+  have no play tests, like the other collection stories.
+- **T7 (two pull requests):** the Input fix repairs a fault that is on master, so it is its own extra
+  branch, `fix/number-input`, between `port/collection-selection` and `port/filter-bar`.
