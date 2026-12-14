@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'svelte/elements';
 import type { CollectionKey } from '@tosic/uikit-core/collection';
 import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { ReorderIntent } from '../../attachments/sortable/types.js';
-import type { Collection, CollectionStatus } from '../../collection/types.js';
+import type { Collection } from '../../collection/types.js';
 import type { AccessibleName } from '../../utils/index.js';
 
 /** How a {@link DataView} lays its items out: one per line, or wrapped into a grid. */
@@ -104,8 +104,10 @@ export type DataViewTemplates<Item> = {
 	/** Renders the content of the empty item. It replaces `labels.empty`. */
 	empty?: Snippet<[context: DataViewEmptyContext]>;
 	/**
-	 * Renders a skeleton placeholder, emitted as `<template data-ui-skeleton-template>` for a
-	 * theme or script to copy while the collection loads.
+	 * Renders a skeleton placeholder, emitted as `<template data-ui-skeleton-template>` inside the
+	 * list. It shows nothing by itself: it appears, copied once per expected item, only while
+	 * `skeleton()` is attached to the list through `listProps`. It must render exactly one root
+	 * element, or the skeleton ignores it.
 	 */
 	placeholder?: Snippet;
 	/** Returns attributes for the item's native element. The view's own attributes win. */
@@ -170,6 +172,3 @@ export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children
 		/** The texts of the view's parts. A partial set is merged over the English defaults. */
 		labels?: Partial<DataViewLabels>;
 	};
-
-/** The statuses a DataView shows as `data-status`. */
-export type DataViewStatus = CollectionStatus;

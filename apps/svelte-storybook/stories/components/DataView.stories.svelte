@@ -125,8 +125,10 @@
 			}}
 		>
 			{#snippet placeholder()}
-				<strong>Loading a product</strong>
-				<p>Loading a summary</p>
+				<div>
+					<strong>Loading a product</strong>
+					<p>Loading a summary</p>
+				</div>
 			{/snippet}
 			{#snippet item(product)}
 				<strong>{product.name}</strong>

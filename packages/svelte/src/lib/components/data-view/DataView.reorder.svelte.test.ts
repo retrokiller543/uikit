@@ -9,85 +9,24 @@ import {
 	gatedLoader
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
+import {
+	drag,
+	handle,
+	handleElement,
+	ignore,
+	itemLabel,
+	items,
+	live,
+	moveDown,
+	names,
+	type Screen,
+	threeAccounts,
+	view
+} from '../../test/data-view-fixtures.js';
+import { centre, firePointer } from '../../test/sortable-fixtures.js';
 import DataViewTestHost from './DataViewTestHost.svelte';
 
 afterEach(cleanupCollections);
-
-const ignore = [
-	'data-testid',
-	'data-layout-seen',
-	'data-extra',
-	'data-sortable-id',
-	'data-ui-sortable-zone',
-	'data-ui-sortable-visual',
-	'data-ui-sortable-item',
-	'data-ui-sortable-handle',
-	'data-ui-sortable-has-handle',
-	'data-ui-sortable-live',
-	'data-ui-draggable',
-	'data-ui-drag-handle'
-];
-
-type Screen = Awaited<ReturnType<typeof render>>;
-
-const view = (screen: Screen) => screen.getByTestId('view').element();
-const items = (screen: Screen) => [...view(screen).querySelectorAll('[data-ui-data-view-item]')];
-const names = (screen: Screen) =>
-	items(screen).map((item) => item.querySelector('label')?.textContent?.trim());
-const handle = (screen: Screen, name: string) =>
-	screen.getByRole('button', { name: `Reorder ${name}` });
-const handleElement = (screen: Screen, name: string) =>
-	handle(screen, name).element() as HTMLElement;
-const live = (screen: Screen) => view(screen).querySelector('[data-ui-sortable-live]')!;
-const threeAccounts = () =>
-	accountCollection({ kind: 'local', items: () => accounts }, { pageSize: 3 });
-const itemLabel = (account: { name: string }) => account.name;
-
-function pointer(
-	type: string,
-	target: Element,
-	at: { x: number; y: number },
-	kind = 'mouse'
-): void {
-	target.dispatchEvent(
-		new PointerEvent(type, {
-			pointerId: 7,
-			button: 0,
-			clientX: at.x,
-			clientY: at.y,
-			pointerType: kind,
-			bubbles: true
-		})
-	);
-}
-
-const centre = (element: Element) => {
-	const box = element.getBoundingClientRect();
-
-	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-};
-
-/** Presses `source`, moves to the right edge of `target`, and releases there unless told not to. */
-async function drag(
-	source: Element,
-	target: Element,
-	options: { release?: boolean; type?: string } = {}
-) {
-	const { release = true, type = 'mouse' } = options;
-	const end = { x: target.getBoundingClientRect().right - 2, y: centre(target).y };
-
-	pointer('pointerdown', source, centre(source), type);
-	pointer('pointermove', source, end, type);
-
-	if (release) pointer('pointerup', source, end, type);
-
-	await Promise.resolve();
-}
-
-async function moveDown(screen: Screen, name: string) {
-	handleElement(screen, name).focus();
-	await userEvent.keyboard(' {ArrowDown} ');
-}
 
 test('a keyboard move through the handle shows, is stored, keeps the focus and is announced', async () => {
 	const onreorder = vi.fn();
@@ -148,19 +87,15 @@ test('the move shows while onreorder is pending, and the handles are off until i
 });
 
 test.each([
-	['rejects', () => Promise.reject(new Error('refused'))],
-	[
-		'throws',
-		() => {
-			throw new Error('refused');
-		}
-	]
-])('an onreorder that %s rolls the move back and calls onreordererror once', async (_, fail) => {
+	['rejects', true],
+	['throws', false]
+])('an onreorder that %s rolls the move back and calls onreordererror once', async (_, rejects) => {
 	const stored = gate<void>();
 	const onreordererror = vi.fn();
-	const onreorder = vi.fn(async (_event: unknown) => {
-		await stored.promise;
-		await fail();
+	const onreorder = vi.fn((_event: unknown) => {
+		if (!rejects) throw new Error('refused');
+
+		return stored.promise.then(() => Promise.reject(new Error('refused')));
 	});
 	const screen = await render(DataViewTestHost, {
 		reorderable: true,
@@ -170,30 +105,21 @@ test.each([
 	});
 
 	await moveDown(screen, 'Household');
-	await expect.poll(() => names(screen)).toEqual(['Travel', 'Household', 'Savings']);
-	expect(onreordererror).not.toHaveBeenCalled();
-	stored.resolve();
+
+	if (rejects) {
+		await expect.poll(() => names(screen)).toEqual(['Travel', 'Household', 'Savings']);
+		expect(onreordererror).not.toHaveBeenCalled();
+		stored.resolve();
+	}
 
 	await expect.poll(() => onreordererror.mock.calls.length).toBe(1);
-	expect(names(screen)).toEqual(['Household', 'Travel', 'Savings']);
+	await expect.poll(() => names(screen)).toEqual(['Household', 'Travel', 'Savings']);
 	expect(onreordererror).toHaveBeenCalledExactlyOnceWith(
 		new Error('refused'),
 		onreorder.mock.calls[0][0]
 	);
 	await expect.poll(() => live(screen).textContent).toBe('Household could not be moved.');
 	await expect.element(handle(screen, 'Household')).toHaveFocus();
-});
-
-test('a failing onreorder without onreordererror still rolls back and is announced', async () => {
-	const onreorder = vi.fn(() => {
-		throw new Error('refused');
-	});
-	const screen = await render(DataViewTestHost, { reorderable: true, itemLabel, onreorder });
-
-	await moveDown(screen, 'Household');
-
-	await expect.poll(() => live(screen).textContent).toBe('Household could not be moved.');
-	expect(names(screen)).toEqual(['Household', 'Travel', 'Savings']);
 });
 
 test('reordering is off while the query is sorted', async () => {
@@ -258,7 +184,7 @@ test('a drag or pickup in progress is cancelled, not committed, when reordering 
 	expect(view(screen).querySelector('[data-ui-sortable-active]')).not.toBeNull();
 	collection.query.sort = [{ id: 'name', direction: 'ascending' }];
 	await expect.poll(() => view(screen).querySelector('[data-ui-sortable-active]')).toBeNull();
-	pointer('pointerup', handleElement(screen, 'Household'), centre(items(screen)[2]));
+	firePointer(handleElement(screen, 'Household'), 'pointerup', centre(items(screen)[2]));
 	await Promise.resolve();
 
 	expect(onreorder).not.toHaveBeenCalled();

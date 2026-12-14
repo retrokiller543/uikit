@@ -8,14 +8,16 @@
 	`aria-setsize` that count across pages. `layout` (`'list'` or `'grid'`) is bindable, and `toggle`
 	adds a ToggleGroup, named by `labels.toggle`, that switches it and calls `onlayoutchange`. The
 	list is `aria-busy` while the collection loads or refreshes. When there are no items an empty
-	item inside the list shows `labels.empty`, or the `empty` snippet. A `placeholder` snippet is
-	emitted as `<template data-ui-skeleton-template>` for the skeleton attachment. `itemAttributes`
+	item inside the list shows `labels.empty`, or the `empty` snippet. A `placeholder` snippet with one
+	root element is emitted as `<template data-ui-skeleton-template>`; it shows only when the
+	`skeleton()` attachment is attached to the list through `listProps`. `itemAttributes`
 	adds attributes to an item, but never replaces the view's own. An item keeps its element, and
 	so its input state, when the order or the layout changes.
 
 	`reorderable` adds a handle button to every item, named by `labels.reorder` and `itemLabel`.
-	Space or Enter on the handle picks the item up, the arrow keys move it, Space or Enter drops it
-	and Escape cancels; a drag with the pointer works too, from the handle or, with
+	Space or Enter on the handle picks the item up, Space or Enter drops it and Escape cancels. In
+	the list ArrowUp and ArrowDown move it; in the grid ArrowLeft and ArrowRight do, following the
+	reading direction; a drag with the pointer works too, from the handle or, with
 	`{ pointer: 'item' }`, from anywhere on the item for a mouse or pen. The move shows at once and
 	is passed to `onreorder`; when that throws or rejects the move is undone and `onreordererror`
 	is called. It works with plain `items` and with a collection, and is off, the handle staying
@@ -24,7 +26,9 @@
 
 	The component ships only structural CSS: the grid's tracks are as wide as
 	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
-	`list`, `item` and `empty` parts, and the `data-layout` and `data-status` states.
+	`list`, `item`, `empty` and `handle` parts, and the `data-layout`, `data-status` and
+	`data-reorderable` states. While items are reordered it also styles the sortable's
+	`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 	@example A collection as a list or a grid
 	```svelte

@@ -4,6 +4,8 @@
 		type Account,
 		type AccountCollection
 	} from '../../test/collection-fixtures.svelte.js';
+	import { createAttachmentKey } from 'svelte/attachments';
+	import { skeleton } from '../../attachments/index.js';
 	import DataView from './DataView.svelte';
 	import type {
 		DataViewItemContext,
@@ -21,6 +23,8 @@
 		labels?: Partial<DataViewLabels>;
 		customEmpty?: boolean;
 		withPlaceholder?: boolean;
+		skeletonList?: boolean;
+		dir?: 'ltr' | 'rtl';
 		attributes?: boolean;
 		style?: string;
 		reorderable?: boolean | DataViewReorderOptions;
@@ -36,11 +40,19 @@
 		layout = $bindable('list'),
 		customEmpty = false,
 		withPlaceholder = false,
+		skeletonList = false,
 		attributes = false,
 		...rest
 	}: Props = $props();
 
-	const listProps = { 'aria-label': 'Accounts', class: 'list', 'data-layout': 'x' };
+	const skeletonKey = createAttachmentKey();
+	const listProps = $derived({
+		'aria-label': 'Accounts',
+		class: 'list',
+		'data-layout': 'x',
+		[skeletonKey]:
+			skeletonList && collection?.status === 'loading' ? skeleton({ expectedCount: 2 }) : undefined
+	});
 
 	function itemAttributes(account: Account, context: DataViewItemContext) {
 		return {

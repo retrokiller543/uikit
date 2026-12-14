@@ -1,4 +1,5 @@
-import type { CollectionKey } from '@tosic/uikit-core/collection';
+import type { PointerType } from '@tosic/uikit-core/attachments';
+import { CollectionError, type CollectionKey } from '@tosic/uikit-core/collection';
 import { tick } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import {
@@ -10,7 +11,7 @@ import {
 import type { Collection } from '../../collection/types.js';
 import type { DataViewLayout, DataViewReorderEvent, DataViewReorderOptions } from './types.js';
 
-const touchFreePointers = ['mouse', 'pen'];
+const touchFreePointers: PointerType[] = ['mouse', 'pen'];
 
 /** What a {@link DataViewReorder} reads from its DataView, each read again on every use. */
 type DataViewReorderControllerOptions<Item> = {
@@ -32,6 +33,7 @@ export class DataViewReorder<Item> {
 	readonly #options: DataViewReorderControllerOptions<Item>;
 	readonly #sortable: SortableController<CollectionKey>;
 	readonly #handles = new Map<CollectionKey, HTMLElement>();
+	#handled: { error: unknown } | undefined;
 
 	constructor(options: DataViewReorderControllerOptions<Item>) {
 		this.#options = options;
@@ -43,10 +45,15 @@ export class DataViewReorder<Item> {
 
 		this.#sortable = createSortable({
 			order,
+			orientation: () => (options.layout() === 'grid' ? 'horizontal' : 'vertical'),
 			layout: () => (options.layout() === 'grid' ? 'wrapped' : 'linear'),
 			disabled: () => !options.model().canReorder,
-			pointerTypes: () => (this.pointer === 'item' ? touchFreePointers : undefined),
-			label: (key) => this.#name(key)
+			label: (key) => this.#name(key),
+			announcedPosition: (index) => ({
+				position: options.model().result.from + index,
+				total: options.model().result.total
+			}),
+			onError: (error) => this.#report(error)
 		});
 	}
 
@@ -83,10 +90,15 @@ export class DataViewReorder<Item> {
 		return (element) => {
 			if (!this.enabled) return;
 
+			const wholeItem = this.pointer === 'item';
 			const cleanups = [
 				this.#sortable.item(key, { pointer: false, keyboard: false })(element),
-				this.pointer === 'item'
-					? this.#sortable.handle(key, { pointer: true, keyboard: false })(element)
+				wholeItem
+					? this.#sortable.handle(key, {
+							pointer: true,
+							keyboard: false,
+							pointerTypes: touchFreePointers
+						})(element)
 					: undefined
 			];
 
@@ -137,7 +149,12 @@ export class DataViewReorder<Item> {
 		const model = this.#options.model();
 		const entry = model.result.entries.find((candidate) => candidate.key === intent.activeId);
 
-		if (!entry) throw new Error(`Cannot reorder missing item "${String(intent.activeId)}".`);
+		if (!entry) {
+			throw new CollectionError(
+				'invalid-key',
+				`Cannot reorder missing item "${String(intent.activeId)}".`
+			);
+		}
 
 		const event: DataViewReorderEvent<Item> = { item: entry.item, intent };
 		const handle = this.#handles.get(intent.activeId);
@@ -167,9 +184,29 @@ export class DataViewReorder<Item> {
 
 		if (!rejected) return;
 
-		if (failure) this.#options.onreordererror()?.(rejected.error, event);
+		const handler = failure ? this.#options.onreordererror() : undefined;
+
+		if (handler) {
+			this.#handled = { error: rejected.error };
+
+			try {
+				handler(rejected.error, event);
+			} catch (error) {
+				reportError(error);
+			}
+		}
 
 		throw rejected.error;
+	}
+
+	#report(error: unknown): void {
+		const handled = this.#handled;
+
+		this.#handled = undefined;
+
+		if (handled && Object.is(handled.error, error)) return;
+
+		reportError(error);
 	}
 
 	async #refocus(handle: HTMLElement | undefined, held: boolean): Promise<void> {

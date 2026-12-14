@@ -56,14 +56,16 @@ The items are `role="listitem"` elements in both layouts, each with `aria-posins
 `aria-setsize` that count across pages. `layout` (`'list'` or `'grid'`) is bindable, and `toggle`
 adds a ToggleGroup, named by `labels.toggle`, that switches it and calls `onlayoutchange`. The
 list is `aria-busy` while the collection loads or refreshes. When there are no items an empty
-item inside the list shows `labels.empty`, or the `empty` snippet. A `placeholder` snippet is
-emitted as `<template data-ui-skeleton-template>` for the skeleton attachment. `itemAttributes`
+item inside the list shows `labels.empty`, or the `empty` snippet. A `placeholder` snippet with one
+root element is emitted as `<template data-ui-skeleton-template>`; it shows only when the
+`skeleton()` attachment is attached to the list through `listProps`. `itemAttributes`
 adds attributes to an item, but never replaces the view's own. An item keeps its element, and
 so its input state, when the order or the layout changes.
 
 `reorderable` adds a handle button to every item, named by `labels.reorder` and `itemLabel`.
-Space or Enter on the handle picks the item up, the arrow keys move it, Space or Enter drops it
-and Escape cancels; a drag with the pointer works too, from the handle or, with
+Space or Enter on the handle picks the item up, Space or Enter drops it and Escape cancels. In
+the list ArrowUp and ArrowDown move it; in the grid ArrowLeft and ArrowRight do, following the
+reading direction; a drag with the pointer works too, from the handle or, with
 `{ pointer: 'item' }`, from anywhere on the item for a mouse or pen. The move shows at once and
 is passed to `onreorder`; when that throws or rejects the move is undone and `onreordererror`
 is called. It works with plain `items` and with a collection, and is off, the handle staying
@@ -72,7 +74,9 @@ focusable with `aria-disabled`, while the collection is sorted, loading or stori
 
 The component ships only structural CSS: the grid's tracks are as wide as
 `--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
-`list`, `item` and `empty` parts, and the `data-layout` and `data-status` states.
+`list`, `item`, `empty` and `handle` parts, and the `data-layout`, `data-status` and
+`data-reorderable` states. While items are reordered it also styles the sortable's
+`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 **Example: A collection as a list or a grid**
 
@@ -110,7 +114,9 @@ It marks text and replaced elements (inputs, images, media and so on) inside the
 `data-ui-skeleton-text` and `data-ui-skeleton-block` for the theme to paint, sets
 `data-ui-skeleton-root` and `data-ui-skeleton-animation` on the root, and by default sets
 `aria-busy` and `inert`. Cleanup (or the promise settling, see below) removes everything it
-added and restores the previous attribute values, so the content shows again unchanged.
+added and restores the previous attribute values, so the content shows again unchanged. What
+the app set itself stays the app's: on a root that is already busy or inert, the skeleton neither
+sets nor restores that attribute, so the app may clear it while loading.
 
 Pass a promise, either as `options.promise` or as the first argument of the second overload, to
 remove the skeleton automatically one task after it settles; rejection counts as settled too.
@@ -416,13 +422,13 @@ Exactly one of these alternatives applies.
 Snippets and callbacks that customise a `DataView`'s presentation, not its structure.
 The `item` snippet is required.
 
-| Member            | Type                                                                                          | Default       | Description                                                                                                                                 |
-| ----------------- | --------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `item`            | `Snippet<[item: Item, context: DataViewItemContext]>`                                         |               | Renders the content of one item, in either layout.                                                                                          |
-| `empty?`          | `Snippet<[context: DataViewEmptyContext]>`                                                    |               | Renders the content of the empty item. It replaces `labels.empty`.                                                                          |
-| `placeholder?`    | `Snippet`                                                                                     |               | Renders a skeleton placeholder, emitted as `<template data-ui-skeleton-template>` for a theme or script to copy while the collection loads. |
-| `itemAttributes?` | `( item: Item, context: DataViewItemContext ) => HTMLAttributes<HTMLDivElement> \| undefined` |               | Returns attributes for the item's native element. The view's own attributes win.                                                            |
-| `itemLabel?`      | `(item: Item) => string`                                                                      | `String(key)` | The name of an item for its reorder handle.                                                                                                 |
+| Member            | Type                                                                                          | Default       | Description                                                                                                                                                                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `item`            | `Snippet<[item: Item, context: DataViewItemContext]>`                                         |               | Renders the content of one item, in either layout.                                                                                                                                                                                                                                                                  |
+| `empty?`          | `Snippet<[context: DataViewEmptyContext]>`                                                    |               | Renders the content of the empty item. It replaces `labels.empty`.                                                                                                                                                                                                                                                  |
+| `placeholder?`    | `Snippet`                                                                                     |               | Renders a skeleton placeholder, emitted as `<template data-ui-skeleton-template>` inside the list. It shows nothing by itself: it appears, copied once per expected item, only while `skeleton()` is attached to the list through `listProps`. It must render exactly one root element, or the skeleton ignores it. |
+| `itemAttributes?` | `( item: Item, context: DataViewItemContext ) => HTMLAttributes<HTMLDivElement> \| undefined` |               | Returns attributes for the item's native element. The view's own attributes win.                                                                                                                                                                                                                                    |
+| `itemLabel?`      | `(item: Item) => string`                                                                      | `String(key)` | The name of an item for its reorder handle.                                                                                                                                                                                                                                                                         |
 
 ### DataViewItemContext
 
@@ -638,8 +644,10 @@ defaults.
 		}}
 	>
 		{#snippet placeholder()}
-			<strong>Loading a product</strong>
-			<p>Loading a summary</p>
+			<div>
+				<strong>Loading a product</strong>
+				<p>Loading a summary</p>
+			</div>
 		{/snippet}
 		{#snippet item(product)}
 			<strong>{product.name}</strong>

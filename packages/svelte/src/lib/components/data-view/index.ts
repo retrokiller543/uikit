@@ -9,6 +9,5 @@ export type {
 	DataViewReorderEvent,
 	DataViewReorderOptions,
 	DataViewSourceProps,
-	DataViewStatus,
 	DataViewTemplates
 } from './types.js';

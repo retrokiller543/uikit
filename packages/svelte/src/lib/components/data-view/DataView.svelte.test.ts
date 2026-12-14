@@ -152,6 +152,25 @@ test('the placeholder is a template of the list while the data loads', async () 
 
 	expect(template?.content.textContent).toBe('Loading');
 	expect(screen.getByTestId('placeholder').elements()).toHaveLength(0);
+	expectContract(view(screen), 'data-view', { ignore });
+});
+
+test('a list with the skeleton attached while loading is not left aria-busy when ready', async () => {
+	const { loader, answer } = gatedLoader();
+	const collection = accountCollection(loader, { pageSize: 3 });
+	const screen = await render(DataViewTestHost, {
+		collection,
+		withPlaceholder: true,
+		skeletonList: true
+	});
+
+	await expect
+		.element(screen.getByRole('list', { name: 'Accounts' }))
+		.toHaveAttribute('aria-busy', 'true');
+	await answer(0, { items: accounts, total: 3 });
+
+	await expect.poll(() => names(screen)).toEqual(['Household', 'Travel', 'Savings']);
+	expect(list(screen)).not.toHaveAttribute('aria-busy');
 });
 
 test('items keep their element and typed text when the order or the layout changes', async () => {

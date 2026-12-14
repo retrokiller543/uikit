@@ -16,6 +16,8 @@
 	};
 
 	let { item, context, position, size, attributes, reorder, content }: Props = $props();
+
+	const key = $derived(context.key);
 </script>
 
 <div
@@ -25,7 +27,7 @@
 	data-key={context.key}
 	aria-posinset={position}
 	aria-setsize={size}
-	{@attach reorder.item(context.key)}
+	{@attach reorder.item(key)}
 >
 	{#if reorder.enabled}
 		<button
@@ -33,7 +35,7 @@
 			aria-label={reorder.handleLabel(item, context.key)}
 			aria-disabled={reorder.disabled ? 'true' : undefined}
 			data-ui-data-view-handle
-			{@attach reorder.handle(context.key)}
+			{@attach reorder.handle(key)}
 		>
 			<svg aria-hidden="true" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor">
 				<circle cx="5" cy="4" r="1" />
