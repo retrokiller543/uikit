@@ -1599,7 +1599,8 @@ Shared rules for every step:
 - **T7.2 and T7.3 (forms):** no control of the bar belongs to a surrounding form, like the selection
   checkboxes, because a form reset would change them without changing the query.
 - **T7.3 (Input):** the kit Input lost the minus sign typed into a bound number input, which made
-  negative ranges impossible. It is fixed here, within Input's budget.
+  negative ranges impossible. It is fixed on its own branch, below, and raises Input's budget from
+  590 to 630 bytes.
 - **T7.4 to T7.6:** the stories import the published subpath, so T7.4 adds the `index.ts` and the
   subpath wiring, and T7.6 keeps the budget and the docs.
 - **T7.4:** the `search`, `toggle` and `sort` parts are elements around the kit controls, because a
@@ -1613,3 +1614,15 @@ Shared rules for every step:
   have no play tests, like the other collection stories.
 - **T7 (two pull requests):** the Input fix repairs a fault that is on master, so it is its own extra
   branch, `fix/number-input`, between `port/collection-selection` and `port/filter-bar`.
+- **T7 (one pull request):** the FilterBar is about 1200 code lines, over the size limit. It stays one
+  pull request, because half of it would add parts that nothing uses yet.
+- **T7 (review fixes):** (a) A criterion of kind `custom` without options needs the `criterion`
+  snippet. Without it, the bar leaves the criterion out by default, and throws the new
+  `CollectionError` `missing-criterion-snippet` when `criteria` names it. (b) Any puts a criterion
+  back to its default instead of writing `null`, because a custom criterion's default can be
+  something else. (c) The results text is empty until the first items have loaded. (d) The chip also
+  names a chosen value that is no longer among the options.
+- **T7 (collection model):** `restore` and `reconcile` assign only the criteria whose value differs,
+  so an answer from the server no longer drops a range bound that is still being typed. `/collection`
+  therefore exports `sameValue`, with its own budget. The other side of it: an app that restores a
+  range equal to the current one no longer cancels a bound that is still being typed.
