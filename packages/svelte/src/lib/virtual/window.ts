@@ -1,36 +1,4 @@
-import type { CollectionKey } from '@tosic/uikit-core/collection';
-
-/** One virtualized item with its position along the scroll axis. */
-export type VirtualItem = {
-	/** Stable key of the entry the item shows. */
-	key: CollectionKey;
-	/** Index of the entry in the collection. */
-	index: number;
-	/** Offset of the item's start from the start of the scrollable content. */
-	start: number;
-	/** Offset of the item's end from the start of the scrollable content. */
-	end: number;
-	/** Measured or estimated size of the item. */
-	size: number;
-	/** Gap that follows the item; zero for the last entry. */
-	gapAfter: number;
-};
-
-/** The rendered slice of a virtual collection and the spacers that stand in for the rest. */
-export type VirtualWindow = {
-	/** Items to render, in index order. A pinned item may sit apart from the rest. */
-	items: readonly VirtualItem[];
-	/** Size of all entries together, gaps included. */
-	totalSize: number;
-	/** Size of the spacer before the first item. */
-	before: number;
-	/** Size of the spacer between a pinned item and the range before it; zero when contiguous. */
-	between: number;
-	/** Position in `items` after which the `between` spacer goes, or -1 when there is none. */
-	betweenAfter: number;
-	/** Size of the spacer after the last item. */
-	after: number;
-};
+import type { VirtualItem, VirtualWindow } from '../components/data-view/virtual-types.js';
 
 /** A window with nothing to render. */
 export const emptyVirtualWindow: VirtualWindow = {

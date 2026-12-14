@@ -7,6 +7,8 @@ export default defineConfig({
 		projects: [
 			{
 				plugins: [svelte()],
+				// The optional peer is not found up front, and finding it during a run reloads the tests.
+				optimizeDeps: { include: ['@tanstack/svelte-virtual'] },
 				test: {
 					name: 'browser',
 					include: ['src/**/*.test.ts'],

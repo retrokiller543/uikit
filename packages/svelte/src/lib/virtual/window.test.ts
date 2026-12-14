@@ -1,13 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import {
-	createWindow,
-	emptyVirtualWindow,
-	finiteGap,
-	pinIndex,
-	type VirtualItem
-} from './window.js';
+import type { VirtualItem } from '../components/data-view/virtual-types.js';
+import { createWindow, emptyVirtualWindow, finiteGap, pinIndex } from './window.js';
 
-function item(index: number, size = 10, gap = 0, count = 100): VirtualItem {
+function item(index: number, size = 10, gap = 0): VirtualItem {
 	const start = index * (size + gap);
 
 	return {
@@ -15,8 +10,7 @@ function item(index: number, size = 10, gap = 0, count = 100): VirtualItem {
 		index,
 		start,
 		end: start + size,
-		size,
-		gapAfter: index < count - 1 ? gap : 0
+		size
 	};
 }
 
@@ -64,7 +58,7 @@ describe('createWindow', () => {
 		expect(middle.before).toBe(70 - 4);
 		expect(middle.after).toBe(1400 - 80 - 4);
 
-		const whole = createWindow([item(0, 10, 4, 2), item(1, 10, 4, 2)], 24, 2, 4);
+		const whole = createWindow([item(0, 10, 4), item(1, 10, 4)], 24, 2, 4);
 
 		expect(whole.before).toBe(0);
 		expect(whole.after).toBe(0);
