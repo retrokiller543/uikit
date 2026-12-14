@@ -41,8 +41,9 @@ attributes `data-invalid`, `data-required` and `data-disabled`.
 
 A native `<input>` that keeps every attribute, handler, attachment and the browser's form
 submission, and adds `bind:value`, `bind:checked` and `bind:files`. A `number` or `range` input
-binds a number (`undefined` while empty). SvelteKit remote form field props from `.as(...)` can
-be spread onto it. A native form reset updates the bound values too. Inside a Field, spread the `control` props last.
+binds a number (`undefined` while empty or not yet a number, such as a lone `-`, which stays in
+the field). SvelteKit remote form field props from `.as(...)` can be spread onto it. A native
+form reset updates the bound values too. Inside a Field, spread the `control` props last.
 
 The component ships no CSS. A theme styles `[data-ui-input]`.
 

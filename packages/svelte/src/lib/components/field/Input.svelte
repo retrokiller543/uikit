@@ -2,8 +2,9 @@
 	@component
 	A native `<input>` that keeps every attribute, handler, attachment and the browser's form
 	submission, and adds `bind:value`, `bind:checked` and `bind:files`. A `number` or `range` input
-	binds a number (`undefined` while empty). SvelteKit remote form field props from `.as(...)` can
-	be spread onto it. A native form reset updates the bound values too. Inside a Field, spread the `control` props last.
+	binds a number (`undefined` while empty or not yet a number, such as a lone `-`, which stays in
+	the field). SvelteKit remote form field props from `.as(...)` can be spread onto it. A native
+	form reset updates the bound values too. Inside a Field, spread the `control` props last.
 
 	The component ships no CSS. A theme styles `[data-ui-input]`.
 
@@ -29,8 +30,10 @@
 	let text: string | undefined;
 
 	// "-" reads back as '' and "1." as 1, so writing the bound number to the element would erase what
-	// the user is typing. While the typed text still stands for the bound number, it is shown as typed.
-	const shown = $derived(text && +text === value ? text : (value ?? (text && '')));
+	// the user is typing. While the typed number text still equals the bound value (a numeric string
+	// too), it is shown as typed. Only number and range inputs set `text`; an untouched input has
+	// none, so an undefined value writes nothing and `defaultValue` and a form reset keep working.
+	const shown = $derived(text && value !== '' && +text == value ? text : (value ?? (text && '')));
 
 	function update(element: HTMLInputElement): void {
 		if (/checkbox|radio/.test(element.type)) {
@@ -38,8 +41,8 @@
 		} else if (element.type === 'file') {
 			files = element.files;
 		} else {
-			text = element.value;
-			value = /number|range/.test(element.type) ? (text ? +text : undefined) : text;
+			value = element.value;
+			if (/number|range/.test(element.type)) value = (text = value) ? +text : undefined;
 		}
 	}
 
