@@ -96,9 +96,10 @@ export type DraggableOptions<Data = unknown> = {
 	/** Prevents new drags from starting while true. Checked on pointer down; a drag already in progress is not cancelled. A function is read on each pointer down. @default false */
 	disabled?: boolean | (() => boolean);
 	/**
-	 * Pointer types allowed to begin this drag. All pointer types are allowed by default. A function
-	 * receives the source element (the handle, or the target itself) and is read on each pointer down,
-	 * and when a source is attached to decide whether it needs `touch-action: none`.
+	 * Pointer types allowed to begin this drag. A function receives the source element (the handle, or
+	 * the target itself) and is read on each pointer down, and when a source is attached to decide
+	 * whether it needs `touch-action: none`.
+	 * @default every pointer type
 	 */
 	pointerTypes?:
 		readonly PointerType[] | ((source: HTMLElement) => readonly PointerType[] | undefined);

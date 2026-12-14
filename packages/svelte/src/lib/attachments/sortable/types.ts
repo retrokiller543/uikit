@@ -150,7 +150,7 @@ export type SortableOptions<Id extends SortableId> = {
 	 * Pointer types (`'mouse'`, `'touch'`, `'pen'`) allowed to start a drag; a handle can set its own.
 	 * A drag source that takes touch gets `touch-action: none`, one that does not keeps scrolling by
 	 * touch. A getter is read on each pointer down, and for `touch-action` when the source is attached.
-	 * Defaults to all.
+	 * @default every pointer type
 	 */
 	pointerTypes?: readonly PointerType[] | (() => readonly PointerType[] | undefined);
 	/** Edge-scrolls an overflowing zone during pointer drag. `true` uses the default tuning. @default false */
@@ -189,6 +189,7 @@ export type SortableHandleOptions = {
 	/**
 	 * Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`.
 	 * A getter is read at the same moments as that option; undefined falls back to it.
+	 * @default the sortable's `pointerTypes`
 	 */
 	pointerTypes?: readonly PointerType[] | (() => readonly PointerType[] | undefined);
 	/** Adds generic pickup/drop keyboard handling. @default true */
