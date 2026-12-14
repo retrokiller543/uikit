@@ -35,7 +35,8 @@
 	`onchange`; with plain `items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and
 	`onselectionchange`. The `item` snippet gets `selected` and `disabled` in its context. A
 	checkbox never starts a drag or picks the item up, with the handle and with
-	`{ pointer: 'item' }`, and a press anywhere in its part does not start one either.
+	`{ pointer: 'item' }`, and a press anywhere in its part does not start one either. The
+	checkboxes belong to no form, so a surrounding form neither submits nor resets them.
 
 	The component ships only structural CSS: the grid's tracks are as wide as
 	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
@@ -78,7 +79,9 @@
 	import { untrack } from 'svelte';
 	import type { CollectionKey } from '@tosic/uikit-core/collection';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
+	import PageCheckbox from '../../collection/PageCheckbox.svelte';
 	import {
+		boundSelection,
 		canSelectAny,
 		isUnavailable,
 		requireSelection,
@@ -88,7 +91,6 @@
 	import './data-view.css';
 	import { DataViewReorder } from './data-view-reorder.svelte.js';
 	import DataViewItem from './DataViewItem.svelte';
-	import DataViewSelectAll from './DataViewSelectAll.svelte';
 	import type {
 		DataViewItemContext,
 		DataViewLabels,
@@ -136,14 +138,12 @@
 		createItemsCollection<Item>({
 			items: () => items ?? [],
 			key: (entry, index) => key!(entry, index),
-			selection: {
-				selectable: (entry) => selectable?.(entry) ?? true,
-				value: () => selected,
-				onchange: (next, change) => {
-					selected = next;
-					onselectionchange?.(next, change);
-				}
-			}
+			selection: boundSelection({
+				selectable: () => selectable,
+				selected: () => selected,
+				write: (next) => (selected = next),
+				onchange: () => onselectionchange
+			})
 		})
 	);
 	const model = $derived(collection ?? own);
@@ -192,9 +192,7 @@
 	}
 
 	function selectLabelOf(entry: { key: CollectionKey; item: Item }): string {
-		const name = itemLabel ? itemLabel(entry.item) : String(entry.key);
-
-		return selectionLabel(picking, entry.item, name, {
+		return selectionLabel(picking, entry.item, reorder.nameOf(entry.item, entry.key), {
 			selectRow: text.selectItem,
 			unavailableRow: text.unavailableItem
 		});
@@ -230,7 +228,9 @@
 		</div>
 	{/if}
 	{#if picking}
-		<DataViewSelectAll selection={picking} label={text.selectAll} disabled={!selectAnyItem} />
+		<div data-ui-data-view-select-all>
+			<PageCheckbox selection={picking} label={text.selectAll} disabled={!selectAnyItem} />
+		</div>
 	{/if}
 	<div
 		{...listProps}

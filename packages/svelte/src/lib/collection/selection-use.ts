@@ -1,5 +1,9 @@
-import { CollectionError, type CollectionEntry } from '@tosic/uikit-core/collection';
-import type { Collection, CollectionSelection } from './types.js';
+import {
+	CollectionError,
+	type CollectionEntry,
+	type CollectionKey
+} from '@tosic/uikit-core/collection';
+import type { Collection, CollectionSelection, SelectionOptions } from './types.js';
 
 /**
  * The selection of the collection a component shows, for a component whose `selection` prop is on.
@@ -64,4 +68,29 @@ export function isUnavailable<Item>(
 	item: Item
 ): boolean {
 	return selection !== undefined && selection.eligibility(item) !== true;
+}
+
+/**
+ * The `selection` option of the collection a component makes from its plain items: the keys live in
+ * the component's bindable `selected` prop. Each getter is read again on every use.
+ */
+export function boundSelection<Item>(props: {
+	selectable: () => SelectionOptions<Item>['selectable'];
+	selected: () => ReadonlySet<CollectionKey>;
+	/** Writes the new keys to `selected`, before `onchange` is called. */
+	write: (next: ReadonlySet<CollectionKey>) => void;
+	onchange: () => SelectionOptions<Item>['onchange'];
+}): SelectionOptions<Item> {
+	return {
+		selectable: (item) => {
+			const selectable = props.selectable();
+
+			return selectable ? selectable(item) : true;
+		},
+		value: props.selected,
+		onchange: (next, change) => {
+			props.write(next);
+			props.onchange()?.(next, change);
+		}
+	};
 }

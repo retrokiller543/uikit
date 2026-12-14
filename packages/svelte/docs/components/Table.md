@@ -134,7 +134,8 @@ selects the range from the row toggled last. A row that `selectable` rejects has
 checkbox named with the reason, and select-all and ranges leave it as it is. With a `collection`,
 create it with the `selection` option, which owns the selected keys and `onchange`; with plain
 `items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and `onselectionchange`. A
-checkbox never activates its row.
+checkbox never activates its row. The checkboxes belong to no form, so a surrounding form
+neither submits nor resets them.
 
 The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
 `sort-indicator`, `row`, `cell`, `activate`, `empty`, `select-all` and `select` parts (the last two
@@ -452,7 +453,7 @@ structure.
 | `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.                                         |
 | `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored.                              |
 | `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.                                     |
-| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                                                   |
+| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button and its checkbox.                                                                                                                  |
 
 ### TableCellContext
 

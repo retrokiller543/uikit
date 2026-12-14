@@ -178,7 +178,7 @@ export type TableTemplates<Item, Id extends string> = {
 	 */
 	onrowactivate?: (item: Item, context: TableRowContext, event: MouseEvent) => void;
 	/**
-	 * The name of a row for its activation button.
+	 * The name of a row for its activation button and its checkbox.
 	 * @default String(key)
 	 */
 	rowLabel?: (item: Item) => string;

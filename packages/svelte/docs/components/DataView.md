@@ -83,7 +83,8 @@ leave it as it is. Selection is by key, so it survives a reorder and a layout ch
 `onchange`; with plain `items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and
 `onselectionchange`. The `item` snippet gets `selected` and `disabled` in its context. A
 checkbox never starts a drag or picks the item up, with the handle and with
-`{ pointer: 'item' }`, and a press anywhere in its part does not start one either.
+`{ pointer: 'item' }`, and a press anywhere in its part does not start one either. The
+checkboxes belong to no form, so a surrounding form neither submits nor resets them.
 
 The component ships only structural CSS: the grid's tracks are as wide as
 `--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,

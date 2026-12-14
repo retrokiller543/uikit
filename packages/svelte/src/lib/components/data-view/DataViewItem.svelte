@@ -2,8 +2,8 @@
 <script lang="ts" generics="Item">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
+	import RowCheckbox from '../../collection/RowCheckbox.svelte';
 	import type { CollectionSelection } from '../../collection/types.js';
-	import DataViewSelect from './DataViewSelect.svelte';
 	import type { DataViewReorder } from './data-view-reorder.svelte.js';
 	import type { DataViewItemContext } from './types.js';
 
@@ -42,7 +42,7 @@
 	data-ui-data-view-item
 	data-key={context.key}
 	data-selected={context.selected || undefined}
-	data-unavailable={(selection !== undefined && context.disabled) || undefined}
+	data-unavailable={context.disabled || undefined}
 	aria-posinset={position}
 	aria-setsize={size}
 	{@attach reorder.item(key)}
@@ -66,7 +66,9 @@
 		</button>
 	{/if}
 	{#if selection}
-		<DataViewSelect {selection} itemKey={key} label={selectLabel} disabled={context.disabled} />
+		<div data-ui-data-view-select>
+			<RowCheckbox {selection} itemKey={key} label={selectLabel} disabled={context.disabled} />
+		</div>
 	{/if}
 	{@render content(item, context)}
 </div>

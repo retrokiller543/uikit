@@ -28,7 +28,8 @@
 	checkbox named with the reason, and select-all and ranges leave it as it is. With a `collection`,
 	create it with the `selection` option, which owns the selected keys and `onchange`; with plain
 	`items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and `onselectionchange`. A
-	checkbox never activates its row.
+	checkbox never activates its row. The checkboxes belong to no form, so a surrounding form
+	neither submits nor resets them.
 
 	The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
 	`sort-indicator`, `row`, `cell`, `activate`, `empty`, `select-all` and `select` parts (the last two
@@ -59,6 +60,7 @@
 	import { untrack } from 'svelte';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
 	import {
+		boundSelection,
 		canSelectAny,
 		requireSelection,
 		selectionLabel
@@ -132,18 +134,17 @@
 			items: () => items ?? [],
 			key: (item, index) => key!(item, index),
 			sort: sorts,
-			selection: {
-				selectable: (item) => selectable?.(item) ?? true,
-				value: () => selected,
-				onchange: (next, change) => {
-					selected = next;
-					onselectionchange?.(next, change);
-				}
-			}
+			selection: boundSelection({
+				selectable: () => selectable,
+				selected: () => selected,
+				write: (next) => (selected = next),
+				onchange: () => onselectionchange
+			})
 		})
 	);
 	const model = $derived(collection ?? own);
 	const picking = $derived(selection ? requireSelection(model, 'table') : undefined);
+	const columnCount = $derived(checked.length + (picking ? 1 : 0));
 	const result = $derived(model.result);
 	const selectAnyRow = $derived(canSelectAny(picking, result.entries));
 	const status = $derived(model.status);
@@ -227,10 +228,8 @@
 		{/each}
 		{#if showEmpty}
 			<tr data-ui-table-empty>
-				<td colspan={checked.length + (picking ? 1 : 0)}>
-					{#if empty}{@render empty({
-							columnCount: checked.length + (picking ? 1 : 0)
-						})}{:else}{text.empty}{/if}
+				<td colspan={columnCount}>
+					{#if empty}{@render empty({ columnCount })}{:else}{text.empty}{/if}
 				</td>
 			</tr>
 		{/if}

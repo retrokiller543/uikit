@@ -1,8 +1,9 @@
 <!-- @component Internal: one body row of a Table, its cells and its activation. -->
 <script lang="ts" generics="Item, Id extends string">
+	import RowCheckbox from '../../collection/RowCheckbox.svelte';
+	import { isUnavailable } from '../../collection/selection-use.js';
 	import type { CollectionSelection } from '../../collection/types.js';
 	import { opensRow } from './columns.js';
-	import TableSelect from './TableSelect.svelte';
 	import type { TableColumn, TableRowContext, TableTemplates } from './types.js';
 
 	type Props = {
@@ -39,7 +40,7 @@
 	const locked = $derived(![undefined, null, false, 'false'].includes(extra?.['data-no-row-open']));
 	const activatable = $derived(context.activatable && !locked);
 	const selected = $derived(selection?.has(context.key) ?? false);
-	const unavailable = $derived(selection !== undefined && selection.eligibility(item) !== true);
+	const unavailable = $derived(isUnavailable(selection, item));
 	const rowContext = $derived({ ...context, activatable });
 
 	function clicked(event: MouseEvent & { currentTarget: HTMLTableRowElement }): void {
@@ -71,7 +72,9 @@
 	onclick={clicked}
 >
 	{#if selection}
-		<TableSelect {selection} rowKey={context.key} label={selectLabel} disabled={unavailable} />
+		<td data-ui-table-cell data-ui-table-select>
+			<RowCheckbox {selection} itemKey={context.key} label={selectLabel} disabled={unavailable} />
+		</td>
 	{/if}
 	{#each columns as column, position (column.id)}
 		{@const value = column.value(item)}

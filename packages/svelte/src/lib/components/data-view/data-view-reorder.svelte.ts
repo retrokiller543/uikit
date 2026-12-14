@@ -76,9 +76,14 @@ export class DataViewReorder<Item> {
 		return typeof value === 'object' ? (value.pointer ?? 'handle') : 'handle';
 	}
 
+	/** The name of an item, which its handle, its checkbox and the announcements use. */
+	nameOf(item: Item, key: CollectionKey): string {
+		return this.#options.itemLabel()?.(item) ?? String(key);
+	}
+
 	/** The accessible name of an item's handle. */
 	handleLabel(item: Item, key: CollectionKey): string {
-		return this.#options.handleLabel()(this.#nameOf(item, key));
+		return this.#options.handleLabel()(this.nameOf(item, key));
 	}
 
 	/** Attach to the list element. */
@@ -93,13 +98,7 @@ export class DataViewReorder<Item> {
 			const wholeItem = this.pointer === 'item';
 			const cleanups = [
 				this.#sortable.item(key, { pointer: false, keyboard: false })(element),
-				wholeItem
-					? this.#sortable.handle(key, {
-							pointer: true,
-							keyboard: false,
-							pointerTypes: touchFreePointers
-						})(element)
-					: undefined
+				wholeItem ? this.#wholeItem(key)(element) : undefined
 			];
 
 			return () => {
@@ -135,14 +134,38 @@ export class DataViewReorder<Item> {
 		this.#sortable.destroy();
 	}
 
-	#nameOf(item: Item, key: CollectionKey): string {
-		return this.#options.itemLabel()?.(item) ?? String(key);
+	/**
+	 * Attach to an item that starts its own drag. A press in its checkbox part belongs to the
+	 * checkbox, so no pointer type may start a drag from there; the press still bubbles. The capture
+	 * listener runs before the sortable's own, which then reads the pointer types.
+	 */
+	#wholeItem(key: CollectionKey): Attachment<HTMLElement> {
+		return (element) => {
+			let pointerTypes = touchFreePointers;
+			const press = (event: PointerEvent) => {
+				const onCheckbox = (event.target as Element).closest('[data-ui-data-view-select]') !== null;
+
+				pointerTypes = onCheckbox ? [] : touchFreePointers;
+			};
+			const cleanup = this.#sortable.handle(key, {
+				pointer: true,
+				keyboard: false,
+				pointerTypes: () => pointerTypes
+			})(element);
+
+			element.addEventListener('pointerdown', press, true);
+
+			return () => {
+				element.removeEventListener('pointerdown', press, true);
+				cleanup?.();
+			};
+		};
 	}
 
 	#name(key: CollectionKey): string {
 		const entry = this.#options.model().result.entries.find((candidate) => candidate.key === key);
 
-		return entry ? this.#nameOf(entry.item, key) : String(key);
+		return entry ? this.nameOf(entry.item, key) : String(key);
 	}
 
 	async #commit(intent: ReorderIntent<CollectionKey>): Promise<void> {

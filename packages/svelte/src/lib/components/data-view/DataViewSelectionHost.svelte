@@ -1,12 +1,8 @@
 <!-- Test-only: a DataView with selection, over plain items with `bind:selected` or over a collection. -->
 <script lang="ts">
-	import type { CollectionKey } from '@tosic/uikit-core/collection';
-	import {
-		accounts,
-		type Account,
-		type AccountCollection
-	} from '../../test/collection-fixtures.svelte.js';
-	import type { SelectionChange } from '../../collection/types.js';
+	import type { CollectionError, CollectionKey } from '@tosic/uikit-core/collection';
+	import { accounts, type Account } from '../../test/collection-fixtures.svelte.js';
+	import type { SelectionHostProps } from '../../test/selection-suite.js';
 	import DataView from './DataView.svelte';
 	import type {
 		DataViewItemContext,
@@ -16,13 +12,7 @@
 		DataViewReorderOptions
 	} from './types.js';
 
-	type Props = {
-		items?: readonly Account[];
-		collection?: AccountCollection;
-		selection?: boolean;
-		selected?: ReadonlySet<CollectionKey>;
-		selectable?: (account: Account) => boolean | string;
-		onselectionchange?: (next: ReadonlySet<CollectionKey>, change: SelectionChange) => void;
+	type Props = SelectionHostProps & {
 		labels?: Partial<DataViewLabels>;
 		layout?: DataViewLayout;
 		toggle?: boolean;
@@ -31,8 +21,6 @@
 		itemLabel?: (account: Account) => string;
 		withPlaceholder?: boolean;
 		style?: string;
-		/** Shows the bound set, to prove the binding. */
-		show?: boolean;
 	};
 
 	let {
@@ -88,6 +76,7 @@
 	{/if}
 	{#if show}<output data-testid="bound">{[...selected].sort().join(',')}</output>{/if}
 	{#snippet failed(error)}
-		<p data-testid="error">{(error as Error).message}</p>
+		<p data-testid="error-code">{(error as CollectionError).code}</p>
+		<p data-testid="error">{(error as CollectionError).message}</p>
 	{/snippet}
 </svelte:boundary>
