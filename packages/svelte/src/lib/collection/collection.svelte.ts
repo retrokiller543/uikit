@@ -127,7 +127,10 @@ class CollectionModel<
 		return this.#query as unknown as TypedQuery<Criteria, Sorts>;
 	}
 
-	/** The shown page, in the manual order while one applies. */
+	/**
+	 * The shown page, in the manual order while one applies. With a loader or an external source the
+	 * previous page stays until the next arrives; see `settled`.
+	 */
 	get result(): CollectionResult<Item> {
 		return this.#result;
 	}
@@ -213,14 +216,14 @@ class CollectionModel<
 		apply: (intent: ReorderIntent<CollectionKey>) => void | Promise<void>
 	): Promise<void> {
 		return untrack(async () => {
-			const { entries } = this.#base;
-
 			if (!this.canReorder) {
 				throw new CollectionError(
 					'reorder-unavailable',
 					'A collection can only be reordered while it is settled, unsorted and nothing is pending.'
 				);
 			}
+
+			const { entries } = this.#base;
 
 			if (!entries.some((entry) => entry.key === intent.activeId)) {
 				throw new CollectionError(
@@ -329,7 +332,9 @@ class CollectionModel<
 
 /**
  * Creates a reactive model of a filtered, sorted and paged collection. Its `query` is plain state,
- * so controls can `bind:` to it, and `result` always shows the page for the current query.
+ * so controls can `bind:` to it. With a local source `result` shows the page for the current query;
+ * with a loader or an external source it keeps the previous page until the next arrives, and
+ * `settled` says whether the shown page answers the current query.
  *
  * A local source (`localSource`) filters, sorts and pages in memory with no effects, so it works
  * anywhere, including module scope and the server. A loader or an external source starts effects,

@@ -5,7 +5,8 @@ import { localSource } from './sources.js';
 
 /**
  * Creates a collection over the items a getter returns, filtered, sorted and shown in one page.
- * It is a local source with no page size, so the result always holds every item that matches.
+ * It is a local source that shows one page by default, holding every item that matches; setting
+ * `query.pageSize` pages it.
  * @param options - The items getter, the key of each item and the sorts the collection can order by.
  */
 export function createItemsCollection<Item>(options: {

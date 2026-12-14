@@ -6,26 +6,22 @@ import {
 	accounts,
 	cleanupCollections,
 	errorCodeOf,
+	externalCollection,
 	gatedLoader,
 	intentLog,
 	keysOf,
-	type Account,
-	type AccountCollection,
-	type AccountQuery
+	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
 import { externalSource } from './sources.js';
-import type { ExternalPage } from './types.js';
 
 afterEach(cleanupCollections);
 
 function setup(revision?: number) {
 	const log = intentLog();
 	const initialQuery = accountQuery();
-	const collection = accountCollection(
-		externalSource({
-			initial: { items: accounts.slice(0, 2), total: 3, query: initialQuery, revision },
-			onquery: log.onquery
-		})
+	const collection = externalCollection(
+		{ items: accounts.slice(0, 2), total: 3, query: initialQuery, revision },
+		log.onquery
 	);
 
 	return { ...log, initialQuery, collection };
@@ -258,26 +254,26 @@ describe('errors', () => {
 });
 
 describe('initial page and lifecycle', () => {
-	function created(initial: ExternalPage<Account, AccountQuery>, onquery = intentLog().onquery) {
-		return accountCollection(externalSource({ initial, onquery }));
-	}
-
 	test('too many initial items set the error status with invalid-response', () => {
-		const collection = created({ items: accounts, total: 3, query: accountQuery() });
+		const collection = externalCollection({ items: accounts, total: 3, query: accountQuery() });
 
 		expect(collection.status).toBe('error');
 		expect(collection.error).toMatchObject({ code: 'invalid-response' });
 	});
 
 	test('a bad initial total sets the error status with invalid-response', () => {
-		const collection = created({ items: [], total: -1, query: accountQuery() });
+		const collection = externalCollection({ items: [], total: -1, query: accountQuery() });
 
 		expect(collection.status).toBe('error');
 		expect(collection.error).toMatchObject({ code: 'invalid-response' });
 	});
 
 	test('an initial query with page 0 sets the error status and does not throw', () => {
-		const collection = created({ items: [], total: 0, query: accountQuery({ page: 0 }) });
+		const collection = externalCollection({
+			items: [],
+			total: 0,
+			query: accountQuery({ page: 0 })
+		});
 
 		expect(collection.status).toBe('error');
 		expect(collection.error).toMatchObject({ code: 'invalid-page' });
@@ -285,7 +281,7 @@ describe('initial page and lifecycle', () => {
 
 	test('a source that throws at once sets the error status', () => {
 		const failure = new Error('sync failure');
-		const collection = created(
+		const collection = externalCollection(
 			{ items: accounts.slice(0, 2), total: 3, query: accountQuery() },
 			() => {
 				throw failure;
