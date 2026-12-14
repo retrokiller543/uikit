@@ -11,7 +11,9 @@ export type TableColumn<Item, Id extends string = string> = {
 	id: Id;
 	/** The header content: a text or a snippet. */
 	header: SnippetOrLabel;
-	/** Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet renders it. */
+	/**
+	 * Reads the value this column shows for an item. It is the cell's content unless a `cell` snippet renders it. With plain `items` a sortable column also sorts by it, so return the number or `Date` itself and format it in `cell`.
+	 */
 	value: (item: Item) => unknown;
 	/**
 	 * The alignment of the header and its cells, as `data-align`.
@@ -20,7 +22,7 @@ export type TableColumn<Item, Id extends string = string> = {
 	align?: 'start' | 'center' | 'end';
 	/**
 	 * Makes the header sortable. `true` sorts by the column's `id`; a string names the sort id of the
-	 * collection to use instead, such as a column whose sort has another id.
+	 * collection to use instead, such as a column whose sort has another id. With a `collection`, the id must be one of the collection's sorts. The table does not check this: with an unknown one, a local collection throws `unknown-sort` when it renders after the press, and a loader or an external source receives the id as it is.
 	 */
 	sort?: true | string;
 	/**

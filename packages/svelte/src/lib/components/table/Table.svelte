@@ -11,8 +11,7 @@
 	the total it sets `aria-rowcount` and `aria-rowindex`, counting the header as row 1.
 
 	With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
-	visually hidden button in the row's first cell, the keyboard path. Links, buttons, inputs,
-	editable content and anything in `data-no-row-open` do not. `rowAttributes` and `cellAttributes`
+	visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls, labels, `<summary>`, editable content and anything in `data-no-row-open` do not. `rowAttributes` and `cellAttributes`
 	add attributes to the native `<tr>` and `<td>`, but never replace the table's own; an `onclick`
 	there runs first and its `preventDefault` stops the activation. The `cell` snippet renders a
 	cell, `empty` the full-width row shown when there are no rows, and `labels` replaces the texts.
