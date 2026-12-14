@@ -12,7 +12,8 @@
 
 	With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
 	visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls,
-	labels, `<summary>`, editable content, widgets with an interactive `role`, popovers, dialogs and
+	labels, `<fieldset>`, `<summary>`, editable content, media players with `controls`, widgets and
+	widget groups with an interactive `role`, popovers, dialogs and
 	anything in `data-no-row-open` (unless `false`) do not, and a click in a nested table belongs to the nested row.
 	A row whose `rowAttributes` give `data-no-row-open` cannot be activated at all. `rowAttributes`
 	and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<th>` for a

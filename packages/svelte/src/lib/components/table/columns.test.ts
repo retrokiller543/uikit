@@ -196,14 +196,41 @@ describe('opensRow', () => {
 		expect(opensAt(find(row, 'dialog'), row)).toBe(false);
 	});
 
-	test.each(['grid', 'listbox', 'menu', 'menubar', 'radiogroup', 'tablist', 'tree', 'treegrid'])(
-		'rejects a click on the empty space of a %s',
-		(role) => {
-			const row = mountRow(`<div role="${role}"></div>`);
+	test.each([
+		'alertdialog',
+		'dialog',
+		'grid',
+		'group',
+		'listbox',
+		'menu',
+		'menubar',
+		'radiogroup',
+		'scrollbar',
+		'tablist',
+		'toolbar',
+		'tree',
+		'treegrid'
+	])('rejects a click on the empty space of a %s', (role) => {
+		const row = mountRow(`<div role="${role}"></div>`);
 
-			expect(opensAt(find(row, 'div'), row)).toBe(false);
-		}
-	);
+		expect(opensAt(find(row, 'div'), row)).toBe(false);
+	});
+
+	test.each([
+		['a fieldset', 'fieldset', '<fieldset></fieldset>'],
+		['an audio player', 'audio', '<audio controls></audio>'],
+		['a video player', 'video', '<video controls></video>']
+	])('rejects a click on %s', (_name, selector, markup) => {
+		const row = mountRow(markup);
+
+		expect(opensAt(find(row, selector), row)).toBe(false);
+	});
+
+	test('accepts a click on a video without controls', () => {
+		const row = mountRow('<video></video>');
+
+		expect(opensAt(find(row, 'video'), row)).toBe(true);
+	});
 
 	test('rejects a click on a nested table row, which handles its own click', () => {
 		const row = mountRow('<div data-ui-table-row data-activatable><span>Inner</span></div>');
