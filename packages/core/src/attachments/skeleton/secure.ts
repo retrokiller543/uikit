@@ -5,6 +5,7 @@ const KEPT_ROOT_ATTRIBUTES = [
 	'class',
 	'style',
 	'aria-busy',
+	'inert',
 	'data-ui-skeleton-root',
 	'data-ui-skeleton-animation'
 ];
@@ -49,12 +50,16 @@ export function reserveRootSize(root: HTMLElement): Map<string, InlineStyle> {
 	return saved;
 }
 
+/** Puts back what loading took off the secure root, except attributes the app has set again since. */
 export function restoreSecureRoot(
 	root: HTMLElement,
 	attributes: ReadonlyMap<string, string>,
 	styles: ReadonlyMap<string, InlineStyle>
 ): void {
-	for (const [attribute, value] of attributes) root.setAttribute(attribute, value);
+	for (const [attribute, value] of attributes) {
+		if (!root.hasAttribute(attribute)) root.setAttribute(attribute, value);
+	}
+
 	for (const [property, style] of styles) {
 		if (style.value) root.style.setProperty(property, style.value, style.priority);
 		else root.style.removeProperty(property);

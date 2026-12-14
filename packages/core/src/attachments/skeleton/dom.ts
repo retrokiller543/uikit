@@ -23,7 +23,8 @@ export const SECURE_ROOT_UNSUPPORTED_SELECTOR =
 
 export type InlineStyle = { value: string; priority: string };
 
-export type ReplacedNode = { display: string; displayPriority: string; ariaHidden: string | null };
+/** What to put back on an item that the placeholders replaced. */
+export type ReplacedNode = { display: string; displayPriority: string; showAgain: () => void };
 
 export function length(value: SkeletonLength): string {
 	return typeof value === 'number' ? `${value}px` : value;
@@ -50,9 +51,21 @@ export function withinExcludedSubtree(
 	return Boolean(excluded && root.contains(excluded));
 }
 
-export function restoreAttribute(element: Element, name: string, value: string | null): void {
-	if (value === null) element.removeAttribute(name);
-	else element.setAttribute(name, value);
+/**
+ * Sets an attribute for as long as the skeleton needs it. The returned cleanup puts the element's
+ * own value back. An attribute the app already set to `value`, or changed since, stays the app's:
+ * it is never written back, because the app may have removed it meanwhile.
+ */
+export function lendAttribute(element: Element, name: string, value: string): () => void {
+	const original = element.getAttribute(name);
+
+	if (original !== value) element.setAttribute(name, value);
+
+	return () => {
+		if (original === value || element.getAttribute(name) !== value) return;
+		if (original === null) element.removeAttribute(name);
+		else element.setAttribute(name, original);
+	};
 }
 
 /** The direct `template[data-ui-skeleton-template]` child of `parent`, if any. */
@@ -92,11 +105,10 @@ export function hideReplaced(element: HTMLElement): ReplacedNode {
 	const original = {
 		display: element.style.getPropertyValue('display'),
 		displayPriority: element.style.getPropertyPriority('display'),
-		ariaHidden: element.getAttribute('aria-hidden')
+		showAgain: lendAttribute(element, 'aria-hidden', 'true')
 	};
 
 	element.style.setProperty('display', 'none', 'important');
-	element.setAttribute('aria-hidden', 'true');
 
 	return original;
 }
@@ -107,5 +119,5 @@ export function restoreReplaced(element: HTMLElement, original: ReplacedNode): v
 	} else {
 		element.style.removeProperty('display');
 	}
-	restoreAttribute(element, 'aria-hidden', original.ariaHidden);
+	original.showAgain();
 }
