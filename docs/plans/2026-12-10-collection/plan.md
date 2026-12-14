@@ -1138,7 +1138,7 @@ Shared rules for every step:
 
 ### T3 — Pagination
 
-- [ ] **T3 — Pagination** (GENERAL-1, 6, 7; AGENTS.md: headless, structural CSS) — branch:
+- [x] **T3 — Pagination** (GENERAL-1, 6, 7; AGENTS.md: headless, structural CSS) — branch:
       `port/pagination`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+pagination`; depends
       on: T2; estimate: about 530 code lines; done when: every step is ticked and `just check test`
       and the Storybook build pass.
@@ -1156,20 +1156,20 @@ Shared rules for every step:
 
     done when: `pnpm --filter @tosic/uikit-svelte check` passes.
 
-  - [ ] **T3.2 — Component and structural CSS** — tier: standard; depends on: T3.1; files:
+  - [x] **T3.2 — Component and structural CSS** — tier: standard; depends on: T3.1; files:
         `components/pagination/Pagination.svelte`, `pagination.css`, `Pagination.svelte.test.ts`,
         `Pagination.ssr.test.ts`, `PaginationTestHost.svelte`; follows the Approach section
         "Pagination"; reuses core `pageItems` and the kit Select. Done when: `nav` naming,
         `aria-current`, gaps, the contract, both modes with `bind:page`, `href` links with
         `aria-disabled` ends, `disabled` and SSR are tested, and the row wraps with no theme.
-  - [ ] **T3.3 — Stories and themes** — tier: standard (the look is a judgment); depends on:
+  - [x] **T3.3 — Stories and themes** — tier: standard (the look is a judgment); depends on:
         T3.2; files: `apps/svelte-storybook/stories/components/Pagination.stories.svelte`,
         `apps/svelte-storybook/themes/minimal/pagination.css` and `index.css`,
         `apps/svelte-storybook/themes/upwell/pagination.css`, `index.css`, `hover.test.ts`,
         `hover-fixture.svelte`; copy: `Steps.stories.svelte` and `themes/*/steps.css`; stories:
         model mode, standalone, links, with status and page sizes, disabled. Done when: the Storybook
         tests and build pass, including the hover test for page buttons.
-  - [ ] **T3.4 — Wiring, budget and docs** — tier: junior; depends on: T3.3; files:
+  - [x] **T3.4 — Wiring, budget and docs** — tier: junior; depends on: T3.3; files:
         `components/pagination/index.ts`, `packages/svelte/src/lib/index.ts`,
         `packages/svelte/package.json`, `size-budget.json`, `packages/svelte/docs/`; copy: how
         `steps` is wired; budget as in T1.8; then `just docs`. Done when: `node scripts/size.mjs` and
@@ -1480,3 +1480,14 @@ Shared rules for every step:
   It gained `## Stacks`, the `**Branch:**` line names the bottom open branch, and T1.9 moved under T1
   and is ticked (its fixes are in #88). The goal, acceptance criteria, approach and the steps of
   T3–T8 are unchanged.
+- **T3.2:** `data-ui-pagination-page-size` sits on a `<span>` around the Select, because the
+  contract check reads a `<select>` as the Select component. A disabled link (`href` mode) is an
+  `<a>` with no `href` and `role="link"`, so its name and `aria-disabled` are allowed. The status is
+  a `role="status"` element.
+- **T3.3:** the stories add "Wide range". The component's index file and its wiring in the package
+  came with this step instead of T3.4, because the stories import the published subpath.
+- **T3.4 (docs generator fix-up):** the first story that used `createCollection` moved the whole
+  `/collection` reference onto the Pagination page, and each later collection component would repeat
+  it. The generator now keeps `/collection` on its own reference page and component pages link to it.
+  It also renders a titled `@example`, and `PaginationProps` names its two alternatives
+  (`PaginationCollectionProps`, `PaginationStandaloneProps`), as `CardProps` does.
