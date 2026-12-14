@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'svelte';
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { readJson } from '../../test/readJson.js';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
 type Props = ComponentProps<typeof FilterBarCriterionHost>;
@@ -17,7 +18,7 @@ async function openAt(id: Props['id'], name: string, value?: unknown) {
 		screen,
 		button,
 		pressed: (text: string) => button(text).element().getAttribute('aria-pressed'),
-		current: () => JSON.parse(screen.getByTestId('criteria').element().textContent ?? '{}')[id]
+		current: () => readJson(screen, 'criteria')[id]
 	};
 }
 

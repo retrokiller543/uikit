@@ -115,7 +115,8 @@ export type FilterBarProps<Id extends string = string> = Omit<
 		 */
 		sort?: boolean;
 		/**
-		 * Shows the polite result count. It is empty until a load has succeeded.
+		 * Shows the polite result count. It is empty while there are no results and the current query
+		 * has not loaded.
 		 * @default true
 		 */
 		summary?: boolean;

@@ -9,8 +9,9 @@ import FilterBarSearchHost from './FilterBarSearchHost.svelte';
 afterEach(() => vi.useRealTimers());
 
 /**
- * Renders the search host. With fake timers, check what is pending with `written` and `typed`: each
- * failed try of `expect.element` advances the fake clock by 50 ms, which can run the pending write.
+ * Renders the search host. With fake timers, check what is pending with `written` (the query's
+ * text now) and `typed` (the field's text now): each failed try of `expect.element` advances the
+ * fake clock by 50 ms, which can run the pending write.
  */
 async function renderSearch(props: Parameters<typeof render<typeof FilterBarSearchHost>>[1] = {}) {
 	const screen = await render(FilterBarSearchHost, props);
@@ -22,13 +23,11 @@ async function renderSearch(props: Parameters<typeof render<typeof FilterBarSear
 		screen,
 		field,
 		query,
-		/** The query's text now. */
 		written: () => {
 			flushSync();
 
 			return query.element().textContent;
 		},
-		/** The field's text now. */
 		typed: () => {
 			flushSync();
 

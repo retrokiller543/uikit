@@ -4,13 +4,14 @@ import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
 import { press } from '../../test/press.js';
+import { readJson } from '../../test/readJson.js';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
 type Id = ComponentProps<typeof FilterBarCriterionHost>['id'];
 
 async function open(id: Id, props: Partial<ComponentProps<typeof FilterBarCriterionHost>> = {}) {
 	const screen = await render(FilterBarCriterionHost, { id, ...props });
-	const criteria = () => JSON.parse(screen.getByTestId('criteria').element().textContent ?? '{}');
+	const criteria = () => readJson(screen, 'criteria');
 
 	return { screen, criteria };
 }

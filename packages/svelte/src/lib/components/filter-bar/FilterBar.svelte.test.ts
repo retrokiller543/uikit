@@ -9,6 +9,7 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import { press } from '../../test/press.js';
+import { readJson } from '../../test/readJson.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarTestHost from './FilterBarTestHost.svelte';
 
@@ -16,7 +17,7 @@ afterEach(cleanupCollections);
 
 async function open(props: ComponentProps<typeof FilterBarTestHost> = {}) {
 	const screen = await render(FilterBarTestHost, props);
-	const state = () => JSON.parse(screen.getByTestId('query').element().textContent ?? '{}');
+	const state = () => readJson(screen, 'query');
 	const bar = () => screen.container.querySelector('search') as HTMLElement;
 	const summary = () =>
 		screen.container.querySelector('[data-ui-filter-bar-summary]') as HTMLElement;

@@ -9,6 +9,7 @@ import {
 	externalCollection
 } from '../../test/collection-fixtures.svelte.js';
 import { press } from '../../test/press.js';
+import { readJson } from '../../test/readJson.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
@@ -18,7 +19,7 @@ afterEach(cleanupCollections);
 
 async function openRange(props: { inForm?: boolean } = {}) {
 	const screen = await render(FilterBarCriterionHost, { id: 'balance', debounce, ...props });
-	const criteria = () => JSON.parse(screen.getByTestId('criteria').element().textContent ?? '{}');
+	const criteria = () => readJson(screen, 'criteria');
 
 	await screen.getByRole('button', { name: 'Balance: Any' }).click();
 
