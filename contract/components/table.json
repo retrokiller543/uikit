@@ -5,7 +5,7 @@
 	"parts": {
 		"header": "data-ui-table-header",
 		"sort": "data-ui-table-sort",
-		"sort-indicator": "data-ui-table-sort-indicator",
+		"sortIndicator": "data-ui-table-sort-indicator",
 		"row": "data-ui-table-row",
 		"cell": "data-ui-table-cell",
 		"activate": "data-ui-table-activate",

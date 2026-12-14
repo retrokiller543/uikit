@@ -7,6 +7,5 @@ export type {
 	TableProps,
 	TableRowContext,
 	TableSourceProps,
-	TableStatus,
 	TableTemplates
 } from './types.js';

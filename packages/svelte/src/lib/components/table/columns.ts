@@ -3,7 +3,7 @@ import type { TableColumn } from './types.js';
 
 const activatableRowSelector = '[data-ui-table-row][data-activatable]';
 const interactiveSelector =
-	'a, button, dialog, input, label, select, summary, textarea, [popover], [contenteditable]:not([contenteditable="false"]), [data-no-row-open]:not([data-no-row-open="false"]), [role="button"], [role="link"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"]';
+	'a, button, dialog, input, label, select, summary, textarea, [popover], [contenteditable]:not([contenteditable="false"]), [data-no-row-open]:not([data-no-row-open="false"]), [role="button"], [role="link"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="treeitem"], [role="searchbox"]';
 
 /** Throws `CollectionError` `invalid-column` for an empty id and `duplicate-column` for a repeated one. */
 export function validateColumns(columns: readonly TableColumn<any, string>[]): void {

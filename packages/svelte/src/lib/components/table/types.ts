@@ -171,6 +171,3 @@ export type TableProps<Item, Id extends string = string> = Omit<
 		/** The texts of the table's parts. A partial set is merged over the English defaults. */
 		labels?: Partial<TableLabels>;
 	};
-
-/** The statuses a Table shows as `data-status`. */
-export type TableStatus = CollectionStatus;

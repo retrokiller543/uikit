@@ -8,7 +8,7 @@
 		"hint": "data-ui-file-uploader-hint",
 		"status": "data-ui-file-uploader-status",
 		"rejected": "data-ui-file-uploader-rejected",
-		"rejected-item": "data-ui-file-uploader-rejected-item",
+		"rejectedItem": "data-ui-file-uploader-rejected-item",
 		"reason": "data-ui-file-uploader-reason",
 		"viewport": "data-ui-file-uploader-viewport",
 		"list": "data-ui-file-uploader-list",

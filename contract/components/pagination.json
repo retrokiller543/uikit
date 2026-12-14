@@ -9,7 +9,7 @@
 		"page": "data-ui-pagination-page",
 		"gap": "data-ui-pagination-gap",
 		"status": "data-ui-pagination-status",
-		"page-size": "data-ui-pagination-page-size"
+		"pageSize": "data-ui-pagination-page-size"
 	},
 	"state": {
 		"data-current": "boolean",

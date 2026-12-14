@@ -180,6 +180,8 @@ describe('opensRow', () => {
 
 	test.each([
 		['an element with an interactive role', '<div role="option"><span>Euro</span></div>'],
+		['a tree item', '<div role="treeitem"><span>Euro</span></div>'],
+		['a search box', '<div role="searchbox"><span>Euro</span></div>'],
 		['a popover', '<div popover><span>Panel</span></div>'],
 		['a dialog', '<dialog><span>Panel</span></dialog>']
 	])('rejects a click inside %s', (_name, markup) => {
