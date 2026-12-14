@@ -19,6 +19,7 @@ export * from './components/disclosure/index.js';
 export * from './components/empty-state/index.js';
 export * from './components/field/index.js';
 export * from './components/file-uploader/index.js';
+export * from './components/filter-bar/index.js';
 export * from './components/menu/index.js';
 export * from './components/meter/index.js';
 export * from './components/nav/index.js';

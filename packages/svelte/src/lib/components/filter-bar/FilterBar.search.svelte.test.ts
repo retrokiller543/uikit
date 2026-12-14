@@ -16,10 +16,10 @@ async function renderSearch(props: Parameters<typeof render<typeof FilterBarSear
 	};
 }
 
-test('is a searchbox named by the criterion with its contract, and writes at once by default', async () => {
+test('is a searchbox named by the criterion, and writes at once by default', async () => {
 	const { screen, field, query } = await renderSearch();
 
-	expectContract(field.element(), 'filter-bar', { part: 'search', with: ['input'] });
+	expectContract(field.element(), 'input');
 	await userEvent.type(field, 'sav');
 
 	await expect.element(query).toHaveTextContent('sav');

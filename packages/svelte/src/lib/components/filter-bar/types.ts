@@ -56,7 +56,7 @@ export type FilterBarLabels = {
 	sortOption: (label: string, direction: SortDirection) => string;
 	/**
 	 * The polite announcement of the result, given the number of items in the whole collection.
-	 * @default '12 results' for 12 items
+	 * @default '12 results' for 12 items, and '1 result' for one
 	 */
 	results: (total: number) => string;
 	/**
@@ -104,7 +104,8 @@ export type FilterBarProps<Id extends string = string> = Omit<
 		collection: Collection<any, Record<Id, CriterionDefinition<any, any>>, any>;
 		/**
 		 * The ids of the criteria to show, in order. Criteria not listed are left out of the bar but
-		 * still apply.
+		 * still apply. An id the collection does not define throws `CollectionError`
+		 * `unknown-criterion`.
 		 * @default every criterion, in the order of the collection's definitions
 		 */
 		criteria?: readonly NoInfer<Id>[];

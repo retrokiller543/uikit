@@ -1,0 +1,18 @@
+/*
+ * Structural rules for the filter bar: its controls lay out in a row that wraps, so a narrow
+ * container never overflows. Spacing, sizes and the look of chips belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-filter-bar] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		min-width: 0;
+	}
+
+	[data-ui-filter-bar-criterion] {
+		display: inline-flex;
+		align-items: center;
+		min-width: 0;
+	}
+}

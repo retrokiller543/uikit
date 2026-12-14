@@ -78,5 +78,4 @@
 	placeholder={definition.label}
 	onkeydown={submitOnEnter}
 	onblur={leave}
-	data-ui-filter-bar-search
 />

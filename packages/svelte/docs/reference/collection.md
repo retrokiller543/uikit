@@ -613,6 +613,7 @@ type CollectionErrorCode =
 	| 'invalid-page'
 	| 'invalid-page-size'
 	| 'unknown-sort'
+	| 'unknown-criterion'
 	| 'reserved-criterion'
 	| 'ambiguous-option'
 	| 'invalid-response'
