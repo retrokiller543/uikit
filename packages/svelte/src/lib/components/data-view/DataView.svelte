@@ -13,6 +13,15 @@
 	adds attributes to an item, but never replaces the view's own. An item keeps its element, and
 	so its input state, when the order or the layout changes.
 
+	`reorderable` adds a handle button to every item, named by `labels.reorder` and `itemLabel`.
+	Space or Enter on the handle picks the item up, the arrow keys move it, Space or Enter drops it
+	and Escape cancels; a drag with the pointer works too, from the handle or, with
+	`{ pointer: 'item' }`, from anywhere on the item for a mouse or pen. The move shows at once and
+	is passed to `onreorder`; when that throws or rejects the move is undone and `onreordererror`
+	is called. It works with plain `items` and with a collection, and is off, the handle staying
+	focusable with `aria-disabled`, while the collection is sorted, loading or storing a move.
+	`data-reorderable` is set on the root.
+
 	The component ships only structural CSS: the grid's tracks are as wide as
 	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
 	`list`, `item` and `empty` parts, and the `data-layout` and `data-status` states.
@@ -31,12 +40,27 @@
 		{/snippet}
 	</DataView>
 	```
+
+	@example Reordering, stored by the app
+	```svelte
+	<DataView
+		collection={products}
+		listProps={{ 'aria-label': 'Products' }}
+		reorderable
+		itemLabel={(product) => product.name}
+		onreorder={({ item, intent }) => save(item.id, intent.toIndex)}
+		onreordererror={(error) => toast('Could not save the order')}
+	>
+		{#snippet item(product)}{product.name}{/snippet}
+	</DataView>
+	```
 -->
 <script lang="ts" generics="Item">
 	import { untrack } from 'svelte';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
 	import { ToggleGroup } from '../toggle-group/index.js';
 	import './data-view.css';
+	import { DataViewReorder } from './data-view-reorder.svelte.js';
 	import DataViewItem from './DataViewItem.svelte';
 	import type {
 		DataViewItemContext,
@@ -61,14 +85,14 @@
 		empty,
 		placeholder,
 		itemAttributes,
-		itemLabel: _itemLabel,
+		itemLabel,
 		listProps,
 		layout = $bindable('list'),
 		toggle = false,
 		onlayoutchange,
-		reorderable: _reorderable,
-		onreorder: _onreorder,
-		onreordererror: _onreordererror,
+		reorderable,
+		onreorder,
+		onreordererror,
 		labels,
 		children: _children,
 		...rest
@@ -93,6 +117,22 @@
 		{ value: 'grid' as const, label: text.grid }
 	]);
 
+	const reorder = new DataViewReorder<Item>({
+		model: () => model,
+		reorderable: () => reorderable,
+		layout: () => layout,
+		itemLabel: () => itemLabel,
+		handleLabel: () => text.reorder,
+		onreorder: () => onreorder,
+		onreordererror: () => onreordererror
+	});
+
+	$effect(() => {
+		if (reorder.disabled) reorder.cancel();
+	});
+
+	$effect(() => () => reorder.destroy());
+
 	function contextOf(index: number, entryKey: DataViewItemContext['key']): DataViewItemContext {
 		return { key: entryKey, index, count: result.total, layout };
 	}
@@ -107,7 +147,13 @@
 	}
 </script>
 
-<div {...rest} data-ui-data-view data-layout={layout} data-status={status}>
+<div
+	{...rest}
+	data-ui-data-view
+	data-layout={layout}
+	data-status={status}
+	data-reorderable={reorder.enabled || undefined}
+>
 	{#if toggle}
 		<div data-ui-data-view-toggle>
 			<ToggleGroup
@@ -126,6 +172,7 @@
 		data-ui-data-view-list
 		data-layout={layout}
 		aria-busy={busy ? 'true' : undefined}
+		{@attach reorder.zone}
 	>
 		{#if placeholder}
 			<template data-ui-skeleton-template>{@render placeholder()}</template>
@@ -138,6 +185,7 @@
 				position={result.from + index}
 				size={result.total}
 				attributes={itemAttributes?.(entry.item, context)}
+				{reorder}
 				content={item}
 			/>
 		{/each}

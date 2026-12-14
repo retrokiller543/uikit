@@ -26,4 +26,8 @@
 	[data-ui-data-view-list][data-layout='grid'] > [data-ui-data-view-empty] {
 		grid-column: 1 / -1;
 	}
+
+	[data-ui-data-view-list][data-ui-sortable-active] {
+		user-select: none;
+	}
 }

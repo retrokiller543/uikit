@@ -5,7 +5,13 @@
 		type AccountCollection
 	} from '../../test/collection-fixtures.svelte.js';
 	import DataView from './DataView.svelte';
-	import type { DataViewItemContext, DataViewLabels, DataViewLayout } from './types.js';
+	import type {
+		DataViewItemContext,
+		DataViewLabels,
+		DataViewLayout,
+		DataViewReorderEvent,
+		DataViewReorderOptions
+	} from './types.js';
 
 	type Props = {
 		items?: readonly Account[];
@@ -17,6 +23,10 @@
 		withPlaceholder?: boolean;
 		attributes?: boolean;
 		style?: string;
+		reorderable?: boolean | DataViewReorderOptions;
+		onreorder?: (event: DataViewReorderEvent<Account>) => void | Promise<unknown>;
+		onreordererror?: (error: unknown, event: DataViewReorderEvent<Account>) => void;
+		itemLabel?: (account: Account) => string;
 		onlayoutchange?: (change: { layout: DataViewLayout; previousLayout: DataViewLayout }) => void;
 	};
 
