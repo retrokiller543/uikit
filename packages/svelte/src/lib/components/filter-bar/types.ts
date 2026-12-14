@@ -60,12 +60,21 @@ export type FilterBarLabels = {
 	 */
 	results: (total: number) => string;
 	/**
-	 * The accessible name of a chip's trigger and of its panel, given the criterion's label and a
-	 * text for its value: the chosen options' labels joined by commas, a range as `min to max`, or
-	 * `any` when nothing is chosen.
+	 * The text of a range criterion's value in a chip's name, given its bounds; a side the user left
+	 * empty is `undefined`.
+	 * @default '5 to 9', 'from 5' or 'up to 9'
+	 */
+	range: (min: number | undefined, max: number | undefined) => string;
+	/**
+	 * The accessible name of a chip's trigger and of its panel, given the criterion's label, a text
+	 * for its value, and the criterion's id and raw value. The text is the chosen options' labels
+	 * joined by commas, `range(min, max)` for a range, `any` when nothing is chosen, and for a custom
+	 * criterion without options a string, number or boolean as text. Any other value of a custom
+	 * criterion has an empty text, so the default shows only the criterion's label; an app can name
+	 * such a value itself from `context.value`.
 	 * @default 'City: Stockholm, Malmo' for a criterion labelled City
 	 */
-	value: (label: string, value: string) => string;
+	value: (label: string, value: string, context: { id: string; value: CriterionValue }) => string;
 };
 
 /** What a FilterBar tells the `criterion` snippet about a custom criterion that has no options. */
