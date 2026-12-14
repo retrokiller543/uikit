@@ -1574,9 +1574,11 @@ Shared rules for every step:
   also when `selection` is off.
 - **T6.4:** select-all sits between the layout toggle and the list, outside the list, so it is not an
   item and works in both layouts. The labels are `selectItem` and `unavailableItem`. A press anywhere
-  in an item's select part starts no drag, so its `pointerdown` does not reach the item.
+  in an item's select part starts no drag, but still reaches the app's own handlers.
 - **T6.4 (shared code):** Table and DataView share the new `collection/selection-use.ts`: the missing
-  option's error, the checkbox names and the eligibility checks. DataView grows by about 1.9 KB, for
+  option's error, the checkbox names and the eligibility checks. After the review they also share the
+  internal `collection/RowCheckbox.svelte` and `collection/PageCheckbox.svelte`. These checkboxes
+  belong to no form, because a form reset would untick them without changing the selection. DataView grows by about 1.9 KB, for
   the same reason as Table.
 - **T6.5:** the stories have no play tests, like the other Table and DataView stories; the component
   tests cover the behaviour. The themes show select-all in the layout toggle's row, and place an
