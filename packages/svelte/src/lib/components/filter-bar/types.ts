@@ -68,10 +68,10 @@ export type FilterBarLabels = {
 	/**
 	 * The accessible name of a chip's trigger and of its panel, given the criterion's label, a text
 	 * for its value, and the criterion's id and raw value. The text is the chosen options' labels
-	 * joined by commas (a value that no option has shows as itself), `range(min, max)` for a range, `any` when nothing is chosen, and for a custom
-	 * criterion without options a string, number or boolean as text. Any other value of a custom
-	 * criterion has an empty text, so the default shows only the criterion's label; an app can name
-	 * such a value itself from `context.value`.
+	 * joined by commas (a value that no option has shows as itself), `range(min, max)` for a range,
+	 * `any` when nothing is chosen, and for a custom criterion without options a string, number or
+	 * boolean as text. Any other value of a custom criterion has an empty text, so the default
+	 * shows only the criterion's label; an app can name such a value itself from `context.value`.
 	 * @default 'City: Stockholm, Malmo' for a criterion labelled City
 	 */
 	value: (label: string, value: string, context: { id: string; value: CriterionValue }) => string;

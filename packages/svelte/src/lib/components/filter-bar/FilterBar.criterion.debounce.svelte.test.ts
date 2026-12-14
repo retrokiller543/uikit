@@ -8,6 +8,7 @@ import {
 	cleanupCollections,
 	externalCollection
 } from '../../test/collection-fixtures.svelte.js';
+import { press } from '../../test/press.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
@@ -22,10 +23,6 @@ async function openRange(props: { inForm?: boolean } = {}) {
 	await screen.getByRole('button', { name: 'Balance: Any' }).click();
 
 	return { screen, criteria, min: screen.getByRole('spinbutton', { name: 'Min' }) };
-}
-
-function press(screen: Awaited<ReturnType<typeof openRange>>['screen'], name: string) {
-	(screen.getByRole('button', { name }).element() as HTMLElement).click();
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, debounce * 2));

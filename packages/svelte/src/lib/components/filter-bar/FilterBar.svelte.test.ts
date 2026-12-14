@@ -8,6 +8,7 @@ import {
 	gatedLoader
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
+import { press } from '../../test/press.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarTestHost from './FilterBarTestHost.svelte';
 
@@ -22,9 +23,6 @@ async function open(props: ComponentProps<typeof FilterBarTestHost> = {}) {
 
 	return { screen, state, bar, summary };
 }
-
-const press = (screen: Awaited<ReturnType<typeof open>>['screen'], name: string) =>
-	(screen.getByRole('button', { name, exact: true }).element() as HTMLElement).click();
 
 test('a named search holds the controls, with no toolbar, and keeps the contract closed', async () => {
 	const { screen, bar } = await open();

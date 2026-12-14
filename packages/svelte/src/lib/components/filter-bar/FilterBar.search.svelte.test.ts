@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
+import { press } from '../../test/press.js';
 import FilterBarSearchHost from './FilterBarSearchHost.svelte';
 
 afterEach(() => vi.useRealTimers());
@@ -10,7 +11,6 @@ afterEach(() => vi.useRealTimers());
 /**
  * Renders the search host. With fake timers, check what is pending with `written` and `typed`: each
  * failed try of `expect.element` advances the fake clock by 50 ms, which can run the pending write.
- * `press` clicks without the pointer, so focus stays in the field.
  */
 async function renderSearch(props: Parameters<typeof render<typeof FilterBarSearchHost>>[1] = {}) {
 	const screen = await render(FilterBarSearchHost, props);
@@ -22,8 +22,6 @@ async function renderSearch(props: Parameters<typeof render<typeof FilterBarSear
 		screen,
 		field,
 		query,
-		press: (name: string) =>
-			(screen.getByRole('button', { name }).element() as HTMLElement).click(),
 		/** The query's text now. */
 		written: () => {
 			flushSync();
@@ -74,11 +72,11 @@ test('Enter writes at once and does not submit a form', async () => {
 
 test('takes a value written from outside, and a reset, and drops the pending text', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-	const { field, press, written, typed } = await renderSearch({ debounce: 300 });
+	const { screen, field, written, typed } = await renderSearch({ debounce: 300 });
 
 	await userEvent.type(field, 'sav');
 	expect(written()).toBe('');
-	press('Set outside');
+	press(screen, 'Set outside');
 	expect(typed()).toBe('outside');
 
 	await vi.advanceTimersByTimeAsync(1000);
@@ -88,7 +86,7 @@ test('takes a value written from outside, and a reset, and drops the pending tex
 	await userEvent.type(field, 'x');
 	expect(typed()).toBe('outsidex');
 	expect(written()).toBe('outside');
-	press('Reset criteria');
+	press(screen, 'Reset criteria');
 	await vi.advanceTimersByTimeAsync(1000);
 	expect(typed()).toBe('');
 	expect(written()).toBe('');
@@ -97,10 +95,10 @@ test('takes a value written from outside, and a reset, and drops the pending tex
 
 test('keeps the text typed while another criterion changes during the debounce', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-	const { screen, field, press, written, typed } = await renderSearch({ debounce: 300 });
+	const { screen, field, written, typed } = await renderSearch({ debounce: 300 });
 
 	await userEvent.type(field, 'sav');
-	press('Set city');
+	press(screen, 'Set city');
 	expect(typed()).toBe('sav');
 	expect(written()).toBe('');
 	expect(screen.getByTestId('results').element().textContent).toBe('1');

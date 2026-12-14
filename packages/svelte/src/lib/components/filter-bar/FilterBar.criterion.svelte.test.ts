@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
+import { press } from '../../test/press.js';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
 type Id = ComponentProps<typeof FilterBarCriterionHost>['id'];
@@ -161,7 +162,7 @@ test('inside a form, a multiple select stays as the query has it after the form 
 
 	await openTrigger(screen, 'Tags: Any');
 	await screen.getByRole('checkbox', { name: 'Malmo' }).click();
-	(screen.getByRole('button', { name: 'Reset form' }).element() as HTMLElement).click();
+	press(screen, 'Reset form');
 	await new Promise((resolve) => setTimeout(resolve, 50));
 
 	expect(criteria().tags).toEqual(['Malmo']);
