@@ -3,16 +3,22 @@ import type { Context } from './context.ts';
 
 /**
  * The own types reachable from some types and written type nodes, in reachability order. Types
- * from lib and node_modules (HTMLElement, Snippet) stay opaque.
+ * from lib and node_modules (HTMLElement, Snippet) stay opaque, and so do the `skip` symbols:
+ * they are neither collected nor followed.
  */
 export function createCollector({ checker, own, resolve, typeDeclaration }: Context) {
-	function collectTypes(types: ts.Type[], nodes: ts.Node[] = []): ts.Symbol[] {
+	function collectTypes(
+		types: ts.Type[],
+		nodes: ts.Node[] = [],
+		skip: ReadonlySet<ts.Symbol> = new Set()
+	): ts.Symbol[] {
 		const found = new Map<ts.Symbol, true>();
 		const seen = new Set<ts.Type>();
 
 		const register = (symbol: ts.Symbol | undefined) => {
 			const declaration = symbol && typeDeclaration(symbol);
-			if (!symbol || !declaration || found.has(symbol)) return;
+			if (!symbol || !declaration || found.has(symbol) || skip.has(symbol)) return;
+
 			found.set(symbol, true);
 			visit(checker.getDeclaredTypeOfSymbol(symbol));
 			visitNode(declaration);
@@ -32,6 +38,8 @@ export function createCollector({ checker, own, resolve, typeDeclaration }: Cont
 		function visit(type: ts.Type | undefined): void {
 			if (!type || seen.has(type)) return;
 			seen.add(type);
+			if (skip.has(type.aliasSymbol ?? type.symbol)) return;
+
 			register(type.aliasSymbol);
 			type.aliasTypeArguments?.forEach(visit);
 

@@ -1,0 +1,23 @@
+/*
+ * Structural rules for pagination: the nav, its list and the optional status and page-size select
+ * lay out in rows that wrap, so a narrow container never overflows. Spacing, sizes and the look of
+ * the current page belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-pagination] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		min-width: 0;
+	}
+
+	[data-ui-pagination-list] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}

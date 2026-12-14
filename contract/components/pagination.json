@@ -1,0 +1,18 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Pagination",
+	"root": "data-ui-pagination",
+	"parts": {
+		"list": "data-ui-pagination-list",
+		"previous": "data-ui-pagination-previous",
+		"next": "data-ui-pagination-next",
+		"page": "data-ui-pagination-page",
+		"gap": "data-ui-pagination-gap",
+		"status": "data-ui-pagination-status",
+		"page-size": "data-ui-pagination-page-size"
+	},
+	"state": {
+		"data-current": "boolean",
+		"data-disabled": "boolean"
+	}
+}

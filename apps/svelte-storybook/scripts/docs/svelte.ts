@@ -30,9 +30,14 @@ export function svelteSource(symbol: ts.Symbol, checker: ts.TypeChecker): string
 	return undefined;
 }
 
+function exampleLabel(_line: string, title: string): string {
+	return title.trim() === '' ? '**Example**\n' : `**Example: ${title.trim()}**\n`;
+}
+
 /**
  * The text of a component's `@component` comment, without the tag and its indentation. An
- * `@example` line becomes an **Example** label, as on function pages.
+ * `@example` line becomes an **Example** label, as on function pages; a title after the tag
+ * becomes part of the label.
  */
 export function componentComment(source: string): string {
 	const body = /<!--\s*@component\b([\s\S]*?)-->/.exec(source)?.[1];
@@ -46,7 +51,7 @@ export function componentComment(source: string): string {
 
 	return lines
 		.map((line) => line.slice(indent))
-		.map((line) => (line.trim() === '@example' ? '**Example**\n' : line))
+		.map((line) => line.replace(/^\s*@example\b[^\S\n]*(.*)$/, exampleLabel))
 		.join('\n')
 		.trim();
 }

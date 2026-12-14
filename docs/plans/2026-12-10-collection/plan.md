@@ -1,6 +1,6 @@
 # Collection: Table, DataView, FilterBar, Pagination and virtualisation
 
-**Branch:** port/collection-core
+**Branch:** port/pagination
 **Issue:** #64
 
 ## Goal
@@ -45,7 +45,7 @@ The drops are:
   generation flags;
 - the explicit-versus-automatic virtualizer union.
 
-There are eight PRs, in one stack. The user's ceiling is about 1000 code lines per PR, so five PRs
+There are nine PRs, in one stack (GitHub stack #91). The user's ceiling is about 1000 code lines per PR, so five PRs
 would put two of them well past 1150. Code lines here count:
 
 - source files;
@@ -56,14 +56,16 @@ would put two of them well past 1150. Code lines here count:
 
 Tests, test hosts, generated docs, markdown and the lockfile are excluded.
 
-1. `port/collection-core`: this plan, and the pure collection functions in core (`./collection`).
-2. `port/collection`: the runes model in svelte (`./collection`).
-3. `port/pagination`: Pagination.
-4. `port/table`: Table.
-5. `port/data-view`: DataView, with manual reorder.
-6. `port/collection-selection`: selection in the model, Table and DataView.
-7. `port/filter-bar`: FilterBar.
-8. `port/virtual`: the `/virtual` subpath and DataView's virtual rendering.
+1. `port/collection-core` (#88, open): this plan, and the pure collection functions in core
+   (`./collection`).
+2. `port/docs-classes` (#89, open): class support in the API docs generator (step T2.7).
+3. `port/collection` (#90, open): the runes model in svelte (`./collection`).
+4. `port/pagination`: Pagination.
+5. `port/table`: Table.
+6. `port/data-view`: DataView, with manual reorder.
+7. `port/collection-selection`: selection in the model, Table and DataView.
+8. `port/filter-bar`: FilterBar.
+9. `port/virtual`: the `/virtual` subpath and DataView's virtual rendering.
 
 ## Acceptance criteria
 
@@ -749,6 +751,17 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 - **GitHub stacks:** the eight PRs are one stack.
 - **Worktrees:** new worktrees go beside the project in `/home/tosic-killer/dev/uikit-worktrees/`.
 
+## Stacks
+
+- **Stack 1**: base `port/collection`
+  1. `port/pagination`: T3
+  2. `port/table`: T4
+  3. `port/data-view`: T5
+  4. `port/collection-selection`: T6
+  5. `port/filter-bar`: T7
+  6. `port/virtual`: T8
+- **No branch**: T1, T2
+
 ## Files to touch
 
 - **Core:**
@@ -807,15 +820,15 @@ AGENTS.md has no numbered `P#` rules, so its sections count as `[review]` rules 
 
 ## Tasks
 
-Each task is one PR of the stack, on its own branch. T1 is built in this worktree,
-`/home/tosic-killer/dev/uikit/.claude/worktrees/collection-core`. Every later task gets a new
-worktree beside the project, `/home/tosic-killer/dev/uikit-worktrees/<branch, / replaced by +>`
-(for example `…/uikit-worktrees/port+collection`), created from the branch of the task it depends
-on.
+Each open task is one PR, on its own branch from `## Stacks`. T1 and T2 are built and in review as
+#88, #89 and #90, which are the base of this stack, so they sit under **No branch** there. Every
+branch gets a worktree beside the project, `/home/tosic-killer/dev/uikit-worktrees/<branch, / replaced by +>`
+(for example `…/uikit-worktrees/port+pagination`), created from the branch below it.
 
-Task order: T1 → T2 → T3; then T4, T5 and T7 in parallel; T6 after T4 and T5; T8 after T5. The
-lead restacks the branches in that order and reconciles the shared list files (package exports,
-`index.ts`, `size-budget.json`, the theme `index.css` files and the hover test) when rebasing.
+Task order is the order of the stack: T3, T4, T5, T6, T7, T8. T4, T5 and T7 need only T3, so they
+may be built side by side once its review passed; the lead then restacks the branches in the order
+above and reconciles the shared list files (package exports, `index.ts`, `size-budget.json`, the
+theme `index.css` files and the hover test) when rebasing. Every new PR joins GitHub stack #91.
 
 Shared rules for every step:
 
@@ -1026,11 +1039,13 @@ Shared rules for every step:
         reports × 1.05 rounded up to tens, leaving every other key untouched. Done when:
         `node scripts/size.mjs` passes and `just check test` passes.
 
+  - [x] **T1.9 — Review fix-ups** — tier: standard; depends on: T1.8; files:
+        `packages/core/src/collection/*`; fixes gate rows F1–F13 in
+        `.tasks/port+collection-core/review-findings.md`; done when: `just check test` and
+        `node scripts/size.mjs` pass.
+
 ### T2 — Collection model
 
-- [ ] **T1.9 — Review fix-ups** — tier: standard; depends on: T1.8; files: `packages/core/src/collection/*`;
-      fixes gate rows F1–F13 in `.tasks/port+collection-core/review-findings.md`; done when: `just check test` and
-      `node scripts/size.mjs` pass
 - [x] **T2 — Collection model** (GENERAL-1, 2, 3, 4, 5; AGENTS.md: collection authoring) —
       branch: `port/collection`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+collection`;
       depends on: T1; estimate: about 780 code lines; done when: every step is ticked, every carried
@@ -1123,13 +1138,13 @@ Shared rules for every step:
 
 ### T3 — Pagination
 
-- [ ] **T3 — Pagination** (GENERAL-1, 6, 7; AGENTS.md: headless, structural CSS) — branch:
+- [x] **T3 — Pagination** (GENERAL-1, 6, 7; AGENTS.md: headless, structural CSS) — branch:
       `port/pagination`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+pagination`; depends
       on: T2; estimate: about 530 code lines; done when: every step is ticked and `just check test`
       and the Storybook build pass.
       Carries over uikit-old `PaginationControl`: previous and next disabled at the ends; "Page X of Y"
       as the status; the page-size control resetting to page 1.
-  - [ ] **T3.1 — Contract and types** — tier: junior; files:
+  - [x] **T3.1 — Contract and types** — tier: junior; files:
         `contract/components/pagination.json`, `packages/svelte/src/lib/components/pagination/types.ts`;
         copy: `contract/components/steps.json` and `components/steps/types.ts`; adds the contract with
         root `data-ui-pagination`, parts `list`, `previous`, `next`, `page`, `gap`, `status`,
@@ -1141,20 +1156,20 @@ Shared rules for every step:
 
     done when: `pnpm --filter @tosic/uikit-svelte check` passes.
 
-  - [ ] **T3.2 — Component and structural CSS** — tier: standard; depends on: T3.1; files:
+  - [x] **T3.2 — Component and structural CSS** — tier: standard; depends on: T3.1; files:
         `components/pagination/Pagination.svelte`, `pagination.css`, `Pagination.svelte.test.ts`,
         `Pagination.ssr.test.ts`, `PaginationTestHost.svelte`; follows the Approach section
         "Pagination"; reuses core `pageItems` and the kit Select. Done when: `nav` naming,
         `aria-current`, gaps, the contract, both modes with `bind:page`, `href` links with
         `aria-disabled` ends, `disabled` and SSR are tested, and the row wraps with no theme.
-  - [ ] **T3.3 — Stories and themes** — tier: standard (the look is a judgment); depends on:
+  - [x] **T3.3 — Stories and themes** — tier: standard (the look is a judgment); depends on:
         T3.2; files: `apps/svelte-storybook/stories/components/Pagination.stories.svelte`,
         `apps/svelte-storybook/themes/minimal/pagination.css` and `index.css`,
         `apps/svelte-storybook/themes/upwell/pagination.css`, `index.css`, `hover.test.ts`,
         `hover-fixture.svelte`; copy: `Steps.stories.svelte` and `themes/*/steps.css`; stories:
         model mode, standalone, links, with status and page sizes, disabled. Done when: the Storybook
         tests and build pass, including the hover test for page buttons.
-  - [ ] **T3.4 — Wiring, budget and docs** — tier: junior; depends on: T3.3; files:
+  - [x] **T3.4 — Wiring, budget and docs** — tier: junior; depends on: T3.3; files:
         `components/pagination/index.ts`, `packages/svelte/src/lib/index.ts`,
         `packages/svelte/package.json`, `size-budget.json`, `packages/svelte/docs/`; copy: how
         `steps` is wired; budget as in T1.8; then `just docs`. Done when: `node scripts/size.mjs` and
@@ -1453,3 +1468,31 @@ Shared rules for every step:
   write the criteria into the existing `query.criteria` object, so an effect that sets one criterion
   keeps a restored value; `reconcile` also follows a row replaced in place in `items`. (h) Assigning
   `query.criteria` copies the object, so the model never writes into an object of the app.
+- **T3 (settled before T3.2):** defaults are `siblings` 1, `boundaries` 1, no status, not disabled.
+  The current page follows `query.page`, clamped to the result's pages, so a click shows at once
+  while a loader runs; the status text reads only the shown result. Standalone mode has no item
+  count, so its status gets 0 for `from`, `to` and `total`. `pageSizes` only has an effect with a
+  `collection`; the Select adds the current size when it is not in the list, and `PaginationLabels`
+  gains `allItems` (default `All`) as the text for `Infinity`. `onpagechange` fires only for a
+  change Pagination made itself, never for a link. When Next or Previous disables itself under the
+  keyboard, focus moves to the current page's button.
+- **Plan format (2026-12-14):** brought to the workflow plugin's current format and approved again.
+  It gained `## Stacks`, the `**Branch:**` line names the bottom open branch, and T1.9 moved under T1
+  and is ticked (its fixes are in #88). The goal, acceptance criteria, approach and the steps of
+  T3–T8 are unchanged.
+- **T3.2:** `data-ui-pagination-page-size` sits on a `<span>` around the Select, because the
+  contract check reads a `<select>` as the Select component. A disabled link (`href` mode) is an
+  `<a>` with no `href` and `role="link"`, so its name and `aria-disabled` are allowed. The status is
+  a `role="status"` element.
+- **T3.3:** the stories add "Wide range". The component's index file and its wiring in the package
+  came with this step instead of T3.4, because the stories import the published subpath.
+- **T3.4 (docs generator fix-up):** the first story that used `createCollection` moved the whole
+  `/collection` reference onto the Pagination page, and each later collection component would repeat
+  it. The generator now keeps `/collection` on its own reference page and component pages link to it.
+  It also renders a titled `@example`, and `PaginationProps` names its two alternatives
+  (`PaginationCollectionProps`, `PaginationStandaloneProps`), as `CardProps` does.
+- **T3 review:** choosing the page size already in use does nothing, so a form reset no longer reports
+  a move; `previousPage` after a size change is the page the query had, not the clamped one shown;
+  focus moves to the current page only when the app has not moved it in `onpagechange`. The
+  structural CSS lost its two `pointer-events` rules, which the behaviour does not need. The docs
+  generator's story wiring became `documentStory`, so it can be tested.

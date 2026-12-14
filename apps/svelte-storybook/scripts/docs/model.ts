@@ -48,8 +48,11 @@ export type Api = {
 	home: Map<string, Entry>;
 	/** Whether a public export is a function, a component, a constant, a class, a type, or none of them. */
 	kind(name: string): 'function' | 'component' | 'constant' | 'class' | 'type' | undefined;
-	/** Documents the named public exports plus every own type reachable from them. */
-	document(roots: Roots): Doc[];
+	/**
+	 * Documents the named public exports plus every own type reachable from them. The exports of
+	 * the `exclude` entries are neither documented nor followed to reach other types.
+	 */
+	document(roots: Roots, exclude?: readonly string[]): Doc[];
 };
 
 export type ApiOptions = {

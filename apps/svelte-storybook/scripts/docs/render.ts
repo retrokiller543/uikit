@@ -167,21 +167,25 @@ export function findGaps(docs: Doc[]): string[] {
 	]);
 }
 
+/** What renderPage needs to write one story or reference page. */
 export type PageInput = {
 	title: string;
 	imports: string[];
 	docs: Doc[];
 	/** Storybook's cleaned Markdown; reference pages have none. */
 	storybook?: string;
+	/** A line after the import paths, such as where the exports left off this page are documented. */
+	note?: string;
 };
 
-export function renderPage({ title, imports, docs, storybook }: PageInput): string {
+export function renderPage({ title, imports, docs, storybook, note }: PageInput): string {
 	const from = imports.map((path) => `\`${path}\``).join(', ');
 
 	return [
 		`# ${title}`,
 		GENERATED,
 		`The exports documented here come from ${from}.`,
+		note,
 		'## API',
 		renderDocs(docs),
 		storybook

@@ -62,10 +62,11 @@ showcase stories that merge unrelated components, and do not hide examples in se
 
 The Svelte package's API docs live in `packages/svelte/docs/` and ship in the npm package. Storybook
 writes the story pages (examples) and a TypeScript-checker pass adds the API reference: signatures,
-option and type tables, and a reference page for every export no story covers. Regenerate them with
-`just docs` after changing a story, a component or attachment, or a public type. Never hand-edit
-files in that directory. `just check` fails when the docs are stale or when a documented declaration
-or member has no description.
+option and type tables, and a reference page for every export no story covers and for each entry in
+`REFERENCE_ENTRIES` (`/collection`), which component pages link to. Regenerate them with `just docs`
+after changing a story, a component or attachment, or a public type. Never hand-edit files in that
+directory. `just check` fails when the docs are stale or when a documented declaration or member has
+no description.
 
 `pnpm install` points `core.hooksPath` at `.githooks` (or run `just hooks`); its pre-commit hook
 runs `just docs` and stages `packages/svelte/docs` whenever a commit touches a docs input. It refuses a

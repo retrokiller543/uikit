@@ -129,7 +129,12 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			if (isClass(symbol)) return 'class';
 			return typeDeclaration(symbol) ? 'type' : undefined;
 		},
-		document(roots) {
+		document(roots, exclude = []) {
+			const skip = new Set(
+				[...home].flatMap(([name, entry]) =>
+					exclude.includes(entry.specifier) ? (entry.exports.get(name) ?? []) : []
+				)
+			);
 			const lookup = (name: string) => home.get(name)?.exports.get(name);
 			const functions = roots.values.flatMap((name) => {
 				const symbol = lookup(name);
@@ -156,7 +161,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			});
 			const types = new Map<ts.Symbol, true>();
 			const reach = (list: ts.Type[], nodes: ts.Node[] = []) =>
-				collectTypes(list, nodes).forEach((symbol) => types.set(symbol, true));
+				collectTypes(list, nodes, skip).forEach((symbol) => types.set(symbol, true));
 
 			for (const { symbol } of functions) {
 				reach(

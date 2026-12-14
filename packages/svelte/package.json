@@ -120,6 +120,10 @@
 			"types": "./src/lib/components/page-header/index.ts",
 			"svelte": "./src/lib/components/page-header/index.ts"
 		},
+		"./pagination": {
+			"types": "./src/lib/components/pagination/index.ts",
+			"svelte": "./src/lib/components/pagination/index.ts"
+		},
 		"./popover": {
 			"types": "./src/lib/components/popover/index.ts",
 			"svelte": "./src/lib/components/popover/index.ts"
@@ -310,6 +314,10 @@
 			"./page-header": {
 				"types": "./dist/components/page-header/index.d.ts",
 				"svelte": "./dist/components/page-header/index.js"
+			},
+			"./pagination": {
+				"types": "./dist/components/pagination/index.d.ts",
+				"svelte": "./dist/components/pagination/index.js"
 			},
 			"./popover": {
 				"types": "./dist/components/popover/index.d.ts",

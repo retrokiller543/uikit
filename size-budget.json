@@ -74,6 +74,7 @@
 	"@tosic/uikit-svelte Nav": 1980,
 	"@tosic/uikit-svelte OptionCard": 1820,
 	"@tosic/uikit-svelte PageHeader": 650,
+	"@tosic/uikit-svelte Pagination": 3000,
 	"@tosic/uikit-svelte Popover": 3740,
 	"@tosic/uikit-svelte ProgressBar": 420,
 	"@tosic/uikit-svelte QueryState": 1370,

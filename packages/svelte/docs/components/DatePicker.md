@@ -52,19 +52,19 @@ needs an `adapter`. Invalid dates and reversed bounds throw.
 
 The component ships no CSS. A theme styles `[data-ui-date-picker]`.
 
-@example ISO strings
+**Example: ISO strings**
 
 ```svelte
 <DatePicker name="bookingDate" bind:value={bookingDate} required />
 ```
 
-@example Date values, read with local-calendar semantics
+**Example: Date values, read with local-calendar semantics**
 
 ```svelte
 <DatePicker name="bookingDate" adapter={localDateAdapter} bind:value={bookingDate} />
 ```
 
-@example A Temporal PlainDate supplied by the app
+**Example: A Temporal PlainDate supplied by the app**
 
 ```svelte
 <DatePicker name="bookingDate" adapter={createTemporalPlainDateAdapter(PlainDate)} bind:value />
