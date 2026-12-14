@@ -14,7 +14,7 @@
 	let {
 		items = accounts,
 		collection,
-		selection = true,
+		selection,
 		selected = $bindable(new Set<CollectionKey>()),
 		show = false,
 		selectable,

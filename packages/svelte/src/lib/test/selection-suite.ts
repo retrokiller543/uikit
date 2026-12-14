@@ -23,7 +23,7 @@ type Screen = Awaited<ReturnType<typeof render>>;
 export type SelectionHostProps = {
 	items?: readonly Account[];
 	collection?: AccountCollection;
-	/** @default true */
+	/** Passed on as it is; a host has no default, so that the component's own shows. */
 	selection?: boolean;
 	selected?: ReadonlySet<CollectionKey>;
 	selectable?: (account: Account) => boolean | string;
@@ -59,6 +59,14 @@ export function selectionLocators(names: SelectionSubject['names']) {
 	};
 }
 
+/** Renders a host with selection on, unless the props say otherwise. */
+export function renderSelecting<Props extends SelectionHostProps>(
+	host: Component<Props>,
+	props?: NoInfer<Props>
+) {
+	return render(host, { selection: true, ...props } as Props);
+}
+
 /** Five accounts in pages of two, with a selection. */
 function pagedAccounts(selection: SelectionOptions<Account> = {}): AccountCollection {
 	return accountCollection(
@@ -79,11 +87,14 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		document.body.append(form);
 		onTestFinished(() => form.remove());
 
-		return { form, screen: await render(host, { target: form, props: { show: true, ...props } }) };
+		return {
+			form,
+			screen: await render(host, { target: form, props: { selection: true, show: true, ...props } })
+		};
 	}
 
 	test('selection is off by default', async () => {
-		const screen = await render(host, { selection: false });
+		const screen = await render(host);
 
 		expect(screen.getByRole('checkbox').elements()).toHaveLength(0);
 		expect(root(screen).querySelector(`[data-ui-${contract}-select-all]`)).toBeNull();
@@ -94,7 +105,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 	describe('selection of items', () => {
 		test('a click selects the row, binds the set and marks the row', async () => {
 			const onselectionchange = vi.fn();
-			const screen = await render(host, { show: true, onselectionchange });
+			const screen = await renderSelecting(host, { show: true, onselectionchange });
 
 			await row(screen, '2').click();
 
@@ -111,7 +122,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		});
 
 		test('the bound set is shown, and select-all is tri-state', async () => {
-			const screen = await render(host, { selected: new Set([1]), show: true });
+			const screen = await renderSelecting(host, { selected: new Set([1]), show: true });
 
 			await expect.element(row(screen, '1')).toBeChecked();
 			expect(all(screen).element()).toHaveProperty('indeterminate', true);
@@ -125,7 +136,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		});
 
 		test('Shift+click and Shift+Space select the range from the last row', async () => {
-			const screen = await render(host, { items: fiveAccounts, show: true });
+			const screen = await renderSelecting(host, { items: fiveAccounts, show: true });
 
 			await row(screen, '2').click();
 			await row(screen, '4').click({ modifiers: ['Shift'] });
@@ -137,7 +148,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		});
 
 		test('Shift+Space selects the range also when the items refresh before its release', async () => {
-			const screen = await render(host, { items: fiveAccounts, show: true });
+			const screen = await renderSelecting(host, { items: fiveAccounts, show: true });
 
 			await row(screen, '1').click();
 			(row(screen, '3').element() as HTMLElement).focus();
@@ -149,7 +160,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		});
 
 		test('a row that is not selectable is named with its reason and stays through select-all', async () => {
-			const screen = await render(host, {
+			const screen = await renderSelecting(host, {
 				selected: new Set([2]),
 				show: true,
 				selectable: (account) => (account.id === 2 ? 'Locked' : account.id !== 3)
@@ -172,7 +183,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 			'`selectable` returning %s locks the row, as on a collection',
 			async (missing) => {
 				const selectable = (account: Account) => (account.id === 2 ? (missing as never) : true);
-				const screen = await render(host, { selectable, show: true });
+				const screen = await renderSelecting(host, { selectable, show: true });
 
 				await expect.element(row(screen, '2')).toBeDisabled();
 				expect(entry(screen, 2)).toHaveAttribute('data-unavailable');
@@ -185,7 +196,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 		);
 
 		test('select-all is disabled when no row can be selected', async () => {
-			const screen = await render(host, { selectable: () => false });
+			const screen = await renderSelecting(host, { selectable: () => false });
 
 			await expect.element(all(screen)).toBeDisabled();
 		});
@@ -233,7 +244,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 	describe('selection of a collection', () => {
 		test('select-all takes the shown page and keeps the keys of other pages', async () => {
 			const collection = pagedAccounts();
-			const screen = await render(host, { collection });
+			const screen = await renderSelecting(host, { collection });
 
 			await all(screen).click();
 			expect([...collection.selection!.keys]).toEqual([1, 2]);
@@ -248,7 +259,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 
 		test('a rejecting controlled app leaves the checkbox as the selection is', async () => {
 			const collection = pagedAccounts({ value: () => new Set(), onchange: () => {} });
-			const screen = await render(host, { collection });
+			const screen = await renderSelecting(host, { collection });
 
 			await row(screen, '1').click();
 			await expect.element(row(screen, '1')).not.toBeChecked();
@@ -256,7 +267,7 @@ export function describeSelection({ contract, ignore, host, root, names }: Selec
 
 		test('a collection without the option throws `selection-unavailable`', async () => {
 			const collection = accountCollection(localSource(() => accounts));
-			const screen = await render(host, { collection });
+			const screen = await renderSelecting(host, { collection });
 
 			expect(screen.getByTestId('error-code').element().textContent).toBe('selection-unavailable');
 			expect(screen.getByTestId('error').element().textContent).toContain(

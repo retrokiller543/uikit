@@ -4,6 +4,7 @@ import { cleanupCollections } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import {
 	describeSelection,
+	renderSelecting,
 	selectionLocators,
 	type SelectionSubject
 } from '../../test/selection-suite.js';
@@ -34,7 +35,7 @@ describe('the checkbox column', () => {
 	});
 
 	test('the labels are merged over the defaults', async () => {
-		const screen = await render(TableSelectionHost, {
+		const screen = await renderSelecting(TableSelectionHost, {
 			rowLabel: (account) => account.name,
 			labels: { selectAll: 'Alla', selectRow: (name) => `Välj ${name}` }
 		});
@@ -44,7 +45,7 @@ describe('the checkbox column', () => {
 	});
 
 	test('the empty row spans the checkbox column too', async () => {
-		const screen = await render(TableSelectionHost, { items: [] });
+		const screen = await renderSelecting(TableSelectionHost, { items: [] });
 		const cell = screen.getByText('No results').element().closest('td');
 
 		expect(cell).toHaveAttribute('colspan', '3');
@@ -55,7 +56,7 @@ describe('the checkbox column', () => {
 describe('with row activation', () => {
 	test('a click on a checkbox does not activate the row', async () => {
 		const onrowactivate = vi.fn();
-		const screen = await render(TableSelectionHost, { onrowactivate });
+		const screen = await renderSelecting(TableSelectionHost, { onrowactivate });
 
 		await row(screen, '1').click();
 		await all(screen).click();
@@ -70,7 +71,7 @@ describe('with row activation', () => {
 
 	test('a click on a checkbox cell, also of an unavailable row, does not activate it', async () => {
 		const onrowactivate = vi.fn();
-		const screen = await render(TableSelectionHost, {
+		const screen = await renderSelecting(TableSelectionHost, {
 			onrowactivate,
 			selectable: (account) => (account.id === 2 ? 'Locked' : true)
 		});

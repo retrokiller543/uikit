@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
-import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import {
 	accountCollection,
@@ -22,6 +21,7 @@ import {
 import { centre, firePointer } from '../../test/sortable-fixtures.js';
 import {
 	describeSelection,
+	renderSelecting,
 	selectionLocators,
 	type SelectionSubject
 } from '../../test/selection-suite.js';
@@ -48,7 +48,7 @@ describeSelection(subject);
 
 describe('in the view', () => {
 	test('the item snippet is told whether the item is selected and unavailable', async () => {
-		const screen = await render(DataViewSelectionHost, {
+		const screen = await renderSelecting(DataViewSelectionHost, {
 			selected: new Set([2]),
 			selectable: (account) => account.id !== 3
 		});
@@ -61,21 +61,21 @@ describe('in the view', () => {
 	});
 
 	test('select-all is outside the list and not an item', async () => {
-		const screen = await render(DataViewSelectionHost);
+		const screen = await renderSelecting(DataViewSelectionHost);
 
 		expect(all(screen).element().closest('[role="list"]')).toBeNull();
 		expect(view(screen).querySelectorAll('[role="list"] [role="listitem"]')).toHaveLength(3);
 	});
 
 	test('select-all works in the grid too', async () => {
-		const screen = await render(DataViewSelectionHost, { layout: 'grid', show: true });
+		const screen = await renderSelecting(DataViewSelectionHost, { layout: 'grid', show: true });
 
 		await all(screen).click();
 		await expect.element(bound(screen)).toHaveTextContent('1,2,3');
 	});
 
 	test('the labels are merged over the defaults', async () => {
-		const screen = await render(DataViewSelectionHost, {
+		const screen = await renderSelecting(DataViewSelectionHost, {
 			itemLabel,
 			labels: { selectAll: 'Alla', selectItem: (name) => `Välj ${name}` }
 		});
@@ -85,14 +85,14 @@ describe('in the view', () => {
 	});
 
 	test('a single item has its checkbox', async () => {
-		const screen = await render(DataViewSelectionHost, { items: [accounts[0]] });
+		const screen = await renderSelecting(DataViewSelectionHost, { items: [accounts[0]] });
 
 		await expect.element(box(screen, '1')).toBeVisible();
 		await expect.element(all(screen)).toBeEnabled();
 	});
 
 	test('an empty view keeps select-all, disabled', async () => {
-		const screen = await render(DataViewSelectionHost, { items: [] });
+		const screen = await renderSelecting(DataViewSelectionHost, { items: [] });
 
 		await expect.element(screen.getByText('No results')).toBeVisible();
 		await expect.element(all(screen)).toBeDisabled();
@@ -100,7 +100,7 @@ describe('in the view', () => {
 	});
 
 	test('selection survives a layout change and a reorder', async () => {
-		const screen = await render(DataViewSelectionHost, {
+		const screen = await renderSelecting(DataViewSelectionHost, {
 			reorderable: true,
 			itemLabel,
 			show: true,
@@ -120,7 +120,10 @@ describe('in the view', () => {
 
 	test('the loading placeholder shows no checkboxes', async () => {
 		const collection = accountCollection(gatedLoader().loader, { selection: {} });
-		const screen = await render(DataViewSelectionHost, { collection, withPlaceholder: true });
+		const screen = await renderSelecting(DataViewSelectionHost, {
+			collection,
+			withPlaceholder: true
+		});
 
 		expect(view(screen).querySelectorAll('[role="listitem"] input')).toHaveLength(0);
 		expect(view(screen).querySelector('template')?.content.querySelector('input')).toBeNull();
@@ -143,7 +146,7 @@ describe.each([
 		async (type) => {
 			const onreorder = vi.fn();
 			const onpointerdown = vi.fn();
-			const screen = await render(DataViewSelectionHost, { ...start, onreorder });
+			const screen = await renderSelecting(DataViewSelectionHost, { ...start, onreorder });
 			const [first, , last] = items(screen);
 			const sources = [
 				first.querySelector('input')!,
@@ -169,7 +172,7 @@ describe.each([
 	);
 
 	test('the item still drags after a press on its checkbox part', async () => {
-		const screen = await render(DataViewSelectionHost, start);
+		const screen = await renderSelecting(DataViewSelectionHost, start);
 		const [first, , last] = items(screen);
 		const part = first.querySelector('[data-ui-data-view-select]')!;
 		const source =
@@ -184,7 +187,7 @@ describe.each([
 
 	test('Space and Shift+Space belong to the checkbox, arrows do not move the item', async () => {
 		const onreorder = vi.fn();
-		const screen = await render(DataViewSelectionHost, {
+		const screen = await renderSelecting(DataViewSelectionHost, {
 			...start,
 			onreorder,
 			items: fiveAccounts

@@ -26,7 +26,7 @@
 	let {
 		items = accounts,
 		collection,
-		selection = true,
+		selection,
 		selected = $bindable(new Set<CollectionKey>()),
 		layout = $bindable('list'),
 		withPlaceholder = false,
