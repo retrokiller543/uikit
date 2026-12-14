@@ -57,6 +57,9 @@ const targets: Record<string, string> = {
 	'selected activatable table row': '[data-ui-table-row][data-activatable][data-selected]',
 	'table row checkbox': '[data-ui-table-select] > [data-ui-checkbox]',
 	'data view handle': '[data-ui-data-view-handle]',
+	'filter trigger': '[data-ui-filter-bar-trigger]',
+	'filter clear button': '[data-ui-filter-bar-clear]',
+	'filter reset': '[data-ui-filter-bar-reset]',
 	checkbox: '[data-ui-checkbox-label]'
 };
 

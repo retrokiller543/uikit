@@ -4,8 +4,9 @@
 	search field for each search criterion, an inline checkbox for each boolean one (checked is
 	`true`, unchecked is `null`), a chip that opens a panel for each select, range and custom
 	criterion, a select for the sort, and a Reset button shown while any criterion is active,
-	including one the bar does not show; Reset leaves the sort as it is. A polite status announces the number of results when it
-	changes. Pressing Reset moves focus to the search field, or to the bar itself without one.
+	including one the bar does not show; Reset leaves the sort as it is. A polite status announces
+	the number of results when it changes. Pressing Reset moves focus to the search field, or to the
+	bar itself without one.
 
 	`criteria` chooses which criteria show and in which order; the others still apply. A custom
 	criterion without `options` is drawn by the `criterion` snippet, and `actions` adds content after
