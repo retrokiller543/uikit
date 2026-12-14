@@ -1,4 +1,5 @@
 // Shared by the sortable test files; excluded from the package.
+import type { Point, PointerType } from '@tosic/uikit-core/attachments';
 import {
 	createOrderController,
 	createSortable,
@@ -95,7 +96,7 @@ export function mountSortable(options: MountOptions = {}) {
 	};
 }
 
-export function centre(element: Element): { x: number; y: number } {
+export function centre(element: Element): Point {
 	const rect = element.getBoundingClientRect();
 
 	return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -103,13 +104,14 @@ export function centre(element: Element): { x: number; y: number } {
 
 export function firePointer(
 	element: Element,
-	type: 'pointerdown' | 'pointermove' | 'pointerup',
-	at: { x: number; y: number },
-	pointerType = 'mouse'
+	type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+	at: Point,
+	pointerType: PointerType = 'mouse',
+	pointerId = 1
 ): void {
 	element.dispatchEvent(
 		new PointerEvent(type, {
-			pointerId: 1,
+			pointerId,
 			button: 0,
 			clientX: at.x,
 			clientY: at.y,
@@ -118,4 +120,22 @@ export function firePointer(
 			cancelable: true
 		})
 	);
+}
+
+/**
+ * Presses `element` at its centre and moves 10px down, far enough to start a drag. Returns both
+ * points, the press and where the pointer is now.
+ */
+export function startDrag(
+	element: Element,
+	pointerType: PointerType = 'mouse',
+	pointerId = 1
+): { start: Point; pointer: Point } {
+	const start = centre(element);
+	const pointer = { x: start.x, y: start.y + 10 };
+
+	firePointer(element, 'pointerdown', start, pointerType, pointerId);
+	firePointer(element, 'pointermove', pointer, pointerType, pointerId);
+
+	return { start, pointer };
 }

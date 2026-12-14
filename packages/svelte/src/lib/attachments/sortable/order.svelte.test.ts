@@ -1,9 +1,6 @@
 import { expect, test, vi } from 'vitest';
+import { centre, firePointer, mountSortable, startDrag } from '../../test/sortable-fixtures.js';
 import { createOrderController, createSortable } from './index.js';
-
-function cleanup(result: void | (() => void)): void {
-	if (typeof result === 'function') result();
-}
 
 test('order controller delegates stable-key reorder intents to application mutation', async () => {
 	let ids = ['a', 'b', 'c'];
@@ -59,4 +56,35 @@ test('event-driven sortable commits report mutation errors without unhandled rej
 	});
 
 	sortable.destroy();
+});
+
+test('an error while announcing a finished move is not reported as a failed move', async () => {
+	const onError = vi.fn();
+	const errors: unknown[] = [];
+	const catchRejection = (event: PromiseRejectionEvent) => {
+		errors.push(event.reason);
+		event.preventDefault();
+	};
+	const { items, region, order, unmount } = mountSortable({
+		onError,
+		announcedPosition: () => {
+			throw new Error('no such row');
+		}
+	});
+	const item = items.get('a')!;
+	const drop = centre(items.get('c')!);
+
+	window.addEventListener('unhandledrejection', catchRejection);
+	startDrag(item);
+	firePointer(item, 'pointermove', drop);
+	firePointer(item, 'pointerup', drop);
+	await vi.waitFor(() =>
+		expect(errors).toEqual([expect.objectContaining({ message: 'no such row' })])
+	);
+	window.removeEventListener('unhandledrejection', catchRejection);
+
+	expect(order()).not.toBe('abcd');
+	expect(onError).not.toHaveBeenCalled();
+	expect(region.textContent).not.toContain('could not be moved');
+	unmount();
 });

@@ -1,4 +1,4 @@
-import type { DraggableController } from '@tosic/uikit-core/attachments';
+import type { DraggableController, PointerType } from '@tosic/uikit-core/attachments';
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -11,15 +11,16 @@ const noop = () => {};
 /**
  * Tracks item and handle elements by id and wires pointer, keyboard and cursor activation to the
  * drag source: an item's handles when it has any, otherwise the item itself. `detached` runs when
- * an item's element goes away, so a drag of it can end; `defaultPointerTypes` applies to every
- * source whose handle sets none of its own. The owner passes plain callbacks rather
- * than an object: their names minify away.
+ * an item's element goes away, while it is still registered, so a drag of it can end; its sources
+ * then come off in the reverse of the order they went on, as each puts back the styles it found.
+ * `defaultPointerTypes` applies to every source whose handle sets none of its own. The owner passes
+ * plain callbacks rather than an object: their names minify away.
  */
 export function createSortableRegistry<Id extends SortableId>(
 	draggable: (id: Id) => DraggableController,
 	keyboard: (id: Id, element: HTMLElement, handle: boolean) => () => void,
 	detached: (id: Id) => void,
-	defaultPointerTypes: () => readonly string[] | undefined
+	defaultPointerTypes: () => readonly PointerType[] | undefined
 ) {
 	const nodes = new SvelteMap<Id, HTMLElement>();
 	const handleNodes = new SvelteMap<Id, SvelteSet<HTMLElement>>();
@@ -32,7 +33,7 @@ export function createSortableRegistry<Id extends SortableId>(
 	const hasHandles = (id: Id) => (handleNodes.get(id)?.size ?? 0) > 0;
 
 	/** Pointer types that may start a drag from `source`; undefined allows all. */
-	function pointerTypes(source: HTMLElement): readonly string[] | undefined {
+	function pointerTypes(source: HTMLElement): readonly PointerType[] | undefined {
 		return read(handleOptionsByElement.get(source)?.pointerTypes) ?? defaultPointerTypes();
 	}
 
@@ -53,7 +54,8 @@ export function createSortableRegistry<Id extends SortableId>(
 		const pointerCleanup =
 			options.pointer === false ? noop : (draggable(id).handle(element) ?? noop);
 		const keyboardCleanup = options.keyboard === false ? noop : keyboard(id, element, true);
-		const activationStyleCleanup = activationStyle(element, 'handle');
+		const activationStyleCleanup =
+			options.pointer === false ? noop : activationStyle(element, 'handle');
 
 		handleCleanups.set(element, () => {
 			activationStyleCleanup();
@@ -70,6 +72,7 @@ export function createSortableRegistry<Id extends SortableId>(
 		if (options.keyboard !== false && !itemKeyboardCleanups.has(id)) {
 			itemKeyboardCleanups.set(id, keyboard(id, item, false));
 		}
+
 		if (options.pointer !== false && !itemActivationStyleCleanups.has(id)) {
 			itemActivationStyleCleanups.set(id, activationStyle(item, 'item'));
 		}
@@ -112,16 +115,19 @@ export function createSortableRegistry<Id extends SortableId>(
 					}
 
 					return () => {
-						releaseItemSource(id);
-						targetCleanup();
-						nodes.delete(id);
-						itemOptionsById.delete(id);
-						element.removeAttribute('data-ui-sortable-item');
-						element.removeAttribute('data-sortable-id');
-						element.removeAttribute('data-ui-sortable-has-handle');
-						detached(id);
+						try {
+							detached(id);
+						} finally {
+							for (const handle of handleNodes.get(id) ?? []) releaseHandle(handle);
 
-						for (const handle of handleNodes.get(id) ?? []) releaseHandle(handle);
+							releaseItemSource(id);
+							targetCleanup();
+							nodes.delete(id);
+							itemOptionsById.delete(id);
+							element.removeAttribute('data-ui-sortable-item');
+							element.removeAttribute('data-sortable-id');
+							element.removeAttribute('data-ui-sortable-has-handle');
+						}
 					};
 				}),
 		handle:

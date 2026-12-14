@@ -12,6 +12,7 @@ import {
 	markTarget,
 	paintItem,
 	resetItem,
+	restingRect,
 	snapshotOffset,
 	type InlineProperty
 } from './dom.js';
@@ -45,7 +46,9 @@ type IdleReason = 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-deta
  * item and, optionally, `handle(id)` to a grip inside the item (with a handle, only the handle
  * starts a drag). Keyboard: Space or Enter on the focused item or handle picks it up, the
  * orientation's arrow keys step it (reversed in a horizontal list under `dir="rtl"`), Space or
- * Enter drops and Escape cancels; progress is announced through a polite live region. Dragging is disabled while a move is pending.
+ * Enter drops and Escape cancels; progress is announced through a polite live region. One drag
+ * runs at a time: a second pointer or a keyboard pickup cancels the drag before it, and the end of
+ * a keyboard pickup is announced. Dragging is disabled while a move is pending.
  *
  * @example
  * ```svelte
@@ -87,15 +90,14 @@ export function createSortable<Id extends SortableId>(
 	let activeId: Id | undefined;
 	let previewIndex: number | undefined;
 	let pickedLabel: string | undefined;
-	let input: SortableInput | undefined;
+	let input: SortableInput = 'pointer';
 	let travel: Point = { x: 0, y: 0 };
 	let scrolled: Point = { x: 0, y: 0 };
 	let movement: Point = { x: 0, y: 0 };
 	let rects = new SvelteMap<Id, DOMRectReadOnly>();
-	let offsets: ReadonlyMap<Id, Point> = new Map();
-	let originalProperties = new Map<HTMLElement, ReadonlyMap<string, InlineProperty>>();
 	let visualState: SortableVisualState<Id> | undefined;
 
+	const originals = new Map<HTMLElement, ReadonlyMap<string, InlineProperty>>();
 	const draggables = new SvelteMap<Id, DraggableController>();
 	const registry = createSortableRegistry<Id>(
 		draggable,
@@ -150,14 +152,11 @@ export function createSortable<Id extends SortableId>(
 
 	function captureRects(): void {
 		rects = new SvelteMap();
-		originalProperties = new Map();
 
 		for (const id of ids()) {
 			const node = nodes.get(id);
 
-			if (!node) continue;
-			rects.set(id, node.getBoundingClientRect());
-			originalProperties.set(node, snapshotOffset(node));
+			if (node) rects.set(id, restingRect(node));
 		}
 	}
 
@@ -176,19 +175,22 @@ export function createSortable<Id extends SortableId>(
 		preview(activeId, indexAt(activeId, pointer), 'move');
 	}
 
+	/** Paints every item, first saving the offsets it had of its own for `cancel` to put back. */
 	function projectVisual(intent: ReorderIntent<Id>, reason: ActiveReason): void {
-		if (activeId === undefined || !input) return;
-
-		const activeElement = nodes.get(activeId);
-		const activeRect = rects.get(activeId);
+		const id = intent.activeId;
+		const activeElement = nodes.get(id);
+		const activeRect = rects.get(id);
 
 		if (!activeElement || !activeRect) return;
 
-		offsets = calculateOffsets(ids(), intent, rects, movement);
+		const offsets = calculateOffsets(ids(), intent, rects, movement);
 
-		for (const [id, node] of nodes) {
-			paintItem(node, offsets.get(id) ?? { x: 0, y: 0 }, id === activeId);
+		for (const [itemId, node] of nodes) {
+			if (!originals.has(node)) originals.set(node, snapshotOffset(node));
+
+			paintItem(node, offsets.get(itemId) ?? { x: 0, y: 0 }, itemId === id);
 		}
+
 		markTarget(
 			intent.beforeId === undefined ? undefined : nodes.get(intent.beforeId),
 			intent.afterId === undefined ? undefined : nodes.get(intent.afterId)
@@ -196,7 +198,7 @@ export function createSortable<Id extends SortableId>(
 
 		visualState = {
 			input,
-			activeId,
+			activeId: id,
 			activeElement,
 			activeRect,
 			intent,
@@ -204,12 +206,7 @@ export function createSortable<Id extends SortableId>(
 			rects,
 			offsets
 		};
-		try {
-			options.onVisualChange?.({ phase: 'active', reason, state: visualState });
-		} catch (error) {
-			cancel();
-			throw error;
-		}
+		options.onVisualChange?.({ phase: 'active', reason, state: visualState });
 	}
 
 	function preview(id: Id, index: number, reason: ActiveReason = 'preview'): void {
@@ -218,10 +215,11 @@ export function createSortable<Id extends SortableId>(
 		const intent = options.order.intent(id, previewIndex);
 
 		zone?.setAttribute('data-ui-sortable-active', String(id));
-		zone?.setAttribute('data-ui-sortable-input', input ?? 'pointer');
+		zone?.setAttribute('data-ui-sortable-input', input);
 		zone?.setAttribute('data-ui-sortable-visual', visual());
-		projectVisual(intent, reason);
+
 		try {
+			projectVisual(intent, reason);
 			options.onPreview?.(intent);
 		} catch (error) {
 			cancel();
@@ -229,34 +227,28 @@ export function createSortable<Id extends SortableId>(
 		}
 	}
 
-	function clearVisual(reason: IdleReason): void {
+	/** Ends the drag in progress, if any. `starting` is the item whose own pointer drag takes over. */
+	function cancel(reason: IdleReason = 'cancel', starting?: Id): void {
 		const previous = visualState;
-		scroll.stop();
-
-		for (const node of nodes.values()) resetItem(node, originalProperties.get(node));
-		zone?.removeAttribute('data-ui-sortable-active');
-		zone?.removeAttribute('data-ui-sortable-input');
-
-		visualState = undefined;
-		rects = new SvelteMap();
-		offsets = new Map();
-		originalProperties = new Map();
-		movement = { x: 0, y: 0 };
-		input = undefined;
-
-		if (previous) options.onVisualChange?.({ phase: 'idle', reason, previous });
-	}
-
-	function cancel(reason: IdleReason = 'cancel'): void {
 		const picked = pickedLabel;
 
-		for (const draggable of draggables.values()) draggable.cancel();
-		clearVisual(reason);
+		for (const [id, source] of draggables) {
+			if (id !== starting) source.cancel();
+		}
+
+		for (const [node, original] of originals) resetItem(node, original);
+
+		scroll.stop();
+		originals.clear();
+		zone?.removeAttribute('data-ui-sortable-active');
+		zone?.removeAttribute('data-ui-sortable-input');
+		visualState = undefined;
 		activeId = undefined;
 		previewIndex = undefined;
 		pickedLabel = undefined;
 
 		if (reason === 'cancel' && picked !== undefined) announce(`${picked} move cancelled.`);
+		if (previous) options.onVisualChange?.({ phase: 'idle', reason, previous });
 	}
 
 	async function commit(): Promise<void> {
@@ -270,21 +262,29 @@ export function createSortable<Id extends SortableId>(
 
 		try {
 			await options.order.move(id, index);
-			announce(`${label(id)} moved to position ${positionText(index)}.`);
 		} catch (error) {
 			announce(`${label(id)} could not be moved.`);
 			options.onError?.(error, intent);
+
+			return;
 		}
+
+		announce(`${label(id)} moved to position ${positionText(index)}.`);
 	}
 
+	/** Starts a drag, ending the one before it first so that its offsets are not measured. */
 	function start(id: Id, by: SortableInput): void {
+		const pointer = by === 'pointer';
+
+		cancel('cancel', pointer ? id : undefined);
 		input = by;
 		travel = { x: 0, y: 0 };
 		scrolled = { x: 0, y: 0 };
 		movement = { x: 0, y: 0 };
 		captureRects();
 
-		if (by === 'pointer') scroll.start(zone);
+		if (pointer) scroll.start(zone);
+		else pickedLabel = label(id);
 
 		preview(id, ids().indexOf(id), 'start');
 	}
@@ -327,7 +327,7 @@ export function createSortable<Id extends SortableId>(
 				orientation(),
 				pickedLabel !== undefined,
 				activeId === id,
-				rtl(element)
+				rtl(zone ?? element)
 			);
 
 			if (action === undefined) return;
@@ -335,7 +335,6 @@ export function createSortable<Id extends SortableId>(
 			event.preventDefault();
 
 			if (action === 'pick') {
-				pickedLabel = label(id);
 				start(id, 'keyboard');
 				announce(`${pickedLabel} picked up. Position ${positionText(previewIndex!)}.`);
 			} else if (action === 'drop') {

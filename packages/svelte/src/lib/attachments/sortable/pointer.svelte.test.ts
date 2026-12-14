@@ -1,10 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { centre, firePointer, mountSortable } from '../../test/sortable-fixtures.js';
+import { centre, cleanup, firePointer, mountSortable } from '../../test/sortable-fixtures.js';
 import { createOrderController, createSortable } from './index.js';
-
-function cleanup(result: void | (() => void)): void {
-	if (typeof result === 'function') result();
-}
 
 test('pointer sorting calculates downward insertion after removing the active item', async () => {
 	let ids = ['a', 'b', 'c'];

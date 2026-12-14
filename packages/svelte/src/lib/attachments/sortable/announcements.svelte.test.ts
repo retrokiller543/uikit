@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { centre, firePointer, mountSortable } from '../../test/sortable-fixtures.js';
+import { mountSortable, startDrag } from '../../test/sortable-fixtures.js';
 
 const name = (id: string) => `Item ${id}`;
 
@@ -57,14 +57,12 @@ test('cancel() announces the end of a keyboard pickup, as Escape does', async ()
 test('cancel() announces nothing when nothing is picked up by keyboard', async () => {
 	const { region, items, sortable, unmount } = mountSortable({ label: name });
 	const item = items.get('a')!;
-	const start = centre(item);
 
 	sortable.cancel();
 	await Promise.resolve();
 	expect(region).toBeEmptyDOMElement();
 
-	firePointer(item, 'pointerdown', start);
-	firePointer(item, 'pointermove', { x: start.x, y: start.y + 10 });
+	startDrag(item);
 	expect(item).toHaveAttribute('data-ui-sortable-dragging');
 	sortable.cancel();
 	await Promise.resolve();

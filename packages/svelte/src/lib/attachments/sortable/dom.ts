@@ -79,6 +79,18 @@ export function snapshotOffset(node: HTMLElement): ReadonlyMap<string, InlinePro
 	);
 }
 
+/**
+ * Measures an item where it comes to rest: a theme may still be animating it back from the drag
+ * before, so its running transitions jump to their end first.
+ */
+export function restingRect(node: HTMLElement): DOMRectReadOnly {
+	for (const animation of node.getAnimations()) {
+		if (animation instanceof CSSTransition) animation.finish();
+	}
+
+	return node.getBoundingClientRect();
+}
+
 /** Writes an item's projected offset and drag state while a drag is active. */
 export function paintItem(node: HTMLElement, offset: Point, dragging: boolean): void {
 	node.style.setProperty('--ui-sortable-x', `${offset.x}px`);
@@ -103,16 +115,14 @@ export function markTarget(before: HTMLElement | undefined, after: HTMLElement |
 }
 
 /** Puts back an item's own offset variables and removes the drag state attributes. */
-export function resetItem(
-	node: HTMLElement,
-	original: ReadonlyMap<string, InlineProperty> | undefined
-): void {
+export function resetItem(node: HTMLElement, original: ReadonlyMap<string, InlineProperty>): void {
 	for (const property of OFFSET_PROPERTIES) {
-		const saved = original?.get(property);
+		const saved = original.get(property);
 
 		if (saved?.value) node.style.setProperty(property, saved.value, saved.priority);
 		else node.style.removeProperty(property);
 	}
+
 	node.removeAttribute('data-ui-sortable-dragging');
 	node.removeAttribute('data-ui-sortable-displaced');
 	node.removeAttribute('data-ui-sortable-target');

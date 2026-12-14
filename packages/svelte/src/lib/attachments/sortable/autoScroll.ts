@@ -1,4 +1,5 @@
 import type { Point } from '@tosic/uikit-core/attachments';
+import { rtl } from './keyboard.js';
 import type { SortableAutoScrollOptions, SortableOrientation } from './types.js';
 
 export type AutoScrollSettings = Required<SortableAutoScrollOptions>;
@@ -38,6 +39,7 @@ function scrollSpeed(
 	if (position < start + settings.edge) {
 		return -settings.maxSpeed * Math.min(1, (start + settings.edge - position) / settings.edge);
 	}
+
 	if (position > end - settings.edge) {
 		return settings.maxSpeed * Math.min(1, (position - (end - settings.edge)) / settings.edge);
 	}
@@ -46,8 +48,8 @@ function scrollSpeed(
 }
 
 /**
- * Scrolls the zone one step toward the edge the pointer is near, within `extent`. Returns whether
- * it moved.
+ * Scrolls the zone one step toward the edge the pointer is near, within `extent`. A right-to-left
+ * zone starts at 0 and scrolls left to a negative `scrollLeft`. Returns whether it moved.
  */
 export function autoScrollStep(
 	zone: HTMLElement,
@@ -65,7 +67,9 @@ export function autoScrollStep(
 	if (speed === 0) return false;
 
 	const before = vertical ? zone.scrollTop : zone.scrollLeft;
-	const requested = Math.min(Math.max(0, before + speed), vertical ? extent.y : extent.x);
+	const limit = vertical ? extent.y : extent.x;
+	const lowest = !vertical && rtl(zone) ? -limit : 0;
+	const requested = Math.min(Math.max(lowest, before + speed), lowest + limit);
 
 	zone.scrollTo(vertical ? zone.scrollLeft : requested, vertical ? requested : zone.scrollTop);
 

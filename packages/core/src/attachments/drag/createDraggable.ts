@@ -5,7 +5,8 @@ import type {
 	DragSession,
 	DraggableController,
 	DraggableOptions,
-	Point
+	Point,
+	PointerType
 } from './types.js';
 
 function point(event: PointerEvent): Point {
@@ -74,12 +75,12 @@ export function createDraggable<Data = unknown>(
 		(typeof options.data === 'function' ? (options.data as () => Data)() : options.data) as Data;
 
 	function allows(source: HTMLElement, pointerType: string): boolean {
-		const types =
+		const types: readonly PointerType[] | undefined =
 			typeof options.pointerTypes === 'function'
 				? options.pointerTypes(source)
 				: options.pointerTypes;
 
-		return types?.includes(pointerType) ?? true;
+		return (types as readonly string[] | undefined)?.includes(pointerType) ?? true;
 	}
 
 	function coordinates(event: PointerEvent): DragCoordinates {
@@ -140,6 +141,7 @@ export function createDraggable<Data = unknown>(
 		} catch {
 			// Synthetic events and detached test nodes may not represent an active pointer.
 		}
+
 		target.setAttribute('data-ui-dragging', '');
 		activeSource.setAttribute('data-ui-drag-source-active', '');
 		try {

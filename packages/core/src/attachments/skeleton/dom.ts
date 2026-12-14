@@ -119,5 +119,6 @@ export function restoreReplaced(element: HTMLElement, original: ReplacedNode): v
 	} else {
 		element.style.removeProperty('display');
 	}
+
 	original.showAgain();
 }

@@ -155,6 +155,7 @@ export function skeleton(
 					replacedNodes.set(child, hideReplaced(child));
 				}
 			}
+
 			const needed = options.replaceExisting
 				? expectedCount
 				: Math.max(0, expectedCount - actual.length);
@@ -180,6 +181,7 @@ export function skeleton(
 						length(options.placeholderHeight ?? '2.75rem')
 					);
 				}
+
 				container.append(element);
 				scan(element);
 			}
@@ -219,6 +221,7 @@ export function skeleton(
 									secureFragment.append(node);
 									continue;
 								}
+
 								if (node instanceof Element) scan(node);
 								else if (node.parentElement) scan(node.parentElement);
 							}
@@ -244,6 +247,7 @@ export function skeleton(
 				clearTimeout(promiseCleanupTimer);
 				promiseCleanupTimer = undefined;
 			}
+
 			observer?.disconnect();
 
 			for (const element of generatedNodes) element.remove();

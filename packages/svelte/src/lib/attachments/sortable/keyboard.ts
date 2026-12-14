@@ -22,8 +22,10 @@ export function keyAction(
 		if (!picking) return 'pick';
 		return own ? 'drop' : undefined;
 	}
+
 	if (key === 'Escape') return picking ? 'cancel' : undefined;
 	if (!picking || !own) return undefined;
+
 	const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
 	const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
 
@@ -70,6 +72,7 @@ export function prepareKeyboardSource(
 	if (customHandle || (!handle && element.tabIndex < 0)) {
 		restores.push(lendAttribute(element, 'tabindex', '0'));
 	}
+
 	if (handle && !element.hasAttribute('aria-label')) {
 		restores.push(lendAttribute(element, 'aria-label', `Move ${label}`));
 	}

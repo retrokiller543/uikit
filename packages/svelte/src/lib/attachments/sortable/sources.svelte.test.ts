@@ -1,16 +1,19 @@
-import { expect, test } from 'vitest';
+import type { PointerType } from '@tosic/uikit-core/attachments';
+import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { centre, cleanup, firePointer, mountSortable } from '../../test/sortable-fixtures.js';
+import { cleanup, firePointer, mountSortable, startDrag } from '../../test/sortable-fixtures.js';
 
 type MountedList = ReturnType<typeof mountSortable>;
 
 /** Whether a press and a move with this pointer type picks an item up. */
-function drags({ zone, sortable }: MountedList, source: Element, pointerType: string): boolean {
-	const start = centre(source);
-
-	firePointer(source, 'pointerdown', start, pointerType);
-	firePointer(source, 'pointermove', { x: start.x, y: start.y + 10 }, pointerType);
+function drags(
+	{ zone, sortable }: MountedList,
+	source: Element,
+	pointerType: PointerType
+): boolean {
+	const { start } = startDrag(source, pointerType);
 	const active = zone.hasAttribute('data-ui-sortable-active');
+
 	firePointer(source, 'pointerup', start, pointerType);
 	sortable.cancel();
 
@@ -92,7 +95,7 @@ test('pointerTypes of a handle limit that handle only', () => {
 });
 
 test('pointerTypes of a handle override those of the sortable, and undefined falls back', () => {
-	let types: string[] | undefined = ['touch'];
+	let types: PointerType[] | undefined = ['touch'];
 	const list = mountSortable({ pointerTypes: ['mouse'], handle: { pointerTypes: () => types } });
 	const button = list.handles.get('a')!;
 
@@ -128,4 +131,75 @@ test('a detached source can be panned by touch again', () => {
 	expect(plain.items.get('a')!.style.touchAction).toBe('');
 	unmount();
 	plain.unmount();
+});
+
+test('a keyboard-only handle keeps its cursor and touch panning', () => {
+	const { handles, unmount } = mountSortable({ handle: { pointer: false } });
+	const { style } = handles.get('a')!;
+
+	expect(style.touchAction).toBe('');
+	expect(style.cursor).toBe('');
+	unmount();
+});
+
+test('an element that is both item and handle can be panned by touch once detached', () => {
+	const { sortable, items, detachItem, unmount } = mountSortable({
+		item: { pointer: false, keyboard: false }
+	});
+	const item = items.get('a')!;
+
+	sortable.handle('a', { keyboard: false })(item);
+	expect(item.style.touchAction).toContain('none');
+	detachItem('a');
+
+	expect(item.style.touchAction).toBe('');
+	unmount();
+});
+
+test('detaching an item picked up from its handle leaves nothing of the drag on it', async () => {
+	const { items, handles, detachItem, unmount } = mountSortable({ handle: {} });
+	const item = items.get('a')!;
+
+	handles.get('a')!.focus();
+	await userEvent.keyboard(' ');
+	expect(item).toHaveAttribute('data-ui-sortable-dragging');
+	detachItem('a');
+
+	expect(item).not.toHaveAttribute('data-ui-sortable-dragging');
+	expect(item.style.getPropertyValue('--ui-sortable-x')).toBe('');
+	expect(item.style.getPropertyValue('--ui-sortable-y')).toBe('');
+	unmount();
+});
+
+test.each([
+	{ source: 'itself', handle: undefined },
+	{ source: 'its handle', handle: {} }
+])('detaching an item dragged by $source ends the drag as item-detached', ({ handle }) => {
+	const onVisualChange = vi.fn();
+	const { items, handles, detachItem, unmount } = mountSortable({ handle, onVisualChange });
+
+	startDrag(handles.get('a') ?? items.get('a')!);
+	detachItem('a');
+
+	expect(onVisualChange).toHaveBeenLastCalledWith(
+		expect.objectContaining({ phase: 'idle', reason: 'item-detached' })
+	);
+	unmount();
+});
+
+test('an item is released even when the callback for the ended drag throws', () => {
+	const { items, attachItem, detachItem, unmount } = mountSortable({
+		onVisualChange: ({ phase }) => {
+			if (phase === 'idle') throw new Error('visual failed');
+		}
+	});
+	const item = items.get('a')!;
+
+	startDrag(item);
+	expect(() => detachItem('a')).toThrow('visual failed');
+
+	expect(item).not.toHaveAttribute('data-ui-sortable-item');
+	expect(item.style.touchAction).toBe('');
+	expect(() => attachItem('a')).not.toThrow();
+	unmount();
 });

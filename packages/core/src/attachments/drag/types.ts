@@ -8,6 +8,9 @@ export type Point = {
 	y: number;
 };
 
+/** Kind of device that a pointer event comes from, as in `PointerEvent.pointerType`. */
+export type PointerType = 'mouse' | 'touch' | 'pen';
+
 /** Pointer position in the coordinate spaces a drag handler may need. */
 export type DragCoordinates = {
 	/** Pointer position relative to the viewport (`clientX`/`clientY`). */
@@ -97,8 +100,9 @@ export type DraggableOptions<Data = unknown> = {
 	 * receives the source element (the handle, or the target itself) and is read on each pointer down,
 	 * and when a source is attached to decide whether it needs `touch-action: none`.
 	 */
-	pointerTypes?: readonly string[] | ((source: HTMLElement) => readonly string[] | undefined);
-	/** Prevents native pointer focus while preserving the eventual click when no drag starts. */
+	pointerTypes?:
+		readonly PointerType[] | ((source: HTMLElement) => readonly PointerType[] | undefined);
+	/** Prevents native pointer focus while preserving the eventual click when no drag starts. @default false */
 	preventFocusOnPointerDown?: boolean | (() => boolean);
 	/** Called once when the activation distance is passed, before the first `onMove`. If it throws, the drag is reset and the error is rethrown. */
 	onStart?: (event: DragEvent<Data>) => void;
