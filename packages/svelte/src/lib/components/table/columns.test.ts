@@ -196,6 +196,15 @@ describe('opensRow', () => {
 		expect(opensAt(find(row, 'dialog'), row)).toBe(false);
 	});
 
+	test.each(['grid', 'listbox', 'menu', 'menubar', 'radiogroup', 'tablist', 'tree', 'treegrid'])(
+		'rejects a click on the empty space of a %s',
+		(role) => {
+			const row = mountRow(`<div role="${role}"></div>`);
+
+			expect(opensAt(find(row, 'div'), row)).toBe(false);
+		}
+	);
+
 	test('rejects a click on a nested table row, which handles its own click', () => {
 		const row = mountRow('<div data-ui-table-row data-activatable><span>Inner</span></div>');
 
