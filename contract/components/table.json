@@ -1,0 +1,22 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Table",
+	"root": "data-ui-table",
+	"parts": {
+		"header": "data-ui-table-header",
+		"sort": "data-ui-table-sort",
+		"sort-indicator": "data-ui-table-sort-indicator",
+		"row": "data-ui-table-row",
+		"cell": "data-ui-table-cell",
+		"activate": "data-ui-table-activate",
+		"empty": "data-ui-table-empty"
+	},
+	"state": {
+		"data-status": ["idle", "loading", "ready", "refreshing", "error"],
+		"data-density": ["compact", "comfortable"],
+		"data-align": ["start", "center", "end"],
+		"data-sort": ["ascending", "descending"],
+		"data-key": "string",
+		"data-activatable": "boolean"
+	}
+}
