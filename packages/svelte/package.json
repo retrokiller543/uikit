@@ -426,11 +426,18 @@
 		"@tosic/uikit-core": "workspace:*"
 	},
 	"peerDependencies": {
+		"@tanstack/svelte-virtual": "^3",
 		"svelte": "^5.60.0"
+	},
+	"peerDependenciesMeta": {
+		"@tanstack/svelte-virtual": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@sveltejs/package": "catalog:",
 		"@sveltejs/vite-plugin-svelte": "catalog:",
+		"@tanstack/svelte-virtual": "catalog:",
 		"@vitest/browser-playwright": "catalog:",
 		"playwright": "catalog:",
 		"svelte": "catalog:",
