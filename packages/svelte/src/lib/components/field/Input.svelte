@@ -26,15 +26,20 @@
 		...rest
 	}: InputProps = $props();
 
+	let text: string | undefined;
+
+	// "-" reads back as '' and "1." as 1, so writing the bound number to the element would erase what
+	// the user is typing. While the typed text still stands for the bound number, it is shown as typed.
+	const shown = $derived(text && +text === value ? text : (value ?? (text && '')));
+
 	function update(element: HTMLInputElement): void {
-		if (element.type === 'checkbox' || element.type === 'radio') {
+		if (/checkbox|radio/.test(element.type)) {
 			checked = element.checked;
 		} else if (element.type === 'file') {
 			files = element.files;
-		} else if (element.type === 'number' || element.type === 'range') {
-			value = element.value === '' ? undefined : element.valueAsNumber;
 		} else {
-			value = element.value;
+			text = element.value;
+			value = /number|range/.test(element.type) ? (text ? +text : undefined) : text;
 		}
 	}
 
@@ -65,7 +70,7 @@
 	{...rest}
 	{@attach syncReset}
 	{type}
-	{value}
+	value={shown}
 	{checked}
 	{files}
 	oninput={handleInput}
