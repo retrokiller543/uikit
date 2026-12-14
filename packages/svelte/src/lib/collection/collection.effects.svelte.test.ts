@@ -326,7 +326,7 @@ describe('selection in an effect', () => {
 		return { collection, selection: collection.selection! };
 	}
 
-	test('clear does not make the effect depend on the selection or the query it reads', () => {
+	test('clear does not make the effect depend on the selection', () => {
 		const { collection, selection } = selecting();
 		const runs = watch(() => {
 			void collection.query.criteria.q;
