@@ -959,3 +959,259 @@ defaults.
 	<p>opened: {opened}</p>
 </div>
 ```
+
+### Selection
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, tick the rows to select"
+		items={accounts.slice(0, 6)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		bind:selected={chosen}
+	/>
+	<p>
+		{chosen.size} of 6 selected. Shift+click, or Shift+Space on a focused checkbox, selects the rows from
+		the last one toggled.
+	</p>
+</div>
+```
+
+### Selection across pages
+
+```svelte
+<script lang="ts">
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+	import { Pagination } from '@tosic/uikit-svelte/pagination';
+	import { Button } from '@tosic/uikit-svelte/button';
+	import { createCollection, localSource, sortBy } from '@tosic/uikit-svelte/collection';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	const sorts = {
+		name: sortBy<Account>({ label: 'Account', value: (account) => account.name }),
+		owner: sortBy<Account>({ label: 'Owner', value: (account) => account.owner }),
+		balance: sortBy<Account>({ label: 'Balance', value: (account) => account.balance })
+	};
+	const picking = createCollection({
+		key: (account: Account) => account.id,
+		source: localSource(() => accounts),
+		sort: sorts,
+		pageSize: 8,
+		selection: {}
+	});
+</script>
+
+<div class="frame">
+	<Table caption="All accounts" collection={picking} {columns} selection />
+	<div class="row">
+		<Pagination collection={picking} status aria-label="Account pages" />
+		<span>{picking.selection?.keys.size} selected on every page</span>
+		<Button label="Clear" variant="secondary" onclick={() => picking.selection?.clear()} />
+	</div>
+	<p>
+		Select-all takes the shown page and leaves the other pages' rows as they are. Shift+click, or
+		Shift+Space, selects a range within the page.
+	</p>
+</div>
+```
+
+### Rows that cannot be selected
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	const locked = (account: Account) =>
+		account.status === 'closed' ? 'Closed accounts cannot be changed' : true;
+	let unlocked = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, closed ones are locked"
+		items={accounts.slice(0, 10)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		selectable={locked}
+		bind:selected={unlocked}
+	/>
+	<p>
+		{unlocked.size} selected. A locked row has a disabled checkbox named with its reason, and select-all
+		and Shift+click ranges skip it.
+	</p>
+</div>
+```
+
+### Selection with row activation
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	let opened = $state('nothing yet');
+	let activated = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, click a row to open it, tick its checkbox to select it"
+		items={accounts.slice(0, 6)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		bind:selected={activated}
+		rowLabel={(account) => account.name}
+		onrowactivate={(account) => (opened = account.name)}
+	/>
+	<p>
+		opened: {opened}, selected: {activated.size}. A click on a checkbox cell never opens a row.
+	</p>
+</div>
+```

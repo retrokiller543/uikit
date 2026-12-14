@@ -6,6 +6,7 @@
 		createCollection,
 		localSource,
 		sortBy,
+		type CollectionKey,
 		type SortKey
 	} from '@tosic/uikit-svelte/collection';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
@@ -95,7 +96,20 @@
 		}
 	});
 
+	const picking = createCollection({
+		key: (account: Account) => account.id,
+		source: localSource(() => accounts),
+		sort: sorts,
+		pageSize: 8,
+		selection: {}
+	});
+	const locked = (account: Account) =>
+		account.status === 'closed' ? 'Closed accounts cannot be changed' : true;
+
 	let opened = $state('nothing yet');
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+	let unlocked = $state<ReadonlySet<CollectionKey>>(new Set());
+	let activated = $state<ReadonlySet<CollectionKey>>(new Set());
 </script>
 
 <Story name="Items with sorting" asChild>
@@ -203,6 +217,74 @@
 			{/snippet}
 		</Table>
 		<p>opened: {opened}</p>
+	</div>
+</Story>
+
+<Story name="Selection" asChild>
+	<div class="frame">
+		<Table
+			caption="Accounts, tick the rows to select"
+			items={accounts.slice(0, 6)}
+			key={(account) => account.id}
+			{columns}
+			selection
+			bind:selected={chosen}
+		/>
+		<p>
+			{chosen.size} of 6 selected. Shift+click, or Shift+Space on a focused checkbox, selects the rows
+			from the last one toggled.
+		</p>
+	</div>
+</Story>
+
+<Story name="Selection across pages" asChild>
+	<div class="frame">
+		<Table caption="All accounts" collection={picking} {columns} selection />
+		<div class="row">
+			<Pagination collection={picking} status aria-label="Account pages" />
+			<span>{picking.selection?.keys.size} selected on every page</span>
+			<Button label="Clear" variant="secondary" onclick={() => picking.selection?.clear()} />
+		</div>
+		<p>
+			Select-all takes the shown page and leaves the other pages' rows as they are. Shift+click, or
+			Shift+Space, selects a range within the page.
+		</p>
+	</div>
+</Story>
+
+<Story name="Rows that cannot be selected" asChild>
+	<div class="frame">
+		<Table
+			caption="Accounts, closed ones are locked"
+			items={accounts.slice(0, 10)}
+			key={(account) => account.id}
+			{columns}
+			selection
+			selectable={locked}
+			bind:selected={unlocked}
+		/>
+		<p>
+			{unlocked.size} selected. A locked row has a disabled checkbox named with its reason, and select-all
+			and Shift+click ranges skip it.
+		</p>
+	</div>
+</Story>
+
+<Story name="Selection with row activation" asChild>
+	<div class="frame">
+		<Table
+			caption="Accounts, click a row to open it, tick its checkbox to select it"
+			items={accounts.slice(0, 6)}
+			key={(account) => account.id}
+			{columns}
+			selection
+			bind:selected={activated}
+			rowLabel={(account) => account.name}
+			onrowactivate={(account) => (opened = account.name)}
+		/>
+		<p>
+			opened: {opened}, selected: {activated.size}. A click on a checkbox cell never opens a row.
+		</p>
 	</div>
 </Story>
 

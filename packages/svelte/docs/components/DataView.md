@@ -813,3 +813,106 @@ defaults.
 	<p>order: {gridOrder.map((product) => product.name).join(', ')}</p>
 </div>
 ```
+
+### Selection
+
+```svelte
+<script lang="ts">
+	import { DataView, type DataViewLayout } from '@tosic/uikit-svelte/data-view';
+	import {
+		createCollection,
+		localSource,
+		type CollectionKey
+	} from '@tosic/uikit-svelte/collection';
+
+	type Product = { id: number; name: string; summary: string };
+	const catalog: Product[] = [
+		{ id: 1, name: 'Desk lamp', summary: 'Warm light with a weighted base.' },
+		{ id: 2, name: 'Notebook', summary: 'Dotted pages that lie flat.' },
+		{ id: 3, name: 'Kettle', summary: 'Boils a litre in three minutes.' },
+		{ id: 4, name: 'Backpack', summary: 'Twenty litres, waterproof zips.' },
+		{ id: 5, name: 'Headphones', summary: 'Closed back, thirty hours of battery.' },
+		{ id: 6, name: 'Planter', summary: 'Glazed clay with a drainage hole.' }
+	];
+	const key = (product: Product) => product.id;
+	let layout = $state<DataViewLayout>('list');
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+	const picking = createCollection({
+		key,
+		source: localSource(() => catalog),
+		pageSize: 6,
+		selection: {
+			selectable: (product) => (product.id === 3 ? 'Out of stock' : true),
+			onchange: (next) => (chosen = next)
+		}
+	});
+</script>
+
+<div class="frame">
+	<DataView
+		collection={picking}
+		bind:layout
+		toggle
+		selection
+		listProps={{ 'aria-label': 'Products' }}
+		itemLabel={(product) => product.name}
+	>
+		{#snippet item(product, context)}
+			<strong>{product.name}</strong>
+			{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
+		{/snippet}
+	</DataView>
+	<p>
+		{chosen.size} selected in the {layout}. The kettle cannot be selected. Shift+click, or
+		Shift+Space on a focused checkbox, selects the items from the last one toggled.
+	</p>
+</div>
+```
+
+### Selection with reorder
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { DataView, type DataViewReorderEvent } from '@tosic/uikit-svelte/data-view';
+
+	type Product = { id: number; name: string; summary: string };
+	const catalog: Product[] = [
+		{ id: 1, name: 'Desk lamp', summary: 'Warm light with a weighted base.' },
+		{ id: 2, name: 'Notebook', summary: 'Dotted pages that lie flat.' },
+		{ id: 3, name: 'Kettle', summary: 'Boils a litre in three minutes.' },
+		{ id: 4, name: 'Backpack', summary: 'Twenty litres, waterproof zips.' },
+		{ id: 5, name: 'Headphones', summary: 'Closed back, thirty hours of battery.' },
+		{ id: 6, name: 'Planter', summary: 'Glazed clay with a drainage hole.' }
+	];
+	const key = (product: Product) => product.id;
+	let ordered = $state<ReadonlySet<CollectionKey>>(new Set());
+	let selectionOrder = $state(catalog);
+	function movedBy(order: Product[], { intent }: DataViewReorderEvent<Product>): Product[] {
+		const next = order.filter((product) => product.id !== intent.activeId);
+
+		next.splice(intent.toIndex, 0, order[intent.fromIndex]);
+
+		return next;
+	}
+</script>
+
+<div class="frame">
+	<DataView
+		items={selectionOrder}
+		{key}
+		reorderable
+		selection
+		bind:selected={ordered}
+		listProps={{ 'aria-label': 'Products in order' }}
+		itemLabel={(product) => product.name}
+		onreorder={(event) => void (selectionOrder = movedBy(selectionOrder, event))}
+	>
+		{#snippet item(product)}{product.name}{/snippet}
+	</DataView>
+	<p>
+		{ordered.size} selected. The handle moves an item and the checkbox selects it; the selection follows
+		the item. Shift+click selects a range.
+	</p>
+</div>
+```
