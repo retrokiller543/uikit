@@ -78,6 +78,6 @@ test('destroy() announces nothing', async () => {
 	sortable.destroy();
 	await Promise.resolve();
 
-	expect(region).not.toHaveTextContent(/cancelled/);
+	expect(region.textContent).not.toContain('cancelled');
 	unmount();
 });
