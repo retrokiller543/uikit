@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { createCollector } from './collect.ts';
 import { createContext, FORMAT } from './context.ts';
-import type { Api, ApiOptions, ComponentDoc, Entry, FunctionDoc, OtherDoc, Tag } from './model.ts';
+import type { Api, ApiOptions, ComponentDoc, Entry, FunctionDoc, OtherDoc } from './model.ts';
 import { componentComment, svelteSource } from './svelte.ts';
 import { createTypeDocumenter } from './typedoc.ts';
 
@@ -29,7 +29,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 		host
 	);
 	const context = createContext(program, isOwn);
-	const { checker, resolve, typeDeclaration, description, tagText } = context;
+	const { checker, resolve, typeDeclaration, description, tagsOf } = context;
 	const collectTypes = createCollector(context);
 	const documentType = createTypeDocumenter(context);
 
@@ -55,6 +55,8 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 	const isFunction = (symbol: ts.Symbol) =>
 		(symbol.declarations ?? []).some(ts.isFunctionDeclaration);
 
+	const isClass = (symbol: ts.Symbol) => (symbol.declarations ?? []).some(ts.isClassDeclaration);
+
 	const isConstant = (symbol: ts.Symbol) =>
 		(symbol.declarations ?? []).some(ts.isVariableDeclaration);
 
@@ -78,24 +80,13 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 		];
 	}
 
-	function tagsOf(symbol: ts.Symbol): Tag[] {
-		return symbol
-			.getJsDocTags(checker)
-			.filter((tag) => ['param', 'returns', 'example', 'deprecated'].includes(tag.name))
-			.map((tag) => ({
-				name: tag.name,
-				param: tag.text?.find((part) => part.kind === 'parameterName')?.text,
-				text: tagText(tag)
-			}));
-	}
-
 	function documentFunction(name: string, symbol: ts.Symbol): FunctionDoc {
 		return {
 			kind: 'function',
 			name,
 			heading: name,
 			description: description(symbol),
-			tags: tagsOf(symbol),
+			tags: tagsOf(symbol.getJsDocTags(checker)),
 			signatures: signaturesOf(symbol).map(
 				(signature) => `function ${name}${checker.signatureToString(signature, undefined, FORMAT)};`
 			)
@@ -135,6 +126,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			if (home.get(name)!.components.has(name)) return 'component';
 			if (isFunction(symbol)) return 'function';
 			if (isConstant(symbol)) return 'constant';
+			if (isClass(symbol)) return 'class';
 			return typeDeclaration(symbol) ? 'type' : undefined;
 		},
 		document(roots) {
@@ -155,6 +147,7 @@ export function createApi({ entries: inputs, host, isOwn = defaultOwn }: ApiOpti
 			});
 			const typeNames = [
 				...roots.types,
+				...roots.values,
 				...components.flatMap((component) => component.props ?? [])
 			];
 			const typeRoots = typeNames.flatMap((name) => {

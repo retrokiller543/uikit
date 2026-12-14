@@ -316,3 +316,68 @@ export const adapter: { read(): string } = { read: () => '' };
 		]);
 	});
 });
+
+describe('createApi classes', () => {
+	const api = createApi({
+		entries: [{ specifier: 'pkg', file: '/virtual/index.ts' }],
+		host: memoryHost({
+			'/virtual/index.ts': `
+/** Fails with a code. */
+export class Failure extends Error {
+	/** The reason. */
+	readonly code: string;
+	private secret = 1;
+
+	/**
+	 * Creates a failure.
+	 * @param code The reason.
+	 */
+	constructor(code: string, message: string) {
+		super(message);
+		this.code = code;
+	}
+
+	/** Describes the failure. */
+	describe(prefix: string): string {
+		return prefix + this.code;
+	}
+
+	/** Makes a failure from a code. */
+	static of(code: string): Failure {
+		return new Failure(code, code);
+	}
+}
+`
+		}),
+		isOwn: (name) => name.startsWith('/virtual/')
+	});
+
+	test('documents the constructor, the public members and the static members', () => {
+		expect(api.kind('Failure')).toBe('class');
+		expect(api.document({ values: ['Failure'], types: [] })).toEqual([
+			{
+				kind: 'class',
+				name: 'Failure',
+				heading: 'Failure',
+				description: 'Fails with a code.',
+				signatures: ['new Failure(code: string, message: string): Failure;'],
+				tags: [{ name: 'param', param: 'code', text: 'The reason.' }],
+				rows: [
+					{ name: 'code', type: 'string', defaultValue: '', description: 'The reason.' },
+					{
+						name: 'describe',
+						type: '(prefix: string) => string',
+						defaultValue: '',
+						description: 'Describes the failure.'
+					},
+					{
+						name: 'static of',
+						type: '(code: string) => Failure',
+						defaultValue: '',
+						description: 'Makes a failure from a code.'
+					}
+				]
+			}
+		]);
+	});
+});

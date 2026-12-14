@@ -7,6 +7,13 @@ export type Row = { name: string; type: string; defaultValue: string; descriptio
 
 type Base = { name: string; heading: string; description: string };
 export type FunctionDoc = Base & { kind: 'function'; signatures: string[]; tags: Tag[] };
+/** An exported class: its constructor signatures and parameters, then its public members. */
+export type ClassDoc = Base & {
+	kind: 'class';
+	signatures: string[];
+	tags: Tag[];
+	rows: Row[];
+};
 /** A Svelte component; `props` names its `<Name>Props` type when the package exports one. */
 export type ComponentDoc = Base & { kind: 'component'; props?: string };
 /** A type written into a declaration whose members are not listed, such as HTML attributes. */
@@ -24,7 +31,7 @@ export type ObjectDoc = Base & {
 /** A union whose alternatives are object literals, one member table each. */
 export type UnionDoc = Base & { kind: 'union'; alternatives: Row[][] };
 export type OtherDoc = Base & { kind: 'other'; declaration: string };
-export type Doc = FunctionDoc | ComponentDoc | ObjectDoc | UnionDoc | OtherDoc;
+export type Doc = FunctionDoc | ClassDoc | ComponentDoc | ObjectDoc | UnionDoc | OtherDoc;
 
 export type EntryInput = { specifier: string; file: string };
 export type Entry = EntryInput & {
@@ -39,8 +46,8 @@ export type Api = {
 	entries: Entry[];
 	/** The most specific entry exporting each public name (the root entry comes last). */
 	home: Map<string, Entry>;
-	/** Whether a public export is a function, a component, a constant, a type, or none of them. */
-	kind(name: string): 'function' | 'component' | 'constant' | 'type' | undefined;
+	/** Whether a public export is a function, a component, a constant, a class, a type, or none of them. */
+	kind(name: string): 'function' | 'component' | 'constant' | 'class' | 'type' | undefined;
 	/** Documents the named public exports plus every own type reachable from them. */
 	document(roots: Roots): Doc[];
 };
