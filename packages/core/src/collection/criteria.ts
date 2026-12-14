@@ -74,10 +74,13 @@ export type ActiveCriterion = {
 
 /** The options every select criterion takes. */
 type SelectOptions<Item, Value extends CriterionScalar> = {
+	/** The text to show for the criterion. */
 	label: string;
+	/** Reads the value, or values, an item has for the criterion. */
 	value: Accessor<Item, Value | readonly Value[] | null | undefined>;
 	/** The choices. A value must be unique by its text and must not be `null`, which means no selection. */
 	options: readonly CriterionOption<Value>[];
+	/** Whether an item's value matches a selected one; equality when omitted. */
 	match?: (itemValue: Value, selected: Value) => boolean;
 };
 
