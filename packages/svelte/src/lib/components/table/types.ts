@@ -112,8 +112,8 @@ export type TableTemplates<Item, Id extends string> = {
 	/** Renders the content of the full-width empty row. It replaces `labels.empty`. */
 	empty?: Snippet<[context: { columnCount: number }]>;
 	/**
-	 * Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`)
-	 * makes the row not activatable.
+	 * Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`
+	 * or `'false'`) makes the row not activatable.
 	 */
 	rowAttributes?: (
 		item: Item,

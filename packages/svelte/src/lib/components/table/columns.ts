@@ -3,7 +3,7 @@ import type { TableColumn } from './types.js';
 
 const activatableRowSelector = '[data-ui-table-row][data-activatable]';
 const interactiveSelector =
-	'a, button, dialog, input, label, select, summary, textarea, [popover], [contenteditable]:not([contenteditable="false"]), [data-no-row-open], [role="button"], [role="link"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"]';
+	'a, button, dialog, input, label, select, summary, textarea, [popover], [contenteditable]:not([contenteditable="false"]), [data-no-row-open]:not([data-no-row-open="false"]), [role="button"], [role="link"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"]';
 
 /** Throws `CollectionError` `invalid-column` for an empty id and `duplicate-column` for a repeated one. */
 export function validateColumns(columns: readonly TableColumn<any, string>[]): void {
@@ -36,7 +36,7 @@ export function columnSortId(column: TableColumn<any, string>): string | undefin
  * element that removed itself from the tree still counts. It does not when the default was
  * prevented, when the nearest activatable table row in the path is not `row` (a nested table's row
  * handles its own click), or when the path holds an interactive element, a layer or
- * `data-no-row-open`. The row's own `data-ui-table-activate` button always opens it.
+ * `data-no-row-open` (unless `false`). The row's own `data-ui-table-activate` button always opens it.
  */
 export function opensRow(event: MouseEvent, row: HTMLElement): boolean {
 	const elements = event.composedPath().filter((node): node is Element => node instanceof Element);

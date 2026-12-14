@@ -126,7 +126,7 @@ test('a row locked with data-no-row-open is not activatable by mouse, keyboard o
 	const screen = await render(TableTestHost, {
 		custom: true,
 		onrowactivate,
-		rowAttributes: (account) => ({ 'data-no-row-open': account.id === 1 ? '' : false }),
+		rowAttributes: (account) => ({ 'data-no-row-open': account.id === 1 ? '' : 'false' }),
 		cellAttributes: (account, _column, context) => {
 			seen[account.id] = context.activatable;
 
@@ -147,4 +147,20 @@ test('a row locked with data-no-row-open is not activatable by mouse, keyboard o
 	open.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
 	expect(onrowactivate).toHaveBeenCalledTimes(1);
 	expect(onrowactivate.mock.calls[0][1].activatable).toBe(true);
+});
+
+test('a cell with data-no-row-open false opens the row and true does not', async () => {
+	const onrowactivate = vi.fn();
+	const screen = await render(TableTestHost, {
+		custom: true,
+		onrowactivate,
+		cellAttributes: (account) => ({ 'data-no-row-open': account.id === 1 })
+	});
+	const table = screen.getByRole('table').element();
+	const [first, second] = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+
+	first.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	expect(onrowactivate).not.toHaveBeenCalled();
+	second.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	expect(onrowactivate).toHaveBeenCalledTimes(1);
 });

@@ -139,6 +139,12 @@ describe('opensRow', () => {
 		expect(opensAt(find(row, 'span'), row)).toBe(false);
 	});
 
+	test('accepts a click inside a data-no-row-open false wrapper in the row', () => {
+		const row = mountRow('<div data-no-row-open="false"><span>Menu</span></div>');
+
+		expect(opensAt(find(row, 'span'), row)).toBe(true);
+	});
+
 	test('rejects a click when data-no-row-open is on the row itself', () => {
 		const row = mountRow('<span>Ada</span>');
 		row.setAttribute('data-no-row-open', '');

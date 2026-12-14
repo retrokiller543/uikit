@@ -28,7 +28,7 @@
 	}: Props = $props();
 
 	const extra = $derived(rowAttributes?.(item, context));
-	const locked = $derived((extra?.['data-no-row-open'] ?? false) !== false);
+	const locked = $derived(![undefined, null, false, 'false'].includes(extra?.['data-no-row-open']));
 	const activatable = $derived(context.activatable && !locked);
 	const rowContext = $derived({ ...context, activatable });
 

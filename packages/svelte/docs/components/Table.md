@@ -119,7 +119,7 @@ the total it sets `aria-rowcount` and `aria-rowindex`, counting the header as ro
 With `onrowactivate`, a click on non-interactive content of a row activates it, and so does the
 visually hidden button in the row's first cell, the keyboard path. Links, buttons, form controls,
 labels, `<summary>`, editable content, widgets with an interactive `role`, popovers, dialogs and
-anything in `data-no-row-open` do not, and a click in a nested table belongs to the nested row.
+anything in `data-no-row-open` (unless `false`) do not, and a click in a nested table belongs to the nested row.
 A row whose `rowAttributes` give `data-no-row-open` cannot be activated at all. `rowAttributes`
 and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<th>` for a
 `rowHeader` column), but never replace the table's own; an `onclick` there runs first and its
@@ -430,7 +430,7 @@ structure.
 | ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                  |
 | `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`.                                                                      |
-| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`) makes the row not activatable.                         |
+| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.            |
 | `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored. |
 | `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.        |
 | `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                      |
