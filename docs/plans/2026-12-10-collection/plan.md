@@ -1527,7 +1527,11 @@ Shared rules for every step:
   and `rejectedItem` (FileUploader) are camelCase, as the contract schema asks, and a test checks
   every contract against the schema's patterns. `TableStatus` is gone: it was only another name for
   `CollectionStatus`.
-- **T5 base:** `port/data-view` starts from `port/table`, so both can be reviewed as one stack.
+- **T5 base:** `port/data-view` starts from `fix/sortable-faults`, which starts from `port/table`,
+  so all three can be reviewed as one stack. The middle branch is not in the plan: DataView's first
+  review found faults in the shared sortable, draggable and skeleton attachments that Tabs has too
+  (scrolling during a drag, right-to-left order, touch scrolling, leftover listeners and
+  attributes), so they are fixed in their own pull request (#96).
 - **T5.1:** `DataViewItemContext` has no `selected` and `disabled` until T6.4. The `placeholder`
   attribute is left out of the root's attributes, because the snippet has that name.
 - **T5.2:** the toggle part is a `<div>` around the ToggleGroup, because the contract check reads the
@@ -1537,8 +1541,10 @@ Shared rules for every step:
 - **T5.3:** while reordering is off, the handle stays focusable with `aria-disabled`, and a drag in
   progress is cancelled without a move. Focus returns to the moved item's handle, but only when
   nothing else took it. With `pointer: 'item'` a drag starts with a mouse or pen only, as in Tabs.
-  A failed `onreorder` without `onreordererror` is undone and announced, and nothing more. Known
-  limit: the sortable steps along one axis, so in the grid the keyboard moves items with ArrowUp
-  and ArrowDown only.
+  An error that `onreordererror` does not handle goes to `reportError`, so none disappears. The
+  sortable steps along one axis: ArrowUp and ArrowDown in the list, ArrowLeft and ArrowRight in the
+  grid, following the reading direction.
+- **T5 (review):** the contract names the `placeholder` part, and Skeleton's contract the `template`
+  hook it uses. `DataViewStatus` is gone, as `TableStatus` is.
 - **T5.4:** as for Table, the index file and the package wiring came with this step. The handle's
   icon has a size of `1em` in the markup, because it collapsed to nothing without a theme.
