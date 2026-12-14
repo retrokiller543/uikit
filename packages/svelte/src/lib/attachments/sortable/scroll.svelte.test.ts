@@ -177,12 +177,12 @@ test('auto-scroll counts once and keeps the dragged item under the pointer', asy
 });
 
 const rtlAutoScroll: MountOptions = {
-		dir: 'rtl',
-		orientation: 'horizontal',
-		zoneStyle: 'display: flex; width: 80px; overflow: auto',
-		itemStyle: 'flex: none; width: 50px; height: 40px',
-		autoScroll: true
-	};
+	dir: 'rtl',
+	orientation: 'horizontal',
+	zoneStyle: 'display: flex; width: 80px; overflow: auto',
+	itemStyle: 'flex: none; width: 50px; height: 40px',
+	autoScroll: true
+};
 
 test('auto-scroll follows the pointer to the left end of a right-to-left list', async () => {
 	const { zone, item, pointer, order, unmount } = dragFirst(rtlAutoScroll);

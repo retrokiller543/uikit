@@ -36,9 +36,7 @@ export function createSortableRegistry<Id extends SortableId>(
 	function pointerTypes(source: HTMLElement): readonly PointerType[] | undefined {
 		const options = handleOptionsByElement.get(source);
 
-		return options?.pointer === false
-			? []
-			: (read(options?.pointerTypes) ?? defaultPointerTypes());
+		return options?.pointer === false ? [] : (read(options?.pointerTypes) ?? defaultPointerTypes());
 	}
 
 	function activationStyle(element: HTMLElement, type: ActivationStyle): () => void {
