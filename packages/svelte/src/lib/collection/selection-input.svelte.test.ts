@@ -73,6 +73,47 @@ describe('row checkboxes', () => {
 		await expect.element(row(screen, 4)).toBeChecked();
 	});
 
+	test('repeated keydown events before the release still toggle once', async () => {
+		const { screen, selection } = await setup();
+		const input = row(screen, 4).element();
+
+		await row(screen, 1).click();
+		input.focus();
+		await userEvent.keyboard('{Shift>}');
+		for (let count = 0; count < 3; count += 1) {
+			input.dispatchEvent(
+				new KeyboardEvent('keydown', { key: ' ', shiftKey: true, repeat: true, bubbles: true })
+			);
+		}
+		await userEvent.keyboard('{Shift>} {/Shift}');
+
+		expect([...selection.keys]).toEqual([1, 2, 3, 4]);
+	});
+
+	test('releasing Shift before Space still selects the range', async () => {
+		const { screen, selection } = await setup();
+
+		await row(screen, 1).click();
+		row(screen, 4).element().focus();
+		await userEvent.keyboard('{Shift>}{ >}{/Shift}{/ }');
+
+		expect([...selection.keys]).toEqual([1, 2, 3, 4]);
+	});
+
+	test('a plain click after an abandoned Shift+Space toggles only the row', async () => {
+		const { screen, selection } = await setup();
+
+		await row(screen, 1).click();
+		const input = row(screen, 4).element();
+
+		input.focus();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', shiftKey: true, bubbles: true }));
+		input.blur();
+		await row(screen, 4).click();
+
+		expect([...selection.keys]).toEqual([1, 4]);
+	});
+
 	test('Space alone toggles the row', async () => {
 		const { screen, selection } = await setup();
 

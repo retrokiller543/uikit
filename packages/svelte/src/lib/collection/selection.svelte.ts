@@ -79,9 +79,9 @@ export class SelectionModel<Item> implements CollectionSelection<Item> {
 		});
 	}
 
-	/** Selects the shown page's selectable items, or deselects the shown page's items. */
+	/** Selects or deselects the shown page's selectable items. */
 	togglePage(on: boolean): void {
-		this.#apply(on ? [...this.#eligible] : this.#page, on, { reason: 'page' });
+		this.#apply([...this.#eligible], on, { reason: 'page' });
 	}
 
 	/** Deselects every key and forgets the anchor. */

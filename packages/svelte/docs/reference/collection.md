@@ -540,7 +540,9 @@ type SortableId = string | number;
 
 The selection of a collection. Keys of items that are no longer shown stay selected, because a
 server page may simply not include them; only `clear` or the app drops them. Selecting needs an
-item on the shown page that is selectable. Deselecting works for every key.
+item on the shown page that is selectable. A page or range change leaves items that are not
+selectable alone in both directions, so a locked row stays as it is; only deselecting the row
+itself with `toggle`, and `clear`, drop it.
 
 | Member        | Type                                                                        | Default | Description                                                                                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -549,8 +551,8 @@ item on the shown page that is selectable. Deselecting works for every key.
 | `pageState`   | `'none' \| 'some' \| 'all'`                                                 |         | Whether the shown page's selectable items are none, some or all selected.                                                                                                                                                                                     |
 | `has`         | `(key: CollectionKey) => boolean`                                           |         | Whether the key is selected.                                                                                                                                                                                                                                  |
 | `eligibility` | `(item: Item) => boolean \| string`                                         |         | `true` when the item can be selected, otherwise `false` or the reason it cannot.                                                                                                                                                                              |
-| `toggle`      | `(key: CollectionKey, on: boolean, options?: { range?: boolean; }) => void` |         | Selects or deselects a key. With `range` the shown page's keys from the anchor to the key change together, skipping those that cannot be selected. A key that is not selectable, or not on the shown page, cannot be selected: nothing changes. Never throws. |
-| `togglePage`  | `(on: boolean) => void`                                                     |         | Selects the shown page's selectable items, or deselects all of the shown page's items.                                                                                                                                                                        |
+| `toggle`      | `(key: CollectionKey, on: boolean, options?: { range?: boolean; }) => void` |         | Selects or deselects a key. With `range` the shown page's keys from the anchor to the key change together, skipping those that are not selectable. A key that is not selectable, or not on the shown page, cannot be selected: nothing changes. Never throws. |
+| `togglePage`  | `(on: boolean) => void`                                                     |         | Selects or deselects the shown page's selectable items; other keys are left alone.                                                                                                                                                                            |
 | `clear`       | `() => void`                                                                |         | Deselects every key, those of other pages too, and forgets the anchor.                                                                                                                                                                                        |
 
 ### SearchParamsOptions

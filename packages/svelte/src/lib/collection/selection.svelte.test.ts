@@ -198,6 +198,52 @@ describe('rows that cannot be selected', () => {
 	});
 });
 
+describe('a locked row that is selected', () => {
+	function locked() {
+		const lock = $state({ on: false });
+		const result = selecting({
+			pageSize: 5,
+			selectable: (account) => !(lock.on && account.id === 3)
+		});
+
+		result.selection.togglePage(true);
+		lock.on = true;
+
+		return result;
+	}
+
+	test('stays selected when the page is deselected', () => {
+		const { collection, selection } = locked();
+
+		expect(selection.pageState).toBe('some');
+		selection.togglePage(false);
+
+		expect(keys(collection)).toEqual([3]);
+	});
+
+	test('stays selected when a range is deselected', () => {
+		const { collection, selection } = locked();
+
+		selection.toggle(1, false);
+		selection.toggle(5, false, { range: true });
+
+		expect(keys(collection)).toEqual([3]);
+	});
+
+	test('can still be deselected itself, and by clear', () => {
+		const { collection, selection } = locked();
+
+		selection.toggle(3, false);
+		expect(selection.has(3)).toBe(false);
+
+		const again = locked();
+
+		again.selection.clear();
+		expect(keys(again.collection)).toEqual([]);
+		expect(keys(collection)).toEqual([1, 2, 4, 5]);
+	});
+});
+
 describe('page and other pages', () => {
 	test('togglePage selects the eligible rows of the page and keeps the others', () => {
 		const { collection, selection, calls } = selecting();

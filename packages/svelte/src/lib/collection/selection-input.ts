@@ -9,8 +9,10 @@ type Target = Pick<CollectionSelection<never>, 'has' | 'pageState' | 'toggle' | 
 export type RowSelectionHandlers = {
 	/** Remembers whether Shift was held, which the change event does not say. */
 	onclick: (event: MouseEvent) => void;
-	/** Toggles a range on Shift+Space. */
+	/** Remembers that Shift was held with Space, which the click on release may no longer say. */
 	onkeydown: (event: KeyboardEvent) => void;
+	/** Forgets it when focus leaves before the key is released. */
+	onblur: () => void;
 	/** Proposes the checkbox's new state. */
 	onchange: (event: Event) => void;
 };
@@ -34,27 +36,29 @@ async function show(
 
 /**
  * Handlers for the checkbox of one row: Shift+click and Shift+Space select the range from the
- * anchor to the row, a plain click or Space toggles the row. The checkbox always shows `has(key)`
+ * anchor to the row, a plain click or Space toggles the row. The native checkbox toggles once on
+ * release, so a held key or an early release of Shift cannot toggle twice. The checkbox always shows `has(key)`
  * once the app has answered. Bind the checkbox with a function binding,
  * `bind:checked={() => selection.has(key), noop}`, so the checkbox follows the selection and not its
  * own last click.
  */
 export function rowSelectionHandlers(selection: Target, key: CollectionKey): RowSelectionHandlers {
 	let shift = false;
+	let spaceWithShift = false;
 	const resync = (input: HTMLInputElement) => show(input, () => ({ checked: selection.has(key) }));
 
 	return {
-		onclick(event) {
-			shift = event.shiftKey;
-		},
 		onkeydown(event) {
-			if (event.key !== ' ' || !event.shiftKey) {
-				return;
+			if (event.key === ' ') {
+				spaceWithShift = event.shiftKey || spaceWithShift;
 			}
-
-			event.preventDefault();
-			selection.toggle(key, !selection.has(key), { range: true });
-			void resync(event.currentTarget as HTMLInputElement);
+		},
+		onblur() {
+			spaceWithShift = false;
+		},
+		onclick(event) {
+			shift = event.shiftKey || spaceWithShift;
+			spaceWithShift = false;
 		},
 		onchange(event) {
 			const input = event.currentTarget as HTMLInputElement;
