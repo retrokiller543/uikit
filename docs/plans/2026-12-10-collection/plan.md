@@ -1414,8 +1414,9 @@ Shared rules for every step:
   `invalid-page-size` otherwise, and the URL codec round-trips every accepted size, writing
   `Infinity` as `size=all`.
 - **T2.3:** `OrderOverlay.apply()` remembers the order it last returned and `reorder` moves the
-  active key within it, so T2.4 calls `apply` before `reorder`. A public `generation` getter
-  guards rollback; T2.4 clears the overlay (raising it) on a query change, page apply or reconcile.
+  active key within it, so T2.4 calls `apply` before `reorder`. A failed move is rolled back only
+  while the overlay still holds the order that move set; T2.4 clears the overlay on a query change,
+  page apply or reconcile.
 - **T2.2:** `page` resets lazily when read under a new key; the T2.4 runner reads it on every query
   change, which closes A → B → A with no read in between (T2.4 adds that test). JSON-safe "show
   all" (PR #88 review) lands in T2.4: `snapshot()` writes `pageSize: 'all'` for `Infinity` and
@@ -1437,3 +1438,18 @@ Shared rules for every step:
   owner call); a test pins it.
 - **T2 PR split:** T2 came to about 1170 code lines, over the PR size limit, so T2.7 (class support
   in the docs generator) ships as its own PR in the stack, between T1 and the rest of T2.
+- **T2 second review:** (a) Writing to a collection from an app's own `$effect` (`query.page`,
+  `query.pageSize`, `reset`, `restore`, `refresh`, `reconcile`, `reorder`) no longer subscribes that
+  effect to what the call reads, so it neither loops nor runs again on later query changes.
+  (b) `reconcile` with a query past the last page turns to the last page and asks the owner for it,
+  like a loader does; the status is `loading` until the answer arrives. (c) A local source's manual
+  order also ends when the keys of its items or their order change, once no `apply` is pending.
+  (d) `canReorder` is also false while the result is not settled or an earlier move is pending, so
+  moves never overlap. `reorder` rejects with the existing code `invalid-key` when the item is not on
+  the shown page. (e) In `initial`, `restore` and an external page's query, an `undefined` criterion
+  takes its default and an id that is not defined is dropped; `createCollection` throws
+  `unknown-sort` for an unknown initial sort. (f) The `createCollection` size budget, new in this
+  stack, goes from 3610 to 3820 bytes for these fixes. (g) `restore` and `reconcile`
+  write the criteria into the existing `query.criteria` object, so an effect that sets one criterion
+  keeps a restored value; `reconcile` also follows a row replaced in place in `items`. (h) Assigning
+  `query.criteria` copies the object, so the model never writes into an object of the app.

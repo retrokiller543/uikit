@@ -31,7 +31,14 @@
 			onquery: () => {}
 		})
 	});
-	const views = { local, client, external };
+	const pastEnd = createCollection({
+		...shared,
+		source: externalSource({
+			initial: { items: accounts.slice(3), total: 3, query: accountQuery({ page: 9 }) },
+			onquery: () => {}
+		})
+	});
+	const views = { local, client, external, pastEnd };
 </script>
 
 {#each Object.entries(views) as [name, collection] (name)}

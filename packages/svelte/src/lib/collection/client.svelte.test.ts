@@ -7,7 +7,8 @@ import {
 	cleanupCollections,
 	gatedLoader,
 	keysOf,
-	type AccountCollection
+	type AccountCollection,
+	type LoaderCall
 } from '../test/collection-fixtures.svelte.js';
 
 afterEach(cleanupCollections);
@@ -120,6 +121,69 @@ describe('loading', () => {
 
 		expect(collection).toMatchObject({ status: 'ready', settled: true, cause: 'initialize' });
 		expect(collection.result).toMatchObject({ entries: [], total: 0, pages: 1, from: 0 });
+	});
+});
+
+describe('a load that settles as the query changes, before effects ran', () => {
+	/** Runs a function after a number of microtasks. An `await` would take several in a dev build. */
+	function afterMicrotasks(count: number, run: () => void): void {
+		if (count === 0) {
+			run();
+		} else {
+			queueMicrotask(() => afterMicrotasks(count - 1, run));
+		}
+	}
+
+	/**
+	 * Settles a load, changes the query after `delay` microtasks and returns what the collection
+	 * shows just before the effects of that change run, or `undefined` when the load was handled
+	 * before the change.
+	 */
+	function changeAfter(delay: number, settle: (call: LoaderCall) => void) {
+		const { calls, collection } = setup();
+
+		settle(calls[0]);
+
+		return new Promise<object | undefined>((done) => {
+			afterMicrotasks(delay, () => {
+				if (collection.status !== 'loading') {
+					done(undefined);
+
+					return;
+				}
+
+				queueMicrotask(() =>
+					done({
+						aborted: calls[0].signal.aborted,
+						status: collection.status,
+						error: collection.error,
+						keys: keysOf(collection)
+					})
+				);
+				collection.query.criteria.q = 'save';
+			});
+		});
+	}
+
+	test.each([
+		[
+			'response',
+			(call: LoaderCall) => call.gate.resolve({ items: accounts.slice(0, 2), total: 3 })
+		],
+		['rejection', (call: LoaderCall) => call.gate.reject(new Error('offline'))]
+	])('ignores the %s whenever it lands, with its signal not aborted yet', async (_name, settle) => {
+		const seen: object[] = [];
+		let shown = await changeAfter(0, settle);
+
+		while (shown) {
+			seen.push(shown);
+			shown = await changeAfter(seen.length, settle);
+		}
+
+		expect(seen.length).toBeGreaterThan(0);
+		expect(seen).toEqual(
+			seen.map(() => ({ aborted: false, status: 'loading', error: undefined, keys: [] }))
+		);
 	});
 });
 

@@ -140,6 +140,101 @@ describe('reconcile', () => {
 	});
 });
 
+describe('a query past the last page', () => {
+	const pastEnd = { items: [], total: 3, query: accountQuery({ page: 9 }) };
+
+	test('reconcile keeps the shown page, loads, and asks the owner for the last page', () => {
+		const { intents, collection } = setup();
+
+		collection.reconcile(pastEnd);
+
+		expect(collection).toMatchObject({ status: 'loading', settled: false });
+		expect(collection.query.page).toBe(2);
+		expect(keysOf(collection)).toEqual([1, 2]);
+		flushSync();
+		expect(intents).toMatchObject([{ cause: 'page', revision: 1, query: { page: 2 } }]);
+		collection.reconcile({
+			items: [accounts[2]],
+			total: 3,
+			query: accountQuery({ page: 2 }),
+			revision: 1
+		});
+		flushSync();
+
+		expect(collection).toMatchObject({ status: 'ready', settled: true });
+		expect(collection.result).toMatchObject({ page: 2, pages: 2, from: 3, to: 3 });
+		expect(keysOf(collection)).toEqual([3]);
+		expect(intents).toHaveLength(1);
+	});
+
+	test('an emptied last page asks for the one before it, also from an owner that answers at once', () => {
+		const asked: number[] = [];
+		const collection: AccountCollection = accountCollection(
+			externalSource({
+				initial: { items: accounts.slice(0, 2), total: 3, query: accountQuery() },
+				onquery({ query, revision }) {
+					const items = query.page === 1 ? accounts.slice(0, 2) : [];
+
+					asked.push(query.page);
+					collection.reconcile({ items, total: 2, query, revision });
+				}
+			})
+		);
+
+		collection.query.page = 2;
+		flushSync();
+
+		expect(asked).toEqual([2, 1]);
+		expect(collection).toMatchObject({ status: 'ready', settled: true });
+		expect(collection.result).toMatchObject({ page: 1, total: 2 });
+	});
+
+	test('the initial page shows the total and the last page, and asks the owner for it', () => {
+		const log = intentLog();
+		const collection = accountCollection(
+			externalSource({ initial: pastEnd, onquery: log.onquery })
+		);
+
+		expect(collection.status).toBe('loading');
+		expect(collection.query.page).toBe(2);
+		expect(collection.result).toMatchObject({ entries: [], total: 3, page: 2, pages: 2 });
+		expect(log.intents).toMatchObject([{ cause: 'page', previous: undefined, query: { page: 2 } }]);
+	});
+
+	test('a page older than the latest intent asks for nothing', () => {
+		const { intents, collection } = setup();
+
+		search(collection, 'save');
+		collection.reconcile({ ...pastEnd, revision: 0 });
+		flushSync();
+
+		expect(collection.query).toMatchObject({ page: 1, criteria: { q: 'save' } });
+		expect(intents).toHaveLength(1);
+	});
+
+	test('it clears an earlier error', () => {
+		const { collection } = setup();
+
+		collection.reconcile({ items: [], total: -1, query: accountQuery() });
+		expect(collection.status).toBe('error');
+		collection.reconcile(pastEnd);
+
+		expect(collection).toMatchObject({ status: 'loading', error: undefined });
+	});
+
+	test('after destroy the page shows as it is, as nothing can ask for another', () => {
+		const { intents, collection } = setup();
+
+		collection.destroy();
+		collection.reconcile(pastEnd);
+		flushSync();
+
+		expect(collection.status).toBe('ready');
+		expect(collection.result).toMatchObject({ entries: [], total: 3 });
+		expect(intents).toEqual([]);
+	});
+});
+
 describe('errors', () => {
 	test('a rejection from the latest intent sets the error status', async () => {
 		const { fail, collection } = setup();

@@ -163,21 +163,33 @@ export class AsyncRunner<Item> {
 
 	/** Asks for the current query again, as `refreshing` when a result has settled. */
 	refresh(): void {
-		this.#request(this.#options.query.snapshot(), 'refresh');
+		untrack(() => this.#request(this.#options.query.snapshot(), 'refresh'));
 	}
 
-	/** Shows a page an external owner produced, unless an intent newer than the page was emitted. */
+	/**
+	 * Shows a page an external owner produced, unless an intent newer than the page was emitted. A
+	 * calling effect depends on the properties of `page` and the rows in `items`, not on fields
+	 * inside a row or its `query`, and on nothing the collection reads.
+	 */
 	reconcile(page: ExternalPage<Item, Query>): void {
-		if (page.revision !== undefined && page.revision < this.#revision) {
+		const { revision = this.#revision, ...given } = page;
+
+		if (Array.isArray(given.items)) {
+			given.items = [...given.items];
+		}
+
+		if (revision < this.#revision) {
 			return;
 		}
 
-		this.#revision = Math.max(this.#revision, page.revision ?? 0);
+		this.#revision = revision;
 
 		try {
-			this.#options.restore(page.query);
-			this.#requested = this.#options.query.snapshot();
-			this.#apply(page, this.#requested, checkResponse(page, this.#requested.pageSize));
+			untrack(() => {
+				this.#options.restore(given.query);
+				this.#requested = this.#options.query.snapshot();
+				this.#receive(given, this.#requested);
+			});
 		} catch (error) {
 			this.#fail(error);
 		}
@@ -257,11 +269,22 @@ export class AsyncRunner<Item> {
 		}
 	}
 
+	/**
+	 * Shows a page, or turns to the last page when the query's page is past it, which makes the
+	 * pre-effect ask for that one. Until a page was shown, the result then already has the total, so
+	 * a pager on the server is right. After `destroy` nothing asks again, so the page shows as it is.
+	 */
 	#receive(page: CollectionPage<Item>, query: Query): void {
 		const pages = checkResponse(page, query.pageSize);
 
-		if (query.page > pages) {
+		if (query.page > pages && !this.#destroyed) {
+			this.#status = 'loading';
+			this.#error = undefined;
 			this.#options.query.page = pages;
+
+			if (!this.#committed) {
+				this.#result = pageResult([], page.total, pages, query.pageSize);
+			}
 
 			return;
 		}

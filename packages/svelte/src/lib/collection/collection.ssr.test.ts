@@ -22,3 +22,8 @@ test('the server renders an external source from its initial page', () => {
 	expect(list('external')).toMatch(/data-status="ready" data-page="2"/);
 	expect(list('external')).toContain('<li>Savings</li>');
 });
+
+test('the server leaves an external page past the end loading, with the last page as the page', () => {
+	expect(list('pastEnd')).toMatch(/data-status="loading" data-page="2"/);
+	expect(list('pastEnd')).not.toContain('<li>');
+});

@@ -16,6 +16,7 @@ import {
 	CollectionError,
 	queryLocal
 } from '@tosic/uikit-core/collection';
+import { untrack } from 'svelte';
 import type { ReorderIntent } from '../attachments/sortable/types.js';
 import { AsyncRunner, queryKey } from './loader.svelte.js';
 import { OrderOverlay } from './order.svelte.js';
@@ -48,22 +49,6 @@ type TypedSnapshot<Criteria, Sorts> = CollectionModelSnapshot<
 	keyof Sorts & string
 >;
 
-/**
- * Builds a whole query from the criteria defaults and a fallback page size, laying each snapshot
- * over the result in turn. Values are copied, so later changes to a snapshot do not reach it.
- */
-function layQuery(defaults: Values, pageSize: number, snapshots: (Snapshot | undefined)[]): Query {
-	return snapshots.reduce<Query>(
-		(query, snapshot) => ({
-			criteria: { ...query.criteria, ...$state.snapshot(snapshot?.criteria) },
-			sort: $state.snapshot(snapshot?.sort) ?? query.sort,
-			page: snapshot?.page ?? query.page,
-			pageSize: snapshot?.pageSize === 'all' ? Infinity : (snapshot?.pageSize ?? query.pageSize)
-		}),
-		{ criteria: $state.snapshot(defaults), sort: [], page: 1, pageSize }
-	);
-}
-
 /** The reactive collection behind {@link createCollection}. */
 class CollectionModel<
 	Item,
@@ -80,6 +65,7 @@ class CollectionModel<
 	readonly #items: () => readonly Item[];
 	readonly #runner: AsyncRunner<Item> | undefined;
 	#orderKey: string | undefined;
+	#orderItems: string | undefined;
 
 	readonly #base = $derived.by(() =>
 		this.#runner
@@ -97,7 +83,12 @@ class CollectionModel<
 		activeCriteria(this.definitions.criteria, $state.snapshot(this.#query.criteria))
 	);
 	readonly #canReorder = $derived.by(
-		() => this.#query.sort.length === 0 && this.status !== 'loading' && this.status !== 'refreshing'
+		() =>
+			this.#query.sort.length === 0 &&
+			this.settled &&
+			this.status !== 'loading' &&
+			this.status !== 'refreshing' &&
+			!this.#overlay.pending
 	);
 
 	/**
@@ -117,9 +108,7 @@ class CollectionModel<
 			Object.entries(criteria).map(([id, definition]) => [id, definition.defaultValue])
 		);
 		this.#query = new CollectionQueryState(
-			layQuery(this.#defaults, options.pageSize ?? Infinity, [
-				options.initial as Snapshot | undefined
-			])
+			this.#queryFrom(options.initial as Snapshot | undefined, options.pageSize ?? Infinity)
 		);
 		this.#items = local ? local.items : () => [];
 		this.#runner = local
@@ -168,7 +157,7 @@ class CollectionModel<
 		return this.#active;
 	}
 
-	/** Whether a manual reorder may run: no sort applies and nothing is loading. */
+	/** Whether a manual reorder may run: no sort applies, the result is settled and nothing is pending. */
 	get canReorder(): boolean {
 		return this.#canReorder;
 	}
@@ -180,8 +169,10 @@ class CollectionModel<
 
 	/** Sets the given criteria, or all of them, back to their defaults. */
 	reset(ids: (keyof Criteria & string)[] = Object.keys(this.definitions.criteria)): void {
+		const criteria = untrack(() => this.#query.criteria);
+
 		for (const id of ids) {
-			this.#query.criteria[id] = $state.snapshot(this.#defaults[id]);
+			criteria[id] = $state.snapshot(this.#defaults[id]);
 		}
 	}
 
@@ -214,31 +205,44 @@ class CollectionModel<
 
 	/**
 	 * Moves an item within the shown page at once and undoes the move when `apply` fails. Rejects
-	 * with `reorder-unavailable` while `canReorder` is false.
+	 * with `reorder-unavailable` while `canReorder` is false, and with `invalid-key` when the item
+	 * is not on the shown page.
 	 */
 	reorder(
 		intent: ReorderIntent<CollectionKey>,
 		apply: (intent: ReorderIntent<CollectionKey>) => void | Promise<void>
 	): Promise<void> {
-		const key = queryKey(this.#query.snapshot());
+		return untrack(async () => {
+			const { entries } = this.#base;
 
-		if (!this.canReorder) {
-			return Promise.reject(
-				new CollectionError(
+			if (!this.canReorder) {
+				throw new CollectionError(
 					'reorder-unavailable',
-					'A collection can only be reordered while no sort applies and nothing is loading.'
-				)
-			);
-		}
+					'A collection can only be reordered while it is settled, unsorted and nothing is pending.'
+				);
+			}
 
-		if (key !== this.#orderKey) {
-			this.#overlay.clear();
-		}
+			if (!entries.some((entry) => entry.key === intent.activeId)) {
+				throw new CollectionError(
+					'invalid-key',
+					`Cannot reorder ${String(intent.activeId)}: it is not on the shown page.`
+				);
+			}
 
-		this.#overlay.apply(this.#base.entries);
-		this.#orderKey = key;
+			if (!this.#keepsOrder()) {
+				this.#overlay.clear();
+			}
 
-		return this.#overlay.reorder(intent, apply);
+			this.#overlay.apply(entries);
+			this.#orderKey = queryKey(this.#query.snapshot());
+			this.#orderItems = this.#itemKeys();
+
+			try {
+				await this.#overlay.reorder(intent, apply);
+			} finally {
+				this.#keepsOrder();
+			}
+		});
 	}
 
 	/** Aborts the load in flight and stops reacting to query changes. */
@@ -246,13 +250,46 @@ class CollectionModel<
 		this.#runner?.destroy();
 	}
 
-	#restore(snapshot: Snapshot): void {
-		const next = layQuery(this.#defaults, this.#query.pageSize, [snapshot]);
+	/**
+	 * Builds a whole, checked query from a copy of a snapshot. A criterion that is missing or
+	 * `undefined` takes its default, and one that is not defined is dropped.
+	 */
+	#queryFrom(snapshot: Snapshot | null | undefined, pageSize: number): Query {
+		const given = Object.entries($state.snapshot(snapshot?.criteria) ?? {}).filter(
+			([id, value]) => value !== undefined && Object.hasOwn(this.#defaults, id)
+		);
+		const query: Query = {
+			criteria: { ...$state.snapshot(this.#defaults), ...Object.fromEntries(given) },
+			sort: $state.snapshot(snapshot?.sort) ?? [],
+			page: snapshot?.page ?? 1,
+			pageSize: snapshot?.pageSize === 'all' ? Infinity : (snapshot?.pageSize ?? pageSize)
+		};
 
-		assertPage(next.page);
-		assertPageSize(next.pageSize);
-		assertKnownSorts(next.sort, this.definitions.sort);
-		this.#query.criteria = next.criteria;
+		assertPage(query.page);
+		assertPageSize(query.pageSize);
+		assertKnownSorts(query.sort, this.definitions.sort);
+
+		return query;
+	}
+
+	#restore(snapshot: Snapshot): void {
+		const next = this.#queryFrom(
+			snapshot,
+			untrack(() => this.#query.pageSize)
+		);
+
+		untrack(() => {
+			const criteria = this.#query.criteria;
+
+			for (const id of Object.keys(criteria)) {
+				if (!Object.hasOwn(next.criteria, id)) {
+					delete criteria[id];
+				}
+			}
+
+			Object.assign(criteria, next.criteria);
+		});
+
 		this.#query.sort = next.sort;
 		this.#query.pageSize = next.pageSize;
 		this.#query.page = next.page;
@@ -261,13 +298,32 @@ class CollectionModel<
 	#ordered(result: CollectionResult<Item>): CollectionResult<Item> {
 		const entries = this.#overlay.apply(result.entries);
 
-		if (queryKey(this.#query.snapshot()) !== this.#orderKey) {
+		return this.#keepsOrder() ? { ...result, entries } : result;
+	}
+
+	/**
+	 * Whether the manual order still applies: the query is the one it was made under and, once no
+	 * move is pending, so are a local source's items. A change is remembered, so an order that ended
+	 * stays gone when the query or the items change back. This runs in a `$derived`, which may not
+	 * write state, so it remembers in plain fields.
+	 */
+	#keepsOrder(): boolean {
+		if (this.#orderKey !== queryKey(this.#query.snapshot())) {
 			this.#orderKey = undefined;
 
-			return result;
+			return false;
 		}
 
-		return { ...result, entries };
+		if (this.#orderItems !== undefined && this.#orderItems !== this.#itemKeys()) {
+			this.#orderItems = undefined;
+		}
+
+		return this.#orderItems !== undefined || this.#overlay.pending;
+	}
+
+	/** The keys of a local source's items, in order, as a string. */
+	#itemKeys(): string {
+		return JSON.stringify(this.#items().map(this.#key));
 	}
 }
 
@@ -276,9 +332,14 @@ class CollectionModel<
  * so controls can `bind:` to it, and `result` always shows the page for the current query.
  *
  * A local source (`localSource`) filters, sorts and pages in memory with no effects, so it works
- * anywhere, including module scope and the server. A loader or an external source starts one
- * effect, so create such a collection in a component script or inside `$effect.root`; on the
- * server a loader stays `idle` and an external source shows its initial page.
+ * anywhere, including module scope and the server. A loader or an external source starts effects,
+ * so create such a collection in a component script or inside `$effect.root`; on the server a
+ * loader stays `idle` and an external source shows its initial page, or stays `loading` when that
+ * page's query is past the last page.
+ *
+ * Throws `CollectionError` `invalid-page`, `invalid-page-size` or `unknown-sort` when `pageSize` or
+ * `initial` holds an invalid page, page size or sort. An invalid initial page of an external source
+ * sets the `error` status instead.
  *
  * @example
  * ```ts

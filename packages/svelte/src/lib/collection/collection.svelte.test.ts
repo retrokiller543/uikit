@@ -5,16 +5,20 @@ import { render } from 'vitest-browser-svelte';
 import type { ReorderIntent } from '../attachments/sortable/types.js';
 import {
 	accountCollection,
+	accountCriteria,
+	accountQuery,
 	accounts,
 	cleanupCollections,
 	errorCodeOf,
+	gatedLoader,
 	keysOf,
 	type Account,
-	type AccountCollection
+	type AccountCollection,
+	type AccountQuery
 } from '../test/collection-fixtures.svelte.js';
 import { createCollection } from './collection.svelte.js';
 import CollectionBindHost from './CollectionBindHost.svelte';
-import { localSource } from './sources.js';
+import { externalSource, localSource } from './sources.js';
 
 afterEach(cleanupCollections);
 
@@ -34,7 +38,17 @@ function local(pageSize = 2): AccountCollection {
 
 describe('local source', () => {
 	test('combines several criteria before sorting and paging, and lists them as plain values', () => {
-		const collection = local(10);
+		const match = { name: 'Household', owner: { city: 'Stockholm' }, balance: 800, active: true };
+		const items: Account[] = [
+			{ ...match, id: 1, name: 'Travel' },
+			{ ...match, id: 2, owner: { city: 'Malmo' } },
+			{ ...match, id: 3, active: false },
+			{ ...match, id: 4, balance: 300 },
+			{ ...match, id: 5 },
+			{ ...match, id: 6, balance: 1200 },
+			{ ...match, id: 7, balance: 900 }
+		];
+		const collection = accountCollection(localSource(() => items));
 
 		collection.query.criteria.q = 'hold';
 		collection.query.criteria.city = 'Stockholm';
@@ -42,7 +56,8 @@ describe('local source', () => {
 		collection.query.criteria.balance = { min: 500 };
 		collection.query.sort = [{ id: 'balance', direction: 'descending' }];
 
-		expect(collection.result.entries.map((entry) => entry.item.name)).toEqual(['Household']);
+		expect(keysOf(collection)).toEqual([6, 7]);
+		expect(collection.result).toMatchObject({ total: 3, page: 1, pages: 2 });
 		expect(collection.active).toEqual([
 			{ id: 'q', kind: 'search', label: 'Search', value: 'hold' },
 			{ id: 'city', kind: 'select', label: 'City', value: 'Stockholm' },
@@ -195,6 +210,92 @@ describe('snapshot, restore and initial', () => {
 	});
 });
 
+describe('snapshots that do not fit the definitions', () => {
+	/** An external source whose empty initial page answers the given query. */
+	const externalAt = (query: AccountQuery) =>
+		externalSource<Account, AccountQuery>({
+			initial: { items: [], total: 0, query },
+			onquery: () => {}
+		});
+
+	const starts: [string, (criteria: AccountQuery['criteria']) => AccountCollection][] = [
+		[
+			'initial',
+			(criteria) =>
+				accountCollection(
+					localSource(() => accounts),
+					{ initial: { criteria } }
+				)
+		],
+		[
+			'restore',
+			(criteria) => {
+				const collection = local();
+
+				collection.restore(accountQuery({ criteria }));
+
+				return collection;
+			}
+		],
+		['an external page', (criteria) => accountCollection(externalAt(accountQuery({ criteria })))]
+	];
+
+	test.each(starts)(
+		'%s gives an undefined criterion its default and drops an unknown one',
+		(_name, start) => {
+			const criteria = {
+				q: undefined,
+				active: null,
+				balance: { min: 1 },
+				removed: 'x',
+				toString: 1
+			};
+			const collection = start(criteria as unknown as AccountQuery['criteria']);
+
+			expect(collection.query.criteria).toEqual({
+				q: '',
+				city: null,
+				active: null,
+				balance: { min: 1 }
+			});
+			expect(Object.keys(collection.snapshot().criteria)).toEqual(Object.keys(accountCriteria));
+		}
+	);
+
+	test('createCollection throws unknown-sort for an unknown initial sort before asking a source', () => {
+		const loads = gatedLoader();
+		const initial = { sort: [{ id: 'missing', direction: 'ascending' }] } as never;
+
+		for (const source of [localSource(() => accounts), loads.loader, externalAt(accountQuery())]) {
+			expect(errorCodeOf(() => accountCollection(source, { initial }))).toBe('unknown-sort');
+		}
+
+		expect(loads.calls).toEqual([]);
+	});
+
+	test.each([
+		['invalid-page', { initial: { page: 0 } }],
+		['invalid-page-size', { initial: { pageSize: 0 } }],
+		['invalid-page-size', { pageSize: 1.5 }]
+	])('createCollection throws %s for %o', (code, options) => {
+		expect(
+			errorCodeOf(() =>
+				accountCollection(
+					localSource(() => accounts),
+					options
+				)
+			)
+		).toBe(code);
+	});
+
+	test('an external page with an unknown sort sets the error status instead', () => {
+		const sort = [{ id: 'missing', direction: 'ascending' }] as unknown as AccountQuery['sort'];
+		const collection = accountCollection(externalAt(accountQuery({ sort })));
+
+		expect(collection).toMatchObject({ status: 'error', error: { code: 'unknown-sort' } });
+	});
+});
+
 describe('manual order', () => {
 	test('moves an item at once and keeps the move', async () => {
 		const collection = local(3);
@@ -266,6 +367,8 @@ describe('binding native controls', () => {
 				.map((element) => element.textContent);
 
 		await userEvent.fill(screen.getByRole('searchbox', { name: 'Search' }), 'o');
+		flushSync();
+		expect(names()).toEqual(['Household', 'Travel']);
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'City' }), 'Stockholm');
 		flushSync();
 

@@ -8,11 +8,11 @@ import type { ReorderIntent } from '../attachments/sortable/types.js';
 export class OrderOverlay {
 	#keys = $state.raw<readonly CollectionKey[] | undefined>(undefined);
 	#shown: readonly CollectionKey[] = [];
-	#generation = 0;
+	#pending = $state(false);
 
-	/** Counts overlay changes. A query change, a page or a reconcile clears the overlay and raises it. */
-	get generation(): number {
-		return this.#generation;
+	/** Whether a move is waiting for its commit. Start no other move until it is done. */
+	get pending(): boolean {
+		return this.#pending;
 	}
 
 	/**
@@ -40,13 +40,12 @@ export class OrderOverlay {
 	/** Drops the overlay so the source order shows again. */
 	clear(): void {
 		this.#keys = undefined;
-		this.#generation += 1;
 	}
 
 	/**
 	 * Moves the active key at once, awaits `commit`, and puts the previous overlay back when
-	 * `commit` throws or rejects, then rethrows. The rollback is skipped when the overlay changed
-	 * in the meantime, so it never restores an overlay that a query change already cleared.
+	 * `commit` throws or rejects, then rethrows. The rollback is skipped when the overlay was
+	 * cleared in the meantime, so it never restores an order that no longer applies.
 	 */
 	async reorder(
 		intent: ReorderIntent<CollectionKey>,
@@ -55,21 +54,21 @@ export class OrderOverlay {
 		const previous = this.#keys;
 		const next = this.#shown.filter((key) => key !== intent.activeId);
 		const index = Math.min(Math.max(0, intent.toIndex), next.length);
-		const generation = this.#generation + 1;
 
 		next.splice(index, 0, intent.activeId);
 		this.#keys = next;
-		this.#generation = generation;
+		this.#pending = true;
 
 		try {
 			await commit(intent);
 		} catch (error) {
-			if (this.#generation === generation) {
+			if (this.#keys === next) {
 				this.#keys = previous;
-				this.#generation += 1;
 			}
 
 			throw error;
+		} finally {
+			this.#pending = false;
 		}
 	}
 }

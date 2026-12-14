@@ -5,6 +5,7 @@ import type {
 	SortKey
 } from '@tosic/uikit-core/collection';
 import { assertPage, assertPageSize } from '@tosic/uikit-core/collection';
+import { untrack } from 'svelte';
 
 /** What a {@link CollectionQueryState} starts from. */
 export type CollectionQueryInit<
@@ -33,8 +34,7 @@ export class CollectionQueryState<
 	Values extends Record<string, CriterionValue>,
 	SortId extends string
 > implements CollectionQuery<Values, SortId> {
-	/** The value of every criterion by id. Mutate it in place or replace it. */
-	criteria: Values = $state() as Values;
+	#criteria = $state() as Values;
 	/** The sort keys, applied in order. */
 	sort: SortKey<SortId>[] = $state() as SortKey<SortId>[];
 
@@ -59,6 +59,15 @@ export class CollectionQueryState<
 		this.#key = this.#currentKey();
 	}
 
+	/** The value of every criterion by id. Mutate it in place or assign another object, which is copied. */
+	get criteria(): Values {
+		return this.#criteria;
+	}
+
+	set criteria(criteria: Values) {
+		this.#criteria = $state.snapshot(criteria) as Values;
+	}
+
 	/** The one-based page. It reads 1 after the criteria or the sort changed since it was set. */
 	get page(): number {
 		const key = this.#currentKey();
@@ -75,9 +84,7 @@ export class CollectionQueryState<
 
 	set page(page: number) {
 		assertPage(page);
-		this.#key = this.#currentKey();
-		this.#page = page;
-		this.#revision += 1;
+		this.#turnTo(page);
 	}
 
 	/** The items per page, or `Infinity` for one page. Setting it puts the page back to 1. */
@@ -88,9 +95,7 @@ export class CollectionQueryState<
 	set pageSize(pageSize: number) {
 		assertPageSize(pageSize);
 		this.#pageSize = pageSize;
-		this.#key = this.#currentKey();
-		this.#page = 1;
-		this.#revision += 1;
+		this.#turnTo(1);
 	}
 
 	/** Returns a plain copy of the query that later changes do not affect. */
@@ -101,6 +106,17 @@ export class CollectionQueryState<
 			page: this.page,
 			pageSize: this.#pageSize
 		};
+	}
+
+	/**
+	 * Sets the page under the current criteria and sort, and tells readers only when it differs. It
+	 * reads untracked, so an effect that sets the page does not depend on the query.
+	 */
+	#turnTo(page: number): void {
+		if (page !== untrack(() => this.page)) {
+			this.#page = page;
+			this.#revision = untrack(() => this.#revision) + 1;
+		}
 	}
 
 	#currentKey(): string {
