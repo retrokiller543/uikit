@@ -18,13 +18,11 @@ export function resolveAutoScroll(
 }
 
 /** How far the zone can scroll, measured when a drag begins so auto-scroll never goes further. */
-export function scrollExtent(zone: HTMLElement | undefined): Point {
-	return zone
-		? {
-				x: Math.max(0, zone.scrollWidth - zone.clientWidth),
-				y: Math.max(0, zone.scrollHeight - zone.clientHeight)
-			}
-		: { x: 0, y: 0 };
+export function scrollExtent(zone: HTMLElement): Point {
+	return {
+		x: Math.max(0, zone.scrollWidth - zone.clientWidth),
+		y: Math.max(0, zone.scrollHeight - zone.clientHeight)
+	};
 }
 
 /**
@@ -48,8 +46,8 @@ function scrollSpeed(
 }
 
 /**
- * Scrolls the zone one step toward the edge the pointer is near, within `extent`. Returns how far
- * it actually moved, or undefined when it did not move.
+ * Scrolls the zone one step toward the edge the pointer is near, within `extent`. Returns whether
+ * it moved.
  */
 export function autoScrollStep(
 	zone: HTMLElement,
@@ -57,23 +55,19 @@ export function autoScrollStep(
 	orientation: SortableOrientation,
 	settings: AutoScrollSettings,
 	extent: Point
-): Point | undefined {
+): boolean {
 	const vertical = orientation === 'vertical';
 	const rect = zone.getBoundingClientRect();
 	const speed = vertical
 		? scrollSpeed(pointer.y, rect.top, rect.bottom, settings)
 		: scrollSpeed(pointer.x, rect.left, rect.right, settings);
 
-	if (speed === 0) return undefined;
+	if (speed === 0) return false;
 
 	const before = vertical ? zone.scrollTop : zone.scrollLeft;
 	const requested = Math.min(Math.max(0, before + speed), vertical ? extent.y : extent.x);
 
 	zone.scrollTo(vertical ? zone.scrollLeft : requested, vertical ? requested : zone.scrollTop);
 
-	const moved = (vertical ? zone.scrollTop : zone.scrollLeft) - before;
-
-	if (moved === 0) return undefined;
-
-	return vertical ? { x: 0, y: moved } : { x: moved, y: 0 };
+	return (vertical ? zone.scrollTop : zone.scrollLeft) !== before;
 }

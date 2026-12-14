@@ -13,10 +13,15 @@ export type InlineProperty = {
 const OFFSET_PROPERTIES = ['--ui-sortable-x', '--ui-sortable-y'];
 
 /**
- * Gives a drag source the grab cursor and turns off touch panning, through variables a theme can
- * override. The cleanup puts back the element's own inline values.
+ * Gives a drag source the grab cursor and, when `touch` can start its drag, turns off touch
+ * panning, through variables a theme can override. The cleanup puts back the element's own inline
+ * values.
  */
-export function applyActivationStyle(element: HTMLElement, type: ActivationStyle): () => void {
+export function applyActivationStyle(
+	element: HTMLElement,
+	type: ActivationStyle,
+	touch: boolean
+): () => void {
 	const cursor = element.style.getPropertyValue('cursor');
 	const cursorPriority = element.style.getPropertyPriority('cursor');
 	const touchAction = element.style.getPropertyValue('touch-action');
@@ -28,13 +33,13 @@ export function applyActivationStyle(element: HTMLElement, type: ActivationStyle
 		'cursor',
 		`var(--ui-sortable-active-source-cursor, var(${cursorVariable}, grab))`
 	);
-	element.style.setProperty('touch-action', 'var(--ui-sortable-touch-action, none)');
+
+	if (touch) element.style.setProperty('touch-action', 'var(--ui-sortable-touch-action, none)');
 
 	return () => {
-		if (cursor) element.style.setProperty('cursor', cursor, cursorPriority);
-		else element.style.removeProperty('cursor');
-		if (touchAction) element.style.setProperty('touch-action', touchAction, touchActionPriority);
-		else element.style.removeProperty('touch-action');
+		element.style.setProperty('cursor', cursor, cursorPriority);
+
+		if (touch) element.style.setProperty('touch-action', touchAction, touchActionPriority);
 	};
 }
 

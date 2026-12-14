@@ -6,7 +6,7 @@ import {
 	type Point
 } from '@tosic/uikit-core/attachments';
 import { SvelteMap } from 'svelte/reactivity';
-import { autoScrollStep, resolveAutoScroll, scrollExtent } from './autoScroll.js';
+import { resolveAutoScroll } from './autoScroll.js';
 import {
 	createLiveRegion,
 	markTarget,
@@ -15,8 +15,10 @@ import {
 	snapshotOffset,
 	type InlineProperty
 } from './dom.js';
+import { createDragScroll } from './dragScroll.js';
 import { calculateOffsets, linearIndexAt, wrappedIndexAt } from './geometry.js';
 import { keyAction, prepareKeyboardSource, rtl } from './keyboard.js';
+import { read } from './read.js';
 import { createSortableRegistry } from './registry.js';
 import type {
 	ReorderIntent,
@@ -32,10 +34,6 @@ import './sortable.css';
 type ActiveReason = 'start' | 'move' | 'preview';
 /** Why a drag ended: committed, cancelled, torn down, or its item or zone left the DOM. */
 type IdleReason = 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-detached';
-
-function read<T>(value: T | (() => T) | undefined): T | undefined {
-	return typeof value === 'function' ? (value as () => T)() : value;
-}
 
 /**
  * Creates DOM-geometry-based pointer and keyboard sorting. Do not combine it directly with a
@@ -88,24 +86,41 @@ export function createSortable<Id extends SortableId>(
 	let liveRegion: HTMLElement | undefined;
 	let activeId: Id | undefined;
 	let previewIndex: number | undefined;
-	let keyboardPicked = false;
+	let pickedLabel: string | undefined;
 	let input: SortableInput | undefined;
+	let travel: Point = { x: 0, y: 0 };
+	let scrolled: Point = { x: 0, y: 0 };
 	let movement: Point = { x: 0, y: 0 };
 	let rects = new SvelteMap<Id, DOMRectReadOnly>();
 	let offsets: ReadonlyMap<Id, Point> = new Map();
 	let originalProperties = new Map<HTMLElement, ReadonlyMap<string, InlineProperty>>();
 	let visualState: SortableVisualState<Id> | undefined;
-	let pointer: Point | undefined;
-	let autoScrollFrame: number | undefined;
-	let scrollCompensation: Point = { x: 0, y: 0 };
-	let scrollBounds: Point = { x: 0, y: 0 };
 
 	const draggables = new SvelteMap<Id, DraggableController>();
-	const registry = createSortableRegistry<Id>(draggable, attachKeyboard, (id) => {
-		if (activeId === id) cancel('item-detached');
-	});
+	const registry = createSortableRegistry<Id>(
+		draggable,
+		attachKeyboard,
+		(id) => {
+			if (activeId === id) cancel('item-detached');
+		},
+		() => read(options.pointerTypes)
+	);
 	const nodes = registry.nodes;
-	const autoScrollSettings = () => resolveAutoScroll(read(options.autoScroll));
+	const scroll = createDragScroll(
+		orientation,
+		() => resolveAutoScroll(read(options.autoScroll)),
+		shiftRects,
+		trackPointer
+	);
+
+	function positionText(index: number): string {
+		const { position, total } = options.announcedPosition?.(index) ?? {
+			position: index + 1,
+			total: ids().length
+		};
+
+		return `${position} of ${total}`;
+	}
 
 	function announce(message: string): void {
 		if (!liveRegion) return;
@@ -116,23 +131,21 @@ export function createSortable<Id extends SortableId>(
 		});
 	}
 
-	function indexAt(id: Id, x: number, y: number): number {
+	function indexAt(id: Id, pointer: Point): number {
 		const others = ids().filter((candidate) => candidate !== id);
+		const reversed = zone !== undefined && rtl(zone);
 
-		if (layout() === 'wrapped') return wrappedIndexAt(others, rects, rects.get(id), movement);
+		if (layout() === 'wrapped') {
+			return wrappedIndexAt(others, rects, rects.get(id), reversed, movement);
+		}
 
-		const currentOrientation = orientation();
-		const rtl =
-			currentOrientation === 'horizontal' && zone
-				? getComputedStyle(zone).direction === 'rtl'
-				: false;
 		const rectOf = (candidate: Id) => {
 			const node = nodes.get(candidate);
 
 			return node ? (rects.get(candidate) ?? node.getBoundingClientRect()) : undefined;
 		};
 
-		return linearIndexAt(others, rectOf, currentOrientation, rtl, { x, y });
+		return linearIndexAt(others, rectOf, orientation(), reversed, pointer);
 	}
 
 	function captureRects(): void {
@@ -149,34 +162,18 @@ export function createSortable<Id extends SortableId>(
 	}
 
 	function shiftRects(delta: Point): void {
+		scrolled = { x: scrolled.x + delta.x, y: scrolled.y + delta.y };
+
 		for (const [id, rect] of rects) {
 			rects.set(id, new DOMRect(rect.x - delta.x, rect.y - delta.y, rect.width, rect.height));
 		}
 	}
 
-	function runAutoScroll(): void {
-		autoScrollFrame = undefined;
-		const settings = autoScrollSettings();
+	function trackPointer(pointer: Point): void {
+		if (activeId === undefined) return;
 
-		if (!settings || !zone || !pointer || activeId === undefined) return;
-
-		const delta = autoScrollStep(zone, pointer, orientation(), settings, scrollBounds);
-
-		if (!delta) return;
-
-		scrollCompensation = { x: scrollCompensation.x + delta.x, y: scrollCompensation.y + delta.y };
-		movement = { x: movement.x + delta.x, y: movement.y + delta.y };
-		shiftRects(delta);
-		preview(activeId, indexAt(activeId, pointer.x, pointer.y), 'move');
-		autoScrollFrame = requestAnimationFrame(runAutoScroll);
-	}
-
-	function stopAutoScroll(): void {
-		if (autoScrollFrame !== undefined) cancelAnimationFrame(autoScrollFrame);
-		autoScrollFrame = undefined;
-		pointer = undefined;
-		scrollCompensation = { x: 0, y: 0 };
-		scrollBounds = { x: 0, y: 0 };
+		movement = { x: travel.x + scrolled.x, y: travel.y + scrolled.y };
+		preview(activeId, indexAt(activeId, pointer), 'move');
 	}
 
 	function projectVisual(intent: ReorderIntent<Id>, reason: ActiveReason): void {
@@ -234,7 +231,7 @@ export function createSortable<Id extends SortableId>(
 
 	function clearVisual(reason: IdleReason): void {
 		const previous = visualState;
-		stopAutoScroll();
+		scroll.stop();
 
 		for (const node of nodes.values()) resetItem(node, originalProperties.get(node));
 		zone?.removeAttribute('data-ui-sortable-active');
@@ -251,11 +248,15 @@ export function createSortable<Id extends SortableId>(
 	}
 
 	function cancel(reason: IdleReason = 'cancel'): void {
+		const picked = pickedLabel;
+
 		for (const draggable of draggables.values()) draggable.cancel();
 		clearVisual(reason);
 		activeId = undefined;
 		previewIndex = undefined;
-		keyboardPicked = false;
+		pickedLabel = undefined;
+
+		if (reason === 'cancel' && picked !== undefined) announce(`${picked} move cancelled.`);
 	}
 
 	async function commit(): Promise<void> {
@@ -269,7 +270,7 @@ export function createSortable<Id extends SortableId>(
 
 		try {
 			await options.order.move(id, index);
-			announce(`${label(id)} moved to position ${index + 1} of ${ids().length}.`);
+			announce(`${label(id)} moved to position ${positionText(index)}.`);
 		} catch (error) {
 			announce(`${label(id)} could not be moved.`);
 			options.onError?.(error, intent);
@@ -278,12 +279,13 @@ export function createSortable<Id extends SortableId>(
 
 	function start(id: Id, by: SortableInput): void {
 		input = by;
+		travel = { x: 0, y: 0 };
+		scrolled = { x: 0, y: 0 };
 		movement = { x: 0, y: 0 };
-		if (by === 'pointer') {
-			scrollCompensation = { x: 0, y: 0 };
-			scrollBounds = scrollExtent(zone);
-		}
 		captureRects();
+
+		if (by === 'pointer') scroll.start(zone);
+
 		preview(id, ids().indexOf(id), 'start');
 	}
 
@@ -296,24 +298,18 @@ export function createSortable<Id extends SortableId>(
 			data: id,
 			activation: () => distance(read(options.activationDistance) ?? 5),
 			disabled: () => dragDisabled(id),
-			pointerTypes: options.pointerTypes,
+			pointerTypes: registry.pointerTypes,
 			preventFocusOnPointerDown: options.preventFocusOnPointerDown,
 			surface: () => zone,
 			onStart: () => start(id, 'pointer'),
 			onMove: (event: DragEvent<Id>) => {
-				const { x, y } = event.coordinates.viewport;
-
-				movement = {
-					x: event.movement.x + scrollCompensation.x,
-					y: event.movement.y + scrollCompensation.y
-				};
-				pointer = event.coordinates.viewport;
-				if (autoScrollFrame === undefined && autoScrollSettings()) {
-					autoScrollFrame = requestAnimationFrame(runAutoScroll);
-				}
-				preview(id, indexAt(id, x, y), 'move');
+				travel = event.movement;
+				scroll.move(event.coordinates.viewport);
 			},
-			onEnd: () => void commit(),
+			onEnd: () => {
+				scroll.settle();
+				void commit();
+			},
 			onCancel: () => cancel()
 		});
 		draggables.set(id, controller);
@@ -323,14 +319,13 @@ export function createSortable<Id extends SortableId>(
 
 	function attachKeyboard(id: Id, element: HTMLElement, handle: boolean): () => void {
 		const restore = prepareKeyboardSource(element, handle, label(id));
-		const position = () => `${previewIndex! + 1} of ${ids().length}`;
 		const keydown = (event: KeyboardEvent) => {
 			if (dragDisabled(id) || event.target !== element) return;
 
 			const action = keyAction(
 				event.key,
 				orientation(),
-				keyboardPicked,
+				pickedLabel !== undefined,
 				activeId === id,
 				rtl(element)
 			);
@@ -340,17 +335,16 @@ export function createSortable<Id extends SortableId>(
 			event.preventDefault();
 
 			if (action === 'pick') {
-				keyboardPicked = true;
+				pickedLabel = label(id);
 				start(id, 'keyboard');
-				announce(`${label(id)} picked up. Position ${position()}.`);
+				announce(`${pickedLabel} picked up. Position ${positionText(previewIndex!)}.`);
 			} else if (action === 'drop') {
 				void commit();
 			} else if (action === 'cancel') {
 				cancel();
-				announce(`${label(id)} move cancelled.`);
 			} else {
 				preview(id, previewIndex! + action);
-				announce(`${label(id)} preview position ${position()}.`);
+				announce(`${label(id)} preview position ${positionText(previewIndex!)}.`);
 			}
 		};
 
@@ -387,7 +381,7 @@ export function createSortable<Id extends SortableId>(
 		async move(id, offset) {
 			await options.order.move(id, ids().indexOf(id) + offset);
 		},
-		cancel,
+		cancel: () => cancel(),
 		destroy() {
 			cancel('destroyed');
 			registry.destroy();
