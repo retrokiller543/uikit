@@ -78,15 +78,18 @@ export type PaginationBaseProps = Omit<HTMLAttributes<HTMLElement>, 'children'> 
 	 */
 	status?: boolean;
 	/**
-	 * Shows a page-size select with these sizes; `Infinity` shows every item. It takes effect
-	 * only with a `collection`, and choosing a size returns to page 1. The select always shows
-	 * the collection's real page size, adding it to the sizes when they lack it.
+	 * Shows a page-size select with these sizes, each a positive safe integer or `Infinity`, which
+	 * shows every item. Choosing any other size throws a `CollectionError` with code
+	 * `invalid-page-size`. It takes effect only with a `collection`, and choosing a size returns to
+	 * page 1. The select always shows the collection's real page size, adding it to the sizes when
+	 * they lack it.
 	 */
 	pageSizes?: readonly number[];
 	/**
-	 * Renders each page as a link to the URL this returns, in place of a button. Pagination does
-	 * not change the page itself, so navigation is left to the app, which drives an external
-	 * source.
+	 * Renders each page as a link to the URL this returns, in place of a button. The links do not
+	 * change the page themselves, so navigation is left to the app, which drives an external source.
+	 * The page-size select still changes the collection: choosing a size sets its page to 1 and calls
+	 * `onpagechange` when the page was another one.
 	 */
 	href?: (page: number) => string;
 	/**
@@ -119,14 +122,16 @@ export type PaginationStandaloneProps = {
 	/** Not available in standalone mode: pass `pages` and `page` instead. */
 	collection?: never;
 	/**
-	 * The current one-based page, bindable. A value outside 1 to `pages` shows the nearest page; the
-	 * bound value changes only when the user moves.
+	 * The current one-based page, bindable. A value outside 1 to `pages` shows the nearest page, a
+	 * fraction is rounded down, and `NaN` or an infinite value shows page 1. The bound value changes
+	 * only when the user moves.
 	 * @default 1
 	 */
 	page?: number;
 	/**
-	 * The number of pages, a positive integer. Pagination throws a `CollectionError` with
-	 * code `invalid-page` for 0 or a number that is not an integer.
+	 * The number of pages, a positive safe integer. Pagination throws a `CollectionError` with code
+	 * `invalid-page` for any other number, such as 0, a fraction or one above
+	 * `Number.MAX_SAFE_INTEGER`.
 	 */
 	pages: number;
 };
