@@ -1,4 +1,5 @@
 export type * from './types.js';
+export * from './equal.js';
 export * from './errors.js';
 export * from './entries.js';
 export * from './criteria.js';

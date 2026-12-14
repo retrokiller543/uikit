@@ -14,8 +14,8 @@ import type { AccessibleName } from '../../utils/index.js';
  */
 export type FilterBarLabels = {
 	/**
-	 * The text of the option that clears a single-select criterion, and what a chip shows for a
-	 * criterion with no value.
+	 * The text of the option that sets a single-choice criterion back to its default, and what a chip
+	 * shows for a criterion that is not active.
 	 * @default 'Any'
 	 */
 	any: string;
@@ -60,15 +60,15 @@ export type FilterBarLabels = {
 	 */
 	results: (total: number) => string;
 	/**
-	 * The text of a range criterion's value in a chip's name, given its bounds; a side the user left
-	 * empty is `undefined`.
+	 * The text of a range criterion's value in a chip's name, given its bounds; a side that is empty
+	 * or not a finite number is `undefined`.
 	 * @default '5 to 9', 'from 5' or 'up to 9'
 	 */
 	range: (min: number | undefined, max: number | undefined) => string;
 	/**
 	 * The accessible name of a chip's trigger and of its panel, given the criterion's label, a text
 	 * for its value, and the criterion's id and raw value. The text is the chosen options' labels
-	 * joined by commas, `range(min, max)` for a range, `any` when nothing is chosen, and for a custom
+	 * joined by commas (a value that no option has shows as itself), `range(min, max)` for a range, `any` when nothing is chosen, and for a custom
 	 * criterion without options a string, number or boolean as text. Any other value of a custom
 	 * criterion has an empty text, so the default shows only the criterion's label; an app can name
 	 * such a value itself from `context.value`.
@@ -115,19 +115,22 @@ export type FilterBarProps<Id extends string = string> = Omit<
 		 */
 		sort?: boolean;
 		/**
-		 * Shows the polite result count.
+		 * Shows the polite result count. It is empty until a load has succeeded.
 		 * @default true
 		 */
 		summary?: boolean;
 		/**
-		 * The milliseconds to wait after the last keystroke before a search criterion's text is
-		 * written to the query. Zero writes at once.
+		 * The milliseconds to wait after the last keystroke before a search text or a range bound is
+		 * written to the query. Enter, leaving the field or closing a range's panel writes at once.
+		 * Zero writes every keystroke.
 		 * @default 0
 		 */
 		debounce?: number;
 		/**
 		 * Renders a custom criterion that has no `options`. Custom criteria with `options` render as
-		 * a select.
+		 * a select, with several choices when their default value is an array. Showing a custom
+		 * criterion that has neither `options` nor this snippet throws `CollectionError`
+		 * `missing-criterion-snippet`.
 		 */
 		criterion?: Snippet<[FilterBarCriterionContext<NoInfer<Id>>]>;
 		/** Extra content placed after the sort and the reset button, such as a layout toggle. */

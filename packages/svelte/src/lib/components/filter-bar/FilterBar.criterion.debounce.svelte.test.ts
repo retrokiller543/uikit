@@ -1,9 +1,19 @@
-import { expect, test } from 'vitest';
+import { flushSync } from 'svelte';
+import { afterEach, expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
+import {
+	accountQuery,
+	accounts,
+	cleanupCollections,
+	externalCollection
+} from '../../test/collection-fixtures.svelte.js';
+import FilterBar from './FilterBar.svelte';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
 const debounce = 150;
+
+afterEach(cleanupCollections);
 
 async function openRange(props: { inForm?: boolean } = {}) {
 	const screen = await render(FilterBarCriterionHost, { id: 'balance', debounce, ...props });
@@ -90,5 +100,35 @@ test('inside a form, Enter does not submit and a form reset leaves the shown val
 
 	await expect.element(screen.getByTestId('submits')).toHaveTextContent('0');
 	expect(criteria().balance).toEqual({ min: 5 });
+	await expect.element(min).toHaveValue(5);
+});
+
+test('typing survives an external page that arrives during the debounce', async () => {
+	const query = accountQuery({ criteria: { ...accountQuery().criteria, city: 'Malmo' } });
+	const answer = { items: [accounts[1]], total: 1, query };
+
+	const collection = externalCollection({
+		items: accounts.slice(0, 2),
+		total: 3,
+		query: accountQuery()
+	});
+	const screen = await render(FilterBar, {
+		collection,
+		criteria: ['balance'],
+		debounce,
+		'aria-label': 'Accounts'
+	});
+	const min = screen.getByRole('spinbutton', { name: 'Min' });
+
+	await screen.getByRole('button', { name: 'Balance: Any' }).click();
+	collection.query.criteria.city = 'Malmo';
+	flushSync();
+	await min.fill('5');
+	collection.reconcile(answer);
+	flushSync();
+
+	expect(collection.snapshot().criteria.balance).toEqual({});
+	expect(collection.result.total).toBe(1);
+	await expect.poll(() => collection.snapshot().criteria.balance).toEqual({ min: 5 });
 	await expect.element(min).toHaveValue(5);
 });

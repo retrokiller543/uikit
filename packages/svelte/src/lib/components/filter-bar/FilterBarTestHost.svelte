@@ -25,6 +25,7 @@
 
 	let { inForm = false, withoutSorts = false, initialActive = false, ...rest }: Props = $props();
 
+	let submits = $state(0);
 	let items = $state<Account[]>([...fixtures]);
 	const collection = createCollection({
 		key: (account: Account) => account.id,
@@ -41,7 +42,12 @@
 {/snippet}
 
 {#if inForm}
-	<form>
+	<form
+		onsubmit={(event) => {
+			event.preventDefault();
+			submits++;
+		}}
+	>
 		{@render bar()}
 		<button type="reset">Reset form</button>
 	</form>
@@ -58,6 +64,7 @@
 >
 	Add account
 </button>
+<output data-testid="submits">{submits}</output>
 <output data-testid="query">
 	{JSON.stringify({ criteria: query.criteria, sort: query.sort })}
 </output>

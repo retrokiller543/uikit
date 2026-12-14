@@ -10,12 +10,12 @@
 	import type { Snippet } from 'svelte';
 	import type {
 		CriterionDefinition,
-		CriterionOption,
 		CriterionValue,
 		RangeValue
 	} from '@tosic/uikit-core/collection';
 	import { Popover } from '../popover/index.js';
 	import FilterBarPanel from './FilterBarPanel.svelte';
+	import { criterionValue, rangeBounds } from './criterion-value.js';
 	import type { FilterBarCriterionContext, FilterBarLabels } from './types.js';
 
 	type Props = {
@@ -38,24 +38,30 @@
 	let open = $state(false);
 	let triggerElement = $state.raw<HTMLElement>();
 
-	const value = $derived(
-		query.criteria[id] === undefined ? definition.defaultValue : query.criteria[id]
-	);
+	const value = $derived(criterionValue(query, id, definition));
 	const active = $derived(definition.active(value));
-	const chosen = $derived.by((): CriterionOption[] => {
-		const selected = (Array.isArray(value) ? value : [value]).map(String);
-
-		return (definition.options ?? []).filter((option) => selected.includes(String(option.value)));
-	});
 	const valueText = $derived.by(() => {
 		if (!active) return labels.any;
-		if (definition.kind === 'range')
-			return labels.range((value as RangeValue).min, (value as RangeValue).max);
-		if (definition.options) return chosen.map((option) => option.label).join(', ');
 
-		return value !== null && typeof value === 'object' ? '' : String(value);
+		if (definition.kind === 'range') {
+			const { min, max } = rangeBounds(value as RangeValue);
+
+			return labels.range(min, max);
+		}
+
+		return definition.options && Array.isArray(value)
+			? value.map(textOf).join(', ')
+			: textOf(value);
 	});
 	const name = $derived(labels.value(definition.label, valueText, { id, value }));
+
+	function textOf(item: CriterionValue): string {
+		const option = definition.options?.find(({ value }) => String(value) === String(item));
+
+		if (option) return option.label;
+
+		return item !== null && typeof item === 'object' ? '' : String(item);
+	}
 
 	function set(next: CriterionValue): void {
 		query.criteria[id] = next;
@@ -95,7 +101,7 @@
 				{id}
 				{definition}
 				{value}
-				{chosen}
+				{active}
 				{name}
 				{labels}
 				{set}

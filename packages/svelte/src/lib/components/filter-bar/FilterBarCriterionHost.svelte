@@ -1,35 +1,27 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { customCriterion, rangeCriterion, selectCriterion } from '@tosic/uikit-core/collection';
 	import { createCollection } from '../../collection/collection.svelte.js';
 	import { localSource } from '../../collection/sources.js';
 	import FilterBarCriterion from './FilterBarCriterion.svelte';
+	import { defaultLabels } from './labels.js';
 	import type { FilterBarLabels } from './types.js';
 
 	type Props = {
 		/** Replaces the default labels. */
 		labels?: Partial<FilterBarLabels>;
 		/** The criterion the chip edits. */
-		id: 'city' | 'tags' | 'balance' | 'loader' | 'window' | 'note';
+		id: 'city' | 'tags' | 'balance' | 'loader' | 'window' | 'note' | 'level' | 'groups';
 		debounce?: number;
 		/** Wraps the chip in a form with a reset button and a submit counter. */
 		inForm?: boolean;
+		/** The starting values of the criteria. */
+		initial?: Record<string, unknown>;
 	};
 
 	type Row = { id: number };
 
-	const defaults: FilterBarLabels = {
-		any: 'Any',
-		min: 'Min',
-		max: 'Max',
-		clear: (label) => `Clear ${label}`,
-		reset: 'Reset',
-		sort: 'Sort by',
-		sortDefault: 'Default',
-		sortOption: (label) => label,
-		results: (total) => `${total} results`,
-		range: (min, max) => `${min ?? 'Any'} to ${max ?? 'Any'}`,
-		value: (label, value) => (value ? `${label}: ${value}` : label)
-	};
+	let { id, debounce = 0, inForm = false, labels = {}, initial }: Props = $props();
 
 	const cities = [
 		{ value: 'Stockholm', label: 'Stockholm' },
@@ -39,6 +31,7 @@
 	const collection = createCollection({
 		key: (row: Row) => row.id,
 		source: localSource(() => []),
+		initial: untrack(() => ({ criteria: initial })),
 		criteria: {
 			city: selectCriterion<Row, string>({ label: 'City', value: () => null, options: cities }),
 			tags: selectCriterion<Row, string>({
@@ -58,6 +51,21 @@
 				]
 			}),
 			note: customCriterion<Row, string>({ label: 'Note', defaultValue: '', match: () => true }),
+			level: customCriterion<Row, number>({
+				label: 'Level',
+				defaultValue: 0,
+				match: () => true,
+				options: [
+					{ value: 0, label: 'Basic' },
+					{ value: 1, label: 'High' }
+				]
+			}),
+			groups: customCriterion<Row, string[]>({
+				label: 'Groups',
+				defaultValue: [],
+				match: () => true,
+				options: cities
+			}),
 			window: customCriterion<Row, { days?: number }>({
 				label: 'Window',
 				defaultValue: {},
@@ -67,8 +75,7 @@
 	});
 	const { query, definitions } = collection;
 
-	let { id, debounce = 0, inForm = false, labels = {} }: Props = $props();
-	const merged = $derived({ ...defaults, ...labels });
+	const merged = $derived({ ...defaultLabels, ...labels });
 	let submits = $state(0);
 </script>
 

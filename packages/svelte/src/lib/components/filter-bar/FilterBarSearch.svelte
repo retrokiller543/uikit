@@ -50,6 +50,7 @@
 		const value = text;
 
 		if (value === synced) return;
+
 		if (debounce <= 0) return commit(value);
 
 		const timer = setTimeout(() => commit(value), debounce);

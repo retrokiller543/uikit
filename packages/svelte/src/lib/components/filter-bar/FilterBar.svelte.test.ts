@@ -1,8 +1,17 @@
 import type { ComponentProps } from 'svelte';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import {
+	accountCollection,
+	cleanupCollections,
+	gatedLoader
+} from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
+import FilterBar from './FilterBar.svelte';
 import FilterBarTestHost from './FilterBarTestHost.svelte';
+
+afterEach(cleanupCollections);
 
 async function open(props: ComponentProps<typeof FilterBarTestHost> = {}) {
 	const screen = await render(FilterBarTestHost, props);
@@ -27,7 +36,14 @@ test('a named search holds the controls, with no toolbar, and keeps the contract
 	await expect.element(screen.getByRole('checkbox', { name: 'Active' })).toBeVisible();
 	await expect.element(screen.getByRole('button', { name: 'City: Any' })).toBeVisible();
 	await expect.element(screen.getByRole('combobox', { name: 'Sort by' })).toBeVisible();
-	expectContract(bar(), 'filter-bar', { ignore: ['data-testid'] });
+	expectContract(bar(), 'filter-bar');
+});
+
+test('the bar keeps its contract with Reset shown', async () => {
+	const { screen, bar } = await open({ initialActive: true });
+
+	await expect.element(screen.getByRole('button', { name: 'Reset' })).toBeVisible();
+	expectContract(bar(), 'filter-bar');
 });
 
 test('criteria chooses and orders what shows, and a hidden active criterion still resets', async () => {
@@ -74,6 +90,7 @@ test('the sort select is left out without sorts or with sort off', async () => {
 	const first = await open({ withoutSorts: true });
 
 	await expect.element(first.screen.getByRole('combobox')).not.toBeInTheDocument();
+
 	const second = await open({ sort: false });
 
 	await expect.element(second.screen.getByRole('combobox')).not.toBeInTheDocument();
@@ -95,12 +112,16 @@ test('a form reset leaves the checkbox and the sort in step with the query', asy
 		.toHaveDisplayValue('Name (ascending)');
 });
 
-test('every button is type button, so Enter in the search never submits a form', async () => {
-	const { screen } = await open({ inForm: true, initialActive: true });
-	const buttons = [...screen.container.querySelectorAll('search button')] as HTMLButtonElement[];
+test('neither Enter in the search nor a button of the bar submits a surrounding form', async () => {
+	const { screen, state, bar } = await open({ inForm: true, initialActive: true });
+	const buttons = [...bar().querySelectorAll('button')];
+
+	await userEvent.type(screen.getByRole('searchbox'), 'sav{Enter}');
+	buttons.forEach((button) => button.click());
 
 	expect(buttons.length).toBeGreaterThan(1);
-	expect(buttons.every((button) => button.type === 'button')).toBe(true);
+	await expect.poll(() => state().criteria.q).toBe('');
+	await expect.element(screen.getByTestId('submits')).toHaveTextContent('0');
 });
 
 test('Reset shows while a criterion is active, clears it and moves focus into the bar', async () => {
@@ -126,15 +147,18 @@ test('Reset moves focus to the bar itself when there is no search field', async 
 	expect(document.activeElement).toBe(bar());
 });
 
-test('the criterion chip is active and reset clears a value chosen in a panel', async () => {
+test('a value chosen in a panel makes the chip active until Reset clears it', async () => {
 	const { screen, state } = await open();
+	const chip = () => screen.getByRole('button', { name: /^City/ }).element().parentElement!;
 
 	await screen.getByRole('button', { name: 'City: Any' }).click();
 	await screen.getByRole('button', { name: 'Malmo' }).click();
 	expect(state().criteria.city).toBe('Malmo');
+	await expect.element(chip()).toHaveAttribute('data-active');
 	press(screen, 'Reset');
 	await expect.poll(() => state().criteria.city).toBeNull();
 	await expect.element(screen.getByRole('button', { name: 'City: Any' })).toBeVisible();
+	await expect.element(chip()).not.toHaveAttribute('data-active');
 });
 
 test('the summary is mounted from the start and reports the whole collection', async () => {
@@ -162,6 +186,22 @@ test('the summary does not announce on first load and can be turned off', async 
 	const off = await open({ summary: false });
 
 	expect(off.summary()).toBeNull();
+});
+
+test('the summary stays mounted and empty until a load succeeds', async () => {
+	const { loader, fail, answer } = gatedLoader();
+	const collection = accountCollection(loader);
+	const screen = await render(FilterBar, { collection, 'aria-label': 'Accounts' });
+	const summary = screen.getByRole('status').element();
+
+	expect(summary.textContent).toBe('');
+	await fail(0, new Error('offline'));
+	expect(collection.status).toBe('error');
+	expect(summary.textContent).toBe('');
+
+	collection.refresh();
+	await answer(1, { items: [], total: 0 });
+	expect(summary.textContent).toBe('0 results');
 });
 
 test('labels merge over the defaults', async () => {

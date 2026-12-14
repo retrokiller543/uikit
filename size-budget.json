@@ -36,6 +36,7 @@
 	"@tosic/uikit-core rangeKeys": 280,
 	"@tosic/uikit-core restrictToAxis": 140,
 	"@tosic/uikit-core restrictToParent": 190,
+	"@tosic/uikit-core sameValue": 270,
 	"@tosic/uikit-core searchCriterion": 310,
 	"@tosic/uikit-core selectCriterion": 610,
 	"@tosic/uikit-core selectionState": 150,

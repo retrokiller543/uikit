@@ -5,14 +5,14 @@
 	`true`, unchecked is `null`), a chip that opens a panel for each select, range and custom
 	criterion, a select for the sort, and a Reset button shown while any criterion is active,
 	including one the bar does not show; Reset leaves the sort as it is. A polite status announces
-	the number of results when it changes. Pressing Reset moves focus to the search field, or to the
-	bar itself without one.
+	the number of results when it changes, and is empty until a load has succeeded. Pressing Reset
+	moves focus to the search field, or to the bar itself without one.
 
 	`criteria` chooses which criteria show and in which order; the others still apply. A custom
-	criterion without `options` is drawn by the `criterion` snippet, and `actions` adds content after
-	the sort and Reset. `labels` replaces any of the English texts, `debounce` delays writing typed
-	text and numbers, and `class` and every other attribute go to the `<search>`. No control of the
-	bar belongs to a surrounding form.
+	criterion without `options` is drawn by the `criterion` snippet and needs it, and `actions` adds
+	content after the sort and Reset. `labels` replaces any of the English texts, `debounce` delays
+	writing typed text and numbers, and `class` and every other attribute go to the `<search>`. No
+	control of the bar belongs to a surrounding form.
 
 	The component ships only structural CSS. A theme styles `[data-ui-filter-bar]`, its `search`,
 	`toggle`, `criterion` (with `data-kind` and `data-active`), `trigger`, `panel`, `option`, `clear`,
@@ -31,23 +31,10 @@
 	import Select from '../select/Select.svelte';
 	import FilterBarCriterion from './FilterBarCriterion.svelte';
 	import FilterBarSearch from './FilterBarSearch.svelte';
+	import { criterionValue } from './criterion-value.js';
 	import './filter-bar.css';
+	import { defaultLabels } from './labels.js';
 	import type { FilterBarCriterionContext, FilterBarLabels, FilterBarProps } from './types.js';
-
-	const defaultLabels: FilterBarLabels = {
-		any: 'Any',
-		min: 'Min',
-		max: 'Max',
-		clear: (label) => `Clear ${label}`,
-		reset: 'Reset',
-		sort: 'Sort by',
-		sortDefault: 'Default',
-		sortOption: (label, direction) => `${label} (${direction})`,
-		results: (total) => (total === 1 ? '1 result' : `${total} results`),
-		range: (min, max) =>
-			min === undefined ? `up to ${max}` : max === undefined ? `from ${min}` : `${min} to ${max}`,
-		value: (label, value) => (value ? `${label}: ${value}` : label)
-	};
 
 	let {
 		collection,
@@ -75,6 +62,13 @@
 			if (!Object.hasOwn(definitions, id)) {
 				throw new CollectionError('unknown-criterion', `Unknown criterion "${id}".`);
 			}
+
+			if (definitions[id].kind === 'custom' && !definitions[id].options && !criterion) {
+				throw new CollectionError(
+					'missing-criterion-snippet',
+					`Criterion "${id}" has no options, so the bar needs a criterion snippet.`
+				);
+			}
 		}
 
 		return ids;
@@ -95,10 +89,11 @@
 
 		return key ? JSON.stringify([key.id, key.direction]) : undefined;
 	});
-
-	function valueOf(id: string): CriterionValue {
-		return query.criteria[id] === undefined ? definitions[id].defaultValue : query.criteria[id];
-	}
+	const resultText = $derived(
+		collection.result.total > 0 || ['ready', 'refreshing'].includes(collection.status)
+			? text.results(collection.result.total)
+			: ''
+	);
 
 	function chooseSort(value: string | undefined): void {
 		if (value === undefined) {
@@ -132,10 +127,11 @@
 				criterion={criterion as Snippet<[FilterBarCriterionContext]> | undefined}
 			/>
 		{:else}
+			{@const value = criterionValue(query, id, definition)}
 			<div
 				data-ui-filter-bar-criterion
 				data-kind={definition.kind}
-				data-active={definition.active(valueOf(id)) || undefined}
+				data-active={definition.active(value) || undefined}
 			>
 				{#if definition.kind === 'search'}
 					<span data-ui-filter-bar-search>
@@ -146,8 +142,7 @@
 						<Checkbox
 							form=""
 							bind:checked={
-								() => valueOf(id) === true,
-								(checked) => (query.criteria[id] = checked ? true : null)
+								() => value === true, (checked) => (query.criteria[id] = checked ? true : null)
 							}
 						>
 							{#snippet label()}{definition.label}{/snippet}
@@ -173,6 +168,6 @@
 	{/if}
 	{@render actions?.()}
 	{#if summary}
-		<span role="status" data-ui-filter-bar-summary>{text.results(collection.result.total)}</span>
+		<span role="status" data-ui-filter-bar-summary>{resultText}</span>
 	{/if}
 </search>

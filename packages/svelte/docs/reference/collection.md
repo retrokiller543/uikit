@@ -614,6 +614,7 @@ type CollectionErrorCode =
 	| 'invalid-page-size'
 	| 'unknown-sort'
 	| 'unknown-criterion'
+	| 'missing-criterion-snippet'
 	| 'reserved-criterion'
 	| 'ambiguous-option'
 	| 'invalid-response'

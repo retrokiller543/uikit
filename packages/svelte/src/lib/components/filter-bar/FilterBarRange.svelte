@@ -9,6 +9,7 @@
 	import { untrack } from 'svelte';
 	import type { RangeValue } from '@tosic/uikit-core/collection';
 	import Input from '../field/Input.svelte';
+	import { rangeBounds } from './criterion-value.js';
 	import type { FilterBarLabels } from './types.js';
 
 	type Props = {
@@ -24,8 +25,8 @@
 
 	let { value, set, labels, debounce = 0 }: Props = $props();
 
-	let min = $state.raw(untrack(() => value.min));
-	let max = $state.raw(untrack(() => value.max));
+	let min = $state.raw(untrack(() => rangeBounds(value).min));
+	let max = $state.raw(untrack(() => rangeBounds(value).max));
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function cancel(): void {
@@ -50,13 +51,11 @@
 	}
 
 	$effect(() => {
-		const next = { min: value.min, max: value.max };
+		const next = rangeBounds(value);
 
-		untrack(() => {
-			cancel();
-			min = next.min;
-			max = next.max;
-		});
+		cancel();
+		min = next.min;
+		max = next.max;
 	});
 
 	$effect(() => flush);

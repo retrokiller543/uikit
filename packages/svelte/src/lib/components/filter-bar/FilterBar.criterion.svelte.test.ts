@@ -5,7 +5,7 @@ import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
-type Id = 'city' | 'tags' | 'balance' | 'loader' | 'window' | 'note';
+type Id = ComponentProps<typeof FilterBarCriterionHost>['id'];
 
 async function open(id: Id, props: Partial<ComponentProps<typeof FilterBarCriterionHost>> = {}) {
 	const screen = await render(FilterBarCriterionHost, { id, ...props });
@@ -149,7 +149,7 @@ test('a half-open range writes only the side that was typed and says so in the n
 	await screen.getByRole('spinbutton', { name: 'Min' }).fill('5');
 
 	expect(criteria().balance).toEqual({ min: 5 });
-	await expect.element(screen.getByRole('button', { name: 'Balance: 5 to Any' })).toBeVisible();
+	await expect.element(screen.getByRole('button', { name: 'Balance: from 5' })).toBeVisible();
 	await screen.getByRole('spinbutton', { name: 'Max' }).fill('9');
 	expect(criteria().balance).toEqual({ min: 5, max: 9 });
 	await screen.getByRole('spinbutton', { name: 'Min' }).clear();
@@ -203,17 +203,18 @@ test('a custom string shows as the criterion value', async () => {
 
 test("the range label names a half-open range in the app's own words", async () => {
 	const { screen } = await open('balance', {
-		labels: {
-			range: (min, max) =>
-				min === undefined ? `up to ${max}` : max === undefined ? `from ${min}` : `${min} to ${max}`
-		}
+		labels: { range: (min, max) => `min ${min ?? 'none'}, max ${max ?? 'none'}` }
 	});
 
 	await openTrigger(screen, 'Balance: Any');
 	await screen.getByRole('spinbutton', { name: 'Max' }).fill('9');
-	await expect.element(screen.getByRole('button', { name: 'Balance: up to 9' })).toBeVisible();
+	await expect
+		.element(screen.getByRole('button', { name: 'Balance: min none, max 9' }))
+		.toBeVisible();
 	await screen.getByRole('spinbutton', { name: 'Min' }).fill('5');
-	await expect.element(screen.getByRole('button', { name: 'Balance: 5 to 9' })).toBeVisible();
+	await expect.element(screen.getByRole('button', { name: 'Balance: min 5, max 9' })).toBeVisible();
 	await screen.getByRole('spinbutton', { name: 'Max' }).clear();
-	await expect.element(screen.getByRole('button', { name: 'Balance: from 5' })).toBeVisible();
+	await expect
+		.element(screen.getByRole('button', { name: 'Balance: min 5, max none' }))
+		.toBeVisible();
 });

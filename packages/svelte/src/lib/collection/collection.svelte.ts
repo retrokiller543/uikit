@@ -14,7 +14,8 @@ import {
 	assertPage,
 	assertPageSize,
 	CollectionError,
-	queryLocal
+	queryLocal,
+	sameValue
 } from '@tosic/uikit-core/collection';
 import { untrack } from 'svelte';
 import type { ReorderIntent } from '../attachments/sortable/types.js';
@@ -282,6 +283,10 @@ class CollectionModel<
 		return query;
 	}
 
+	/**
+	 * Makes a snapshot the query. A criterion whose value is the same keeps its object, so a control
+	 * that is still holding typed input for it does not see a change.
+	 */
 	#restore(snapshot: Snapshot): void {
 		const next = this.#queryFrom(
 			snapshot,
@@ -297,7 +302,11 @@ class CollectionModel<
 				}
 			}
 
-			Object.assign(criteria, next.criteria);
+			for (const [id, value] of Object.entries(next.criteria)) {
+				if (!sameValue(criteria[id], value)) {
+					criteria[id] = value;
+				}
+			}
 		});
 
 		this.#query.sort = next.sort;

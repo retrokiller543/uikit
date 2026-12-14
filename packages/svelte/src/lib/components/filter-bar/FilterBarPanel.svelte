@@ -24,8 +24,8 @@
 		definition: CriterionDefinition<any, CriterionValue>;
 		/** The criterion's current value. */
 		value: CriterionValue;
-		/** The options the value selects, in option order. */
-		chosen: readonly CriterionOption[];
+		/** Whether the value narrows the collection. */
+		active: boolean;
 		/** The accessible name of the panel, the same as the trigger's. */
 		name: string;
 		/** The texts and names of the bar's parts. */
@@ -46,7 +46,7 @@
 		id,
 		definition,
 		value,
-		chosen,
+		active,
 		name,
 		labels,
 		set,
@@ -57,10 +57,14 @@
 	}: Props = $props();
 
 	const options = $derived(definition.options);
+	const multiple = $derived(definition.multiple || Array.isArray(definition.defaultValue));
+	const selected = $derived((Array.isArray(value) ? value : [value]).map(String));
 	const context = $derived({ id, definition, value, set, reset });
 
-	function choose(option: CriterionOption | undefined): void {
-		set(option ? option.value : null);
+	function choose(option?: CriterionOption): void {
+		if (option) set(option.value);
+		else reset();
+
 		close();
 	}
 
@@ -74,26 +78,21 @@
 <section aria-label={name} data-ui-filter-bar-panel>
 	{#if definition.kind === 'range'}
 		<FilterBarRange value={value as RangeValue} {set} {labels} {debounce} />
-	{:else if options && definition.multiple}
+	{:else if options && multiple}
 		<CheckboxGroup
 			legend={definition.label}
 			form=""
 			options={options.map((option) => ({ value: String(option.value), label: option.label }))}
-			bind:value={() => chosen.map((option) => String(option.value)), chooseMany}
+			bind:value={() => selected, chooseMany}
 		/>
 	{:else if options}
-		<button
-			type="button"
-			aria-pressed={chosen.length === 0}
-			data-ui-filter-bar-option
-			onclick={() => choose(undefined)}
-		>
+		<button type="button" aria-pressed={!active} data-ui-filter-bar-option onclick={() => choose()}>
 			{labels.any}
 		</button>
 		{#each options as option (String(option.value))}
 			<button
 				type="button"
-				aria-pressed={chosen.includes(option)}
+				aria-pressed={active && selected.includes(String(option.value))}
 				data-ui-filter-bar-option
 				onclick={() => choose(option)}
 			>
