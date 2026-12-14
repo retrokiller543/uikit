@@ -133,6 +133,32 @@ test('a detached source can be panned by touch again', () => {
 	plain.unmount();
 });
 
+test('a keyboard-only handle leaves the item body without a drag source', async () => {
+	const list = mountSortable({ handle: { pointer: false } });
+	const body = list.items.get('a')!;
+
+	expect(drags(list, body, 'mouse')).toBe(false);
+	expect(drags(list, list.handles.get('a')!, 'mouse')).toBe(false);
+	expect(body.style.touchAction).toBe('');
+	list.handles.get('a')!.focus();
+	await userEvent.keyboard(' ');
+	expect(list.zone).toHaveAttribute('data-ui-sortable-active', 'a');
+	list.unmount();
+});
+
+test('an item is a drag source again once its keyboard-only handle goes', () => {
+	const list = mountSortable({ ids: ['a', 'b'] });
+	const body = list.items.get('a')!;
+	const grip = document.createElement('span');
+	const detach = list.sortable.handle('a', { pointer: false })(grip);
+
+	expect(drags(list, body, 'mouse')).toBe(false);
+	cleanup(detach);
+
+	expect(drags(list, body, 'mouse')).toBe(true);
+	list.unmount();
+});
+
 test('a keyboard-only handle keeps its cursor and touch panning', () => {
 	const { handles, unmount } = mountSortable({ handle: { pointer: false } });
 	const { style } = handles.get('a')!;

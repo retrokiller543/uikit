@@ -189,7 +189,7 @@ export type SortableHandleOptions = {
 	/**
 	 * Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`.
 	 * A getter is read at the same moments as that option; undefined falls back to it.
-	 * @default the sortable's `pointerTypes`
+	 * @default the sortable's pointerTypes
 	 */
 	pointerTypes?: readonly PointerType[] | (() => readonly PointerType[] | undefined);
 	/** Adds generic pickup/drop keyboard handling. @default true */

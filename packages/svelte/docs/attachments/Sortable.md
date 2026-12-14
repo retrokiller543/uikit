@@ -276,11 +276,11 @@ Options for `SortableController.item`.
 
 Options for `SortableController.handle`.
 
-| Option          | Type                                                                    | Default                         | Description                                                                                                                                                                      |
-| --------------- | ----------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pointer?`      | `boolean`                                                               | `true`                          | Makes the handle a pointer drag source.                                                                                                                                          |
-| `pointerTypes?` | `readonly PointerType[] \| (() => readonly PointerType[] \| undefined)` | `the sortable's `pointerTypes`` | Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`. A getter is read at the same moments as that option; undefined falls back to it. |
-| `keyboard?`     | `boolean`                                                               | `true`                          | Adds generic pickup/drop keyboard handling.                                                                                                                                      |
+| Option          | Type                                                                    | Default                       | Description                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pointer?`      | `boolean`                                                               | `true`                        | Makes the handle a pointer drag source.                                                                                                                                          |
+| `pointerTypes?` | `readonly PointerType[] \| (() => readonly PointerType[] \| undefined)` | `the sortable's pointerTypes` | Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`. A getter is read at the same moments as that option; undefined falls back to it. |
+| `keyboard?`     | `boolean`                                                               | `true`                        | Adds generic pickup/drop keyboard handling.                                                                                                                                      |
 
 ## Examples
 

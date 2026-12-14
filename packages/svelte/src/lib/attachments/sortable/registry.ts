@@ -34,7 +34,11 @@ export function createSortableRegistry<Id extends SortableId>(
 
 	/** Pointer types that may start a drag from `source`; undefined allows all. */
 	function pointerTypes(source: HTMLElement): readonly PointerType[] | undefined {
-		return read(handleOptionsByElement.get(source)?.pointerTypes) ?? defaultPointerTypes();
+		const options = handleOptionsByElement.get(source);
+
+		return options?.pointer === false
+			? []
+			: (read(options?.pointerTypes) ?? defaultPointerTypes());
 	}
 
 	function activationStyle(element: HTMLElement, type: ActivationStyle): () => void {
@@ -51,8 +55,7 @@ export function createSortableRegistry<Id extends SortableId>(
 		releaseHandle(element);
 
 		const options = handleOptionsByElement.get(element) ?? {};
-		const pointerCleanup =
-			options.pointer === false ? noop : (draggable(id).handle(element) ?? noop);
+		const pointerCleanup = draggable(id).handle(element) ?? noop;
 		const keyboardCleanup = options.keyboard === false ? noop : keyboard(id, element, true);
 		const activationStyleCleanup =
 			options.pointer === false ? noop : activationStyle(element, 'handle');

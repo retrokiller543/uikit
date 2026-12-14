@@ -53,6 +53,7 @@ const scrollers = {
 	list: (zone: HTMLElement) => zone
 };
 
+/** One thing to scroll during a drag, and the order a drop then gives. */
 type ScrollCase = {
 	name: string;
 	/** What scrolls. */
@@ -175,14 +176,16 @@ test('auto-scroll counts once and keeps the dragged item under the pointer', asy
 	unmount();
 });
 
-test('auto-scroll follows the pointer to the left end of a right-to-left list', async () => {
-	const { zone, item, pointer, order, unmount } = dragFirst({
+const rtlAutoScroll: MountOptions = {
 		dir: 'rtl',
 		orientation: 'horizontal',
 		zoneStyle: 'display: flex; width: 80px; overflow: auto',
 		itemStyle: 'flex: none; width: 50px; height: 40px',
 		autoScroll: true
-	});
+	};
+
+test('auto-scroll follows the pointer to the left end of a right-to-left list', async () => {
+	const { zone, item, pointer, order, unmount } = dragFirst(rtlAutoScroll);
 	const edge = { x: zone.getBoundingClientRect().left + 2, y: pointer.y };
 
 	firePointer(item, 'pointermove', edge);
@@ -196,13 +199,7 @@ test('auto-scroll follows the pointer to the left end of a right-to-left list', 
 
 test('auto-scroll in a right-to-left list steps back towards its start instead of jumping', async () => {
 	const offsets: number[] = [];
-	const { zone, item, pointer, unmount } = dragFirst({
-		dir: 'rtl',
-		orientation: 'horizontal',
-		zoneStyle: 'display: flex; width: 80px; overflow: auto',
-		itemStyle: 'flex: none; width: 50px; height: 40px',
-		autoScroll: true
-	});
+	const { zone, item, pointer, unmount } = dragFirst(rtlAutoScroll);
 
 	zone.addEventListener('scroll', () => offsets.push(zone.scrollLeft));
 	zone.scrollLeft = -100;
