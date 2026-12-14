@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
+import { press } from '../../test/press.js';
 import ComboboxMultipleHost from './ComboboxMultipleHost.svelte';
 import type { ComboboxMultipleChange } from './types.js';
 
@@ -18,8 +19,6 @@ const tags = () =>
 
 		return copy.textContent?.trim().replace(/\s+/g, ' ');
 	});
-const press = (screen: Screen, name: string) =>
-	(screen.getByRole('button', { name }).element() as HTMLButtonElement).click();
 
 function activeLabel(control: Element): string | undefined {
 	const id = control.getAttribute('aria-activedescendant');

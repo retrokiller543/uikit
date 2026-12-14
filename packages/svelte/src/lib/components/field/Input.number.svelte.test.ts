@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
+import { press } from '../../test/press.js';
 import InputNumberHost from './InputNumberHost.svelte';
 
 async function renderAmount() {
@@ -16,10 +17,6 @@ async function renderAmount() {
 async function typeOver(text: string) {
 	await userEvent.keyboard('{Control>}a{/Control}');
 	await userEvent.keyboard(text);
-}
-
-function press(screen: Awaited<ReturnType<typeof renderAmount>>['screen'], name: string) {
-	(screen.getByRole('button', { name }).element() as HTMLElement).click();
 }
 
 test.each([
@@ -73,7 +70,7 @@ test('a value cleared from outside empties the field, after a lone minus was rep
 test('a zero set from outside shows after the user emptied the field', async () => {
 	const { screen, input, value } = await renderAmount();
 
-	await userEvent.keyboard('{Control>}a{/Control}{Backspace}');
+	await typeOver('{Backspace}');
 	await expect.element(value).toHaveTextContent('undefined');
 	press(screen, 'Set zero');
 

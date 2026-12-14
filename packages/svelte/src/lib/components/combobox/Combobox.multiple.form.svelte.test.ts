@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
+import { press } from '../../test/press.js';
 import ComboboxMultipleHost from './ComboboxMultipleHost.svelte';
 
 type Screen = Awaited<ReturnType<typeof render<typeof ComboboxMultipleHost>>>;
@@ -10,8 +11,6 @@ const submitted = () => [...new FormData(form()).entries()];
 const inputs = () => [...document.querySelectorAll<HTMLInputElement>('[data-ui-combobox-input]')];
 const combobox = (screen: Screen) => screen.getByRole('combobox', { name: 'Currencies' });
 const option = (name: string) => page.getByRole('option', { name, exact: true });
-const press = (screen: Screen, name: string) =>
-	(screen.getByRole('button', { name }).element() as HTMLButtonElement).click();
 
 test('submits every value under the name, and nothing while empty', async () => {
 	const onformchange = vi.fn();
