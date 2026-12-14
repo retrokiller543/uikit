@@ -1,0 +1,153 @@
+/*
+ * Table: hairline rows, a heavier rule under the header, tabular numbers. Sorting reads without
+ * colour: the indicator is two arrows when unsorted, one when sorted, and the header also carries
+ * aria-sort. Activatable rows get a pointer and a hover; the hidden activation button shows as a
+ * bar and ring over its cell, drawn on top so nothing shifts. A busy table dims but stays readable.
+ */
+[data-ui-table] {
+	--table-pad-block: 0.6rem;
+	--table-pad-inline: 0.9rem;
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+[data-ui-table][data-density='compact'] {
+	--table-pad-block: 0.25rem;
+	--table-pad-inline: 0.6rem;
+}
+
+[data-ui-table] > caption {
+	padding-block: 0 var(--gap);
+	text-align: start;
+	font-weight: 700;
+}
+
+[data-ui-table-header],
+[data-ui-table-cell],
+[data-ui-table-empty] > td {
+	padding: var(--table-pad-block) var(--table-pad-inline);
+	text-align: start;
+	vertical-align: middle;
+}
+
+[data-ui-table-header] {
+	border-block-end: 2px solid var(--border);
+	color: var(--muted);
+	font-weight: 600;
+}
+
+[data-ui-table-header][data-sort] {
+	color: var(--text);
+}
+
+[data-ui-table-cell] {
+	border-block-end: 1px solid var(--border);
+}
+
+:is([data-ui-table-header], [data-ui-table-cell])[data-align='center'] {
+	text-align: center;
+}
+
+:is([data-ui-table-header], [data-ui-table-cell])[data-align='end'] {
+	text-align: end;
+}
+
+[data-ui-table-sort] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-inline: calc(var(--table-pad-inline) / -2);
+	padding: 0.2rem calc(var(--table-pad-inline) / 2);
+	border: 0;
+	border-radius: var(--radius);
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+[data-ui-table-sort]:hover {
+	background: var(--hover);
+	color: var(--text);
+}
+
+[data-ui-table-sort-indicator] {
+	flex: none;
+	inline-size: 0.6em;
+	block-size: 1em;
+	background: currentcolor;
+	opacity: 0.45;
+	clip-path: polygon(50% 0, 100% 40%, 0 40%, 50% 0, 0 60%, 100% 60%, 50% 100%, 0 60%);
+}
+
+[data-sort='ascending'] [data-ui-table-sort-indicator] {
+	opacity: 1;
+	color: var(--accent);
+	clip-path: polygon(50% 15%, 100% 65%, 0 65%);
+}
+
+[data-sort='descending'] [data-ui-table-sort-indicator] {
+	opacity: 1;
+	color: var(--accent);
+	clip-path: polygon(0 35%, 100% 35%, 50% 85%);
+}
+
+[data-ui-table-empty] > td {
+	padding-block: 1.5rem;
+	color: var(--muted);
+	text-align: center;
+}
+
+[data-ui-table-row][data-activatable] {
+	cursor: pointer;
+}
+
+[data-ui-table-row][data-activatable]:hover {
+	background: var(--hover);
+}
+
+[data-ui-table-row]:has([data-ui-table-activate]:focus-visible) {
+	background: var(--selected);
+}
+
+[data-ui-table-activate]:not(:focus-visible) {
+	min-block-size: 0;
+	padding: 0;
+	border: 0;
+}
+
+[data-ui-table-activate]:focus-visible {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-inline-start: 4px solid var(--accent);
+	border-radius: 0;
+	background: transparent;
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+[data-ui-table][aria-busy='true'] > tbody {
+	opacity: 0.6;
+}
+
+[data-ui-table][data-status='error'] > tbody {
+	border-block-end: 2px solid var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-ui-table-row],
+	[data-ui-table-sort],
+	[data-ui-table] > tbody {
+		transition:
+			background-color 120ms ease,
+			opacity 150ms ease;
+	}
+}

@@ -36,6 +36,7 @@ export * from './components/spinner/index.js';
 export * from './components/step-flow/index.js';
 export * from './components/steps/index.js';
 export * from './components/switch/index.js';
+export * from './components/table/index.js';
 export * from './components/tabs/index.js';
 export * from './components/tag/index.js';
 export * from './components/textarea/index.js';
