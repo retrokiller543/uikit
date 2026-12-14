@@ -8,12 +8,16 @@
 		"item": "data-ui-data-view-item",
 		"empty": "data-ui-data-view-empty",
 		"placeholder": "data-ui-skeleton-template",
-		"handle": "data-ui-data-view-handle"
+		"handle": "data-ui-data-view-handle",
+		"selectAll": "data-ui-data-view-select-all",
+		"select": "data-ui-data-view-select"
 	},
 	"state": {
 		"data-layout": ["list", "grid"],
 		"data-status": ["idle", "loading", "ready", "refreshing", "error"],
 		"data-key": "string",
-		"data-reorderable": "boolean"
+		"data-reorderable": "boolean",
+		"data-selected": "boolean",
+		"data-unavailable": "boolean"
 	}
 }

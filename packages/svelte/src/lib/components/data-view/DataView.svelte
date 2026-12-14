@@ -24,10 +24,25 @@
 	focusable with `aria-disabled`, while the collection is sorted, loading or storing a move.
 	`data-reorderable` is set on the root.
 
+	With `selection`, every item holds a checkbox, and a select-all checkbox sits between the
+	layout toggle and the list, outside it, so it is not an item. Select-all selects the items of
+	the shown page and is checked, indeterminate or unchecked as all, some or none of them are
+	selected; selected items of other pages stay. It is disabled when no item of the page can be
+	selected. Shift+click or Shift+Space selects the range from the item toggled last. An item that
+	`selectable` rejects has a disabled checkbox named with the reason, and select-all and ranges
+	leave it as it is. Selection is by key, so it survives a reorder and a layout change. With a
+	`collection`, create it with the `selection` option, which owns the selected keys and
+	`onchange`; with plain `items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and
+	`onselectionchange`. The `item` snippet gets `selected` and `disabled` in its context. A
+	checkbox never starts a drag or picks the item up, with the handle and with
+	`{ pointer: 'item' }`, and a press anywhere in its part does not start one either.
+
 	The component ships only structural CSS: the grid's tracks are as wide as
 	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
-	`list`, `item`, `empty` and `handle` parts, and the `data-layout`, `data-status` and
-	`data-reorderable` states. While items are reordered it also styles the sortable's
+	`list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
+	elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
+	the `data-layout`, `data-status`, `data-reorderable`, `data-selected` and `data-unavailable`
+	states. While items are reordered it also styles the sortable's
 	`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 	@example A collection as a list or a grid
@@ -61,11 +76,19 @@
 -->
 <script lang="ts" generics="Item">
 	import { untrack } from 'svelte';
+	import type { CollectionKey } from '@tosic/uikit-core/collection';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
+	import {
+		canSelectAny,
+		isUnavailable,
+		requireSelection,
+		selectionLabel
+	} from '../../collection/selection-use.js';
 	import { ToggleGroup } from '../toggle-group/index.js';
 	import './data-view.css';
 	import { DataViewReorder } from './data-view-reorder.svelte.js';
 	import DataViewItem from './DataViewItem.svelte';
+	import DataViewSelectAll from './DataViewSelectAll.svelte';
 	import type {
 		DataViewItemContext,
 		DataViewLabels,
@@ -78,7 +101,10 @@
 		list: 'List',
 		grid: 'Grid',
 		empty: 'No results',
-		reorder: (name) => `Reorder ${name}`
+		reorder: (name) => `Reorder ${name}`,
+		selectAll: 'Select all items',
+		selectItem: (name) => `Select ${name}`,
+		unavailableItem: (name, reason) => `${name} cannot be selected: ${reason}`
 	};
 
 	let {
@@ -97,6 +123,10 @@
 		reorderable,
 		onreorder,
 		onreordererror,
+		selection = false,
+		selected = $bindable(new Set<CollectionKey>()),
+		selectable,
+		onselectionchange,
 		labels,
 		children: _children,
 		...rest
@@ -105,11 +135,21 @@
 	const own = untrack(() =>
 		createItemsCollection<Item>({
 			items: () => items ?? [],
-			key: (entry, index) => key!(entry, index)
+			key: (entry, index) => key!(entry, index),
+			selection: {
+				selectable: (entry) => selectable?.(entry) ?? true,
+				value: () => selected,
+				onchange: (next, change) => {
+					selected = next;
+					onselectionchange?.(next, change);
+				}
+			}
 		})
 	);
 	const model = $derived(collection ?? own);
+	const picking = $derived(selection ? requireSelection(model, 'data view') : undefined);
 	const result = $derived(model.result);
+	const selectAnyItem = $derived(canSelectAny(picking, result.entries));
 	const status = $derived(model.status);
 	const text = $derived({ ...defaultLabels, ...labels });
 	const busy = $derived(status === 'loading' || status === 'refreshing');
@@ -137,8 +177,27 @@
 
 	$effect(() => () => reorder.destroy());
 
-	function contextOf(index: number, entryKey: DataViewItemContext['key']): DataViewItemContext {
-		return { key: entryKey, index, count: result.total, layout };
+	function contextOf(
+		entry: { key: CollectionKey; item: Item },
+		index: number
+	): DataViewItemContext {
+		return {
+			key: entry.key,
+			index,
+			count: result.total,
+			layout,
+			selected: picking?.has(entry.key) ?? false,
+			disabled: isUnavailable(picking, entry.item)
+		};
+	}
+
+	function selectLabelOf(entry: { key: CollectionKey; item: Item }): string {
+		const name = itemLabel ? itemLabel(entry.item) : String(entry.key);
+
+		return selectionLabel(picking, entry.item, name, {
+			selectRow: text.selectItem,
+			unavailableRow: text.unavailableItem
+		});
 	}
 
 	function switchLayout(next: DataViewLayout | undefined): void {
@@ -170,6 +229,9 @@
 			/>
 		</div>
 	{/if}
+	{#if picking}
+		<DataViewSelectAll selection={picking} label={text.selectAll} disabled={!selectAnyItem} />
+	{/if}
 	<div
 		{...listProps}
 		role="list"
@@ -182,7 +244,7 @@
 			<template data-ui-skeleton-template>{@render placeholder()}</template>
 		{/if}
 		{#each result.entries as entry, index (entry.key)}
-			{@const context = contextOf(index, entry.key)}
+			{@const context = contextOf(entry, index)}
 			<DataViewItem
 				item={entry.item}
 				{context}
@@ -190,6 +252,8 @@
 				size={result.total}
 				attributes={itemAttributes?.(entry.item, context)}
 				{reorder}
+				selection={picking}
+				selectLabel={selectLabelOf(entry)}
 				content={item}
 			/>
 		{/each}

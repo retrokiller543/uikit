@@ -51,7 +51,6 @@
 -->
 <script lang="ts" generics="Item, Id extends string = string">
 	import {
-		CollectionError,
 		sortBy,
 		type CollectionKey,
 		type SortDefinition,
@@ -59,6 +58,11 @@
 	} from '@tosic/uikit-core/collection';
 	import { untrack } from 'svelte';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
+	import {
+		canSelectAny,
+		requireSelection,
+		selectionLabel
+	} from '../../collection/selection-use.js';
 	import { columnSortId, validateColumns } from './columns.js';
 	import './table.css';
 	import TableHead from './TableHead.svelte';
@@ -138,24 +142,10 @@
 			}
 		})
 	);
-	const model = $derived.by(() => {
-		const chosen = collection ?? own;
-
-		if (selection && !chosen.selection) {
-			throw new CollectionError(
-				'selection-unavailable',
-				'The table has `selection`, but its collection was created without the `selection` option.'
-			);
-		}
-
-		return chosen;
-	});
-	const picking = $derived(selection ? model.selection : undefined);
+	const model = $derived(collection ?? own);
+	const picking = $derived(selection ? requireSelection(model, 'table') : undefined);
 	const result = $derived(model.result);
-	const canSelectAny = $derived(
-		picking !== undefined &&
-			result.entries.some((entry) => picking.eligibility(entry.item) === true)
-	);
+	const selectAnyRow = $derived(canSelectAny(picking, result.entries));
 	const status = $derived(model.status);
 	const sortKey = $derived(model.query.sort[0]);
 	const text = $derived({ ...defaultLabels, ...labels });
@@ -169,12 +159,7 @@
 	}
 
 	function selectLabelOf(item: Item, entryKey: CollectionKey): string {
-		const name = nameOf(item, entryKey);
-		const reason = picking?.eligibility(item);
-
-		return typeof reason === 'string' && reason !== ''
-			? text.unavailableRow(name, reason)
-			: text.selectRow(name);
+		return selectionLabel(picking, item, nameOf(item, entryKey), text);
 	}
 
 	function sortIdOf(column: TableColumn<Item, Id>): string | undefined {
@@ -221,7 +206,7 @@
 		{indexed}
 		selection={picking}
 		selectLabel={text.selectAll}
-		selectDisabled={!canSelectAny}
+		selectDisabled={!selectAnyRow}
 	/>
 	<tbody>
 		{#each result.entries as entry, index (entry.key)}

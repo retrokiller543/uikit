@@ -2,6 +2,8 @@
 <script lang="ts" generics="Item">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
+	import type { CollectionSelection } from '../../collection/types.js';
+	import DataViewSelect from './DataViewSelect.svelte';
 	import type { DataViewReorder } from './data-view-reorder.svelte.js';
 	import type { DataViewItemContext } from './types.js';
 
@@ -12,10 +14,24 @@
 		size: number;
 		attributes: HTMLAttributes<HTMLDivElement> | undefined;
 		reorder: DataViewReorder<Item>;
+		/** The selection to show a checkbox for, when the view has one. */
+		selection: CollectionSelection<Item> | undefined;
+		/** The accessible name of the item's checkbox. */
+		selectLabel: string;
 		content: Snippet<[item: Item, context: DataViewItemContext]>;
 	};
 
-	let { item, context, position, size, attributes, reorder, content }: Props = $props();
+	let {
+		item,
+		context,
+		position,
+		size,
+		attributes,
+		reorder,
+		selection,
+		selectLabel,
+		content
+	}: Props = $props();
 
 	const key = $derived(context.key);
 </script>
@@ -25,6 +41,8 @@
 	role="listitem"
 	data-ui-data-view-item
 	data-key={context.key}
+	data-selected={context.selected || undefined}
+	data-unavailable={(selection !== undefined && context.disabled) || undefined}
 	aria-posinset={position}
 	aria-setsize={size}
 	{@attach reorder.item(key)}
@@ -46,6 +64,9 @@
 				<circle cx="11" cy="12" r="1" />
 			</svg>
 		</button>
+	{/if}
+	{#if selection}
+		<DataViewSelect {selection} itemKey={key} label={selectLabel} disabled={context.disabled} />
 	{/if}
 	{@render content(item, context)}
 </div>
