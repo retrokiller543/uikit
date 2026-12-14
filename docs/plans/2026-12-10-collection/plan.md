@@ -1314,7 +1314,7 @@ Shared rules for every step:
 
 ### T7 — FilterBar
 
-- [ ] **T7 — FilterBar** (GENERAL-4; AGENTS.md: headless, ship cost) — branch:
+- [x] **T7 — FilterBar** (GENERAL-4; AGENTS.md: headless, ship cost) — branch:
       `port/filter-bar`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+filter-bar`; depends
       on: T3; estimate: about 980 code lines; done when: every step is ticked and `just check test`
       and the Storybook build pass.
@@ -1345,12 +1345,12 @@ Shared rules for every step:
         `FilterBarTestHost.svelte`; composes the search, inline boolean Checkboxes, chips, the sort
         Select, reset and the polite summary. Done when the bar cases, boolean `true` or `null`, the
         polite count, the contract, and the wrapping row with no theme are tested.
-  - [ ] **T7.5 — Stories and themes** — tier: standard; depends on: T7.4; files:
+  - [x] **T7.5 — Stories and themes** — tier: standard; depends on: T7.4; files:
         `FilterBar.stories.svelte` (results shown as a plain list, so it needs neither Table nor
         DataView), both themes' `filter-bar.css` and `index.css`, `hover.test.ts`,
         `hover-fixture.svelte`. Done when the Storybook tests and build pass, including the hover test
         for triggers and reset.
-  - [ ] **T7.6 — Wiring, budget and docs** — tier: junior; depends on: T7.5; as T3.4 for
+  - [x] **T7.6 — Wiring, budget and docs** — tier: junior; depends on: T7.5; as T3.4 for
         `filter-bar`, with the budget reason (it composes Popover, CheckboxGroup, Select, Checkbox and
         Input) in the PR.
 
