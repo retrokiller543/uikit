@@ -8,6 +8,10 @@ function gate() {
 	return { promise, open };
 }
 
+async function afterHops(count: number): Promise<void> {
+	for (let i = 0; i < count; i++) await Promise.resolve();
+}
+
 async function fail(): Promise<never> {
 	throw new Error('boom');
 }
@@ -61,4 +65,26 @@ describe('limit', () => {
 
 		expect(started).toEqual([0, 1, 2]);
 	});
+
+	test.each([0, 1, 2, 3, 4, 5])(
+		'starts a handed-off task before one asked for %i microtask hops later',
+		async (hops) => {
+			const run = limit(2);
+			const a = gate();
+			const b = gate();
+			const started: string[] = [];
+			const task = (name: string, wait?: Promise<void>) => async () => {
+				started.push(name);
+				await wait;
+			};
+			const tasks = [run(task('A', a.promise)), run(task('B', b.promise)), run(task('C'))];
+
+			a.open();
+			b.open();
+			const late = afterHops(hops).then(() => run(task('D')));
+			await Promise.all([...tasks, late]);
+
+			expect(started).toEqual(['A', 'B', 'C', 'D']);
+		}
+	);
 });

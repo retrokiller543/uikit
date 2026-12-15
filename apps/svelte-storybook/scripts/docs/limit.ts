@@ -3,17 +3,22 @@ export function limit(max: number): <T>(task: () => Promise<T>) => Promise<T> {
 	const waiting: (() => void)[] = [];
 	let running = 0;
 
-	return async (task) => {
-		if (running >= max) await new Promise<void>((resolve) => waiting.push(resolve));
-		else running++;
+	function release(): void {
+		const next = waiting.shift();
 
-		try {
-			return await task();
-		} finally {
-			const next = waiting.shift();
+		if (next) next();
+		else running--;
+	}
 
-			if (next) next();
-			else running--;
-		}
-	};
+	return <T>(task: () => Promise<T>) =>
+		new Promise<T>((resolve, reject) => {
+			const start = () => {
+				new Promise<T>((settle) => settle(task())).then(resolve, reject).finally(release);
+			};
+
+			if (running < max) {
+				running++;
+				start();
+			} else waiting.push(start);
+		});
 }
