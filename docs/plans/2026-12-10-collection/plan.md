@@ -1356,7 +1356,7 @@ Shared rules for every step:
 
 ### T8 — Virtualisation
 
-- [ ] **T8 — Virtualisation** (GENERAL-4, 11; AGENTS.md: ship cost, structural CSS) — branch:
+- [x] **T8 — Virtualisation** (GENERAL-4, 11; AGENTS.md: ship cost, structural CSS) — branch:
       `port/virtual`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+virtual`; depends on:
       T5; estimate: about 860 code lines; done when: every step is ticked, only `./virtual` imports the
       peer (the root entry's size check shows it), and `just check test` and the Storybook build pass.
@@ -1364,34 +1364,34 @@ Shared rules for every step:
       globals; count and key updates; one active binding, released on destroy; the default and
       validated threshold), `virtual.svelte.test.ts` (measurement release), the DataList, DataGrid
       and DataCollection virtual cases listed in the Acceptance criteria "Virtualisation".
-  - [ ] **T8.1 — Peer setup** — tier: junior; files: `pnpm-workspace.yaml`,
+  - [x] **T8.1 — Peer setup** — tier: junior; files: `pnpm-workspace.yaml`,
         `packages/svelte/package.json`, `apps/svelte-storybook/package.json`, `pnpm-lock.yaml`; adds
         `@tanstack/svelte-virtual` at the latest 3.x to the catalog, as a devDependency of both
         packages (`catalog:`), and to `peerDependencies` (`^3`) with
         `peerDependenciesMeta: { "@tanstack/svelte-virtual": { "optional": true } }` in the svelte
         package; then `pnpm install`. Done when `pnpm install --frozen-lockfile` and
         `node scripts/size.mjs` pass.
-  - [ ] **T8.2 — Window maths** — tier: standard; files: `packages/svelte/src/lib/virtual/window.ts`,
+  - [x] **T8.2 — Window maths** — tier: standard; files: `packages/svelte/src/lib/virtual/window.ts`,
         `window.test.ts`; copy: uikit-old `src/lib/virtual.ts` `createWindow` and
         `focusPinnedRange`; pure functions for the visible range with a pinned index and the
         `before`, `between` and `after` spacer sizes. Done when the empty, shrinking and pinned cases
         are tested.
-  - [ ] **T8.3 — Virtualizer binding** — tier: senior (TanStack lifecycle, SSR ranges, one live
+  - [x] **T8.3 — Virtualizer binding** — tier: senior (TanStack lifecycle, SSR ranges, one live
         binding); depends on: T8.1, T8.2; files: `packages/svelte/src/lib/virtual/virtualizer.ts`,
         `virtualizer.test.ts`, `components/data-view/virtual-types.ts` (the peer-free
         `DataViewVirtualizer` interface); `createVirtualizer` throws `CollectionError`
         `invalid-threshold` and `virtualizer-bound`. Done when the carried `virtual.test.ts` cases
         pass.
-  - [ ] **T8.4 — DataView virtual rendering** — tier: senior (focus pinning, grid regrouping
+  - [x] **T8.4 — DataView virtual rendering** — tier: senior (focus pinning, grid regrouping
         without remounts); depends on: T8.3; files: `components/data-view/data-view-virtual.svelte.ts`,
         `grid-rows.ts`, `DataView.svelte`, `data-view.css`, `contract/components/data-view.json`
         (part `spacer`, state `data-virtual`, `data-position`), `DataView.virtual.svelte.test.ts`,
         `DataView.virtual-grid.svelte.test.ts`. Done when the DataList, DataGrid and DataCollection
         cases pass and one virtualizer serves a layout switch.
-  - [ ] **T8.5 — Stories** — tier: standard; depends on: T8.4; files: the virtual stories in
+  - [x] **T8.5 — Stories** — tier: standard; depends on: T8.4; files: the virtual stories in
         `DataView.stories.svelte` and both themes' `data-view.css`. Done when the Storybook tests and
         build pass.
-  - [ ] **T8.6 — Wiring, budget and docs** — tier: junior; depends on: T8.5; files:
+  - [x] **T8.6 — Wiring, budget and docs** — tier: junior; depends on: T8.5; files:
         `packages/svelte/src/lib/virtual/index.ts`, `packages/svelte/package.json` (`./virtual` in both
         export maps, not in the root index), `size-budget.json`, `packages/svelte/docs/`. Done when
         `node scripts/size.mjs` and `just check test` pass.
@@ -1626,3 +1626,20 @@ Shared rules for every step:
   so an answer from the server no longer drops a range bound that is still being typed. `/collection`
   therefore exports `sameValue`, with its own budget. The other side of it: an app that restores a
   range equal to the current one no longer cancels a bound that is still being typed.
+
+**T8 (virtualisation)**
+
+- `@tanstack/svelte-virtual` is at 3.13.60 and not 3.14.0, which was only hours old and refused by
+  pnpm's release-age rule. The peer range is `^3`.
+- `bind(layout, rows)` takes `{ keys, pinnedIndex }` instead of a count and a key function. Rows are
+  measured by the binding itself, because TanStack only lets go of elements that left the document.
+- uikit-old's `initialGap` and `debug` options are gone. The gap is the list's computed `row-gap`.
+- The columns are read with a plain `ResizeObserver` instead of core `observeResize`, which cost
+  about 300 B more.
+- A grid rendered on the server with `initialRect` counts every item as a row of its own, because the
+  number of columns is not known there.
+- A mounted view that passes the threshold renders only the items it already shows until it is bound.
+- `packages/svelte/vitest.config.ts` pre-bundles the optional peer and has a `renderOnServer` command,
+  so a browser test can hydrate real server markup.
+- The `./virtual` entry (`index.ts` and both export maps) is made in T8.5 instead of T8.6, since the
+  stories import it.
