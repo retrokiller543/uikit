@@ -1,7 +1,7 @@
 import type { CollectionEntry, CollectionKey } from '@tosic/uikit-core/collection';
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
-import { columnsOf, itemsOfRows } from './grid-rows.js';
+import { columnsOf, itemsOfRows, rowsOf } from './grid-rows.js';
 import type { DataViewLayout } from './types.js';
 import type {
 	DataViewVirtualizer,
@@ -68,21 +68,15 @@ export class DataViewVirtual {
 		() => new Map(this.#options.entries().map((entry, index) => [entry.key, index]))
 	);
 
-	readonly #rowKeys = $derived.by(() =>
-		this.#options
-			.entries()
-			.filter((_, index) => index % this.#columns === 0)
-			.map((entry) => entry.key)
-	);
+	readonly #itemKeys = $derived.by(() => this.#options.entries().map((entry) => entry.key));
+
+	readonly #rowKeys = $derived.by(() => rowsOf(this.#itemKeys, this.#columns, undefined).keys);
 
 	readonly #rows = $derived.by((): VirtualRows => {
 		const focused =
 			this.#focusedKey === undefined ? undefined : this.#positions.get(this.#focusedKey);
 
-		return {
-			keys: this.#rowKeys,
-			pinnedIndex: focused === undefined ? undefined : Math.floor(focused / this.#columns)
-		};
+		return { ...rowsOf(this.#itemKeys, this.#columns, focused), keys: this.#rowKeys };
 	});
 
 	/**
@@ -153,14 +147,17 @@ export class DataViewVirtual {
 	/** Attach to the list element: binds the virtualizer, again for another one or another layout. */
 	readonly list: Attachment<HTMLElement> = (element) => {
 		const virtualizer = this.#virtualizer;
+		const layout = virtualizer ? this.#layout : undefined;
 
 		this.#list = element;
 
-		if (!virtualizer) return;
+		if (!virtualizer || !layout) return;
 
-		const layout = this.#layout;
+		return untrack(() => {
+			this.#readStart(layout, element);
 
-		return untrack(() => this.#bind(virtualizer, layout, element));
+			return this.#bind(virtualizer, layout, element);
+		});
 	};
 
 	/** What to attach to an item to measure its row: only the first item of a row is measured. */
@@ -185,6 +182,12 @@ export class DataViewVirtual {
 		binding.destroy();
 	}
 
+	/** Reads the columns and the focused item that the first rows are made from. */
+	#readStart(layout: DataViewLayout, element: HTMLElement): void {
+		this.#columns = layout === 'grid' ? (columnsOf(element) ?? this.#columns) : 1;
+		this.#focusedKey = this.#keyOf(focusedElement(element));
+	}
+
 	#bind(
 		virtualizer: DataViewVirtualizer,
 		layout: DataViewLayout,
@@ -195,16 +198,11 @@ export class DataViewVirtual {
 				type === 'focusin' ? target : (relatedTarget ?? focusedElement(element))
 			);
 		};
-
-		this.#columns = layout === 'grid' ? (columnsOf(element) ?? this.#columns) : 1;
-		this.#focusedKey = this.#keyOf(focusedElement(element));
-
 		const binding = virtualizer.bind(layout, this.#rows);
-
-		binding.root(element);
-
 		const unfollow = this.#follow(binding);
 		const observer = layout === 'grid' ? new ResizeObserver(() => this.#readLayout()) : undefined;
+
+		binding.root(element);
 
 		element.addEventListener('focusin', followFocus);
 		element.addEventListener('focusout', followFocus);
@@ -252,13 +250,18 @@ export class DataViewVirtual {
 	 * keys `1` and `'1'` in one collection it finds the first.
 	 */
 	#keyOf(target: EventTarget | null | undefined): CollectionKey | undefined {
+		const key = this.#itemElementOf(target)?.getAttribute('data-key');
+
+		return this.#options.entries().find((entry) => String(entry.key) === key)?.key;
+	}
+
+	/** The child of the list that holds a node, or `null` for a node outside the list. */
+	#itemElementOf(target: EventTarget | null | undefined): Element | null {
 		let element = target instanceof Element ? target : null;
 
 		while (element && element.parentElement !== this.#list) element = element.parentElement;
 
-		const key = element?.getAttribute('data-key');
-
-		return this.#options.entries().find((entry) => String(entry.key) === key)?.key;
+		return element;
 	}
 }
 

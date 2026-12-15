@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { rowsOf } from '../components/data-view/grid-rows.js';
 	import type { DataViewLayout } from '../components/data-view/types.js';
 	import type {
 		DataViewVirtualizer,
@@ -37,9 +38,8 @@
 
 	const target = $derived(virtualizer);
 	const boundLayout = $derived(layout);
-	const keys = $derived(items.filter((_, index) => index % columns === 0));
-	const pinnedIndex = $derived(
-		pinned === undefined ? undefined : Math.floor(items.indexOf(pinned) / columns)
+	const rows = $derived(
+		rowsOf(items, columns, pinned === undefined ? undefined : items.indexOf(pinned))
 	);
 	const rendered = $derived(
 		view.window.items.flatMap((row, position) => {
@@ -53,12 +53,12 @@
 		})
 	);
 
-	$effect.pre(() => binding?.update({ keys, pinnedIndex }));
+	$effect.pre(() => binding?.update(rows));
 
 	function scroller(element: HTMLElement) {
 		const bound = target.bind(
 			boundLayout,
-			untrack(() => ({ keys, pinnedIndex }))
+			untrack(() => rows)
 		);
 		const detach = bound.root(element);
 		const unsubscribe = bound.window.subscribe(

@@ -15,13 +15,15 @@ const renderOnServer: BrowserCommand<[file: string, props: Record<string, unknow
 	return render(component, { props }).body;
 };
 
+/** The optional peer is not found up front, and finding it during a run reloads the tests. */
+const optimizeDeps = { include: ['@tanstack/svelte-virtual'] };
+
 export default defineConfig({
 	test: {
 		projects: [
 			{
 				plugins: [svelte()],
-				// The optional peer is not found up front, and finding it during a run reloads the tests.
-				optimizeDeps: { include: ['@tanstack/svelte-virtual'] },
+				optimizeDeps,
 				test: {
 					name: 'browser',
 					include: ['src/**/*.test.ts'],

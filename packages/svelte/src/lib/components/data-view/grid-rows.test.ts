@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { columnsOf, itemsOfRows } from './grid-rows.js';
+import { columnsOf, itemsOfRows, rowsOf } from './grid-rows.js';
 
 const indexes = [0, 1, 2, 3, 4, 5, 6, 7];
 
@@ -26,4 +26,15 @@ test.each([
 	expect(columnsOf(list)).toBe(columns);
 
 	list.remove();
+});
+
+test.each([
+	['a list', 1, 5, ['a', 'b', 'c', 'd', 'e', 'f', 'g'], 5],
+	['a grid', 3, 4, ['a', 'd', 'g'], 1],
+	['a grid without a pinned item', 3, undefined, ['a', 'd', 'g'], undefined]
+])('makes the rows of %s', (_, columns, pinned, keys, pinnedIndex) => {
+	expect(rowsOf(['a', 'b', 'c', 'd', 'e', 'f', 'g'], columns, pinned)).toEqual({
+		keys,
+		pinnedIndex
+	});
 });

@@ -6,20 +6,18 @@ import { expectContract } from '../../test/contract.js';
 import { view } from '../../test/data-view-fixtures.js';
 import {
 	expectIds,
+	items,
+	renderVirtual,
 	scrollTo,
-	smallVirtualizer,
 	spacerOf,
 	span,
 	topOf
 } from '../../test/virtual-fixtures.js';
 import DataViewVirtualHost from './DataViewVirtualHost.svelte';
 
-const items = manyAccounts(300);
-
 /** Renders a virtual list and focuses the input of one of its first items. */
-async function renderFocused(id: number, props = {}) {
-	const virtualizer = smallVirtualizer();
-	const screen = await render(DataViewVirtualHost, { items, virtualizer, ...props });
+async function renderFocused(id: number, props: Parameters<typeof renderVirtual>[0] = {}) {
+	const screen = await renderVirtual(props);
 	const input = screen.getByTestId(`input-${id}`).element() as HTMLInputElement;
 
 	input.focus();

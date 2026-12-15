@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import {
@@ -11,13 +11,15 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import { handleElement, ignore as reorderIgnore, view } from '../../test/data-view-fixtures.js';
-import { catchReportedErrors } from '../../test/reported-errors.js';
+import { expectNoReportedErrors } from '../../test/reported-errors.js';
 import {
 	expectIds,
 	idsOf,
 	isFree,
+	items,
 	itemOf,
 	listOf,
+	renderVirtual,
 	scrollTo,
 	sizesDelivered,
 	smallVirtualizer,
@@ -28,27 +30,15 @@ import {
 import { createVirtualizer } from '../../virtual/virtualizer.js';
 import DataViewVirtualHost from './DataViewVirtualHost.svelte';
 
-const items = manyAccounts(300);
 const ignore = [...reorderIgnore, 'data-testid'];
-let reported: ReturnType<typeof catchReportedErrors>;
 
-beforeEach(() => {
-	reported = catchReportedErrors();
-});
+expectNoReportedErrors();
 
-afterEach(() => {
-	reported.stop();
-	cleanupCollections();
-	expect(reported.errors).toEqual([]);
-});
-
-function renderVirtual(props: Partial<Parameters<typeof render<typeof DataViewVirtualHost>>[1]>) {
-	return render(DataViewVirtualHost, { items, virtualizer: smallVirtualizer(), ...props });
-}
+afterEach(cleanupCollections);
 
 describe('the range', () => {
 	test('follows the scroll position, with real positions, counts and spacers', async () => {
-		const screen = await renderVirtual({});
+		const screen = await renderVirtual();
 
 		await expectIds(screen, span(0, 4));
 		expect(listOf(screen)).toHaveAttribute('data-virtual');
@@ -93,7 +83,7 @@ describe('the range', () => {
 	});
 
 	test('reads a gap that changes with the style of the list', async () => {
-		const screen = await renderVirtual({});
+		const screen = await renderVirtual();
 
 		await expectIds(screen, span(0, 4));
 		await sizesDelivered();

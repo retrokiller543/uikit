@@ -54,6 +54,7 @@
 	const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	let layout = $state<DataViewLayout>('list');
+	let virtualLayout = $state<DataViewLayout>('list');
 	let changes = $state('no switch yet');
 	let failing = $state(false);
 	let message = $state('');
@@ -315,7 +316,7 @@
 		<DataView
 			items={many}
 			{key}
-			bind:layout
+			bind:layout={virtualLayout}
 			toggle
 			selection
 			bind:selected={virtualChosen}
@@ -328,7 +329,9 @@
 				{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
 			{/snippet}
 		</DataView>
-		<p>{virtualChosen.size} selected in the {layout}. One virtualizer serves both layouts.</p>
+		<p>
+			{virtualChosen.size} selected in the {virtualLayout}. One virtualizer serves both layouts.
+		</p>
 	</div>
 </Story>
 

@@ -33,6 +33,9 @@ export type VirtualWindow = {
 	after: number;
 };
 
+/** Where a spacer stands: before the items, in the gap left by a kept item, or after the items. */
+export type DataViewSpacerPosition = 'before' | 'between' | 'after';
+
 /** The rows a {@link DataViewVirtualizerBinding} virtualizes. */
 export type VirtualRows = {
 	/**

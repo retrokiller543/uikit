@@ -1,14 +1,34 @@
 // Shared by the virtual DataView tests; excluded from the package.
 import { expect, vi } from 'vitest';
 import type { render } from 'vitest-browser-svelte';
+import DataViewVirtualHost from '../components/data-view/DataViewVirtualHost.svelte';
+import type { DataViewSpacerPosition } from '../components/data-view/virtual-types.js';
 import { createVirtualizer, type VirtualizerOptions } from '../virtual/virtualizer.js';
+import { manyAccounts } from './collection-fixtures.svelte.js';
 
-/** A rendered host. */
+/** A rendered host. The server tests import this file too, so the browser renderer loads on use. */
 type Screen = Awaited<ReturnType<typeof render>>;
 
 /** The numbers from `first` to `last`, both included. */
 export function span(first: number, last: number): number[] {
 	return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+/** The 300 accounts that {@link renderVirtual} renders. */
+export const items = manyAccounts(300);
+
+/** The props of the host that {@link renderVirtual} renders. */
+type HostProps = Parameters<typeof render<typeof DataViewVirtualHost>>[1];
+
+/** Renders a virtual DataView of 300 accounts, with a small virtualizer unless props give another. */
+export async function renderVirtual(props: Partial<HostProps> = {}): Promise<Screen> {
+	const { render } = await import('vitest-browser-svelte');
+
+	return render(DataViewVirtualHost, {
+		items,
+		virtualizer: smallVirtualizer(),
+		...props
+	});
 }
 
 /** A virtualizer for rows of 20px that renders nothing beyond the view, above 50 items. */
@@ -34,10 +54,7 @@ export function idsOf(screen: Screen): number[] {
 }
 
 /** The height of the rendered spacer at a position, or `undefined` without one. */
-export function spacerOf(
-	screen: Screen,
-	position: 'before' | 'between' | 'after'
-): number | undefined {
+export function spacerOf(screen: Screen, position: DataViewSpacerPosition): number | undefined {
 	return listOf(screen).querySelector<HTMLElement>(`[data-position="${position}"]`)?.offsetHeight;
 }
 

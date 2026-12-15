@@ -1149,7 +1149,7 @@ defaults.
 	const switchVirtualizer = createVirtualizer({
 		estimateSize: (index, layout) => (layout === 'grid' ? 96 : 112)
 	});
-	let layout = $state<DataViewLayout>('list');
+	let virtualLayout = $state<DataViewLayout>('list');
 	let virtualChosen = $state<ReadonlySet<CollectionKey>>(new Set());
 </script>
 
@@ -1157,7 +1157,7 @@ defaults.
 	<DataView
 		items={many}
 		{key}
-		bind:layout
+		bind:layout={virtualLayout}
 		toggle
 		selection
 		bind:selected={virtualChosen}
@@ -1170,6 +1170,8 @@ defaults.
 			{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
 		{/snippet}
 	</DataView>
-	<p>{virtualChosen.size} selected in the {layout}. One virtualizer serves both layouts.</p>
+	<p>
+		{virtualChosen.size} selected in the {virtualLayout}. One virtualizer serves both layouts.
+	</p>
 </div>
 ```

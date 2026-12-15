@@ -434,7 +434,7 @@
 		"@tosic/uikit-core": "workspace:*"
 	},
 	"peerDependencies": {
-		"@tanstack/svelte-virtual": "^3",
+		"@tanstack/svelte-virtual": "^3.13.60",
 		"svelte": "^5.60.0"
 	},
 	"peerDependenciesMeta": {

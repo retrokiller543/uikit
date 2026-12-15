@@ -1,15 +1,17 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { manyAccounts } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import { view } from '../../test/data-view-fixtures.js';
-import { catchReportedErrors } from '../../test/reported-errors.js';
+import { expectNoReportedErrors } from '../../test/reported-errors.js';
 import {
 	expectIds,
 	idsOf,
 	isFree,
+	items,
 	itemOf,
 	listOf,
+	renderVirtual,
 	scrollTo,
 	sizesDelivered,
 	smallVirtualizer,
@@ -19,23 +21,12 @@ import {
 } from '../../test/virtual-fixtures.js';
 import DataViewVirtualHost from './DataViewVirtualHost.svelte';
 
-const items = manyAccounts(300);
 const twoColumns = 'width: 230px; --ui-data-view-min-item-width: 100px';
-let reported: ReturnType<typeof catchReportedErrors>;
 
-beforeEach(() => {
-	reported = catchReportedErrors();
-});
+expectNoReportedErrors();
 
-afterEach(() => {
-	reported.stop();
-	expect(reported.errors).toEqual([]);
-});
-
-function renderGrid(props = {}) {
-	const virtualizer = smallVirtualizer();
-
-	return render(DataViewVirtualHost, { items, virtualizer, layout: 'grid', ...props });
+function renderGrid(props: Parameters<typeof renderVirtual>[0] = {}) {
+	return renderVirtual({ layout: 'grid', ...props });
 }
 
 describe('a virtual grid', () => {

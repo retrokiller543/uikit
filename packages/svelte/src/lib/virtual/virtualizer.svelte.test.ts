@@ -1,20 +1,13 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { catchReportedErrors } from '../test/reported-errors.js';
+import { expectNoReportedErrors } from '../test/reported-errors.js';
+import { sizesDelivered } from '../test/virtual-fixtures.js';
 import { createVirtualizer, type VirtualizerOptions } from './virtualizer.js';
 import VirtualListHost from './VirtualListHost.svelte';
 
 const items = Array.from({ length: 300 }, (_, index) => `item-${index}`);
-let reported: ReturnType<typeof catchReportedErrors>;
 
-beforeEach(() => {
-	reported = catchReportedErrors();
-});
-
-afterEach(() => {
-	reported.stop();
-	expect(reported.errors).toEqual([]);
-});
+expectNoReportedErrors();
 
 function create(options: Partial<VirtualizerOptions> = {}) {
 	return createVirtualizer({ estimateSize: () => 20, overscan: 0, ...options });
@@ -36,11 +29,6 @@ function renderedItems(): string[] {
 
 function topOf(name: string): number {
 	return item(name)!.getBoundingClientRect().top - list().getBoundingClientRect().top;
-}
-
-/** Lets the browser deliver the sizes of everything mounted so far. */
-async function sizesDelivered(): Promise<void> {
-	for (let frame = 0; frame < 3; frame += 1) await new Promise(requestAnimationFrame);
 }
 
 async function scrollTo(top: number, name: string): Promise<void> {

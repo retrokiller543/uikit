@@ -127,6 +127,7 @@
 		DataViewLayout,
 		DataViewProps
 	} from './types.js';
+	import type { DataViewSpacerPosition } from './virtual-types.js';
 
 	const defaultLabels: DataViewLabels = {
 		toggle: 'Layout',
@@ -247,7 +248,7 @@
 	}
 </script>
 
-{#snippet spacer(position: 'before' | 'between' | 'after', size: number)}
+{#snippet spacer(position: DataViewSpacerPosition, size: number)}
 	<!-- svelte-ignore a11y_role_supports_aria_props -->
 	<div
 		role="none"

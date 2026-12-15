@@ -1,3 +1,6 @@
+import type { CollectionKey } from '@tosic/uikit-core/collection';
+import type { VirtualRows } from './virtual-types.js';
+
 /**
  * Reads how many columns the browser laid a list element out in, whatever its theme or width made of
  * the grid's tracks. An element without a box has no resolved tracks, so it gives `undefined`.
@@ -30,4 +33,24 @@ export function itemsOfRows(
 	const items = new Set(starts.flatMap((start) => indexes.slice(start, start + columns)));
 
 	return [...items].sort((a, b) => a - b);
+}
+
+/**
+ * The rows of a grid for a virtualizer: the key of every `columns`-th item, and the row that holds
+ * one pinned item.
+ *
+ * @param keys - The key of every item, in order.
+ * @param columns - The number of items in a row.
+ * @param pinnedIndex - The index of the item to keep rendered, if any.
+ * @returns The rows, with the row of the pinned item.
+ */
+export function rowsOf(
+	keys: readonly CollectionKey[],
+	columns: number,
+	pinnedIndex: number | undefined
+): VirtualRows {
+	return {
+		keys: keys.filter((_, index) => index % columns === 0),
+		pinnedIndex: pinnedIndex === undefined ? undefined : Math.floor(pinnedIndex / columns)
+	};
 }
