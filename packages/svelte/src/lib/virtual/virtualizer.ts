@@ -298,6 +298,9 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
  * Creates a virtualizer for a DataView, backed by TanStack Virtual. One virtualizer serves one view
  * at a time, in both of its layouts.
  *
+ * Needs the package `@tanstack/svelte-virtual` (version 3), an optional peer dependency: install it in
+ * the app. Only `@tosic/uikit-svelte/virtual` uses it.
+ *
  * @param options - The size estimate, and when and how much to virtualize.
  * @returns The virtualizer to pass to the view.
  * @throws CollectionError `invalid-threshold` when `threshold` is not a non-negative integer.

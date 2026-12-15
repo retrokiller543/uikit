@@ -157,6 +157,9 @@ items are reordered it also styles the sortable's `data-ui-sortable-dragging`,
 Creates a virtualizer for a DataView, backed by TanStack Virtual. One virtualizer serves one view
 at a time, in both of its layouts.
 
+Needs the package `@tanstack/svelte-virtual` (version 3), an optional peer dependency: install it in
+the app. Only `@tosic/uikit-svelte/virtual` uses it.
+
 ```ts
 function createVirtualizer(options: VirtualizerOptions): DataViewVirtualizer;
 ```
