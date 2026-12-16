@@ -52,6 +52,8 @@ const targets: Record<string, string> = {
 	'nav item': '[data-ui-nav-item]:not([data-current]) > [data-ui-nav-link]',
 	'accordion trigger': '[data-ui-accordion-trigger]',
 	'page button': '[data-ui-pagination-page]:not([data-current])',
+	'table sort button': '[data-ui-table-sort]',
+	'activatable table row': '[data-ui-table-row][data-activatable]',
 	checkbox: '[data-ui-checkbox-label]'
 };
 

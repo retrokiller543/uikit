@@ -48,6 +48,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/step-flow`
 - `@tosic/uikit-svelte/steps`
 - `@tosic/uikit-svelte/switch`
+- `@tosic/uikit-svelte/table`
 - `@tosic/uikit-svelte/tabs`
 - `@tosic/uikit-svelte/tag`
 - `@tosic/uikit-svelte/textarea`
@@ -399,6 +400,15 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SwitchDefaultProps`                 | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchdefaultprops)                                                                                                                 |
 | `SwitchProps`                        | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchprops)                                                                                                                        |
 | `SwitchSize`                         | type      | `@tosic/uikit-svelte/switch`             | [components/Switch](components/Switch.md#switchsize)                                                                                                                         |
+| `Table`                              | component | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#table)                                                                                                                                |
+| `TableCellContext`                   | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablecellcontext)                                                                                                                     |
+| `TableColumn`                        | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablecolumnitem-id-extends-string--string)                                                                                            |
+| `TableLabels`                        | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablelabels)                                                                                                                          |
+| `TableName`                          | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablename)                                                                                                                            |
+| `TableProps`                         | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablepropsitem-id-extends-string--string)                                                                                             |
+| `TableRowContext`                    | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablerowcontext)                                                                                                                      |
+| `TableSourceProps`                   | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tablesourcepropsitem)                                                                                                                 |
+| `TableTemplates`                     | type      | `@tosic/uikit-svelte/table`              | [components/Table](components/Table.md#tabletemplatesitem-id-extends-string)                                                                                                 |
 | `Tabs`                               | component | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabs)                                                                                                                                   |
 | `TabsActionsState`                   | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsactionsstateitem-extends-tabsitem--tabsitem)                                                                                        |
 | `TabsActivation`                     | type      | `@tosic/uikit-svelte/tabs`               | [components/Tabs](components/Tabs.md#tabsactivation)                                                                                                                         |

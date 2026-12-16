@@ -1177,7 +1177,7 @@ Shared rules for every step:
 
 ### T4 — Table
 
-- [ ] **T4 — Table** (GENERAL-1, 3, 6; AGENTS.md: headless, collection authoring) — branch:
+- [x] **T4 — Table** (GENERAL-1, 3, 6; AGENTS.md: headless, collection authoring) — branch:
       `port/table`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+table`; depends on: T3
       (its story uses Pagination); estimate: about 940 code lines; done when: every step is ticked and
       `just check test` and the Storybook build pass.
@@ -1186,7 +1186,7 @@ Shared rules for every step:
       density and column alignment; the full-width empty row; `aria-sort` on only the sorted header;
       activation skipping interactive content, `data-no-row-open` and a prevented default; the explicit
       activation button; column and row validation; SSR structure; the typed `cell` context.
-  - [ ] **T4.1 — Contract and types** — tier: standard (the prop union); files:
+  - [x] **T4.1 — Contract and types** — tier: standard (the prop union); files:
         `contract/components/table.json`, `components/table/types.ts`; adds the contract with root
         `data-ui-table`, parts `header`, `sort`, `sort-indicator`, `row`, `cell`, `activate`, `empty`,
         state `data-status` (the five statuses), `data-density` (`compact`, `comfortable`),
@@ -1194,7 +1194,7 @@ Shared rules for every step:
         `data-key: "string"`, `data-activatable: "boolean"`; and the types `TableColumn<Item, Id>`,
         `TableCellContext`, `TableRowContext`, `TableLabels` and `TableProps` as listed in the
         Approach section "Table". Done when: the package check passes.
-  - [ ] **T4.2 — Column helpers** — tier: junior; depends on: T4.1; files:
+  - [x] **T4.2 — Column helpers** — tier: junior; depends on: T4.1; files:
         `components/table/columns.ts`, `columns.test.ts`; adds:
     - `validateColumns(columns: readonly TableColumn<any, string>[]): void`: throws
       `CollectionError` `invalid-column` for an empty id and `duplicate-column` for a repeated one
@@ -1209,19 +1209,19 @@ Shared rules for every step:
     a cell text node → true, on a link, a button inside the row, a `data-no-row-open` wrapper and a
     prevented event → false. Done when the test file passes.
 
-  - [ ] **T4.3 — Components and structural CSS** — tier: standard; depends on: T4.2; files:
+  - [x] **T4.3 — Components and structural CSS** — tier: standard; depends on: T4.2; files:
         `components/table/Table.svelte`, `TableHead.svelte`, `TableRow.svelte`, `table.css`,
         `Table.svelte.test.ts`, `Table.ssr.test.ts`, `Table.types.svelte.test.ts`,
         `TableTestHost.svelte`; follows the Approach section "Table"; reuses `createItemsCollection`,
         `DataDrivenAuthoring`, `AccessibleName` and `SnippetOrLabel`. Done when: the carried cases
         pass; items mode sorting, model mode driving `query.sort` and paging with `aria-rowcount` and
         `aria-rowindex`, and `aria-busy` while loading are tested; a missing name is a type error.
-  - [ ] **T4.4 — Stories and themes** — tier: standard; depends on: T4.3; files:
+  - [x] **T4.4 — Stories and themes** — tier: standard; depends on: T4.3; files:
         `Table.stories.svelte`, `themes/minimal/table.css`, `themes/upwell/table.css`, both
         `index.css`, `hover.test.ts`, `hover-fixture.svelte`; stories: items mode, model with
         Pagination, async loading, empty, row activation, custom cells. Done when: the Storybook tests
         and build pass, including the hover test for sort buttons.
-  - [ ] **T4.5 — Wiring, budget and docs** — tier: junior; depends on: T4.4; as T3.4 for `table`.
+  - [x] **T4.5 — Wiring, budget and docs** — tier: junior; depends on: T4.4; as T3.4 for `table`.
 
 ### T5 — DataView with reorder
 
@@ -1496,3 +1496,30 @@ Shared rules for every step:
   focus moves to the current page only when the app has not moved it in `onpagechange`. The
   structural CSS lost its two `pointer-events` rules, which the behaviour does not need. The docs
   generator's story wiring became `documentStory`, so it can be tested.
+- **T4 base:** `port/table` starts from `master`, not from `port/pagination`, because the branches
+  below it were squash-merged and `master` also holds their follow-up fixes (#93).
+- **T4.1:** a missing or doubled name is a type error through the `TableName` union (`caption`, or
+  exactly one of `aria-label` and `aria-labelledby`). `TableRowContext` is `key`, `index` (zero-based
+  on the page), `rowIndex` (one-based across pages) and `activatable`; `TableCellContext` adds `value`.
+- **T4.2:** `contenteditable="false"` does not block row activation, `data-no-row-open` on the row
+  itself does, and one on an ancestor of the row does not. `label` and `summary` join the interactive
+  elements in T4.3, because a click on either already does something else.
+- **T4.3:** `aria-rowcount` and `aria-rowindex` count the header as row 1, so a body row's is
+  `rowIndex + 1`. The empty row shows only with the status `ready` or `refreshing`, not while the
+  first page loads or after an error. In items mode, removing the column sorted by leaves the items
+  in their own order, and the sort applies again when the column returns; the internal model reads
+  its sorts through a small `Proxy`, since it keeps the definitions it was created with. The
+  activation button has no handler of its own: its click reaches the row's, so a row's `onclick` can
+  prevent both ways of activating. The table's own attributes win over `rowAttributes` and
+  `cellAttributes`, and a `colspan` on a data cell is dropped.
+- **T4.4:** as for Pagination, the index file and the package wiring came with this step instead of
+  T4.5, because the stories import the published subpath. The stories add "Compact". The themes lay
+  the focused activation button over its cell, so nothing shifts when it appears, and mark a table
+  in the `error` status with a rule under its body.
+- **T4 review:** one function, `opensRow`, decides from the click's path whether it opens the row, so
+  an element that removed itself still counts and only the nearest activatable row of nested tables
+  reacts. Dialogs, popovers and elements with an interactive role count as interactive too. A row
+  whose `rowAttributes` set `data-no-row-open` is not activatable at all: no `data-activatable`, no
+  activation button, and `activatable: false` in the later contexts; `false` does not lock it. In
+  items mode a column always sorts by its own `value`, whatever its `sort` names. When several
+  columns name one sort of a collection, only the first is marked.

@@ -5,6 +5,7 @@
 	import { Menu } from '@tosic/uikit-svelte/menu';
 	import { Nav } from '@tosic/uikit-svelte/nav';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
+	import { Table } from '@tosic/uikit-svelte/table';
 	import { Tabs } from '@tosic/uikit-svelte/tabs';
 </script>
 
@@ -54,6 +55,16 @@
 	]}
 />
 <Pagination pages={5} page={2} />
+<Table
+	aria-label="Accounts"
+	items={[
+		{ id: 1, name: 'Operating' },
+		{ id: 2, name: 'Payroll' }
+	]}
+	key={(account) => account.id}
+	columns={[{ id: 'name', header: 'Name', value: (account) => account.name, sort: true }]}
+	onrowactivate={() => {}}
+/>
 <Checkbox name="terms">
 	{#snippet label()}Accept{/snippet}
 </Checkbox>
