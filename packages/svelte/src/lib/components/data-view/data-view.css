@@ -1,7 +1,8 @@
 /*
  * Structural rules for the data view: the list is a column, the grid wraps items into as many
- * tracks as fit, each at least --ui-data-view-min-item-width wide. Gaps, sizes and looks belong
- * to the theme.
+ * tracks as fit, each at least --ui-data-view-min-item-width wide. A virtual list scrolls, and its
+ * spacers stand in for the items that are not rendered. Gaps, sizes and looks belong to the theme,
+ * and the height of a virtual list to the theme or the app.
  */
 @layer uikit-structure {
 	[data-ui-data-view-list] {
@@ -25,6 +26,21 @@
 
 	[data-ui-data-view-list][data-layout='grid'] > [data-ui-data-view-empty] {
 		grid-column: 1 / -1;
+	}
+
+	[data-ui-data-view-list][data-virtual] {
+		overflow: auto;
+		overscroll-behavior: contain;
+		overflow-anchor: none;
+	}
+
+	[data-ui-data-view-list][data-virtual] > * {
+		flex: none;
+	}
+
+	[data-ui-data-view-spacer] {
+		grid-column: 1 / -1;
+		pointer-events: none;
 	}
 
 	[data-ui-data-view-list][data-ui-sortable-active] {

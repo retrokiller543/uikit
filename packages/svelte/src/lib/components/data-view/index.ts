@@ -11,3 +11,4 @@ export type {
 	DataViewSourceProps,
 	DataViewTemplates
 } from './types.js';
+export type { DataViewVirtualizer } from './virtual-types.js';

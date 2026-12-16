@@ -1,6 +1,7 @@
 <!-- @component Internal: one item of a DataView, a `role="listitem"` keyed by the entry key. -->
 <script lang="ts" generics="Item">
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import RowCheckbox from '../../collection/RowCheckbox.svelte';
 	import type { CollectionSelection } from '../../collection/types.js';
@@ -14,6 +15,8 @@
 		size: number;
 		attributes: HTMLAttributes<HTMLDivElement> | undefined;
 		reorder: DataViewReorder<Item>;
+		/** Measures the item, while the view is virtual and the item is the first of its row. */
+		measure: Attachment<HTMLElement> | undefined;
 		/** The selection to show a checkbox for, when the view has one. */
 		selection: CollectionSelection<Item> | undefined;
 		/** The accessible name of the item's checkbox. */
@@ -28,6 +31,7 @@
 		size,
 		attributes,
 		reorder,
+		measure,
 		selection,
 		selectLabel,
 		content
@@ -46,6 +50,7 @@
 	aria-posinset={position}
 	aria-setsize={size}
 	{@attach reorder.item(key)}
+	{@attach measure}
 >
 	{#if reorder.enabled}
 		<button

@@ -51,6 +51,16 @@ export const fiveAccounts: readonly Account[] = [1, 2, 3, 4, 5].map((id) => ({
 	active: true
 }));
 
+/** Accounts with the ids `first` and up, in order. */
+export function manyAccounts(count: number, first = 0): Account[] {
+	return Array.from({ length: count }, (_, index) => ({
+		id: first + index,
+		name: `Account ${first + index}`,
+		balance: index,
+		active: true
+	}));
+}
+
 /** Search, single select, boolean and range criteria over the accounts. */
 export const accountCriteria = {
 	q: searchCriterion<Account>({

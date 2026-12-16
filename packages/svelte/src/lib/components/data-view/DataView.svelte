@@ -38,13 +38,23 @@
 	`{ pointer: 'item' }`, and a press anywhere in its part does not start one either. The
 	checkboxes belong to no form, so a surrounding form neither submits nor resets them.
 
+	With a `virtualizer`, made by `createVirtualizer` from `@tosic/uikit-svelte/virtual`, a view with
+	more loaded items than its `threshold` (200) renders only the items in view. The list has
+	`data-virtual` and scrolls, so give it a height; without one it grows to show every item. Space
+	the items with `gap`, not with margins. The item that holds focus stays rendered, and the items of
+	a grid keep their element when the number of columns changes. Positions, counts, select-all and
+	ranges cover all loaded items. A `reorderable` view renders every item. On the server every item
+	is rendered, unless the virtualizer has an `initialRect`: then the first range is.
+
 	The component ships only structural CSS: the grid's tracks are as wide as
-	`--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
-	`list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
-	elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
-	the `data-layout`, `data-status`, `data-reorderable`, `data-selected` and `data-unavailable`
-	states. While items are reordered it also styles the sortable's
-	`data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
+	`--ui-data-view-min-item-width` (16rem), and a virtual list scrolls. A theme styles
+	`[data-ui-data-view]`, its `toggle`, `list`, `item`, `empty`, `handle`, `select-all` and `select`
+	parts (the last two are the elements holding the checkboxes, which are the kit's Checkbox, styled
+	by its own parts), and the `data-layout`, `data-status`, `data-reorderable`, `data-selected`,
+	`data-unavailable` and `data-virtual` states. The `spacer` parts, with `data-position` (`before`,
+	`between` or `after`), stand in for items that are not rendered; leave their size alone. While
+	items are reordered it also styles the sortable's `data-ui-sortable-dragging`,
+	`data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 	@example A collection as a list or a grid
 	```svelte
@@ -74,6 +84,25 @@
 		{#snippet item(product)}{product.name}{/snippet}
 	</DataView>
 	```
+
+	@example Only the items in view
+	```svelte
+	<script>
+		import { createVirtualizer } from '@tosic/uikit-svelte/virtual';
+
+		const virtualizer = createVirtualizer({
+			estimateSize: (index, layout) => (layout === 'grid' ? 240 : 64)
+		});
+	</script>
+
+	<DataView
+		collection={products}
+		{virtualizer}
+		listProps={{ 'aria-label': 'Products', style: 'height: 30rem' }}
+	>
+		{#snippet item(product)}{product.name}{/snippet}
+	</DataView>
+	```
 -->
 <script lang="ts" generics="Item">
 	import { untrack } from 'svelte';
@@ -90,6 +119,7 @@
 	import { ToggleGroup } from '../toggle-group/index.js';
 	import './data-view.css';
 	import { DataViewReorder } from './data-view-reorder.svelte.js';
+	import { DataViewVirtual } from './data-view-virtual.svelte.js';
 	import DataViewItem from './DataViewItem.svelte';
 	import type {
 		DataViewItemContext,
@@ -97,6 +127,7 @@
 		DataViewLayout,
 		DataViewProps
 	} from './types.js';
+	import type { DataViewSpacerPosition } from './virtual-types.js';
 
 	const defaultLabels: DataViewLabels = {
 		toggle: 'Layout',
@@ -125,6 +156,7 @@
 		reorderable,
 		onreorder,
 		onreordererror,
+		virtualizer,
 		selection = false,
 		selected = $bindable(new Set<CollectionKey>()),
 		selectable,
@@ -171,6 +203,14 @@
 		onreordererror: () => onreordererror
 	});
 
+	const virtual = new DataViewVirtual({
+		virtualizer: () => virtualizer,
+		entries: () => result.entries,
+		layout: () => layout,
+		reorderable: () => reorder.enabled,
+		styling: () => [listProps, rest.style, rest.class]
+	});
+
 	$effect(() => {
 		if (reorder.disabled) reorder.cancel();
 	});
@@ -208,6 +248,17 @@
 	}
 </script>
 
+{#snippet spacer(position: DataViewSpacerPosition, size: number)}
+	<!-- svelte-ignore a11y_role_supports_aria_props -->
+	<div
+		role="none"
+		aria-hidden="true"
+		data-ui-data-view-spacer
+		data-position={position}
+		style:height="{size}px"
+	></div>
+{/snippet}
+
 <div
 	{...rest}
 	data-ui-data-view
@@ -237,14 +288,21 @@
 		role="list"
 		data-ui-data-view-list
 		data-layout={layout}
+		data-virtual={virtual.active || undefined}
 		aria-busy={busy ? 'true' : undefined}
 		{@attach reorder.zone}
+		{@attach virtual.list}
 	>
 		{#if placeholder}
 			<template data-ui-skeleton-template>{@render placeholder()}</template>
 		{/if}
-		{#each result.entries as entry, index (entry.key)}
+		{#if virtual.spacers.before > 0}{@render spacer('before', virtual.spacers.before)}{/if}
+		{#each virtual.indexes as index (result.entries[index].key)}
+			{@const entry = result.entries[index]}
 			{@const context = contextOf(entry, index)}
+			{#if virtual.spacers.betweenBefore === index}
+				{@render spacer('between', virtual.spacers.between)}
+			{/if}
 			<DataViewItem
 				item={entry.item}
 				{context}
@@ -252,11 +310,13 @@
 				size={result.total}
 				attributes={itemAttributes?.(entry.item, context)}
 				{reorder}
+				measure={virtual.measure(index)}
 				selection={picking}
 				selectLabel={selectLabelOf(entry)}
 				content={item}
 			/>
 		{/each}
+		{#if virtual.spacers.after > 0}{@render spacer('after', virtual.spacers.after)}{/if}
 		{#if showEmpty}
 			<div role="listitem" data-ui-data-view-empty>
 				{#if empty}{@render empty({ layout })}{:else}{text.empty}{/if}
