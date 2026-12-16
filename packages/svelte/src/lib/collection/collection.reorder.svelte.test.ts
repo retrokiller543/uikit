@@ -6,10 +6,13 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
+	firstPage,
 	gate,
 	gatedLoader,
 	intentLog,
 	keysOf,
+	moveFirstDown,
+	moveSecondToEnd,
 	type Account,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
@@ -19,8 +22,6 @@ afterEach(cleanupCollections);
 
 /** Turns the order 1, 2, 3 into 2, 3, 1. */
 const firstToEnd: ReorderIntent<number | string> = { activeId: 1, fromIndex: 0, toIndex: 2 };
-/** Turns the order 2, 3, 1 into 3, 1, 2. */
-const secondToEnd: ReorderIntent<number | string> = { activeId: 2, fromIndex: 0, toIndex: 2 };
 
 /** The accounts with the given ids, in that order. An id without an account gets a new one. */
 function ordered(...ids: number[]): Account[] {
@@ -72,7 +73,7 @@ describe('the items of a local source after a move', () => {
 	test('a change on another page ends the manual order too', async () => {
 		const { collection, setItems } = setup(2);
 
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 		expect(keysOf(collection)).toEqual([2, 1]);
 		setItems(1, 2, 4, 3);
 
@@ -166,7 +167,7 @@ describe('items that change during apply', () => {
 
 		await collection.reorder(firstToEnd, () => {});
 
-		const move = collection.reorder(secondToEnd, () => stored.promise);
+		const move = collection.reorder(moveSecondToEnd, () => stored.promise);
 
 		setItems(3, 2, 1);
 		stored.reject(new Error('nope'));
@@ -185,7 +186,7 @@ test('a failed move does not bring an earlier order back over a page that arrive
 	await answer(0, page);
 	await collection.reorder(firstToEnd, () => {});
 
-	const move = collection.reorder(secondToEnd, () => stored.promise);
+	const move = collection.reorder(moveSecondToEnd, () => stored.promise);
 
 	collection.refresh();
 	await answer(1, page);
@@ -204,7 +205,7 @@ describe('one move at a time', () => {
 
 		expect(collection.canReorder).toBe(false);
 		await expect(
-			collection.reorder(secondToEnd, () => void calls.push('second'))
+			collection.reorder(moveSecondToEnd, () => void calls.push('second'))
 		).rejects.toMatchObject({ code: 'reorder-unavailable' });
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
 		stored.reject(new Error('nope'));
@@ -220,7 +221,7 @@ describe('one move at a time', () => {
 
 		await collection.reorder(firstToEnd, () => {});
 		expect(collection.canReorder).toBe(true);
-		await collection.reorder(secondToEnd, () => {});
+		await collection.reorder(moveSecondToEnd, () => {});
 		expect(keysOf(collection)).toEqual([3, 1, 2]);
 		await expect(
 			collection.reorder({ activeId: 3, fromIndex: 0, toIndex: 2 }, () => {
@@ -253,7 +254,7 @@ describe('moves that cannot run', () => {
 	])('%s is refused with invalid-key before anything moves', async (_name, activeId) => {
 		const { collection } = setup(2);
 
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 
 		expect(await attempt(collection, activeId)).toEqual({ applied: false, code: 'invalid-key' });
 		expect(keysOf(collection)).toEqual([2, 1]);
@@ -266,7 +267,7 @@ describe('moves that cannot run', () => {
 			initial: { sort: [{ id: 'name', direction: 'ascending' }] }
 		});
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		collection.query.sort = [];
 		flushSync();
 		await fail(1, new Error('offline'));
@@ -277,7 +278,7 @@ describe('moves that cannot run', () => {
 
 	test('a page an owner failed to replace cannot be reordered', async () => {
 		const { onquery, fail } = intentLog();
-		const initial = { items: accounts.slice(0, 2), total: 3, query: accountQuery() };
+		const initial = { ...firstPage, query: accountQuery() };
 		const collection = accountCollection(externalSource({ initial, onquery }));
 
 		collection.query.page = 2;
@@ -291,7 +292,7 @@ describe('moves that cannot run', () => {
 		const { loader, answer, fail } = gatedLoader();
 		const collection = accountCollection(loader);
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		collection.refresh();
 		await fail(1, new Error('offline'));
 

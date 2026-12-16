@@ -15,10 +15,25 @@ async function renderKind(props: ComponentProps<typeof InputKindsHost>, role: st
 	return { screen, input, value: screen.getByTestId('value') };
 }
 
-test('a numeric string from the source keeps what is typed', async () => {
-	const { input, value } = await renderKind({ type: 'number', asString: true }, 'spinbutton');
+test.each([
+	['a numeric string from the source', { asString: true }],
+	['a rounding function binding', { round: true }]
+])('%s keeps what is typed and is never given a string', async (_name, host) => {
+	const received: unknown[] = [];
+	const { input, value } = await renderKind({ type: 'number', received, ...host }, 'spinbutton');
 
 	await userEvent.keyboard('1.05{Backspace}6');
+
+	await expect.element(input).toHaveValue(1.06);
+	await expect.element(value).toHaveTextContent('1.06');
+	expect(received.length).toBeGreaterThan(0);
+	expect(received).not.toContain('string');
+});
+
+test('a rounding function binding that keeps the bound value replaces the typed number', async () => {
+	const { input, value } = await renderKind({ type: 'number', round: true }, 'spinbutton');
+
+	await userEvent.keyboard('1.064');
 
 	await expect.element(input).toHaveValue(1.06);
 	await expect.element(value).toHaveTextContent('1.06');
@@ -68,28 +83,13 @@ test('a native form reset of a number input agrees with the bound value', async 
 	await expect.element(value).toHaveTextContent('5');
 });
 
-test('a rounding function binding keeps what is typed and is never given a string', async () => {
-	const received: unknown[] = [];
-	const { input, value } = await renderKind(
-		{ type: 'number', round: true, received },
-		'spinbutton'
-	);
-
-	await userEvent.keyboard('1.05{Backspace}6');
-
-	await expect.element(input).toHaveValue(1.06);
-	await expect.element(value).toHaveTextContent('1.06');
-	expect(received.length).toBeGreaterThan(0);
-	expect(received).not.toContain('string');
-});
-
 test('text typed after the type changes from number to text is kept', async () => {
 	const { screen, value } = await renderKind({ type: 'number' }, 'spinbutton');
+	const text = screen.getByRole('textbox', { name: 'Field' });
 
 	await userEvent.keyboard('12');
 	await expect.element(value).toHaveTextContent('12');
 	press(screen, 'Make text');
-	const text = screen.getByRole('textbox', { name: 'Field' });
 	await text.click();
 	await typeOver('012');
 

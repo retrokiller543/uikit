@@ -87,6 +87,18 @@ export type CollectionModelSnapshot<
 	pageSize: number | 'all';
 };
 
+/** The query type a collection exposes. */
+export type TypedQuery<Criteria, Sorts> = CollectionQuery<
+	CriteriaValues<Criteria>,
+	keyof Sorts & string
+>;
+
+/** The snapshot type a collection exposes. */
+export type TypedSnapshot<Criteria, Sorts> = CollectionModelSnapshot<
+	CriteriaValues<Criteria>,
+	keyof Sorts & string
+>;
+
 /** Why the selection changed: one row, a range of rows, the shown page, or a clear. */
 export type SelectionReason = 'row' | 'range' | 'page' | 'clear';
 
@@ -158,7 +170,7 @@ export type CollectionOptions<
 	/** Reads the unique key of an item. */
 	key: (item: Item, index: number) => CollectionKey;
 	/** Where the items come from. */
-	source: CollectionSource<Item, CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>>;
+	source: CollectionSource<Item, TypedQuery<Criteria, Sorts>>;
 	/** The criteria the collection can filter by, by id. */
 	criteria?: Criteria;
 	/** The sorts the collection can order by, by id. */
@@ -175,9 +187,7 @@ export type CollectionOptions<
 	 * criterion its definition's default. A criterion that is not defined is dropped. An external
 	 * source starts from its initial page's query instead.
 	 */
-	initial?: Partial<
-		Omit<CollectionModelSnapshot<CriteriaValues<Criteria>, keyof Sorts & string>, 'criteria'>
-	> & {
+	initial?: Partial<Omit<TypedSnapshot<Criteria, Sorts>, 'criteria'>> & {
 		/** The starting value of some or all criteria. */
 		criteria?: Partial<CriteriaValues<Criteria>>;
 	};
@@ -202,7 +212,7 @@ export interface Collection<
 	 * Assigning a `page` that is not a positive integer throws `CollectionError` `invalid-page`, and
 	 * a `pageSize` that is neither that nor `Infinity` throws `invalid-page-size`.
 	 */
-	readonly query: CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>;
+	readonly query: TypedQuery<Criteria, Sorts>;
 	/**
 	 * The shown page, in the manual order while one applies (see {@link Collection.reorder}). With a
 	 * loader or an external source the previous page stays shown until the next arrives, and
@@ -239,14 +249,14 @@ export interface Collection<
 	/** Sets the given criteria, or all of them when none are given, back to their defaults. */
 	reset(ids?: (keyof Criteria & string)[]): void;
 	/** Returns a plain, JSON-safe copy of the query, with `pageSize: 'all'` for one page. */
-	snapshot(): CollectionModelSnapshot<CriteriaValues<Criteria>, keyof Sorts & string>;
+	snapshot(): TypedSnapshot<Criteria, Sorts>;
 	/**
 	 * Sets the query from a copy of the snapshot. A missing or `undefined` criterion takes its
 	 * default, one that is not defined is dropped, and `pageSize` may be `'all'` or `Infinity` for
 	 * one page. Throws `CollectionError` `invalid-page`, `invalid-page-size` or `unknown-sort` and
 	 * changes nothing when the snapshot's page, page size or sort is invalid.
 	 */
-	restore(snapshot: CollectionModelSnapshot<CriteriaValues<Criteria>, keyof Sorts & string>): void;
+	restore(snapshot: TypedSnapshot<Criteria, Sorts>): void;
 	/**
 	 * Shows a page an external owner produced and makes its query the collection's query, without
 	 * asking the owner again. The exception is a query past the last page: the collection then turns
@@ -255,9 +265,7 @@ export interface Collection<
 	 * again; one without a revision is always taken. An invalid page sets the `error` status. Throws
 	 * `CollectionError` `unsupported-source` unless the source is external.
 	 */
-	reconcile(
-		page: ExternalPage<Item, CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>>
-	): void;
+	reconcile(page: ExternalPage<Item, TypedQuery<Criteria, Sorts>>): void;
 	/**
 	 * Moves an item within the shown page at once, then waits for `apply` to store the move. The
 	 * move is undone and the error rethrown when `apply` throws or rejects. The manual order lasts

@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
+import { centre, drag, firePointer, sortableMarkup } from '../../test/sortable-fixtures.js';
 import TabsTestHost from './TabsTestHost.svelte';
 
 type Screen = Awaited<ReturnType<typeof render>>;
@@ -17,45 +18,6 @@ const names = (screen: Screen) =>
 const grip = (screen: Screen, name: string) =>
 	tab(screen, name).element().querySelector<HTMLElement>('[data-ui-tabs-reorder]')!;
 const altShift = (key: string) => `{Alt>}{Shift>}{${key}}{/Shift}{/Alt}`;
-
-function pointer(
-	type: string,
-	target: Element,
-	at: { x: number; y: number },
-	pointerType = 'mouse'
-): void {
-	target.dispatchEvent(
-		new PointerEvent(type, {
-			pointerId: 7,
-			button: 0,
-			clientX: at.x,
-			clientY: at.y,
-			pointerType,
-			bubbles: true
-		})
-	);
-}
-
-const centre = (element: Element) => {
-	const box = element.getBoundingClientRect();
-
-	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-};
-
-/** Presses `source`, moves past `target` and releases there, or stops short of the release. */
-async function drag(
-	source: Element,
-	target: Element,
-	options: { release?: boolean; type?: string } = {}
-) {
-	const { release = true, type = 'mouse' } = options;
-	const end = { x: target.getBoundingClientRect().right - 2, y: centre(target).y };
-
-	pointer('pointerdown', source, centre(source), type);
-	pointer('pointermove', source, end, type);
-	if (release) pointer('pointerup', source, end, type);
-	await Promise.resolve();
-}
 
 test('Alt+Shift+Arrow moves the focused tab, refocuses it and reports the move', async () => {
 	const onreorder = vi.fn();
@@ -149,19 +111,6 @@ test('Shift+F10 opens the reorder menu, whose options follow the tab’s place',
 	await expect.element(tab(screen, 'Overview')).toHaveFocus();
 	await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 });
-
-// What the sortable attachment adds to the markup it is attached to.
-const sortableMarkup = [
-	'data-sortable-id',
-	'data-ui-sortable-zone',
-	'data-ui-sortable-visual',
-	'data-ui-sortable-item',
-	'data-ui-sortable-handle',
-	'data-ui-sortable-has-handle',
-	'data-ui-sortable-live',
-	'data-ui-draggable',
-	'data-ui-drag-handle'
-];
 
 test('the grip opens the menu, a second click closes it and Escape returns focus to the tab', async () => {
 	const screen = await render(TabsTestHost, { reorderable: { pointer: 'handle' } });
@@ -292,7 +241,7 @@ test('reports the drag to onvisualchange and hides the indicator while it lasts'
 
 	const end = centre(tab(screen, 'Activity').element());
 
-	pointer('pointerup', grip(screen, 'Overview'), end);
+	firePointer(grip(screen, 'Overview'), 'pointerup', end);
 	await expect.poll(() => getComputedStyle(indicator).visibility).toBe('visible');
 	expect(onvisualchange).toHaveBeenCalledWith(
 		expect.objectContaining({ phase: 'idle', reason: 'drop', value: 'overview' })

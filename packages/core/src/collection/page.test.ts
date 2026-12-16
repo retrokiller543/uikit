@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { assertPage, assertPageSize, clampPage, pageCount, pageItems, pageResult } from './page.js';
+import {
+	assertPage,
+	assertPageSize,
+	clampPage,
+	pageCount,
+	pageItems,
+	pageOffset,
+	pageResult
+} from './page.js';
 import { entriesOf, errorCodeOf } from './test-helpers.fixtures.js';
 
 describe('pageItems', () => {
@@ -243,5 +251,17 @@ describe('a bad total', () => {
 describe('clampPage with a bad page count', () => {
 	it('rejects zero pages with invalid-page', () => {
 		expect(errorCodeOf(() => clampPage(3, 0))).toBe('invalid-page');
+	});
+});
+
+describe('pageOffset', () => {
+	it.each([
+		['the first page', 1, 10, 0],
+		['a later page', 3, 10, 20],
+		['a page of all items', 4, Infinity, 0]
+	])('is the index of the first item of %s', (_name, page, pageSize, expected) => {
+		const offset = pageOffset(page, pageSize);
+
+		expect(offset).toBe(expected);
 	});
 });

@@ -10,7 +10,6 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import {
-	drag,
 	handle,
 	handleElement,
 	ignore,
@@ -23,7 +22,7 @@ import {
 	threeAccounts,
 	view
 } from '../../test/data-view-fixtures.js';
-import { centre, firePointer } from '../../test/sortable-fixtures.js';
+import { centre, drag, firePointer } from '../../test/sortable-fixtures.js';
 import DataViewTestHost from './DataViewTestHost.svelte';
 
 afterEach(cleanupCollections);

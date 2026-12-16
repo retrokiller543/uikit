@@ -51,6 +51,7 @@
 	```
 -->
 <script lang="ts" generics="Item, Id extends string = string">
+	import { isBusy, showsEmpty } from '../../collection/status.js';
 	import {
 		sortBy,
 		type CollectionKey,
@@ -151,9 +152,7 @@
 	const sortKey = $derived(model.query.sort[0]);
 	const text = $derived({ ...defaultLabels, ...labels });
 	const indexed = $derived(result.entries.length < result.total);
-	const showEmpty = $derived(
-		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
-	);
+	const showEmpty = $derived(showsEmpty(result.entries.length, status));
 
 	function nameOf(item: Item, entryKey: CollectionKey): string {
 		return rowLabel ? rowLabel(item) : String(entryKey);
@@ -191,7 +190,7 @@
 	data-ui-table
 	data-status={status}
 	data-density={density}
-	aria-busy={status === 'loading' || status === 'refreshing' ? 'true' : undefined}
+	aria-busy={isBusy(status) ? 'true' : undefined}
 	aria-rowcount={indexed ? result.total + 1 : undefined}
 >
 	{#if caption !== undefined}

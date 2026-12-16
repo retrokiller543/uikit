@@ -29,6 +29,7 @@
 	"@tosic/uikit-core observeResize": 530,
 	"@tosic/uikit-core pageCount": 320,
 	"@tosic/uikit-core pageItems": 520,
+	"@tosic/uikit-core pageOffset": 110,
 	"@tosic/uikit-core pageResult": 460,
 	"@tosic/uikit-core parseISODate": 380,
 	"@tosic/uikit-core queryLocal": 1380,

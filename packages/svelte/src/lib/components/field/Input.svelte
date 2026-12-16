@@ -43,6 +43,8 @@
 		} else if (/number|range/.test(element.type)) {
 			text = element.value;
 			value = text ? +text : undefined;
+
+			if (value != (text ? +text : undefined)) element.value = text = String(value ?? '');
 		} else {
 			text = undefined;
 			value = element.value;

@@ -47,19 +47,38 @@ export function createSortableRegistry<Id extends SortableId>(
 		handleCleanups.delete(element);
 	}
 
+	/** Turns on keyboard and cursor activation for a drag source; the cleanups run in reverse. */
+	function activate(
+		id: Id,
+		element: HTMLElement,
+		type: ActivationStyle,
+		options: SortableHandleOptions | SortableItemOptions
+	): () => void {
+		const keyboardCleanup =
+			options.keyboard === false ? noop : keyboard(id, element, type === 'handle');
+		const activationStyleCleanup =
+			options.pointer === false ? noop : activationStyle(element, type);
+
+		return () => {
+			activationStyleCleanup();
+			keyboardCleanup();
+		};
+	}
+
 	/** Makes a handle a source of its item's drag, once; the styles come off in reverse order. */
 	function connectHandle(id: Id, element: HTMLElement): void {
 		releaseHandle(element);
 
-		const options = handleOptionsByElement.get(element) ?? {};
 		const pointerCleanup = draggable(id).handle(element) ?? noop;
-		const keyboardCleanup = options.keyboard === false ? noop : keyboard(id, element, true);
-		const activationStyleCleanup =
-			options.pointer === false ? noop : activationStyle(element, 'handle');
+		const activateCleanup = activate(
+			id,
+			element,
+			'handle',
+			handleOptionsByElement.get(element) ?? {}
+		);
 
 		handleCleanups.set(element, () => {
-			activationStyleCleanup();
-			keyboardCleanup();
+			activateCleanup();
 			pointerCleanup();
 		});
 	}
@@ -70,13 +89,7 @@ export function createSortableRegistry<Id extends SortableId>(
 
 		if (!item || hasHandles(id) || itemSourceCleanups.has(id)) return;
 
-		const keyboardCleanup = options.keyboard === false ? noop : keyboard(id, item, false);
-		const activationStyleCleanup = options.pointer === false ? noop : activationStyle(item, 'item');
-
-		itemSourceCleanups.set(id, () => {
-			activationStyleCleanup();
-			keyboardCleanup();
-		});
+		itemSourceCleanups.set(id, activate(id, item, 'item', options));
 	}
 
 	function releaseItemSource(id: Id): void {

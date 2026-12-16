@@ -5,8 +5,11 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
+	firstPage,
 	gatedLoader,
 	keysOf,
+	moveFirstDown,
+	savedPage,
 	type AccountCollection,
 	type LoaderCall
 } from '../test/collection-fixtures.svelte.js';
@@ -41,8 +44,8 @@ describe('loading', () => {
 
 		collection.query.criteria.q = 'save';
 		flushSync();
-		await answer(1, { items: [accounts[2]], total: 1 });
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(1, savedPage);
+		await answer(0, firstPage);
 
 		expect(calls[0].signal.aborted).toBe(true);
 		expect(calls[1]).toMatchObject({ cause: 'criteria', query: { criteria: { q: 'save' } } });
@@ -72,7 +75,7 @@ describe('loading', () => {
 	])('names a %s change as the cause', async (cause, change) => {
 		const { calls, answer, collection } = setup();
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		change(collection);
 		flushSync();
 
@@ -166,10 +169,7 @@ describe('a load that settles as the query changes, before effects ran', () => {
 	}
 
 	test.each([
-		[
-			'response',
-			(call: LoaderCall) => call.gate.resolve({ items: accounts.slice(0, 2), total: 3 })
-		],
+		['response', (call: LoaderCall) => call.gate.resolve(firstPage)],
 		['rejection', (call: LoaderCall) => call.gate.reject(new Error('offline'))]
 	])('ignores the %s whenever it lands, with its signal not aborted yet', async (_name, settle) => {
 		const seen: object[] = [];
@@ -191,7 +191,7 @@ describe('refresh', () => {
 	test('shows refreshing once a result has settled', async () => {
 		const { calls, answer, collection } = setup();
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		collection.refresh();
 
 		expect(collection).toMatchObject({ status: 'refreshing', cause: 'refresh', settled: true });
@@ -228,7 +228,7 @@ describe('errors', () => {
 		collection.query.criteria.q = 'save';
 		flushSync();
 		await fail(0, new Error('aborted'));
-		await answer(1, { items: [accounts[2]], total: 1 });
+		await answer(1, savedPage);
 
 		expect(collection).toMatchObject({ status: 'ready', error: undefined });
 	});
@@ -264,7 +264,7 @@ describe('lifecycle and reorder', () => {
 		collection.destroy();
 		collection.query.criteria.q = 'save';
 		flushSync();
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 
 		expect(calls[0].signal.aborted).toBe(true);
 		expect(calls).toHaveLength(1);
@@ -275,12 +275,12 @@ describe('lifecycle and reorder', () => {
 		const { answer, collection } = setup();
 
 		expect(collection.canReorder).toBe(false);
-		await expect(
-			collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {})
-		).rejects.toMatchObject({ code: 'reorder-unavailable' });
+		await expect(collection.reorder(moveFirstDown, () => {})).rejects.toMatchObject({
+			code: 'reorder-unavailable'
+		});
 		await answer(0, { items: accounts.slice(0, 2), total: 2 });
 		expect(collection.canReorder).toBe(true);
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 		expect(keysOf(collection)).toEqual([2, 1]);
 		collection.refresh();
 		expect(collection.canReorder).toBe(false);

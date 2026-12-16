@@ -43,6 +43,11 @@ export function clampPage(page: number, pages: number): number {
 	return Math.min(Math.max(Math.floor(page), 1), pages);
 }
 
+/** The zero-based index of a page's first item: 0 for every page when the page size is `Infinity` ("show all"). */
+export function pageOffset(page: number, pageSize: number): number {
+	return pageSize === Infinity ? 0 : (page - 1) * pageSize;
+}
+
 /** Describes the shown page, where `entries` are already the entries of that page. Throws like `pageCount` for a bad total or page size. */
 export function pageResult<Item>(
 	entries: CollectionEntry<Item>[],
@@ -52,8 +57,7 @@ export function pageResult<Item>(
 ): CollectionResult<Item> {
 	const pages = pageCount(total, pageSize);
 	const shownPage = clampPage(page, pages);
-	const from =
-		entries.length === 0 ? 0 : pageSize === Infinity ? 1 : (shownPage - 1) * pageSize + 1;
+	const from = entries.length === 0 ? 0 : pageOffset(shownPage, pageSize) + 1;
 	const to = entries.length === 0 ? 0 : from + entries.length - 1;
 
 	return { entries, total, page: shownPage, pageSize, pages, from, to };

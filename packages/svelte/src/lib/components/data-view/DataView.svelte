@@ -105,6 +105,7 @@
 	```
 -->
 <script lang="ts" generics="Item">
+	import { isBusy, showsEmpty } from '../../collection/status.js';
 	import { untrack } from 'svelte';
 	import type { CollectionKey } from '@tosic/uikit-core/collection';
 	import { createItemsCollection } from '../../collection/from-items.svelte.js';
@@ -184,10 +185,8 @@
 	const selectAnyItem = $derived(canSelectAny(picking, result.entries));
 	const status = $derived(model.status);
 	const text = $derived({ ...defaultLabels, ...labels });
-	const busy = $derived(status === 'loading' || status === 'refreshing');
-	const showEmpty = $derived(
-		result.entries.length === 0 && (status === 'ready' || status === 'refreshing')
-	);
+	const busy = $derived(isBusy(status));
+	const showEmpty = $derived(showsEmpty(result.entries.length, status));
 	const options = $derived([
 		{ value: 'list' as const, label: text.list },
 		{ value: 'grid' as const, label: text.grid }

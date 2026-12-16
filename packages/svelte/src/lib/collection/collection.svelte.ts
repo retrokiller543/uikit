@@ -33,24 +33,18 @@ import type {
 	ExternalPage,
 	ExternalSource,
 	CollectionSelection,
-	LocalSource
+	LocalSource,
+	TypedQuery,
+	TypedSnapshot
 } from './types.js';
 
 /** Criteria values whose ids are not narrowed, as the model stores them. */
 type Values = Record<string, CriterionValue>;
-/** A query whose criteria and sort ids are not narrowed, as the model stores it. */
-type Query = CollectionQuery<Values, string>;
-/** A snapshot whose criteria and sort ids are not narrowed, with every part optional. */
-type Snapshot = Partial<CollectionModelSnapshot<Values, string>>;
 /** A source whose query type is not narrowed. */
-type Source<Item> = LocalSource<Item> | CollectionLoader<Item, Query> | ExternalSource<Item, Query>;
-/** The query type a collection exposes. */
-type TypedQuery<Criteria, Sorts> = CollectionQuery<CriteriaValues<Criteria>, keyof Sorts & string>;
-/** The snapshot type a collection exposes. */
-type TypedSnapshot<Criteria, Sorts> = CollectionModelSnapshot<
-	CriteriaValues<Criteria>,
-	keyof Sorts & string
->;
+type Source<Item> =
+	| LocalSource<Item>
+	| CollectionLoader<Item, CollectionQuery>
+	| ExternalSource<Item, CollectionQuery>;
 
 /** The reactive collection behind {@link createCollection}. */
 class CollectionModel<
@@ -113,7 +107,10 @@ class CollectionModel<
 			Object.entries(criteria).map(([id, definition]) => [id, definition.defaultValue])
 		);
 		this.#query = new CollectionQueryState(
-			this.#queryFrom(options.initial as Snapshot | undefined, options.pageSize ?? Infinity)
+			this.#queryFrom(
+				options.initial as Partial<CollectionModelSnapshot> | undefined,
+				options.pageSize ?? Infinity
+			)
 		);
 		this.selection = options.selection
 			? new SelectionModel(() => this.#result.entries, options.selection)
@@ -199,7 +196,7 @@ class CollectionModel<
 
 	/** Sets the query from a copy of the snapshot. Throws `invalid-page`, `invalid-page-size` or `unknown-sort` before changing anything. */
 	restore(snapshot: TypedSnapshot<Criteria, Sorts>): void {
-		this.#restore(snapshot as Snapshot);
+		this.#restore(snapshot as Partial<CollectionModelSnapshot>);
 	}
 
 	/** Shows a page an external owner produced. Throws `unsupported-source` for other sources. */
@@ -211,7 +208,7 @@ class CollectionModel<
 			);
 		}
 
-		this.#runner.reconcile(page as ExternalPage<Item, Query>);
+		this.#runner.reconcile(page as ExternalPage<Item, CollectionQuery>);
 	}
 
 	/**
@@ -265,11 +262,14 @@ class CollectionModel<
 	 * Builds a whole, checked query from a copy of a snapshot. A criterion that is missing or
 	 * `undefined` takes its default, and one that is not defined is dropped.
 	 */
-	#queryFrom(snapshot: Snapshot | null | undefined, pageSize: number): Query {
+	#queryFrom(
+		snapshot: Partial<CollectionModelSnapshot> | null | undefined,
+		pageSize: number
+	): CollectionQuery {
 		const given = Object.entries($state.snapshot(snapshot?.criteria) ?? {}).filter(
 			([id, value]) => value !== undefined && Object.hasOwn(this.#defaults, id)
 		);
-		const query: Query = {
+		const query: CollectionQuery = {
 			criteria: { ...$state.snapshot(this.#defaults), ...Object.fromEntries(given) },
 			sort: $state.snapshot(snapshot?.sort) ?? [],
 			page: snapshot?.page ?? 1,
@@ -287,7 +287,7 @@ class CollectionModel<
 	 * Makes a snapshot the query. A criterion whose value is the same keeps its object, so a control
 	 * that is still holding typed input for it does not see a change.
 	 */
-	#restore(snapshot: Snapshot): void {
+	#restore(snapshot: Partial<CollectionModelSnapshot>): void {
 		const next = this.#queryFrom(
 			snapshot,
 			untrack(() => this.#query.pageSize)

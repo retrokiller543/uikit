@@ -16,8 +16,10 @@ import {
 	sortBy
 } from '@tosic/uikit-core/collection';
 import { flushSync } from 'svelte';
+import type { ReorderIntent } from '../attachments/sortable/types.js';
 import { createCollection } from '../collection/collection.svelte.js';
 import { externalSource } from '../collection/sources.js';
+import { deferred, type Deferred } from './deferred.js';
 import type {
 	Collection,
 	CollectionCause,
@@ -42,6 +44,34 @@ export const accounts: readonly Account[] = [
 	{ id: 2, name: 'Travel', owner: { city: 'Malmo' }, balance: 300, active: false },
 	{ id: 3, name: 'Savings', balance: 1200, active: true }
 ];
+
+/** The first page of two accounts of the three, as a loader or an owner answers it. */
+export const firstPage = { items: accounts.slice(0, 2), total: 3 };
+
+/** The only page the search 'save' answers: the third account. */
+export const savedPage = { items: [accounts[2]], total: 1 };
+
+/** Turns the order 1, 2, 3 into 2, 3, 1. */
+export const moveFirstToEnd: ReorderIntent<CollectionKey> = {
+	activeId: 1,
+	fromIndex: 0,
+	toIndex: 2,
+	afterId: 3
+};
+
+/** Moves the item with the id 2, from index 0, to the end of three. */
+export const moveSecondToEnd: ReorderIntent<CollectionKey> = {
+	activeId: 2,
+	fromIndex: 0,
+	toIndex: 2
+};
+
+/** Swaps the first two items. */
+export const moveFirstDown: ReorderIntent<CollectionKey> = {
+	activeId: 1,
+	fromIndex: 0,
+	toIndex: 1
+};
 
 /** Five accounts with ids 1 to 5, over three pages of two. */
 export const fiveAccounts: readonly Account[] = [1, 2, 3, 4, 5].map((id) => ({
@@ -85,7 +115,7 @@ export const accountSorts = {
 	name: sortBy<Account>({ label: 'Name', value: (account) => account.name })
 };
 
-/** The criteria and sort definitions of an account collection. */
+/** The criterion definitions of an account collection. */
 type Criteria = typeof accountCriteria;
 /** The sort definitions of an account collection. */
 type Sorts = typeof accountSorts;
@@ -103,6 +133,14 @@ export function accountQuery(overrides: Partial<AccountQuery> = {}): AccountQuer
 		pageSize: 2,
 		...overrides
 	};
+}
+
+/** An account query that searches for the text, with the given parts replaced. */
+export function searchQuery(text: string, overrides: Partial<AccountQuery> = {}): AccountQuery {
+	return accountQuery({
+		criteria: { ...accountQuery().criteria, q: text },
+		...overrides
+	});
 }
 
 let cleanups: (() => void)[] = [];
@@ -165,26 +203,10 @@ export function errorCodeOf(run: () => unknown): CollectionErrorCode | undefined
 }
 
 /** A promise with its settle functions, so a test decides when it settles. */
-export type Gate<Value> = {
-	/** The promise. */
-	promise: Promise<Value>;
-	/** Fulfils the promise. */
-	resolve: (value: Value) => void;
-	/** Rejects the promise. */
-	reject: (reason: unknown) => void;
-};
+export type Gate<Value> = Deferred<Value>;
 
 /** Creates a {@link Gate}. */
-export function gate<Value>(): Gate<Value> {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((done, fail) => {
-		resolve = done;
-		reject = fail;
-	});
-
-	return { promise, resolve, reject };
-}
+export const gate = deferred;
 
 /** Rejects a gate and returns once its handlers have run and effects have flushed. */
 async function rejectGate<Value>(target: Gate<Value>, reason: unknown): Promise<void> {

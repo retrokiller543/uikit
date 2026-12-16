@@ -136,6 +136,9 @@ export type FilterBarProps<Id extends string = string> = Omit<
 		criterion?: Snippet<[FilterBarCriterionContext<NoInfer<Id>>]>;
 		/** Extra content placed after the sort and the reset button, such as a layout toggle. */
 		actions?: Snippet;
-		/** The texts and accessible names of the bar's parts. A partial set is merged over the English defaults. */
+		/**
+		 * The texts and accessible names of the bar's parts. A partial set is merged over the English
+		 * defaults.
+		 */
 		labels?: Partial<FilterBarLabels>;
 	};

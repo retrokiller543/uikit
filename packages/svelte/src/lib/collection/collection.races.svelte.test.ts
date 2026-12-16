@@ -6,9 +6,13 @@ import {
 	accounts,
 	cleanupCollections,
 	externalCollection,
+	firstPage,
 	gatedLoader,
 	intentLog,
-	keysOf
+	keysOf,
+	moveFirstDown,
+	savedPage,
+	searchQuery
 } from '../test/collection-fixtures.svelte.js';
 import { localSource } from './sources.js';
 
@@ -46,12 +50,7 @@ describe('a page tagged with the latest revision', () => {
 
 		collection.destroy();
 		collection.query.criteria.q = 'save';
-		collection.reconcile({
-			items: [accounts[2]],
-			total: 1,
-			query: accountQuery({ criteria: { ...accountQuery().criteria, q: 'save' } }),
-			revision: 4
-		});
+		collection.reconcile({ ...savedPage, query: searchQuery('save'), revision: 4 });
 
 		expect(keysOf(collection)).toEqual([3]);
 	});
@@ -120,7 +119,7 @@ test('destroy from the abort listener of the previous load never starts the supe
 	calls[0].signal.addEventListener('abort', () => collection.destroy());
 	collection.query.criteria.q = 'save';
 	flushSync();
-	await answer(0, { items: accounts.slice(0, 2), total: 3 });
+	await answer(0, firstPage);
 
 	expect(calls).toHaveLength(1);
 	expect(collection.result.entries).toEqual([]);
@@ -137,7 +136,7 @@ test('refresh from the abort listener of the previous load never starts the supe
 	expect(calls).toHaveLength(2);
 	expect(calls[1].cause).toBe('refresh');
 
-	await answer(1, { items: [accounts[2]], total: 1 });
+	await answer(1, savedPage);
 
 	expect(keysOf(collection)).toEqual([3]);
 	expect(collection.status).toBe('ready');
@@ -148,7 +147,7 @@ test('a reorder on a sorted local list with duplicate keys is unavailable', asyn
 
 	collection.query.sort = [{ id: 'name', direction: 'ascending' }];
 
-	await expect(
-		collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {})
-	).rejects.toMatchObject({ code: 'reorder-unavailable' });
+	await expect(collection.reorder(moveFirstDown, () => {})).rejects.toMatchObject({
+		code: 'reorder-unavailable'
+	});
 });
