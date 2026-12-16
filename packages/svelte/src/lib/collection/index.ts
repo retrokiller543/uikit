@@ -31,6 +31,7 @@ export type {
 	CriterionValue,
 	RangeValue,
 	SearchParamsOptions,
+	SelectionState,
 	SortDefinition,
 	SortDefinitions,
 	SortDirection,
@@ -44,9 +45,13 @@ export type {
 	CollectionLoader,
 	CollectionModelSnapshot,
 	CollectionOptions,
+	CollectionSelection,
 	CollectionSource,
 	CollectionStatus,
 	ExternalPage,
 	ExternalSource,
-	LocalSource
+	LocalSource,
+	SelectionChange,
+	SelectionOptions,
+	SelectionReason
 } from './types.js';

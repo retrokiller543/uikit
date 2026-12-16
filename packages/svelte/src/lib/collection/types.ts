@@ -8,6 +8,7 @@ import type {
 	CriteriaValues,
 	CriterionDefinitions,
 	CriterionValue,
+	SelectionState,
 	SortDefinitions
 } from '@tosic/uikit-core/collection';
 import type { ReorderIntent } from '../attachments/sortable/types.js';
@@ -86,6 +87,68 @@ export type CollectionModelSnapshot<
 	pageSize: number | 'all';
 };
 
+/** Why the selection changed: one row, a range of rows, the shown page, or a clear. */
+export type SelectionReason = 'row' | 'range' | 'page' | 'clear';
+
+/** What a selection change was about. */
+export type SelectionChange = {
+	/** What the user did. */
+	reason: SelectionReason;
+	/** The row that was toggled, for `row` and `range`. */
+	key?: CollectionKey;
+};
+
+/** Options of a collection's selection. */
+export type SelectionOptions<Item> = {
+	/**
+	 * Tells whether an item can be selected: `true`, or `false` or a reason it cannot. Without it
+	 * every item can. An item that stops being selectable stays selected until it is deselected.
+	 */
+	selectable?: (item: Item) => boolean | string;
+	/**
+	 * Reads the selected keys, which makes the selection controlled: the collection then only
+	 * proposes changes through `onchange` and shows what this returns. Without it the collection
+	 * keeps the selection itself.
+	 */
+	value?: () => ReadonlySet<CollectionKey>;
+	/**
+	 * Called with the proposed keys when the user changes the selection, but not when nothing would
+	 * change. The set is new; the app may keep it.
+	 */
+	onchange?: (next: ReadonlySet<CollectionKey>, change: SelectionChange) => void;
+};
+
+/**
+ * The selection of a collection. Keys of items that are no longer shown stay selected, because a
+ * server page may simply not include them; only `clear` or the app drops them. Selecting needs an
+ * item on the shown page that is selectable. A page or range change leaves items that are not
+ * selectable alone in both directions, so a locked row stays as it is; only deselecting the row
+ * itself with `toggle`, and `clear`, drop it.
+ */
+export interface CollectionSelection<Item> {
+	/** The selected keys. */
+	readonly keys: ReadonlySet<CollectionKey>;
+	/** The key a range starts from: the row of the shown page toggled last, until `clear`. */
+	readonly anchor: CollectionKey | undefined;
+	/** Whether the shown page's selectable items are none, some or all selected. */
+	readonly pageState: SelectionState;
+	/** Whether the key is selected. */
+	has(key: CollectionKey): boolean;
+	/** `true` when the item can be selected, otherwise `false` or the reason it cannot. */
+	eligibility(item: Item): boolean | string;
+	/**
+	 * Selects or deselects a key. With `range` the shown page's keys from the anchor to the key
+	 * change together, skipping those that are not selectable. A key that is not selectable, or not
+	 * on the shown page, cannot be selected: nothing changes. An error thrown by the `onchange`
+	 * option is passed on.
+	 */
+	toggle(key: CollectionKey, on: boolean, options?: { range?: boolean }): void;
+	/** Selects or deselects the shown page's selectable items; other keys are left alone. */
+	togglePage(on: boolean): void;
+	/** Deselects every key, those of other pages too, and forgets the anchor. */
+	clear(): void;
+}
+
 /** Options of {@link createCollection}. */
 export type CollectionOptions<
 	Item,
@@ -105,6 +168,8 @@ export type CollectionOptions<
 	 * @default Infinity
 	 */
 	pageSize?: number;
+	/** Turns on selection of the shown page's items; see {@link Collection.selection}. */
+	selection?: SelectionOptions<Item>;
 	/**
 	 * The query to start from. Missing parts take their defaults, and a missing or `undefined`
 	 * criterion its definition's default. A criterion that is not defined is dropped. An external
@@ -206,6 +271,8 @@ export interface Collection<
 		intent: ReorderIntent<CollectionKey>,
 		apply: (intent: ReorderIntent<CollectionKey>) => void | Promise<void>
 	): Promise<void>;
+	/** The selection, or `undefined` when the collection was created without the `selection` option. */
+	readonly selection: CollectionSelection<Item> | undefined;
 	/** Aborts pending loads and stops reacting to changes. */
 	destroy(): void;
 }

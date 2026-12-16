@@ -6,12 +6,15 @@ import {
 	type AccountQuery,
 	accounts,
 	cleanupCollections,
+	fiveAccounts,
 	gatedLoader,
 	intentLog,
 	keysOf,
+	type Account,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
-import type { CollectionIntent } from './types.js';
+import type { CollectionKey } from '@tosic/uikit-core/collection';
+import type { CollectionIntent, SelectionOptions } from './types.js';
 import { externalSource, localSource } from './sources.js';
 
 let stops: (() => void)[] = [];
@@ -310,5 +313,71 @@ describe('assigned criteria', () => {
 
 		expect(second.query.criteria.q).toBe('mine');
 		expect(shared.q).toBe('mine');
+	});
+});
+
+describe('selection in an effect', () => {
+	function selecting(selection: SelectionOptions<Account> = {}) {
+		const collection = accountCollection(
+			localSource(() => fiveAccounts),
+			{ selection }
+		);
+
+		return { collection, selection: collection.selection! };
+	}
+
+	test('clear does not make the effect depend on the selection', () => {
+		const { collection, selection } = selecting();
+		const runs = watch(() => {
+			void collection.query.criteria.q;
+			selection.clear();
+		});
+
+		selection.toggle(1, true);
+		flushSync();
+
+		expect([...selection.keys]).toEqual([1]);
+		expect(runs()).toBe(1);
+	});
+
+	test('toggle depends only on what it passes in', () => {
+		const { collection, selection } = selecting();
+		const runs = watch(() => selection.toggle(1, true));
+
+		selection.toggle(1, false);
+		flushSync();
+		collection.query.page = 2;
+		flushSync();
+
+		expect([...selection.keys]).toEqual([]);
+		expect(runs()).toBe(1);
+	});
+
+	test('togglePage depends only on what it passes in', () => {
+		const { collection, selection } = selecting();
+		const runs = watch(() => selection.togglePage(true));
+
+		selection.toggle(1, false);
+		flushSync();
+		collection.query.page = 2;
+		flushSync();
+
+		expect([...selection.keys]).toEqual([2]);
+		expect(runs()).toBe(1);
+	});
+
+	test('a controlled app set is still read reactively where it is shown', () => {
+		const app = $state({ keys: new Set<CollectionKey>() as ReadonlySet<CollectionKey> });
+		const { selection } = selecting({
+			value: () => app.keys,
+			onchange: (next) => (app.keys = next)
+		});
+		const shown: boolean[] = [];
+
+		watch(() => shown.push(selection.has(1)));
+		selection.toggle(1, true);
+		flushSync();
+
+		expect(shown).toEqual([false, true]);
 	});
 });
