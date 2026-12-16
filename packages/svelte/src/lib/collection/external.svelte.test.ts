@@ -5,7 +5,6 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
-	errorCodeOf,
 	externalCollection,
 	firstPage,
 	gatedLoader,
@@ -130,9 +129,9 @@ describe('reconcile', () => {
 	test('throws unsupported-source on a loader collection', () => {
 		const collection = accountCollection(gatedLoader().loader);
 
-		expect(
-			errorCodeOf(() => collection.reconcile({ query: accountQuery(), items: [], total: 0 }))
-		).toBe('unsupported-source');
+		expect(() => collection.reconcile({ query: accountQuery(), items: [], total: 0 })).toThrow(
+			expect.objectContaining({ code: 'unsupported-source' })
+		);
 	});
 });
 

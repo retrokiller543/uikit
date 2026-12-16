@@ -1,7 +1,6 @@
 // Test-only: shared accounts, definitions and harness for the collection model's tests and hosts.
 // Excluded from the published files in package.json.
 import type {
-	CollectionErrorCode,
 	CollectionKey,
 	CollectionPage,
 	CollectionQuery,
@@ -189,17 +188,6 @@ export function cleanupCollections(): void {
 /** The keys of the shown entries, in order. */
 export function keysOf(collection: { result: CollectionResult<unknown> }): CollectionKey[] {
 	return collection.result.entries.map((entry) => entry.key);
-}
-
-/** Runs a function and returns the code of the `CollectionError` it throws, if any. */
-export function errorCodeOf(run: () => unknown): CollectionErrorCode | undefined {
-	try {
-		run();
-	} catch (error) {
-		return (error as { code?: CollectionErrorCode }).code;
-	}
-
-	return undefined;
 }
 
 /** A promise with its settle functions, so a test decides when it settles. */

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { errorCodeOf } from '../test/collection-fixtures.svelte.js';
 import { CollectionQueryState, type CollectionQueryInit } from './query.svelte.js';
 
 type Values = { text: string };
@@ -65,13 +64,15 @@ describe('validation', () => {
 	test.each([0, 1.5, -1])('page %s throws invalid-page', (page) => {
 		const state = createState();
 
-		expect(errorCodeOf(() => (state.page = page))).toBe('invalid-page');
+		expect(() => (state.page = page)).toThrow(expect.objectContaining({ code: 'invalid-page' }));
 	});
 
 	test.each([0, 2.5])('page size %s throws invalid-page-size', (pageSize) => {
 		const state = createState();
 
-		expect(errorCodeOf(() => (state.pageSize = pageSize))).toBe('invalid-page-size');
+		expect(() => (state.pageSize = pageSize)).toThrow(
+			expect.objectContaining({ code: 'invalid-page-size' })
+		);
 	});
 
 	test('Infinity is a valid page size', () => {
@@ -85,8 +86,8 @@ describe('validation', () => {
 	test('the constructor validates the page and page size', () => {
 		const create = (page: number, pageSize: number) => () => createState({ page, pageSize });
 
-		expect(errorCodeOf(create(0, 10))).toBe('invalid-page');
-		expect(errorCodeOf(create(1, 0))).toBe('invalid-page-size');
+		expect(create(0, 10)).toThrow(expect.objectContaining({ code: 'invalid-page' }));
+		expect(create(1, 0)).toThrow(expect.objectContaining({ code: 'invalid-page-size' }));
 	});
 });
 

@@ -9,7 +9,6 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
-	errorCodeOf,
 	gatedLoader,
 	keysOf,
 	moveFirstToEnd,
@@ -114,9 +113,9 @@ describe('local source', () => {
 	test('cannot reconcile a page', () => {
 		const collection = local();
 
-		expect(
-			errorCodeOf(() => collection.reconcile({ items: [], total: 0, query: collection.query }))
-		).toBe('unsupported-source');
+		expect(() => collection.reconcile({ items: [], total: 0, query: collection.query })).toThrow(
+			expect.objectContaining({ code: 'unsupported-source' })
+		);
 	});
 });
 
@@ -177,11 +176,9 @@ describe('snapshot, restore and initial', () => {
 		const collection = local();
 		const before = collection.snapshot();
 
-		expect(
-			errorCodeOf(() =>
-				collection.restore({ ...before, criteria: { ...before.criteria, q: 'x' }, ...invalid })
-			)
-		).toBe(code);
+		expect(() =>
+			collection.restore({ ...before, criteria: { ...before.criteria, q: 'x' }, ...invalid })
+		).toThrow(expect.objectContaining({ code }));
 		expect(collection.snapshot()).toEqual(before);
 	});
 
@@ -257,7 +254,9 @@ describe('snapshots that do not fit the definitions', () => {
 		const initial = { sort: [{ id: 'missing', direction: 'ascending' }] } as never;
 
 		for (const source of [localSource(() => accounts), loads.loader, externalAt(accountQuery())]) {
-			expect(errorCodeOf(() => accountCollection(source, { initial }))).toBe('unknown-sort');
+			expect(() => accountCollection(source, { initial })).toThrow(
+				expect.objectContaining({ code: 'unknown-sort' })
+			);
 		}
 
 		expect(loads.calls).toEqual([]);
@@ -268,14 +267,12 @@ describe('snapshots that do not fit the definitions', () => {
 		['invalid-page-size', { initial: { pageSize: 0 } }],
 		['invalid-page-size', { pageSize: 1.5 }]
 	])('createCollection throws %s for %o', (code, options) => {
-		expect(
-			errorCodeOf(() =>
-				accountCollection(
-					localSource(() => accounts),
-					options
-				)
+		expect(() =>
+			accountCollection(
+				localSource(() => accounts),
+				options
 			)
-		).toBe(code);
+		).toThrow(expect.objectContaining({ code }));
 	});
 
 	test('an external page with an unknown sort sets the error status instead', () => {

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { errorCodeOf } from '../../test/collection-fixtures.svelte.js';
 import { columnSortId, opensRow, validateColumns } from './columns.js';
 import type { TableColumn } from './types.js';
 
@@ -64,13 +63,17 @@ describe('validateColumns', () => {
 	test('rejects an empty column id', () => {
 		const columns = [{ id: '' }] as TableColumn<unknown, string>[];
 
-		expect(errorCodeOf(() => validateColumns(columns))).toBe('invalid-column');
+		expect(() => validateColumns(columns)).toThrow(
+			expect.objectContaining({ code: 'invalid-column' })
+		);
 	});
 
 	test('rejects a repeated column id', () => {
 		const columns = [column('a'), column('a')];
 
-		expect(errorCodeOf(() => validateColumns(columns))).toBe('duplicate-column');
+		expect(() => validateColumns(columns)).toThrow(
+			expect.objectContaining({ code: 'duplicate-column' })
+		);
 	});
 
 	test('accepts distinct non-empty column ids', () => {

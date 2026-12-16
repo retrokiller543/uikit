@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { customCriterion } from '@tosic/uikit-core/collection';
 import { createCollection } from '../../collection/collection.svelte.js';
 import { localSource } from '../../collection/sources.js';
-import { errorCodeOf, type Account } from '../../test/collection-fixtures.svelte.js';
+import type { Account } from '../../test/collection-fixtures.svelte.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarTestHost from './FilterBarTestHost.svelte';
 
@@ -39,7 +39,9 @@ test('the server renders Reset for an active criterion that the bar does not sho
 test.each(['nope', 'toString'])('an unknown criterion id %s throws unknown-criterion', (id) => {
 	const props = { criteria: [id] } as never;
 
-	expect(errorCodeOf(() => render(FilterBarTestHost, { props }).body)).toBe('unknown-criterion');
+	expect(() => render(FilterBarTestHost, { props }).body).toThrow(
+		expect.objectContaining({ code: 'unknown-criterion' })
+	);
 });
 
 test('the server renders an empty, mounted summary for a collection that has not loaded', () => {
@@ -58,7 +60,9 @@ test.each([
 ])('a custom criterion without options or snippet, %s, throws', (_case, criteria) => {
 	const props = { collection: floorCollection(), criteria, 'aria-label': 'Rows' };
 
-	expect(errorCodeOf(() => render(FilterBar, { props }).body)).toBe('missing-criterion-snippet');
+	expect(() => render(FilterBar, { props }).body).toThrow(
+		expect.objectContaining({ code: 'missing-criterion-snippet' })
+	);
 });
 
 test('a custom criterion without options that the bar does not show needs no snippet', () => {
