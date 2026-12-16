@@ -139,7 +139,7 @@ export interface CollectionSelection<Item> {
 	/**
 	 * Selects or deselects a key. With `range` the shown page's keys from the anchor to the key
 	 * change together, skipping those that are not selectable. A key that is not selectable, or not
-	 * on the shown page, cannot be selected: nothing changes. Never throws.
+	 * on the shown page, cannot be selected: nothing changes. An error thrown by the `onchange` option is passed on.
 	 */
 	toggle(key: CollectionKey, on: boolean, options?: { range?: boolean }): void;
 	/** Selects or deselects the shown page's selectable items; other keys are left alone. */
