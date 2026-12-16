@@ -53,6 +53,8 @@
 		nested,
 		...rest
 	}: Props = $props();
+
+	const source = $derived(collection ? { collection } : { items, key });
 </script>
 
 {#snippet cell(account: Account, column: TableColumn<Account>, context: { value: unknown })}
@@ -71,30 +73,16 @@
 {/snippet}
 
 <svelte:boundary>
-	{#if collection}
-		<Table
-			{...rest}
-			{collection}
-			{columns}
-			{caption}
-			cell={custom || nested ? cell : undefined}
-			empty={customEmpty ? empty : undefined}
-			class="consumer"
-			data-testid="table"
-		/>
-	{:else}
-		<Table
-			{...rest}
-			{items}
-			{key}
-			{columns}
-			{caption}
-			cell={custom || nested ? cell : undefined}
-			empty={customEmpty ? empty : undefined}
-			class="consumer"
-			data-testid="table"
-		/>
-	{/if}
+	<Table
+		{...rest}
+		{...source}
+		{columns}
+		{caption}
+		cell={custom || nested ? cell : undefined}
+		empty={customEmpty ? empty : undefined}
+		class="consumer"
+		data-testid="table"
+	/>
 	{#snippet failed(error)}
 		<p data-testid="error">{(error as Error).message}</p>
 	{/snippet}

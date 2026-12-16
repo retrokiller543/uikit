@@ -1,5 +1,6 @@
 <!-- @component Internal: one item of a DataView, a `role="listitem"` keyed by the entry key. -->
 <script lang="ts" generics="Item">
+	import GripIcon from '../../utils/GripIcon.svelte';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
@@ -60,14 +61,7 @@
 			data-ui-data-view-handle
 			{@attach reorder.handle(key)}
 		>
-			<svg aria-hidden="true" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor">
-				<circle cx="5" cy="4" r="1" />
-				<circle cx="11" cy="4" r="1" />
-				<circle cx="5" cy="8" r="1" />
-				<circle cx="11" cy="8" r="1" />
-				<circle cx="5" cy="12" r="1" />
-				<circle cx="11" cy="12" r="1" />
-			</svg>
+			<GripIcon />
 		</button>
 	{/if}
 	{#if selection}

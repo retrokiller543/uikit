@@ -139,3 +139,33 @@ export function startDrag(
 
 	return { start, pointer };
 }
+
+/** Presses `source`, moves to the right edge of `target`, and releases there unless told not to. */
+export async function drag(
+	source: Element,
+	target: Element,
+	options: { release?: boolean; type?: PointerType } = {}
+) {
+	const { release = true, type = 'mouse' } = options;
+	const end = { x: target.getBoundingClientRect().right - 2, y: centre(target).y };
+
+	firePointer(source, 'pointerdown', centre(source), type);
+	firePointer(source, 'pointermove', end, type);
+
+	if (release) firePointer(source, 'pointerup', end, type);
+
+	await Promise.resolve();
+}
+
+/** What the sortable attachment adds to the markup it is attached to. */
+export const sortableMarkup = [
+	'data-sortable-id',
+	'data-ui-sortable-zone',
+	'data-ui-sortable-visual',
+	'data-ui-sortable-item',
+	'data-ui-sortable-handle',
+	'data-ui-sortable-has-handle',
+	'data-ui-sortable-live',
+	'data-ui-draggable',
+	'data-ui-drag-handle'
+];

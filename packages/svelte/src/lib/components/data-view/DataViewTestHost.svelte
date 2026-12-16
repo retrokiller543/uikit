@@ -7,31 +7,27 @@
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { skeleton } from '../../attachments/index.js';
 	import DataView from './DataView.svelte';
-	import type {
-		DataViewItemContext,
-		DataViewLabels,
-		DataViewLayout,
-		DataViewReorderEvent,
-		DataViewReorderOptions
-	} from './types.js';
+	import type { DataViewItemContext, DataViewLayout, DataViewProps } from './types.js';
 
-	type Props = {
+	type Props = Pick<
+		DataViewProps<Account>,
+		| 'layout'
+		| 'toggle'
+		| 'labels'
+		| 'reorderable'
+		| 'onreorder'
+		| 'onreordererror'
+		| 'itemLabel'
+		| 'onlayoutchange'
+	> & {
 		items?: readonly Account[];
 		collection?: AccountCollection;
-		layout?: DataViewLayout;
-		toggle?: boolean;
-		labels?: Partial<DataViewLabels>;
 		customEmpty?: boolean;
 		withPlaceholder?: boolean;
 		skeletonList?: boolean;
 		dir?: 'ltr' | 'rtl';
 		attributes?: boolean;
 		style?: string;
-		reorderable?: boolean | DataViewReorderOptions;
-		onreorder?: (event: DataViewReorderEvent<Account>) => void | Promise<unknown>;
-		onreordererror?: (error: unknown, event: DataViewReorderEvent<Account>) => void;
-		itemLabel?: (account: Account) => string;
-		onlayoutchange?: (change: { layout: DataViewLayout; previousLayout: DataViewLayout }) => void;
 	};
 
 	let {
@@ -45,6 +41,9 @@
 		...rest
 	}: Props = $props();
 
+	const source = $derived(
+		collection ? { collection } : { items, key: (account: Account) => account.id }
+	);
 	const skeletonKey = createAttachmentKey();
 	const listProps = $derived({
 		'aria-label': 'Accounts',
@@ -80,31 +79,15 @@
 	<div data-testid="placeholder">Loading</div>
 {/snippet}
 
-{#if collection}
-	<DataView
-		{...rest}
-		{collection}
-		bind:layout
-		{item}
-		empty={customEmpty ? empty : undefined}
-		placeholder={withPlaceholder ? placeholder : undefined}
-		itemAttributes={attributes ? itemAttributes : undefined}
-		{listProps}
-		class="consumer"
-		data-testid="view"
-	/>
-{:else}
-	<DataView
-		{...rest}
-		{items}
-		key={(account) => account.id}
-		bind:layout
-		{item}
-		empty={customEmpty ? empty : undefined}
-		placeholder={withPlaceholder ? placeholder : undefined}
-		itemAttributes={attributes ? itemAttributes : undefined}
-		{listProps}
-		class="consumer"
-		data-testid="view"
-	/>
-{/if}
+<DataView
+	{...rest}
+	{...source}
+	bind:layout
+	{item}
+	empty={customEmpty ? empty : undefined}
+	placeholder={withPlaceholder ? placeholder : undefined}
+	itemAttributes={attributes ? itemAttributes : undefined}
+	{listProps}
+	class="consumer"
+	data-testid="view"
+/>

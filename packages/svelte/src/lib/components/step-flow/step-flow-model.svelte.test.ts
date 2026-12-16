@@ -1,5 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
+import { deferred } from '../../test/deferred.js';
 import { StepFlowModel } from './step-flow-model.svelte.js';
 import type { StepFlowStep, StepFlowValidation } from './types.js';
 
@@ -13,17 +14,6 @@ afterEach(() => {
 	cleanups.forEach((cleanup) => cleanup());
 	cleanups = [];
 });
-
-function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((done, fail) => {
-		resolve = done;
-		reject = fail;
-	});
-
-	return { promise, resolve, reject };
-}
 
 function setup(
 	initialSteps: Step[] = [

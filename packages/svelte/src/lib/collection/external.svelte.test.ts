@@ -5,11 +5,14 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
-	errorCodeOf,
 	externalCollection,
+	firstPage,
 	gatedLoader,
 	intentLog,
 	keysOf,
+	savedPage,
+	searchQuery,
+	moveFirstDown,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
 import { externalSource } from './sources.js';
@@ -20,7 +23,7 @@ function setup(revision?: number) {
 	const log = intentLog();
 	const initialQuery = accountQuery();
 	const collection = externalCollection(
-		{ items: accounts.slice(0, 2), total: 3, query: initialQuery, revision },
+		{ ...firstPage, query: initialQuery, revision },
 		log.onquery
 	);
 
@@ -51,16 +54,12 @@ describe('intents', () => {
 		expect(intents).toEqual([
 			{
 				previous: initialQuery,
-				query: accountQuery({ criteria: { ...initialQuery.criteria, q: 'save' } }),
+				query: searchQuery('save'),
 				cause: 'criteria',
 				revision: 1
 			}
 		]);
-		collection.reconcile({
-			query: accountQuery({ criteria: { ...initialQuery.criteria, q: 'save' } }),
-			items: [accounts[2]],
-			total: 1
-		});
+		collection.reconcile({ ...savedPage, query: searchQuery('save') });
 		flushSync();
 
 		expect(collection).toMatchObject({ status: 'ready', settled: true });
@@ -98,7 +97,7 @@ describe('reconcile', () => {
 		expect(collection.query.criteria.q).toBe('save');
 		collection.reconcile({
 			revision,
-			query: accountQuery({ criteria: { ...accountQuery().criteria, q: 'save' }, pageSize: 3 }),
+			query: searchQuery('save', { pageSize: 3 }),
 			items: [accounts[1], accounts[2], accounts[0]],
 			total: 3
 		});
@@ -120,9 +119,9 @@ describe('reconcile', () => {
 	test('clears the manual order', async () => {
 		const { collection } = setup();
 
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 		expect(keysOf(collection)).toEqual([2, 1]);
-		collection.reconcile({ query: accountQuery(), items: accounts.slice(0, 2), total: 3 });
+		collection.reconcile({ ...firstPage, query: accountQuery() });
 
 		expect(keysOf(collection)).toEqual([1, 2]);
 	});
@@ -130,9 +129,9 @@ describe('reconcile', () => {
 	test('throws unsupported-source on a loader collection', () => {
 		const collection = accountCollection(gatedLoader().loader);
 
-		expect(
-			errorCodeOf(() => collection.reconcile({ query: accountQuery(), items: [], total: 0 }))
-		).toBe('unsupported-source');
+		expect(() => collection.reconcile({ query: accountQuery(), items: [], total: 0 })).toThrow(
+			expect.objectContaining({ code: 'unsupported-source' })
+		);
 	});
 });
 
@@ -167,7 +166,7 @@ describe('a query past the last page', () => {
 		const asked: number[] = [];
 		const collection: AccountCollection = accountCollection(
 			externalSource({
-				initial: { items: accounts.slice(0, 2), total: 3, query: accountQuery() },
+				initial: { ...firstPage, query: accountQuery() },
 				onquery({ query, revision }) {
 					const items = query.page === 1 ? accounts.slice(0, 2) : [];
 
@@ -254,39 +253,26 @@ describe('errors', () => {
 });
 
 describe('initial page and lifecycle', () => {
-	test('too many initial items set the error status with invalid-response', () => {
-		const collection = externalCollection({ items: accounts, total: 3, query: accountQuery() });
+	test.each([
+		['too many items', { items: accounts, total: 3, query: accountQuery() }, 'invalid-response'],
+		['a bad total', { items: [], total: -1, query: accountQuery() }, 'invalid-response'],
+		[
+			'a query with page 0',
+			{ items: [], total: 0, query: accountQuery({ page: 0 }) },
+			'invalid-page'
+		]
+	])('%s in the initial page set the error status without throwing', (_name, initial, code) => {
+		const collection = externalCollection(initial);
 
 		expect(collection.status).toBe('error');
-		expect(collection.error).toMatchObject({ code: 'invalid-response' });
-	});
-
-	test('a bad initial total sets the error status with invalid-response', () => {
-		const collection = externalCollection({ items: [], total: -1, query: accountQuery() });
-
-		expect(collection.status).toBe('error');
-		expect(collection.error).toMatchObject({ code: 'invalid-response' });
-	});
-
-	test('an initial query with page 0 sets the error status and does not throw', () => {
-		const collection = externalCollection({
-			items: [],
-			total: 0,
-			query: accountQuery({ page: 0 })
-		});
-
-		expect(collection.status).toBe('error');
-		expect(collection.error).toMatchObject({ code: 'invalid-page' });
+		expect(collection.error).toMatchObject({ code });
 	});
 
 	test('a source that throws at once sets the error status', () => {
 		const failure = new Error('sync failure');
-		const collection = externalCollection(
-			{ items: accounts.slice(0, 2), total: 3, query: accountQuery() },
-			() => {
-				throw failure;
-			}
-		);
+		const collection = externalCollection({ ...firstPage, query: accountQuery() }, () => {
+			throw failure;
+		});
 
 		search(collection, 'save');
 
@@ -300,11 +286,7 @@ describe('initial page and lifecycle', () => {
 		search(collection, 'save');
 
 		expect(intents).toEqual([]);
-		collection.reconcile({
-			query: { ...initialQuery, criteria: { ...initialQuery.criteria, q: 'save' } },
-			items: [accounts[2]],
-			total: 1
-		});
+		collection.reconcile({ ...savedPage, query: searchQuery('save') });
 
 		expect(keysOf(collection)).toEqual([3]);
 		expect(intents).toEqual([]);

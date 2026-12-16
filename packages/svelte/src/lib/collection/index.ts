@@ -53,5 +53,7 @@ export type {
 	LocalSource,
 	SelectionChange,
 	SelectionOptions,
-	SelectionReason
+	SelectionReason,
+	TypedQuery,
+	TypedSnapshot
 } from './types.js';

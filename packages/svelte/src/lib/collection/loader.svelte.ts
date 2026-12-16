@@ -10,6 +10,7 @@ import {
 	CollectionError,
 	createEntries,
 	pageCount,
+	pageOffset,
 	pageResult
 } from '@tosic/uikit-core/collection';
 import { untrack } from 'svelte';
@@ -22,25 +23,22 @@ import type {
 	ExternalSource
 } from './types.js';
 
-/** A query whose criteria and sort ids are not narrowed, as the runner handles it. */
-type Query = CollectionQuery<Record<string, CriterionValue>, string>;
-
 /** What an {@link AsyncRunner} needs from the collection that owns it. */
 export type AsyncRunnerOptions<Item> = {
 	/** The loader or the external source to ask for pages. */
-	source: CollectionLoader<Item, Query> | ExternalSource<Item, Query>;
+	source: CollectionLoader<Item, CollectionQuery> | ExternalSource<Item, CollectionQuery>;
 	/** The collection's query state. The runner reads it and puts an out-of-range page back. */
 	query: CollectionQueryState<Record<string, CriterionValue>, string>;
 	/** Reads the unique key of an item. */
 	key: (item: Item, index: number) => CollectionKey;
 	/** Makes a reconciled page's query the collection's query. */
-	restore: (query: Query) => void;
+	restore: (query: CollectionQuery) => void;
 	/** Called whenever a page is shown, so the collection can drop its manual order. */
 	onpage: () => void;
 };
 
 /** A string that is equal for two queries exactly when they ask for the same page. */
-export function queryKey(query: Query): string {
+export function queryKey(query: CollectionQuery): string {
 	return JSON.stringify([query.criteria, query.sort, query.page, query.pageSize]);
 }
 
@@ -67,7 +65,10 @@ export function checkResponse(page: unknown, pageSize: number): number {
 }
 
 /** The first difference between two queries as a cause, or `undefined` when they are equal. */
-function causeOf(previous: Query | undefined, next: Query): CollectionCause | undefined {
+function causeOf(
+	previous: CollectionQuery | undefined,
+	next: CollectionQuery
+): CollectionCause | undefined {
 	const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 	if (previous === undefined) {
@@ -101,8 +102,8 @@ export class AsyncRunner<Item> {
 	#error = $state.raw<unknown>(undefined);
 	#cause = $state<CollectionCause | undefined>(undefined);
 	#settledKey = $state<string | undefined>(undefined);
-	#requested: Query | undefined;
-	#committed: Query | undefined;
+	#requested: CollectionQuery | undefined;
+	#committed: CollectionQuery | undefined;
 	#controller: AbortController | undefined;
 	#revision = 0;
 	#destroyed = false;
@@ -172,8 +173,8 @@ export class AsyncRunner<Item> {
 	 * calling effect depends on the properties of `page` and the rows in `items`, not on fields
 	 * inside a row or its `query`, and on nothing the collection reads.
 	 */
-	reconcile(page: ExternalPage<Item, Query>): void {
-		const { revision, ...given } = (page ?? {}) as Partial<ExternalPage<Item, Query>>;
+	reconcile(page: ExternalPage<Item, CollectionQuery>): void {
+		const { revision, ...given } = (page ?? {}) as Partial<ExternalPage<Item, CollectionQuery>>;
 
 		if (Array.isArray(given.items)) {
 			given.items = [...given.items];
@@ -193,7 +194,7 @@ export class AsyncRunner<Item> {
 
 		try {
 			untrack(() => {
-				this.#options.restore(given.query as Query);
+				this.#options.restore(given.query as CollectionQuery);
 				this.#requested = this.#options.query.snapshot();
 				this.#receive(given as CollectionPage<Item>, this.#requested);
 			});
@@ -221,11 +222,11 @@ export class AsyncRunner<Item> {
 			revision < this.#revision ||
 			(revision === this.#revision &&
 				!this.#destroyed &&
-				untrack(() => this.#currentKey()) !== queryKey(this.#requested as Query))
+				untrack(() => this.#currentKey()) !== queryKey(this.#requested as CollectionQuery))
 		);
 	}
 
-	#request(query: Query, cause: CollectionCause | undefined): void {
+	#request(query: CollectionQuery, cause: CollectionCause | undefined): void {
 		const source = this.#options.source;
 
 		if (this.#destroyed || cause === undefined) {
@@ -245,8 +246,8 @@ export class AsyncRunner<Item> {
 	}
 
 	async #load(
-		loader: CollectionLoader<Item, Query>,
-		query: Query,
+		loader: CollectionLoader<Item, CollectionQuery>,
+		query: CollectionQuery,
 		cause: CollectionCause
 	): Promise<void> {
 		const controller = new AbortController();
@@ -275,8 +276,8 @@ export class AsyncRunner<Item> {
 	}
 
 	async #emit(
-		source: ExternalSource<Item, Query>,
-		query: Query,
+		source: ExternalSource<Item, CollectionQuery>,
+		query: CollectionQuery,
 		cause: CollectionCause
 	): Promise<void> {
 		const revision = this.#revision + 1;
@@ -303,7 +304,7 @@ export class AsyncRunner<Item> {
 	 * pre-effect ask for that one. Until a page was shown, the result then already has the total, so
 	 * a pager on the server is right. After `destroy` nothing asks again, so the page shows as it is.
 	 */
-	#receive(page: CollectionPage<Item>, query: Query): void {
+	#receive(page: CollectionPage<Item>, query: CollectionQuery): void {
 		const pages = checkResponse(page, query.pageSize);
 
 		if (query.page > pages && !this.#destroyed) {
@@ -321,9 +322,9 @@ export class AsyncRunner<Item> {
 		this.#apply(page, query, pages);
 	}
 
-	#apply(page: CollectionPage<Item>, query: Query, pages: number): void {
+	#apply(page: CollectionPage<Item>, query: CollectionQuery, pages: number): void {
 		const shown = clampPage(query.page, pages);
-		const offset = query.pageSize === Infinity ? 0 : (shown - 1) * query.pageSize;
+		const offset = pageOffset(shown, query.pageSize);
 		const entries = createEntries(page.items, this.#options.key, offset);
 
 		this.#result = pageResult(entries, page.total, shown, query.pageSize);

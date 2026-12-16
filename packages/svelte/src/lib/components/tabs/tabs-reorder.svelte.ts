@@ -7,6 +7,7 @@ import {
 	type SortableController,
 	type SortableVisualChange
 } from '../../attachments/sortable/index.js';
+import { dragItem, touchFreePointers } from '../../attachments/sortable/drag-item.js';
 import type {
 	TabsReorderDirection,
 	TabsReorderEvent,
@@ -56,7 +57,7 @@ export class TabsReorder<Item extends TabsItem> {
 			visual: () => this.#config?.visual ?? 'default',
 			autoScroll: () => (this.#config?.autoScroll === false ? false : { edge: 40, maxSpeed: 6 }),
 			preventFocusOnPointerDown: () => this.pointer === 'tab',
-			pointerTypes: () => (this.pointer === 'tab' ? ['mouse', 'pen'] : undefined),
+			pointerTypes: () => (this.pointer === 'tab' ? touchFreePointers : undefined),
 			canDrag: (id) => !this.#item(id)?.disabled,
 			label: (id) => this.#item(id)?.label ?? id,
 			onVisualChange: (change) => this.#visualChange(change)
@@ -103,16 +104,14 @@ export class TabsReorder<Item extends TabsItem> {
 
 			if (!pointer) return;
 
-			const cleanups = [
-				this.#sortable.item(id, { pointer: false, keyboard: false })(element),
+			return dragItem(
+				this.#sortable,
+				id,
+				element,
 				pointer === 'tab'
-					? this.#sortable.handle(id, { pointer: true, keyboard: false })(element)
+					? this.#sortable.handle(id, { pointer: true, keyboard: false })
 					: undefined
-			];
-
-			return () => {
-				for (const cleanup of cleanups) cleanup?.();
-			};
+			);
 		};
 	}
 

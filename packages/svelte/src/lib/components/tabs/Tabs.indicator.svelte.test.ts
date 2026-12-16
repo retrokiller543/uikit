@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
+import { centre, firePointer } from '../../test/sortable-fixtures.js';
 import TabsTestHost from './TabsTestHost.svelte';
 
 type Screen = Awaited<ReturnType<typeof render>>;
@@ -42,34 +43,16 @@ async function expectUnder(screen: Screen) {
 		.toBe(true);
 }
 
-function pointer(type: string, target: Element, at: { x: number; y: number }): void {
-	target.dispatchEvent(
-		new PointerEvent(type, {
-			pointerId: 7,
-			button: 0,
-			clientX: at.x,
-			clientY: at.y,
-			pointerType: 'mouse',
-			bubbles: true
-		})
-	);
-}
-
-const centre = (element: Element) => {
-	const box = element.getBoundingClientRect();
-
-	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-};
-
 /** Presses `source`, moves to the far side of `target` and releases there, unless `release` is false. */
 async function drag(source: Element, target: Element, release = true) {
 	const box = target.getBoundingClientRect();
 	const earlier = box.left < source.getBoundingClientRect().left;
 	const end = { x: earlier ? box.left + 2 : box.right - 2, y: centre(target).y };
 
-	pointer('pointerdown', source, centre(source));
-	pointer('pointermove', source, end);
-	if (release) pointer('pointerup', source, end);
+	firePointer(source, 'pointerdown', centre(source));
+	firePointer(source, 'pointermove', end);
+	if (release) firePointer(source, 'pointerup', end);
+
 	await Promise.resolve();
 }
 
@@ -111,7 +94,7 @@ test('hides while a tab is dragged and is back in place after a cancelled drag',
 	const source = tab(screen, 'Settings').element();
 
 	await drag(source, tab(screen, 'Overview').element(), false);
-	pointer('pointercancel', source, centre(source));
+	firePointer(source, 'pointercancel', centre(source));
 	await Promise.resolve();
 	await expect.poll(() => names(screen)).toEqual(['Overview', 'Disabled', 'Activity', 'Settings']);
 	await expectUnder(screen);
@@ -187,7 +170,7 @@ test('a resize during a drag does not leave it at the dragged tab’s offset', a
 	list.style.paddingInlineStart = '40px';
 	await frame();
 	await frame();
-	pointer('pointercancel', source, centre(source));
+	firePointer(source, 'pointercancel', centre(source));
 	await expect.poll(() => list.hasAttribute('data-ui-sortable-active')).toBe(false);
 	await expectUnder(screen);
 });
@@ -204,7 +187,7 @@ test('a scroll during a drag does not leave it at the dragged tab’s offset', a
 	expect(list.scrollLeft).toBe(30);
 	await frame();
 	await frame();
-	pointer('pointercancel', source, centre(source));
+	firePointer(source, 'pointercancel', centre(source));
 	await expect.poll(() => list.hasAttribute('data-ui-sortable-active')).toBe(false);
 	await expectUnder(screen);
 });

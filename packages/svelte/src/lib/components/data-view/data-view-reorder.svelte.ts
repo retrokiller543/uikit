@@ -1,4 +1,3 @@
-import type { PointerType } from '@tosic/uikit-core/attachments';
 import { CollectionError, type CollectionKey } from '@tosic/uikit-core/collection';
 import { tick } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
@@ -8,10 +7,9 @@ import {
 	type ReorderIntent,
 	type SortableController
 } from '../../attachments/sortable/index.js';
+import { dragItem, touchFreePointers } from '../../attachments/sortable/drag-item.js';
 import type { Collection } from '../../collection/types.js';
 import type { DataViewLayout, DataViewReorderEvent, DataViewReorderOptions } from './types.js';
-
-const touchFreePointers: PointerType[] = ['mouse', 'pen'];
 
 /** What a {@link DataViewReorder} reads from its DataView, each read again on every use. */
 type DataViewReorderControllerOptions<Item> = {
@@ -95,15 +93,12 @@ export class DataViewReorder<Item> {
 		return (element) => {
 			if (!this.enabled) return;
 
-			const wholeItem = this.pointer === 'item';
-			const cleanups = [
-				this.#sortable.item(key, { pointer: false, keyboard: false })(element),
-				wholeItem ? this.#wholeItem(key)(element) : undefined
-			];
-
-			return () => {
-				for (const cleanup of cleanups) cleanup?.();
-			};
+			return dragItem(
+				this.#sortable,
+				key,
+				element,
+				this.pointer === 'item' ? this.#wholeItem(key) : undefined
+			);
 		};
 	}
 

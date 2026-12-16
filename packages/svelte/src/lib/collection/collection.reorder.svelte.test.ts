@@ -1,26 +1,24 @@
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test } from 'vitest';
-import type { ReorderIntent } from '../attachments/sortable/types.js';
 import {
 	accountCollection,
 	accountQuery,
 	accounts,
 	cleanupCollections,
+	firstPage,
 	gate,
 	gatedLoader,
 	intentLog,
 	keysOf,
+	moveFirstDown,
+	moveFirstToEnd,
+	moveSecondToEnd,
 	type Account,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
 import { externalSource, localSource } from './sources.js';
 
 afterEach(cleanupCollections);
-
-/** Turns the order 1, 2, 3 into 2, 3, 1. */
-const firstToEnd: ReorderIntent<number | string> = { activeId: 1, fromIndex: 0, toIndex: 2 };
-/** Turns the order 2, 3, 1 into 3, 1, 2. */
-const secondToEnd: ReorderIntent<number | string> = { activeId: 2, fromIndex: 0, toIndex: 2 };
 
 /** The accounts with the given ids, in that order. An id without an account gets a new one. */
 function ordered(...ids: number[]): Account[] {
@@ -62,7 +60,7 @@ describe('the items of a local source after a move', () => {
 	])('%s shows as the app has it', async (_name, ids) => {
 		const { collection, setItems } = setup(10);
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
 		setItems(...ids);
 
@@ -72,7 +70,7 @@ describe('the items of a local source after a move', () => {
 	test('a change on another page ends the manual order too', async () => {
 		const { collection, setItems } = setup(2);
 
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 		expect(keysOf(collection)).toEqual([2, 1]);
 		setItems(1, 2, 4, 3);
 
@@ -82,7 +80,7 @@ describe('the items of a local source after a move', () => {
 	test('a change to an item itself keeps the manual order', async () => {
 		const { collection, editItems } = setup();
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 		editItems({ balance: 1 });
 
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
@@ -92,7 +90,7 @@ describe('the items of a local source after a move', () => {
 	test('an order that ended does not come back with the old items', async () => {
 		const { collection, setItems } = setup();
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 		setItems(3, 2, 1);
 		expect(keysOf(collection)).toEqual([3, 2, 1]);
 		setItems(1, 2, 3);
@@ -103,9 +101,9 @@ describe('the items of a local source after a move', () => {
 	test('a next move starts from the changed items, even when nothing read them', async () => {
 		const { collection, setItems } = setup();
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 		setItems(1, 3, 2);
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 
 		expect(keysOf(collection)).toEqual([3, 2, 1]);
 	});
@@ -126,7 +124,7 @@ describe('items that change during apply', () => {
 	test('the move stays up until apply is done, then the items show', async () => {
 		const { collection, setItems } = setup(10);
 		const stored = gate<void>();
-		const move = collection.reorder(firstToEnd, () => stored.promise);
+		const move = collection.reorder(moveFirstToEnd, () => stored.promise);
 
 		setItems(4, 1, 2, 3);
 		expect(keysOf(collection)).toEqual([2, 3, 1, 4]);
@@ -139,7 +137,7 @@ describe('items that change during apply', () => {
 	test('storing the move in apply shows it, and an undo right after shows too', async () => {
 		const { collection, setItems } = setup();
 
-		await collection.reorder(firstToEnd, () => setItems(2, 3, 1));
+		await collection.reorder(moveFirstToEnd, () => setItems(2, 3, 1));
 		setItems(1, 2, 3);
 
 		expect(keysOf(collection)).toEqual([1, 2, 3]);
@@ -148,7 +146,7 @@ describe('items that change during apply', () => {
 	test('items that change and change back before apply is done show as they are', async () => {
 		const { collection, setItems } = setup();
 		const stored = gate<void>();
-		const move = collection.reorder(firstToEnd, () => stored.promise);
+		const move = collection.reorder(moveFirstToEnd, () => stored.promise);
 
 		setItems(2, 3, 1);
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
@@ -164,9 +162,9 @@ describe('items that change during apply', () => {
 		const { collection, setItems } = setup();
 		const stored = gate<void>();
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 
-		const move = collection.reorder(secondToEnd, () => stored.promise);
+		const move = collection.reorder(moveSecondToEnd, () => stored.promise);
 
 		setItems(3, 2, 1);
 		stored.reject(new Error('nope'));
@@ -183,9 +181,9 @@ test('a failed move does not bring an earlier order back over a page that arrive
 	const stored = gate<void>();
 
 	await answer(0, page);
-	await collection.reorder(firstToEnd, () => {});
+	await collection.reorder(moveFirstToEnd, () => {});
 
-	const move = collection.reorder(secondToEnd, () => stored.promise);
+	const move = collection.reorder(moveSecondToEnd, () => stored.promise);
 
 	collection.refresh();
 	await answer(1, page);
@@ -200,11 +198,11 @@ describe('one move at a time', () => {
 		const { collection } = setup();
 		const stored = gate<void>();
 		const calls: string[] = [];
-		const move = collection.reorder(firstToEnd, () => stored.promise);
+		const move = collection.reorder(moveFirstToEnd, () => stored.promise);
 
 		expect(collection.canReorder).toBe(false);
 		await expect(
-			collection.reorder(secondToEnd, () => void calls.push('second'))
+			collection.reorder(moveSecondToEnd, () => void calls.push('second'))
 		).rejects.toMatchObject({ code: 'reorder-unavailable' });
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
 		stored.reject(new Error('nope'));
@@ -218,9 +216,9 @@ describe('one move at a time', () => {
 	test('a second move after the first is stored builds on it, and its failure keeps the first', async () => {
 		const { collection } = setup();
 
-		await collection.reorder(firstToEnd, () => {});
+		await collection.reorder(moveFirstToEnd, () => {});
 		expect(collection.canReorder).toBe(true);
-		await collection.reorder(secondToEnd, () => {});
+		await collection.reorder(moveSecondToEnd, () => {});
 		expect(keysOf(collection)).toEqual([3, 1, 2]);
 		await expect(
 			collection.reorder({ activeId: 3, fromIndex: 0, toIndex: 2 }, () => {
@@ -253,7 +251,7 @@ describe('moves that cannot run', () => {
 	])('%s is refused with invalid-key before anything moves', async (_name, activeId) => {
 		const { collection } = setup(2);
 
-		await collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => {});
+		await collection.reorder(moveFirstDown, () => {});
 
 		expect(await attempt(collection, activeId)).toEqual({ applied: false, code: 'invalid-key' });
 		expect(keysOf(collection)).toEqual([2, 1]);
@@ -266,7 +264,7 @@ describe('moves that cannot run', () => {
 			initial: { sort: [{ id: 'name', direction: 'ascending' }] }
 		});
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		collection.query.sort = [];
 		flushSync();
 		await fail(1, new Error('offline'));
@@ -277,7 +275,7 @@ describe('moves that cannot run', () => {
 
 	test('a page an owner failed to replace cannot be reordered', async () => {
 		const { onquery, fail } = intentLog();
-		const initial = { items: accounts.slice(0, 2), total: 3, query: accountQuery() };
+		const initial = { ...firstPage, query: accountQuery() };
 		const collection = accountCollection(externalSource({ initial, onquery }));
 
 		collection.query.page = 2;
@@ -291,7 +289,7 @@ describe('moves that cannot run', () => {
 		const { loader, answer, fail } = gatedLoader();
 		const collection = accountCollection(loader);
 
-		await answer(0, { items: accounts.slice(0, 2), total: 3 });
+		await answer(0, firstPage);
 		collection.refresh();
 		await fail(1, new Error('offline'));
 

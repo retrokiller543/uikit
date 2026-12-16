@@ -107,7 +107,7 @@ test('keeps the text typed while another criterion changes during the debounce',
 	expect(typed()).toBe('sav');
 });
 
-test('starts from the query text, and a form reset leaves the field and the query alone', async () => {
+test('starts from the query text, and a form reset leaves the field and query alone', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	const { screen, field, written, typed } = await renderSearch({
 		debounce: 100,
@@ -179,7 +179,7 @@ test('Enter that confirms an input composition neither writes nor is prevented',
 	expect(written()).toBe('');
 });
 
-test('removing the field with pending text writes nothing, even if the browser blurs it', async () => {
+test('removing the field with pending text writes nothing, even if the browser blurs', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	const { screen, field, written } = await renderSearch({ debounce: 300 });
 

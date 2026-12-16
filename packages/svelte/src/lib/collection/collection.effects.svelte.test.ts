@@ -3,13 +3,15 @@ import { afterEach, describe, expect, test } from 'vitest';
 import {
 	accountCollection,
 	accountQuery,
-	type AccountQuery,
 	accounts,
 	cleanupCollections,
+	firstPage,
 	fiveAccounts,
 	gatedLoader,
 	intentLog,
 	keysOf,
+	moveFirstDown,
+	type AccountQuery,
 	type Account,
 	type AccountCollection
 } from '../test/collection-fixtures.svelte.js';
@@ -64,7 +66,7 @@ const external = (
 ) =>
 	accountCollection(
 		externalSource({
-			initial: { items: accounts.slice(0, 2), total: 3, query: accountQuery() },
+			initial: { ...firstPage, query: accountQuery() },
 			onquery
 		})
 	);
@@ -97,8 +99,7 @@ describe('writing from an effect', () => {
 		[
 			'reorder',
 			local,
-			(collection) =>
-				void collection.reorder({ activeId: 1, fromIndex: 0, toIndex: 1 }, () => Promise.resolve())
+			(collection) => void collection.reorder(moveFirstDown, () => Promise.resolve())
 		]
 	];
 

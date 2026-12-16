@@ -1,6 +1,13 @@
 import { matchesCriteria, type CriterionDefinitions } from './criteria.js';
 import { createEntries } from './entries.js';
-import { assertPage, assertPageSize, clampPage, pageCount, pageResult } from './page.js';
+import {
+	assertPage,
+	assertPageSize,
+	clampPage,
+	pageCount,
+	pageOffset,
+	pageResult
+} from './page.js';
 import { sortEntries, type SortDefinitions } from './sort.js';
 import type { CollectionKey, CollectionQuery, CollectionResult } from './types.js';
 
@@ -31,10 +38,8 @@ function runLocal<Item>(input: LocalQueryInput<Item>): CollectionResult<Item> {
 	const sorted = sortEntries(matching, input.sorts, query.sort);
 	const pages = pageCount(sorted.length, query.pageSize);
 	const page = clampPage(query.page, pages);
-	const shown =
-		query.pageSize === Infinity
-			? sorted
-			: sorted.slice((page - 1) * query.pageSize, page * query.pageSize);
+	const offset = pageOffset(page, query.pageSize);
+	const shown = sorted.slice(offset, offset + query.pageSize);
 
 	return pageResult(shown, sorted.length, page, query.pageSize);
 }

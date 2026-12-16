@@ -1,18 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { deferred } from '../../test/deferred.js';
 import StepFlowTestHost from './StepFlowTestHost.svelte';
 import type { StepFlowValidation } from './types.js';
-
-function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((done, fail) => {
-		resolve = done;
-		reject = fail;
-	});
-
-	return { promise, resolve, reject };
-}
 
 async function toReview(screen: Awaited<ReturnType<typeof render>>): Promise<void> {
 	await screen.getByRole('textbox', { name: 'Name' }).fill('Ava');

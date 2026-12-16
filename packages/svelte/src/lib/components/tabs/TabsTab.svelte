@@ -4,6 +4,7 @@
 	children could reuse it later. Internal: not part of the public API.
 -->
 <script lang="ts" generics="Item extends TabsItem">
+	import GripIcon from '../../utils/GripIcon.svelte';
 	import { untrack, type Snippet } from 'svelte';
 	import type { TabsClose } from './tabs-close.svelte.js';
 	import type { TabsModel } from './tabs-model.svelte.js';
@@ -114,14 +115,7 @@
 			data-ui-tabs-reorder
 			{@attach reorder.grip(item.id)}
 		>
-			<svg viewBox="0 0 16 16" fill="currentColor">
-				<circle cx="5" cy="4" r="1" />
-				<circle cx="11" cy="4" r="1" />
-				<circle cx="5" cy="8" r="1" />
-				<circle cx="11" cy="8" r="1" />
-				<circle cx="5" cy="12" r="1" />
-				<circle cx="11" cy="12" r="1" />
-			</svg>
+			<GripIcon />
 		</span>
 	{/if}
 	{#if item.closable}

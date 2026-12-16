@@ -5,8 +5,8 @@ import {
 	cleanupCollections,
 	type Account
 } from '../../test/collection-fixtures.svelte.js';
-import { drag, handleElement, itemLabel, items, names } from '../../test/data-view-fixtures.js';
-import { centre, firePointer } from '../../test/sortable-fixtures.js';
+import { handleElement, itemLabel, items, names } from '../../test/data-view-fixtures.js';
+import { centre, drag, firePointer } from '../../test/sortable-fixtures.js';
 import DataViewTestHost from './DataViewTestHost.svelte';
 
 afterEach(cleanupCollections);

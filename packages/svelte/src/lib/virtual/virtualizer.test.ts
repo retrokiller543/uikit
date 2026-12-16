@@ -1,7 +1,6 @@
 import { get } from 'svelte/store';
 import { describe, expect, test, vi } from 'vitest';
 import type { DataViewVirtualizerBinding } from '../components/data-view/virtual-types.js';
-import { errorCodeOf } from '../test/collection-fixtures.svelte.js';
 import { createVirtualizer, type VirtualizerOptions } from './virtualizer.js';
 
 function keysOf(count: number, prefix = 'item'): string[] {
@@ -37,7 +36,9 @@ describe('threshold', () => {
 	});
 
 	test.each([-1, 1.5, Number.NaN, Infinity])('rejects %s', (threshold) => {
-		expect(errorCodeOf(() => create({ threshold }))).toBe('invalid-threshold');
+		expect(() => create({ threshold })).toThrow(
+			expect.objectContaining({ code: 'invalid-threshold' })
+		);
 	});
 });
 
@@ -46,7 +47,9 @@ describe('binding', () => {
 		const virtualizer = create();
 		const first = virtualizer.bind('list', { keys: keysOf(1) });
 
-		expect(errorCodeOf(() => virtualizer.bind('list', { keys: [] }))).toBe('virtualizer-bound');
+		expect(() => virtualizer.bind('list', { keys: [] })).toThrow(
+			expect.objectContaining({ code: 'virtualizer-bound' })
+		);
 
 		first.destroy();
 
@@ -54,7 +57,9 @@ describe('binding', () => {
 
 		first.destroy();
 
-		expect(errorCodeOf(() => virtualizer.bind('list', { keys: [] }))).toBe('virtualizer-bound');
+		expect(() => virtualizer.bind('list', { keys: [] })).toThrow(
+			expect.objectContaining({ code: 'virtualizer-bound' })
+		);
 
 		second.destroy();
 	});

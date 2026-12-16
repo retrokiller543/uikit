@@ -9,9 +9,10 @@ import {
 	accountQuery,
 	accounts,
 	cleanupCollections,
-	errorCodeOf,
 	gatedLoader,
 	keysOf,
+	moveFirstToEnd,
+	moveSecondToEnd,
 	type Account,
 	type AccountCollection,
 	type AccountQuery
@@ -21,13 +22,6 @@ import CollectionBindHost from './CollectionBindHost.svelte';
 import { externalSource, localSource } from './sources.js';
 
 afterEach(cleanupCollections);
-
-const moveFirstToEnd: ReorderIntent<number | string> = {
-	activeId: 1,
-	fromIndex: 0,
-	toIndex: 2,
-	afterId: 3
-};
 
 function local(pageSize = 2): AccountCollection {
 	return accountCollection(
@@ -119,9 +113,9 @@ describe('local source', () => {
 	test('cannot reconcile a page', () => {
 		const collection = local();
 
-		expect(
-			errorCodeOf(() => collection.reconcile({ items: [], total: 0, query: collection.query }))
-		).toBe('unsupported-source');
+		expect(() => collection.reconcile({ items: [], total: 0, query: collection.query })).toThrow(
+			expect.objectContaining({ code: 'unsupported-source' })
+		);
 	});
 });
 
@@ -170,28 +164,21 @@ describe('snapshot, restore and initial', () => {
 		expect(collection.query.page).toBe(2);
 	});
 
-	test('restore rejects an invalid page and changes nothing', () => {
+	test.each([
+		['an invalid page', { page: 0 }, 'invalid-page'],
+		[
+			'an unknown sort id',
+			{ sort: [{ id: 'missing', direction: 'ascending' }] as unknown as AccountQuery['sort'] },
+			'unknown-sort'
+		],
+		['an invalid page size', { pageSize: 0 }, 'invalid-page-size']
+	])('restore rejects %s and changes nothing', (_name, invalid, code) => {
 		const collection = local();
 		const before = collection.snapshot();
 
-		expect(
-			errorCodeOf(() =>
-				collection.restore({ ...before, criteria: { ...before.criteria, q: 'x' }, page: 0 })
-			)
-		).toBe('invalid-page');
-		expect(collection.snapshot()).toEqual(before);
-	});
-
-	test('restore rejects an unknown sort id and changes nothing', () => {
-		const collection = local();
-		const before = collection.snapshot();
-		const sort = [{ id: 'missing', direction: 'ascending' }] as unknown as typeof before.sort;
-
-		expect(
-			errorCodeOf(() =>
-				collection.restore({ ...before, criteria: { ...before.criteria, q: 'x' }, sort })
-			)
-		).toBe('unknown-sort');
+		expect(() =>
+			collection.restore({ ...before, criteria: { ...before.criteria, q: 'x' }, ...invalid })
+		).toThrow(expect.objectContaining({ code }));
 		expect(collection.snapshot()).toEqual(before);
 	});
 
@@ -267,7 +254,9 @@ describe('snapshots that do not fit the definitions', () => {
 		const initial = { sort: [{ id: 'missing', direction: 'ascending' }] } as never;
 
 		for (const source of [localSource(() => accounts), loads.loader, externalAt(accountQuery())]) {
-			expect(errorCodeOf(() => accountCollection(source, { initial }))).toBe('unknown-sort');
+			expect(() => accountCollection(source, { initial })).toThrow(
+				expect.objectContaining({ code: 'unknown-sort' })
+			);
 		}
 
 		expect(loads.calls).toEqual([]);
@@ -278,14 +267,12 @@ describe('snapshots that do not fit the definitions', () => {
 		['invalid-page-size', { initial: { pageSize: 0 } }],
 		['invalid-page-size', { pageSize: 1.5 }]
 	])('createCollection throws %s for %o', (code, options) => {
-		expect(
-			errorCodeOf(() =>
-				accountCollection(
-					localSource(() => accounts),
-					options
-				)
+		expect(() =>
+			accountCollection(
+				localSource(() => accounts),
+				options
 			)
-		).toBe(code);
+		).toThrow(expect.objectContaining({ code }));
 	});
 
 	test('an external page with an unknown sort sets the error status instead', () => {
@@ -328,11 +315,10 @@ describe('manual order', () => {
 
 	test('a rollback after a query change does not bring an earlier order back', async () => {
 		const collection = local(3);
-		const second: ReorderIntent<number | string> = { activeId: 2, fromIndex: 0, toIndex: 2 };
 
 		await collection.reorder(moveFirstToEnd, () => {});
 
-		const failure = collection.reorder(second, () => Promise.reject(new Error('nope')));
+		const failure = collection.reorder(moveSecondToEnd, () => Promise.reject(new Error('nope')));
 
 		collection.query.criteria.balance = { min: 0 };
 		expect(keysOf(collection)).toEqual([1, 2, 3]);

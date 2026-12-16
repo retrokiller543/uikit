@@ -1,7 +1,7 @@
 <!-- Test-only: a select-all checkbox and a checkbox per row of a collection with a selection. -->
 <script lang="ts" generics="Item">
-	import Checkbox from '../components/checkbox/Checkbox.svelte';
-	import { pageSelectionHandler, rowSelectionHandlers, ignoreWrite } from './selection-input.js';
+	import PageCheckbox from './PageCheckbox.svelte';
+	import RowCheckbox from './RowCheckbox.svelte';
 	import type { CollectionResult } from '@tosic/uikit-core/collection';
 	import type { CollectionSelection } from './types.js';
 
@@ -16,17 +16,12 @@
 	const selection = $derived(collection.selection!);
 </script>
 
-<Checkbox
-	aria-label="All"
-	bind:checked={() => selection.pageState === 'all', ignoreWrite}
-	bind:indeterminate={() => selection.pageState === 'some', ignoreWrite}
-	onchange={pageSelectionHandler(selection)}
-/>
+<PageCheckbox {selection} label="All" disabled={false} />
 {#each collection.result.entries as entry (entry.key)}
-	<Checkbox
-		aria-label={`Row ${entry.key}`}
-		bind:checked={() => selection.has(entry.key), ignoreWrite}
+	<RowCheckbox
+		{selection}
+		itemKey={entry.key}
+		label={`Row ${entry.key}`}
 		disabled={selection.eligibility(entry.item) !== true}
-		{...rowSelectionHandlers(selection, entry.key)}
 	/>
 {/each}

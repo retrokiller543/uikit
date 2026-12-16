@@ -15,6 +15,14 @@ function preventRow(id: number) {
 		account.id === id ? { onclick: (event: MouseEvent) => event.preventDefault() } : undefined;
 }
 
+function bodyRows(table: Element): HTMLElement[] {
+	return [...table.querySelectorAll<HTMLElement>('tbody tr')];
+}
+
+function clickBalance(row: HTMLElement): void {
+	row.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+}
+
 function activateButtons(table: Element): HTMLButtonElement[] {
 	return [...table.querySelectorAll<HTMLButtonElement>('[data-ui-table-activate]')];
 }
@@ -27,11 +35,11 @@ test('a click on plain content activates, interactive content and a prevented de
 		rowAttributes: preventRow(2)
 	});
 	const table = screen.getByRole('table').element();
-	const [first, second] = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+	const [first, second] = bodyRows(table);
 
 	expect(first).toHaveAttribute('data-activatable');
 	expectContract(table, 'table', { ignore });
-	first.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(first);
 	expect(onrowactivate).toHaveBeenCalledTimes(1);
 	expect(onrowactivate.mock.calls[0][0]).toBe(accounts[0]);
 	expect(onrowactivate.mock.calls[0][1]).toMatchObject({ key: 1, index: 0, rowIndex: 1 });
@@ -40,7 +48,7 @@ test('a click on plain content activates, interactive content and a prevented de
 		?.addEventListener('click', (event) => event.preventDefault());
 	first.querySelector<HTMLElement>('a')?.click();
 	first.querySelector<HTMLElement>('i')?.click();
-	second.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(second);
 	expect(onrowactivate).toHaveBeenCalledTimes(1);
 });
 
@@ -134,7 +142,7 @@ test('a row locked with data-no-row-open is not activatable by mouse, keyboard o
 		}
 	});
 	const table = screen.getByRole('table').element();
-	const [locked, open] = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+	const [locked, open] = bodyRows(table);
 
 	expect(locked).not.toHaveAttribute('data-activatable');
 	expect(locked.querySelector('[data-ui-table-activate]')).toBeNull();
@@ -142,9 +150,9 @@ test('a row locked with data-no-row-open is not activatable by mouse, keyboard o
 	expect(activateButtons(table)).toHaveLength(2);
 	expect(seen[1]).toBe(false);
 	expect(seen[2]).toBe(true);
-	locked.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(locked);
 	expect(onrowactivate).not.toHaveBeenCalled();
-	open.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(open);
 	expect(onrowactivate).toHaveBeenCalledTimes(1);
 	expect(onrowactivate.mock.calls[0][1].activatable).toBe(true);
 });
@@ -157,10 +165,10 @@ test('a cell with data-no-row-open false opens the row and true does not', async
 		cellAttributes: (account) => ({ 'data-no-row-open': account.id === 1 })
 	});
 	const table = screen.getByRole('table').element();
-	const [first, second] = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+	const [first, second] = bodyRows(table);
 
-	first.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(first);
 	expect(onrowactivate).not.toHaveBeenCalled();
-	second.querySelector<HTMLElement>('[data-cell="balance"]')?.click();
+	clickBalance(second);
 	expect(onrowactivate).toHaveBeenCalledTimes(1);
 });

@@ -185,8 +185,7 @@ describe('contract/components', () => {
 
 			expect(attribute === own || shared.includes(attribute), `${part}: ${attribute}`).toBe(true);
 		}
-		for (const [attribute, values] of Object.entries(contract.state)) {
-			expect(attribute).toMatch(/^data-(?!ui-)[a-z][a-z0-9-]*$/);
+		for (const values of Object.values(contract.state)) {
 			expect(
 				values === 'boolean' || values === 'string' || (Array.isArray(values) && values.length > 0)
 			).toBe(true);
@@ -198,18 +197,14 @@ describe('contract names', () => {
 	const partName = new RegExp(schema.properties.parts.propertyNames.pattern);
 	const partAttribute = new RegExp(schema.properties.parts.additionalProperties.pattern);
 	const stateName = new RegExp(schema.properties.state.propertyNames.pattern);
+	const mismatches = (label: string, names: string[], pattern: RegExp) =>
+		names.filter((name) => !pattern.test(name)).map((name) => `${label} "${name}"`);
 
 	test.each(Object.entries(contracts))('%s matches the schema patterns', (file, contract) => {
 		const broken = [
-			...Object.keys(contract.parts)
-				.filter((name) => !partName.test(name))
-				.map((name) => `part name "${name}"`),
-			...Object.values(contract.parts)
-				.filter((attribute) => !partAttribute.test(attribute))
-				.map((attribute) => `part attribute "${attribute}"`),
-			...Object.keys(contract.state)
-				.filter((name) => !stateName.test(name))
-				.map((name) => `state name "${name}"`)
+			...mismatches('part name', Object.keys(contract.parts), partName),
+			...mismatches('part attribute', Object.values(contract.parts), partAttribute),
+			...mismatches('state name', Object.keys(contract.state), stateName)
 		];
 
 		expect(broken, `${file}.json`).toEqual([]);
