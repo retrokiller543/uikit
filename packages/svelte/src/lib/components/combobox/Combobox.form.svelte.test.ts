@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
+import { press } from '../../test/press.js';
 import ComboboxFieldHost from './ComboboxFieldHost.svelte';
 import ComboboxTestHost from './ComboboxTestHost.svelte';
 
@@ -10,9 +11,6 @@ const form = () => document.querySelector<HTMLFormElement>('#combobox-form')!;
 const submitted = () => [...new FormData(form()).entries()];
 const input = () => document.querySelector<HTMLInputElement>('[data-ui-combobox-input]')!;
 const combobox = (screen: Screen) => screen.getByRole('combobox', { name: 'Currency' });
-// A programmatic click changes the host without taking focus from the combobox.
-const press = (screen: Screen, name: string) =>
-	(screen.getByRole('button', { name }).element() as HTMLButtonElement).click();
 
 let errors: unknown[] = [];
 const recordError = (event: ErrorEvent) => errors.push(event.error);
