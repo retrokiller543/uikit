@@ -22,17 +22,23 @@ describe('pinIndex', () => {
 		expect(pinIndex([2, 3], 1.5, 10)).toEqual([2, 3]);
 	});
 
-	test('keeps the range when the pin is already inside it', () => {
+	test('keeps the range when the pin and its neighbours are already inside it', () => {
 		expect(pinIndex([2, 3, 4], 3, 10)).toEqual([2, 3, 4]);
 	});
 
-	test('adds a pin before or after the range in order', () => {
-		expect(pinIndex([4, 5], 0, 10)).toEqual([0, 4, 5]);
-		expect(pinIndex([4, 5], 9, 10)).toEqual([4, 5, 9]);
+	test('adds the neighbours of a pin at the edge of the range', () => {
+		expect(pinIndex([2, 3, 4], 4, 10)).toEqual([2, 3, 4, 5]);
+		expect(pinIndex([2, 3, 4], 2, 10)).toEqual([1, 2, 3, 4]);
 	});
 
-	test('pins into an empty range only when the count allows it', () => {
+	test('adds a pin with its neighbours before or after the range in order', () => {
+		expect(pinIndex([5, 6], 1, 10)).toEqual([0, 1, 2, 5, 6]);
+		expect(pinIndex([4, 5], 9, 10)).toEqual([4, 5, 8, 9]);
+	});
+
+	test('pins into an empty range only what the count allows', () => {
 		expect(pinIndex([], 0, 1)).toEqual([0]);
+		expect(pinIndex([], 0, 2)).toEqual([0, 1]);
 		expect(pinIndex([], 0, 0)).toEqual([]);
 	});
 });

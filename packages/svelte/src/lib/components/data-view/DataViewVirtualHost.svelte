@@ -33,7 +33,10 @@
 		style?: string;
 		/** The style of the list element. */
 		listStyle?: string;
-		itemHeight?: number;
+		/** The height of every item, or of each item by id. */
+		itemHeight?: number | ((id: number) => number);
+		/** The key of each item, by default its id. */
+		key?: (account: Account) => CollectionKey;
 	};
 
 	let {
@@ -48,6 +51,7 @@
 		style = 'width: 330px; --ui-data-view-min-item-width: 100px',
 		listStyle = 'height: 100px',
 		itemHeight = 20,
+		key = (account) => account.id,
 		...rest
 	}: Props = $props();
 
@@ -57,7 +61,9 @@
 		onfocusout,
 		style: listStyle
 	});
-	const itemAttributes = $derived(() => ({ style: `height: ${itemHeight}px; overflow: hidden` }));
+	const itemAttributes = $derived((account: Account) => ({
+		style: `height: ${typeof itemHeight === 'number' ? itemHeight : itemHeight(account.id)}px; overflow: hidden`
+	}));
 </script>
 
 {#snippet item(account: Account, context: DataViewItemContext)}
@@ -89,7 +95,7 @@
 	<DataView
 		{...rest}
 		{items}
-		key={(account) => account.id}
+		{key}
 		bind:selected
 		bind:layout
 		{item}

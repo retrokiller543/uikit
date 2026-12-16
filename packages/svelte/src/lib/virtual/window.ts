@@ -21,12 +21,14 @@ export function finiteGap(value: number | undefined): number {
 }
 
 /**
- * Adds a pinned index to an extracted range so a focused item is never unmounted.
+ * Adds a pinned index and the indexes on either side of it to an extracted range, so a focused item
+ * is never unmounted and focus can always move on to the item before or after it, whatever the
+ * overscan and wherever the range is.
  *
  * @param indexes - The indexes the range extractor chose, in ascending order.
  * @param pinned - The index to keep, or `undefined` or a value outside `0..count - 1` for none.
  * @param count - The number of entries in the collection.
- * @returns The indexes in ascending order, with the pinned one included.
+ * @returns The indexes in ascending order, with the pinned one and its neighbours included.
  */
 export function pinIndex(
 	indexes: readonly number[],
@@ -37,7 +39,9 @@ export function pinIndex(
 		return [...indexes];
 	}
 
-	return indexes.includes(pinned) ? [...indexes] : [...indexes, pinned].sort((a, b) => a - b);
+	const kept = [pinned - 1, pinned, pinned + 1].filter((index) => index >= 0 && index < count);
+
+	return [...new Set([...indexes, ...kept])].sort((a, b) => a - b);
 }
 
 /**

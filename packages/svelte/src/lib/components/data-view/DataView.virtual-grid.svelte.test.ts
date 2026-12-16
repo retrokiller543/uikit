@@ -59,17 +59,17 @@ describe('a virtual grid', () => {
 		expect(listOf(screen).scrollHeight).toBe(3 * 40 + 97 * 20);
 	});
 
-	test('keeps the focused row whole, with full-width spacers around it', async () => {
+	test('keeps the focused row and the rows next to it whole, with full-width spacers around them', async () => {
 		const screen = await renderGrid();
-		const input = screen.getByTestId('input-4').element() as HTMLElement;
+		const input = screen.getByTestId('input-7').element() as HTMLElement;
 
 		input.focus();
-		await scrollTo(screen, 1000, [3, 4, 5, ...span(150, 164)]);
+		await scrollTo(screen, 1000, [...span(3, 11), ...span(150, 164)]);
 
 		expect(document.activeElement).toBe(input);
 		expect(topOf(screen, 150)).toBe(0);
 		expect(spacerOf(screen, 'before')).toBe(20);
-		expect(spacerOf(screen, 'between')).toBe(48 * 20);
+		expect(spacerOf(screen, 'between')).toBe(46 * 20);
 		expect(listOf(screen).scrollHeight).toBe(2000);
 		expectContract(view(screen), 'data-view', { ignore: ['data-testid'] });
 	});
@@ -115,7 +115,7 @@ describe('regrouping', () => {
 		expect(listOf(screen).scrollHeight).toBe(3000);
 	});
 
-	test('stops measuring an item that is no longer the first of its row', async () => {
+	test('measures an item for the row it moved to', async () => {
 		const screen = await renderGrid();
 
 		await expectIds(screen, span(0, 14));
@@ -123,12 +123,19 @@ describe('regrouping', () => {
 		await expectIds(screen, span(0, 9));
 		await sizesDelivered();
 
-		itemOf(screen, 3)!.style.height = '60px';
-		await sizesDelivered();
+		itemOf(screen, 9)!.style.height = '60px';
+		await vi.waitFor(() => expect(spacerOf(screen, 'after')).toBe(150 * 20 + 40 - (4 * 20 + 60)));
 		expect(idsOf(screen)).toEqual(span(0, 9));
+	});
 
-		itemOf(screen, 2)!.style.height = '60px';
-		await expectIds(screen, span(0, 5));
+	test('sizes a row by its tallest item', async () => {
+		const screen = await renderGrid({
+			style: twoColumns,
+			itemHeight: (id) => (id === 1 ? 80 : 20)
+		});
+
+		await expectIds(screen, span(0, 3));
+		await vi.waitFor(() => expect(listOf(screen).scrollHeight).toBe(80 + 149 * 20));
 	});
 
 	test('follows items that are removed, added and loaded into an empty grid', async () => {

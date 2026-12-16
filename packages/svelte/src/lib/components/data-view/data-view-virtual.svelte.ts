@@ -49,6 +49,7 @@ export class DataViewVirtual {
 	#columns = $state(1);
 	#focusedKey = $state.raw<CollectionKey>();
 	#list: HTMLElement | undefined;
+	readonly #keys = new WeakMap<Element, CollectionKey>();
 
 	readonly #virtualizer = $derived.by(() => {
 		const virtualizer = this.#options.virtualizer();
@@ -160,12 +161,17 @@ export class DataViewVirtual {
 		});
 	};
 
-	/** What to attach to an item to measure its row: only the first item of a row is measured. */
+	/** What to attach to an item to measure its row, which is as tall as its tallest item. */
 	measure(index: number): Attachment<HTMLElement> | undefined {
-		const row = index / this.#columns;
-
-		return this.active && Number.isInteger(row) ? this.#binding?.measure(row) : undefined;
+		return this.active ? this.#binding?.measure(Math.floor(index / this.#columns)) : undefined;
 	}
+
+	/** Attach to an item: tells its element apart by key, whatever the key's type. */
+	readonly key =
+		(key: CollectionKey): Attachment<HTMLElement> =>
+		(element) => {
+			this.#keys.set(element, key);
+		};
 
 	/**
 	 * Renders the range a virtualizer knows without a browser, on the server and while hydrating. The
@@ -238,21 +244,20 @@ export class DataViewVirtual {
 	/** The indexes of the items that are in the list now. */
 	#shown(): number[] {
 		const entries = this.#options.entries();
-		const keys = new Set(
-			[...(this.#list?.children ?? [])].map((child) => child.getAttribute('data-key'))
-		);
+		const keys = new Set([...(this.#list?.children ?? [])].map((child) => this.#keys.get(child)));
 
-		return this.#all.filter((index) => keys.has(String(entries[index].key)));
+		return this.#all.filter((index) => keys.has(entries[index].key));
 	}
 
 	/**
-	 * The key of the item that holds a node, read from the item's `data-key`. That is text, so of the
-	 * keys `1` and `'1'` in one collection it finds the first.
+	 * The key of the item that holds a node, as the item was rendered with it: the keys `1` and `'1'`
+	 * are told apart, which the text of `data-key` cannot do.
 	 */
 	#keyOf(target: EventTarget | null | undefined): CollectionKey | undefined {
-		const key = this.#itemElementOf(target)?.getAttribute('data-key');
+		const element = this.#itemElementOf(target);
+		const key = element ? this.#keys.get(element) : undefined;
 
-		return this.#options.entries().find((entry) => String(entry.key) === key)?.key;
+		return key !== undefined && this.#positions.has(key) ? key : undefined;
 	}
 
 	/** The child of the list that holds a node, or `null` for a node outside the list. */

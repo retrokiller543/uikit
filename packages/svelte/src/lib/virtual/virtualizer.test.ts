@@ -132,15 +132,15 @@ describe('update', () => {
 		binding.destroy();
 	});
 
-	test('keeps the pinned row in the range and drops it when it no longer exists', () => {
+	test('keeps the pinned row and its neighbours in the range and drops them when it no longer exists', () => {
 		const keys = keysOf(100);
 		const binding = create().bind('list', { keys, pinnedIndex: 50 });
 
-		expect(indexesOf(binding)).toEqual([0, 1, 2, 50]);
-		expect(get(binding.window)).toMatchObject({ betweenAfter: 2, between: 47 * 40 });
+		expect(indexesOf(binding)).toEqual([0, 1, 2, 49, 50, 51]);
+		expect(get(binding.window)).toMatchObject({ betweenAfter: 2, between: 46 * 40 });
 
 		binding.update({ keys, pinnedIndex: 60 });
-		expect(indexesOf(binding)).toEqual([0, 1, 2, 60]);
+		expect(indexesOf(binding)).toEqual([0, 1, 2, 59, 60, 61]);
 
 		binding.update({ keys: keysOf(10), pinnedIndex: 60 });
 		expect(indexesOf(binding)).toEqual([0, 1, 2]);

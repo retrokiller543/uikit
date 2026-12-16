@@ -177,7 +177,7 @@ describe('switching while mounted', () => {
 		input.focus();
 		input.value = 'draft';
 		await screen.rerender({ items });
-		await expectIds(screen, [...span(0, 4), 49]);
+		await expectIds(screen, [...span(0, 4), ...span(48, 50)]);
 		expect(document.activeElement).toBe(input);
 		expect(isFree(virtualizer)).toBe(false);
 
@@ -273,7 +273,7 @@ describe('selection', () => {
 		expect(collection.selection!.keys.size).toBe(0);
 
 		await box(1).click();
-		await scrollTo(screen, 2000, [1, ...span(100, 104)]);
+		await scrollTo(screen, 2000, [...span(0, 2), ...span(100, 104)]);
 		await box(102).click({ modifiers: ['Shift'] });
 
 		expect([...collection.selection!.keys]).toEqual(span(1, 102));

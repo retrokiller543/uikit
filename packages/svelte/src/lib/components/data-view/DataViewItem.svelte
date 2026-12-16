@@ -1,6 +1,7 @@
 <!-- @component Internal: one item of a DataView, a `role="listitem"` keyed by the entry key. -->
 <script lang="ts" generics="Item">
 	import GripIcon from '../../utils/GripIcon.svelte';
+	import type { CollectionKey } from '@tosic/uikit-core/collection';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
@@ -16,8 +17,10 @@
 		size: number;
 		attributes: HTMLAttributes<HTMLDivElement> | undefined;
 		reorder: DataViewReorder<Item>;
-		/** Measures the item, while the view is virtual and the item is the first of its row. */
+		/** Measures the item's row, while the view is virtual. */
 		measure: Attachment<HTMLElement> | undefined;
+		/** Records the item's key on its element. */
+		keyed: (key: CollectionKey) => Attachment<HTMLElement>;
 		/** The selection to show a checkbox for, when the view has one. */
 		selection: CollectionSelection<Item> | undefined;
 		/** The accessible name of the item's checkbox. */
@@ -33,6 +36,7 @@
 		attributes,
 		reorder,
 		measure,
+		keyed,
 		selection,
 		selectLabel,
 		content
@@ -52,6 +56,7 @@
 	aria-setsize={size}
 	{@attach reorder.item(key)}
 	{@attach measure}
+	{@attach keyed(key)}
 >
 	{#if reorder.enabled}
 		<button

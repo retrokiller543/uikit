@@ -44,7 +44,10 @@ export type VirtualRows = {
 	 * the layout is only computed again for a new array.
 	 */
 	keys: readonly CollectionKey[];
-	/** Index of a row to keep rendered wherever the range is, such as the one holding focus. */
+	/**
+	 * Index of a row to keep rendered wherever the range is, such as the one holding focus. The rows
+	 * next to it are kept too, so focus can move on to them by keyboard.
+	 */
 	pinnedIndex?: number;
 };
 
@@ -58,8 +61,9 @@ export type DataViewVirtualizerBinding = {
 	 */
 	readonly root: Attachment<HTMLElement>;
 	/**
-	 * Measures the row at an index. Attach to the list item, or to the first item of a grid row. The
-	 * same attachment is returned for an index while it is attached.
+	 * Measures the row at an index. Attach to the list item, or to every item of a grid row: the row
+	 * is as tall as its tallest item. The same attachment is returned for an index while it is
+	 * attached.
 	 */
 	measure(index: number): Attachment<HTMLElement>;
 	/** Replaces the rows or the pinned row. Measured sizes are kept by key. */

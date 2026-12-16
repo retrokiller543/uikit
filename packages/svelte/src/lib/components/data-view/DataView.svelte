@@ -41,8 +41,9 @@
 	With a `virtualizer`, made by `createVirtualizer` from `@tosic/uikit-svelte/virtual`, a view with
 	more loaded items than its `threshold` (200) renders only the items in view. The list has
 	`data-virtual` and scrolls, so give it a height; without one it grows to show every item. Space
-	the items with `gap`, not with margins. The item that holds focus stays rendered, and the items of
-	a grid keep their element when the number of columns changes. Positions, counts, select-all and
+	the items with `gap`, not with margins. The item that holds focus stays rendered with the items
+	next to it, so Tab and Shift+Tab reach every item, and the items of a grid keep their element
+	when the number of columns changes. A grid row is as tall as its tallest item. Positions, counts, select-all and
 	ranges cover all loaded items. A `reorderable` view renders every item. On the server every item
 	is rendered, unless the virtualizer has an `initialRect`: then the first range is.
 
@@ -310,6 +311,7 @@
 				attributes={itemAttributes?.(entry.item, context)}
 				{reorder}
 				measure={virtual.measure(index)}
+				keyed={virtual.key}
 				selection={picking}
 				selectLabel={selectLabelOf(entry)}
 				content={item}
