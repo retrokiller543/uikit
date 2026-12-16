@@ -1,16 +1,12 @@
-import { execFile } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
-import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { createIndexer } from '@storybook/svelte/internal/svelte-csf/indexer';
 import { sanitize } from 'storybook/internal/csf';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
-import { limit } from './limit.ts';
 
 // Everything about the story files: finding them, what they import from the package, and
-// Storybook's own Markdown for each one.
+// cleaning Storybook's own Markdown for each one.
 
 export type StoryFile = {
 	title: string;
@@ -23,8 +19,6 @@ export type StoryImports = { values: ImportedName[]; types: ImportedName[] };
 export type ImportedName = { specifier: string; name: string };
 
 const PACKAGE = '@tosic/uikit-svelte';
-const run = promisify(execFile);
-const withSlot = limit(Math.min(4, availableParallelism()));
 
 /** The names a story file imports from the package, split into value and type imports. */
 export function parseStoryImports(source: string): StoryImports {
@@ -185,25 +179,4 @@ export async function inlineOtherStories(
 		.replace(section, `${parts.join('\n\n')}\n\n`)
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
-}
-
-async function storybookTool(appRoot: string, args: string[]): Promise<string> {
-	const { stdout } = await withSlot(() =>
-		run('pnpm', ['exec', 'storybook', 'tools', 'docs', ...args], {
-			cwd: appRoot,
-			env: { ...process.env, STORYBOOK_DISABLE_TELEMETRY: '1' },
-			maxBuffer: 16 * 1024 * 1024
-		})
-	);
-
-	return stdout;
-}
-
-/** Runs the Storybook CLI for one entry id, with every story inline; no dev server is needed. */
-export async function storybookPage(appRoot: string, id: string): Promise<string> {
-	const page = cleanStorybookPage(await storybookTool(appRoot, ['show', '--id', id]));
-
-	return inlineOtherStories(page, async (storyId) =>
-		cleanStorybookPage(await storybookTool(appRoot, ['show-story', '--storyId', storyId]))
-	);
 }
