@@ -50,3 +50,4 @@
 @import './pagination.css' layer(minimal);
 @import './data-view.css' layer(minimal);
 @import './table.css' layer(minimal);
+@import './filter-bar.css' layer(minimal);

@@ -1,0 +1,105 @@
+/* FilterBar: a wrapping row; a chip is one unit, ringed twice and bold while active. */
+[data-ui-filter-bar] {
+	gap: var(--gap);
+	padding: var(--gap) 0;
+}
+
+/* Reset focuses the bar itself when there is no search field. */
+[data-ui-filter-bar]:focus-visible {
+	outline-offset: 4px;
+}
+
+[data-ui-filter-bar-criterion][data-kind='search'] {
+	display: flex;
+	flex: 1 1 12rem;
+	max-width: 20rem;
+}
+
+[data-ui-filter-bar-criterion]:not([data-kind='search']) {
+	box-sizing: border-box;
+	min-height: 2rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+[data-ui-filter-bar-criterion][data-kind='boolean'] {
+	padding-inline: 0.5rem;
+}
+
+[data-ui-filter-bar-criterion][data-active]:not([data-kind='search']) {
+	border-color: var(--accent);
+	background: var(--selected);
+	box-shadow: inset 0 0 0 1px var(--accent);
+	font-weight: 700;
+}
+
+:is([data-ui-filter-bar-trigger], [data-ui-filter-bar-clear]) {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+[data-ui-filter-bar-trigger] {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+[data-ui-filter-bar-clear] {
+	min-width: 1.75rem;
+	padding: 0;
+}
+
+:is([data-ui-filter-bar-trigger], [data-ui-filter-bar-clear]):focus-visible {
+	outline-offset: -2px;
+}
+
+[data-ui-filter-bar-panel] {
+	display: grid;
+	gap: 0.5rem;
+	min-width: 11rem;
+}
+
+[data-ui-filter-bar-panel]:has(> [data-ui-input]) {
+	grid-template-columns: 1fr 1fr;
+}
+
+[data-ui-filter-bar-option] {
+	justify-content: flex-start;
+}
+
+/* Pressed: filled, bold and a check mark, so it never relies on colour alone. */
+[data-ui-filter-bar-option][aria-pressed='true'] {
+	border-color: var(--accent);
+	background: var(--selected);
+	box-shadow: inset 0 0 0 1px var(--accent);
+	font-weight: 700;
+}
+
+[data-ui-filter-bar-option][aria-pressed='true']::before {
+	content: '✓' / '';
+}
+
+[data-ui-filter-bar-search] {
+	flex: 1;
+	min-width: 0;
+}
+
+[data-ui-filter-bar-sort] {
+	min-width: 10rem;
+}
+
+[data-ui-filter-bar-reset] {
+	border-color: transparent;
+	background: transparent;
+	color: var(--accent);
+	text-decoration: underline;
+}
+
+[data-ui-filter-bar-summary] {
+	margin-inline-start: auto;
+	color: var(--muted);
+}

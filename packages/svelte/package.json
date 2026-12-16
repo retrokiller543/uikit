@@ -96,6 +96,10 @@
 			"types": "./src/lib/components/file-uploader/index.ts",
 			"svelte": "./src/lib/components/file-uploader/index.ts"
 		},
+		"./filter-bar": {
+			"types": "./src/lib/components/filter-bar/index.ts",
+			"svelte": "./src/lib/components/filter-bar/index.ts"
+		},
 		"./floating": {
 			"types": "./src/lib/floating/index.ts",
 			"svelte": "./src/lib/floating/index.ts"
@@ -298,6 +302,10 @@
 			"./file-uploader": {
 				"types": "./dist/components/file-uploader/index.d.ts",
 				"svelte": "./dist/components/file-uploader/index.js"
+			},
+			"./filter-bar": {
+				"types": "./dist/components/filter-bar/index.d.ts",
+				"svelte": "./dist/components/filter-bar/index.js"
 			},
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",

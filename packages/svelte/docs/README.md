@@ -29,6 +29,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/empty-state`
 - `@tosic/uikit-svelte/field`
 - `@tosic/uikit-svelte/file-uploader`
+- `@tosic/uikit-svelte/filter-bar`
 - `@tosic/uikit-svelte/floating`
 - `@tosic/uikit-svelte/collection`
 - `@tosic/uikit-svelte/menu`
@@ -258,6 +259,10 @@ Each page below documents one component or attachment: its signatures, option ta
 | `FileUploaderTriggerProps`           | type      | `@tosic/uikit-svelte/file-uploader`      | [components/FileUploader](components/FileUploader.md#fileuploadertriggerprops)                                                                                               |
 | `FileUploaderTriggerState`           | type      | `@tosic/uikit-svelte/file-uploader`      | [components/FileUploader](components/FileUploader.md#fileuploadertriggerstate)                                                                                               |
 | `FileValidationResult`               | type      | `@tosic/uikit-svelte/file-uploader`      | [components/FileUploader](components/FileUploader.md#filevalidationresult)                                                                                                   |
+| `FilterBar`                          | component | `@tosic/uikit-svelte/filter-bar`         | [components/FilterBar](components/FilterBar.md#filterbar)                                                                                                                    |
+| `FilterBarCriterionContext`          | type      | `@tosic/uikit-svelte/filter-bar`         | [components/FilterBar](components/FilterBar.md#filterbarcriterioncontextid-extends-string--string)                                                                           |
+| `FilterBarLabels`                    | type      | `@tosic/uikit-svelte/filter-bar`         | [components/FilterBar](components/FilterBar.md#filterbarlabels)                                                                                                              |
+| `FilterBarProps`                     | type      | `@tosic/uikit-svelte/filter-bar`         | [components/FilterBar](components/FilterBar.md#filterbarpropsid-extends-string--string)                                                                                      |
 | `FloatingCorner`                     | type      | `@tosic/uikit-svelte/floating`           | [attachments/Tooltip](attachments/Tooltip.md#floatingcorner)                                                                                                                 |
 | `FloatingDismissSource`              | type      | `@tosic/uikit-svelte/floating`           | [reference/floating](reference/floating.md#floatingdismisssource)                                                                                                            |
 | `FloatingLayerController`            | type      | `@tosic/uikit-svelte/floating`           | [reference/floating](reference/floating.md#floatinglayercontroller)                                                                                                          |

@@ -2,12 +2,27 @@
 	import { Accordion } from '@tosic/uikit-svelte/accordion';
 	import { Button } from '@tosic/uikit-svelte/button';
 	import { Checkbox } from '@tosic/uikit-svelte/checkbox';
+	import { createCollection, localSource, selectCriterion } from '@tosic/uikit-svelte/collection';
 	import { DataView } from '@tosic/uikit-svelte/data-view';
+	import { FilterBar } from '@tosic/uikit-svelte/filter-bar';
 	import { Menu } from '@tosic/uikit-svelte/menu';
 	import { Nav } from '@tosic/uikit-svelte/nav';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
 	import { Table } from '@tosic/uikit-svelte/table';
 	import { Tabs } from '@tosic/uikit-svelte/tabs';
+
+	const filters = createCollection({
+		key: (account: { id: number; city: string }) => account.id,
+		source: localSource(() => [{ id: 1, city: 'Malmo' }]),
+		criteria: {
+			city: selectCriterion<{ id: number; city: string }, string>({
+				label: 'City',
+				value: (account) => account.city,
+				options: [{ value: 'Malmo', label: 'Malmo' }]
+			})
+		},
+		initial: { criteria: { city: 'Malmo' } }
+	});
 </script>
 
 <Button>Primary</Button>
@@ -80,3 +95,4 @@
 <Checkbox name="terms">
 	{#snippet label()}Accept{/snippet}
 </Checkbox>
+<FilterBar collection={filters} aria-label="Filters" />

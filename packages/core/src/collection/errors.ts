@@ -5,6 +5,8 @@ export type CollectionErrorCode =
 	| 'invalid-page'
 	| 'invalid-page-size'
 	| 'unknown-sort'
+	| 'unknown-criterion'
+	| 'missing-criterion-snippet'
 	| 'reserved-criterion'
 	| 'ambiguous-option'
 	| 'invalid-response'
