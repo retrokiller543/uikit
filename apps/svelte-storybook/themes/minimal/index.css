@@ -48,4 +48,5 @@
 @import './steps.css' layer(minimal);
 @import './step-flow.css' layer(minimal);
 @import './pagination.css' layer(minimal);
+@import './data-view.css' layer(minimal);
 @import './table.css' layer(minimal);

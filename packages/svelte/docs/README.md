@@ -22,6 +22,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/checkbox-group`
 - `@tosic/uikit-svelte/combobox`
 - `@tosic/uikit-svelte/confirm-dialog`
+- `@tosic/uikit-svelte/data-view`
 - `@tosic/uikit-svelte/date-picker`
 - `@tosic/uikit-svelte/dialog`
 - `@tosic/uikit-svelte/disclosure`
@@ -186,6 +187,17 @@ Each page below documents one component or attachment: its signatures, option ta
 | `CriterionScalar`                    | type      | `@tosic/uikit-svelte/collection`         | [reference/collection](reference/collection.md#criterionscalar)                                                                                                              |
 | `CriterionValue`                     | type      | `@tosic/uikit-svelte/collection`         | [reference/collection](reference/collection.md#criterionvalue)                                                                                                               |
 | `DataDrivenAuthoring`                | type      | `@tosic/uikit-svelte`                    | [components/Accordion](components/Accordion.md#datadrivenauthoringsource-extends-object-templates-extends-object--object)                                                    |
+| `DataView`                           | component | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataview)                                                                                                                       |
+| `DataViewEmptyContext`               | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewemptycontext)                                                                                                           |
+| `DataViewItemContext`                | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewitemcontext)                                                                                                            |
+| `DataViewLabels`                     | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewlabels)                                                                                                                 |
+| `DataViewLayout`                     | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewlayout)                                                                                                                 |
+| `DataViewLayoutChange`               | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewlayoutchange)                                                                                                           |
+| `DataViewProps`                      | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewpropsitem)                                                                                                              |
+| `DataViewReorderEvent`               | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewreordereventitem)                                                                                                       |
+| `DataViewReorderOptions`             | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewreorderoptions)                                                                                                         |
+| `DataViewSourceProps`                | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewsourcepropsitem)                                                                                                        |
+| `DataViewTemplates`                  | type      | `@tosic/uikit-svelte/data-view`          | [components/DataView](components/DataView.md#dataviewtemplatesitem)                                                                                                          |
 | `DatePicker`                         | component | `@tosic/uikit-svelte/date-picker`        | [components/DatePicker](components/DatePicker.md#datepicker)                                                                                                                 |
 | `DatePickerChangeEvent`              | type      | `@tosic/uikit-svelte/date-picker`        | [components/DatePicker](components/DatePicker.md#datepickerchangeevent)                                                                                                      |
 | `DatePickerControlledProps`          | type      | `@tosic/uikit-svelte/date-picker`        | [components/DatePicker](components/DatePicker.md#datepickercontrolledpropsvalue--string)                                                                                     |

@@ -68,6 +68,10 @@
 			"types": "./src/lib/components/confirm-dialog/index.ts",
 			"svelte": "./src/lib/components/confirm-dialog/index.ts"
 		},
+		"./data-view": {
+			"types": "./src/lib/components/data-view/index.ts",
+			"svelte": "./src/lib/components/data-view/index.ts"
+		},
 		"./date-picker": {
 			"types": "./src/lib/components/date-picker/index.ts",
 			"svelte": "./src/lib/components/date-picker/index.ts"
@@ -266,6 +270,10 @@
 			"./confirm-dialog": {
 				"types": "./dist/components/confirm-dialog/index.d.ts",
 				"svelte": "./dist/components/confirm-dialog/index.js"
+			},
+			"./data-view": {
+				"types": "./dist/components/data-view/index.d.ts",
+				"svelte": "./dist/components/data-view/index.js"
 			},
 			"./date-picker": {
 				"types": "./dist/components/date-picker/index.d.ts",

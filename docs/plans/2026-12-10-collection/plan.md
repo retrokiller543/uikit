@@ -1225,7 +1225,7 @@ Shared rules for every step:
 
 ### T5 — DataView with reorder
 
-- [ ] **T5 — DataView with reorder** (GENERAL-2, 4; AGENTS.md: headless, structural CSS) —
+- [x] **T5 — DataView with reorder** (GENERAL-2, 4; AGENTS.md: headless, structural CSS) —
       branch: `port/data-view`; worktree: `/home/tosic-killer/dev/uikit-worktrees/port+data-view`;
       depends on: T3; estimate: about 910 code lines; done when: every step is ticked and
       `just check test` and the Storybook build pass.
@@ -1234,30 +1234,30 @@ Shared rules for every step:
       `aria-posinset` and `aria-setsize` across pages. From DataList: typed keyed items with metadata;
       identity kept while the order changes; the empty state inside list semantics; the native
       skeleton template. From Grid: a CSS grid without ARIA grid semantics, with no theme.
-  - [ ] **T5.1 — Contract and types** — tier: standard; files: `contract/components/data-view.json`,
+  - [x] **T5.1 — Contract and types** — tier: standard; files: `contract/components/data-view.json`,
         `components/data-view/types.ts`; adds the contract with root `data-ui-data-view`, parts
         `toggle`, `list`, `item`, `empty`, `handle`, state `data-layout` (`list`, `grid`),
         `data-status`, `data-key: "string"`, `data-reorderable: "boolean"`; and `DataViewLayout`,
         `DataViewItemContext`, `DataViewLayoutChange`, `DataViewReorderEvent`, `DataViewLabels` and
         `DataViewProps` as listed in the Approach section "DataView". Done when the package check
         passes.
-  - [ ] **T5.2 — View and structural CSS** — tier: standard; depends on: T5.1; files:
+  - [x] **T5.2 — View and structural CSS** — tier: standard; depends on: T5.1; files:
         `components/data-view/DataView.svelte`, `DataViewItem.svelte`, `data-view.css`,
         `DataView.svelte.test.ts`, `DataView.ssr.test.ts`, `DataViewTestHost.svelte`; reuses
         ToggleGroup and `createItemsCollection`. Done when the carried cases pass, SSR and the contract
         are tested, and both layouts lay out with no theme.
-  - [ ] **T5.3 — Reorder** — tier: standard; depends on: T5.2; files:
+  - [x] **T5.3 — Reorder** — tier: standard; depends on: T5.2; files:
         `components/data-view/data-view-reorder.svelte.ts`, `DataView.reorder.svelte.test.ts`, and the
         reorder wiring in `DataView.svelte` and `DataViewItem.svelte`; copy:
         `components/tabs/tabs-reorder.svelte.ts`; uses the model's `reorder` and `canReorder`. Done
         when: a keyboard reorder through the handle, a pointer drag in grid (`layout: 'wrapped'`), a
         rejected `onreorder` rolling back and calling `onreordererror`, and reorder disabled while
         sorted or loading are tested, with a promise gate for timing.
-  - [ ] **T5.4 — Stories and themes** — tier: standard; depends on: T5.3; files:
+  - [x] **T5.4 — Stories and themes** — tier: standard; depends on: T5.3; files:
         `DataView.stories.svelte`, `themes/minimal/data-view.css`, `themes/upwell/data-view.css`, both
         `index.css`, `hover.test.ts`, `hover-fixture.svelte`; stories: list, grid, toggle, async with
         placeholder, empty, reorder in both layouts. Done when the Storybook tests and build pass.
-  - [ ] **T5.5 — Wiring, budget and docs** — tier: junior; depends on: T5.4; as T3.4 for
+  - [x] **T5.5 — Wiring, budget and docs** — tier: junior; depends on: T5.4; as T3.4 for
         `data-view`.
 
 ### T6 — Selection
@@ -1523,3 +1523,28 @@ Shared rules for every step:
   activation button, and `activatable: false` in the later contexts; `false` does not lock it. In
   items mode a column always sorts by its own `value`, whatever its `sort` names. When several
   columns name one sort of a collection, only the first is marked.
+- **T4 (review comments on #94):** the contract part names `sortIndicator`, `pageSize` (Pagination)
+  and `rejectedItem` (FileUploader) are camelCase, as the contract schema asks, and a test checks
+  every contract against the schema's patterns. `TableStatus` is gone: it was only another name for
+  `CollectionStatus`.
+- **T5 base:** `port/data-view` starts from `fix/sortable-faults`, which starts from `port/table`,
+  so all three can be reviewed as one stack. The middle branch is not in the plan: DataView's first
+  review found faults in the shared sortable, draggable and skeleton attachments that Tabs has too
+  (scrolling during a drag, right-to-left order, touch scrolling, leftover listeners and
+  attributes), so they are fixed in their own pull request (#96).
+- **T5.1:** `DataViewItemContext` has no `selected` and `disabled` until T6.4. The `placeholder`
+  attribute is left out of the root's attributes, because the snippet has that name.
+- **T5.2:** the toggle part is a `<div>` around the ToggleGroup, because the contract check reads the
+  group's own element as ToggleGroup. The empty item shows only with the status `ready` or
+  `refreshing`, as in Table. `onlayoutchange` fires only for the toggle, not when the app sets
+  `layout`.
+- **T5.3:** while reordering is off, the handle stays focusable with `aria-disabled`, and a drag in
+  progress is cancelled without a move. Focus returns to the moved item's handle, but only when
+  nothing else took it. With `pointer: 'item'` a drag starts with a mouse or pen only, as in Tabs.
+  An error that `onreordererror` does not handle goes to `reportError`, so none disappears. The
+  sortable steps along one axis: ArrowUp and ArrowDown in the list, ArrowLeft and ArrowRight in the
+  grid, following the reading direction.
+- **T5 (review):** the contract names the `placeholder` part, and Skeleton's contract the `template`
+  hook it uses. `DataViewStatus` is gone, as `TableStatus` is.
+- **T5.4:** as for Table, the index file and the package wiring came with this step. The handle's
+  icon has a size of `1em` in the markup, because it collapsed to nothing without a theme.
