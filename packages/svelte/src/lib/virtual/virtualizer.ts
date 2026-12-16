@@ -66,6 +66,7 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 	readonly #attachments = new Map<number, Attachment<HTMLElement>>();
 	readonly #indexes = new WeakMap<Element, number>();
 	readonly #rowElements = new Map<number, Set<HTMLElement>>();
+	readonly #remeasuring = new Set<number>();
 	readonly #observer: ResizeObserver | undefined;
 	readonly #unsubscribe: () => void;
 	readonly #release: () => void;
@@ -161,7 +162,13 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 				this.#indexes.delete(element);
 				row.delete(element);
 
-				if (row.size > 0 || this.#rowElements.get(index) !== row) return;
+				if (row.size > 0) {
+					this.#measureRowNextFrame(index);
+
+					return;
+				}
+
+				if (this.#rowElements.get(index) !== row) return;
 
 				this.#rowElements.delete(index);
 
@@ -280,13 +287,33 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 			return;
 		}
 
-		if (index === undefined) return;
+		if (index !== undefined) this.#measureRow(index);
+	}
 
+	/** Records the height of a row's tallest item, unless no item of it has a height. */
+	#measureRow(index: number): void {
 		const size = Math.max(
+			0,
 			...[...(this.#rowElements.get(index) ?? [])].map((item) => item.offsetHeight)
 		);
 
 		if (size > 0) this.#instance.resizeItem(index, size);
+	}
+
+	/**
+	 * Measures a row again on the next frame, after an item left it: the tallest item may be gone
+	 * while the others keep their size, so no observer reports. Waiting lets a row that scrolls away
+	 * item by item leave entirely, so its size is not taken from the items that were left last.
+	 */
+	#measureRowNextFrame(index: number): void {
+		if (this.#remeasuring.has(index)) return;
+
+		this.#remeasuring.add(index);
+		requestAnimationFrame(() => {
+			this.#remeasuring.delete(index);
+
+			if (!this.#destroyed && this.#rowElements.has(index)) this.#measureRow(index);
+		});
 	}
 
 	/**

@@ -5,10 +5,11 @@ import { manyAccounts } from '../../test/collection-fixtures.svelte.js';
 import { expectContract } from '../../test/contract.js';
 import { view } from '../../test/data-view-fixtures.js';
 import {
+	control,
 	expectIds,
-	itemOf,
 	items,
 	listOf,
+	rendered,
 	renderVirtual,
 	scrollTo,
 	spacerOf,
@@ -16,11 +17,6 @@ import {
 	topOf
 } from '../../test/virtual-fixtures.js';
 import DataViewVirtualHost from './DataViewVirtualHost.svelte';
-
-/** The element of a control in the item snippet, by its test id. */
-function control(screen: Awaited<ReturnType<typeof renderVirtual>>, id: string): HTMLElement {
-	return screen.getByTestId(id).element() as HTMLElement;
-}
 
 /** Renders a virtual list and focuses the input of one of its first items. */
 async function renderFocused(id: number, props: Parameters<typeof renderVirtual>[0] = {}) {
@@ -38,7 +34,7 @@ describe('the focused item', () => {
 
 		await scrollTo(screen, 2000, [0, 1, ...span(100, 104)]);
 
-		const input = screen.getByTestId('input-102').element() as HTMLInputElement;
+		const input = control(screen, 'input-102') as HTMLInputElement;
 
 		input.focus();
 		input.value = 'draft';
@@ -73,7 +69,7 @@ describe('the focused item', () => {
 
 		document.body.append(outside);
 		await scrollTo(screen, 2000, [0, 1, ...span(100, 104)]);
-		screen.getByTestId('input-101').element().focus();
+		control(screen, 'input-101').focus();
 		await expectIds(screen, span(100, 104));
 
 		await scrollTo(screen, 4000, [...span(100, 102), ...span(200, 204)]);
@@ -85,7 +81,7 @@ describe('the focused item', () => {
 
 	test('stays while focus moves between its own controls', async () => {
 		const { screen } = await renderFocused(0);
-		const button = screen.getByTestId('button-0').element();
+		const button = control(screen, 'button-0');
 
 		await scrollTo(screen, 2000, [0, 1, ...span(100, 104)]);
 		await userEvent.keyboard('{Tab}');
@@ -155,12 +151,12 @@ describe.each([
 		const screen = await renderVirtual({ layout });
 
 		control(screen, `button-${last}`).focus();
-		await vi.waitFor(() => expect(itemOf(screen, last + 1)).not.toBeNull());
+		await rendered(screen, last + 1);
 		await userEvent.keyboard('{Tab}');
 		expect(document.activeElement).toBe(control(screen, `input-${last + 1}`));
 
 		await userEvent.keyboard('{Tab}');
-		await vi.waitFor(() => expect(itemOf(screen, last + 2)).not.toBeNull());
+		await rendered(screen, last + 2);
 		await userEvent.keyboard('{Tab}');
 		expect(document.activeElement).toBe(control(screen, `input-${last + 2}`));
 	});
@@ -169,9 +165,9 @@ describe.each([
 		const screen = await renderVirtual({ layout });
 
 		listOf(screen).scrollTop = top;
-		await vi.waitFor(() => expect(itemOf(screen, first)).not.toBeNull());
+		await rendered(screen, first);
 		control(screen, `input-${first}`).focus();
-		await vi.waitFor(() => expect(itemOf(screen, first - 1)).not.toBeNull());
+		await rendered(screen, first - 1);
 		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
 
 		expect(document.activeElement).toBe(control(screen, `button-${first - 1}`));

@@ -46,6 +46,16 @@ export function itemOf(screen: Screen, id: number): HTMLElement | null {
 	return listOf(screen).querySelector<HTMLElement>(`[data-key="${id}"]`);
 }
 
+/** The element of a control in an item, by its test id. */
+export function control(screen: Screen, id: string): HTMLElement {
+	return screen.getByTestId(id).element() as HTMLElement;
+}
+
+/** Waits until an item is rendered. */
+export async function rendered(screen: Screen, id: number): Promise<void> {
+	await vi.waitFor(() => expect(itemOf(screen, id)).not.toBeNull());
+}
+
 /** The ids of the rendered items, in order. */
 export function idsOf(screen: Screen): number[] {
 	return [...listOf(screen).querySelectorAll<HTMLElement>('[data-ui-data-view-item]')].map((item) =>

@@ -5,6 +5,7 @@ import { expectContract } from '../../test/contract.js';
 import { view } from '../../test/data-view-fixtures.js';
 import { expectNoReportedErrors } from '../../test/reported-errors.js';
 import {
+	control,
 	expectIds,
 	idsOf,
 	isFree,
@@ -61,7 +62,7 @@ describe('a virtual grid', () => {
 
 	test('keeps the focused row and the rows next to it whole, with full-width spacers around them', async () => {
 		const screen = await renderGrid();
-		const input = screen.getByTestId('input-7').element() as HTMLElement;
+		const input = control(screen, 'input-7');
 
 		input.focus();
 		await scrollTo(screen, 1000, [...span(3, 11), ...span(150, 164)]);
@@ -80,7 +81,7 @@ describe('regrouping', () => {
 		const screen = await renderGrid();
 		const first = () => span(0, 9).map((id) => itemOf(screen, id));
 		const kept = () => first().every((item, index) => item === before[index]);
-		const input = screen.getByTestId('input-2').element() as HTMLInputElement;
+		const input = control(screen, 'input-2') as HTMLInputElement;
 
 		await expectIds(screen, span(0, 14));
 
@@ -128,6 +129,22 @@ describe('regrouping', () => {
 		expect(idsOf(screen)).toEqual(span(0, 9));
 	});
 
+	test('measures a row again when its tallest item leaves it and the others keep their size', async () => {
+		const screen = await renderGrid({
+			style: 'width: 430px',
+			listStyle:
+				'height: 100px; grid-template-columns: repeat(auto-fill, 100px); align-items: start',
+			itemHeight: (id) => (id === 3 ? 60 : 20)
+		});
+
+		await expectIds(screen, span(0, 11));
+		await sizesDelivered();
+		await screen.rerender({ style: 'width: 330px' });
+
+		await expectIds(screen, span(0, 8));
+		expect(listOf(screen).scrollHeight).toBe(60 + 99 * 20);
+	});
+
 	test('sizes a row by its tallest item', async () => {
 		const screen = await renderGrid({
 			style: twoColumns,
@@ -171,7 +188,7 @@ test('passing the threshold keeps the items in view mounted', async () => {
 test('one virtualizer serves a layout switch, keeping the focused item', async () => {
 	const virtualizer = smallVirtualizer();
 	const screen = await renderGrid({ virtualizer, layout: 'list', toggle: true });
-	const input = screen.getByTestId('input-2').element() as HTMLElement;
+	const input = control(screen, 'input-2');
 
 	await expectIds(screen, span(0, 4));
 	input.focus();
@@ -181,7 +198,7 @@ test('one virtualizer serves a layout switch, keeping the focused item', async (
 
 	await screen.getByRole('button', { name: 'List' }).click();
 	await expectIds(screen, span(0, 4));
-	expect(screen.getByTestId('input-2').element()).toBe(input);
+	expect(control(screen, 'input-2')).toBe(input);
 	expect(isFree(virtualizer)).toBe(false);
 
 	await screen.unmount();
