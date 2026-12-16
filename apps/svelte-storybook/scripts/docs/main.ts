@@ -5,7 +5,8 @@ import { format, resolveConfig } from 'prettier';
 import { createApi, type Doc } from './api.ts';
 import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
 import { documentStory, referencePage } from './reference.ts';
-import { examplesOnly, listStories, restoreTypeImports, storybookPage } from './stories.ts';
+import { examplesOnly, listStories, restoreTypeImports } from './stories.ts';
+import { openStorybookTools, storybookPage } from './storybook.ts';
 
 // Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
 // stories file plus a TypeScript-checker API section, reference pages for the exports no story
@@ -36,7 +37,29 @@ const api = createApi({
 		}))
 });
 const stories = await listStories(join(appRoot, 'stories'));
-const markdown = await Promise.all(stories.map((story) => storybookPage(appRoot, story.id)));
+const storybook = await openStorybookTools(appRoot);
+const markdown: string[] = [];
+const failures: unknown[] = [];
+
+try {
+	for (const story of stories) markdown.push(await storybookPage(storybook, story.id));
+} catch (error) {
+	failures.push(error);
+}
+
+try {
+	await storybook.close();
+} catch (error) {
+	failures.push(error);
+}
+
+if (failures.length === 1) throw failures[0];
+if (failures.length > 1) {
+	throw new AggregateError(
+		failures,
+		'Building the Storybook pages failed and closing Storybook failed too'
+	);
+}
 
 const pages = new Map<string, string>();
 const located = new Map<string, Location>();
