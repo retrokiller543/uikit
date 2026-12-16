@@ -2,7 +2,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes, HTMLTdAttributes } from 'svelte/elements';
 import type { CollectionKey } from '@tosic/uikit-core/collection';
 import type { DataDrivenAuthoring } from '../../authoring.js';
-import type { Collection, CollectionStatus } from '../../collection/types.js';
+import type { Collection, SelectionChange } from '../../collection/types.js';
 import type { AccessibleName, SnippetOrLabel } from '../../utils/index.js';
 
 /**
@@ -81,6 +81,23 @@ export type TableLabels = {
 	 * @default 'Open row 7' for a row named 7
 	 */
 	activateRow: (name: string) => string;
+	/**
+	 * The accessible name of the select-all checkbox, which selects the rows of the shown page.
+	 * @default 'Select all rows'
+	 */
+	selectAll: string;
+	/**
+	 * The accessible name of a row's checkbox, given the row's name from `rowLabel`.
+	 * @default 'Select row 7' for a row named 7
+	 */
+	selectRow: (name: string) => string;
+	/**
+	 * The accessible name of the disabled checkbox of a row that cannot be selected, given the row's
+	 * name and the reason `selectable` returned. A row that cannot be selected and has no reason is
+	 * named by `selectRow`.
+	 * @default 'Row 7 cannot be selected: Locked' for a row named 7 and the reason 'Locked'
+	 */
+	unavailableRow: (name: string, reason: string) => string;
 };
 
 /** The ways {@link Table} gets its rows: a collection, or plain items with their key. */
@@ -92,6 +109,12 @@ export type TableSourceProps<Item> =
 			items?: never;
 			/** Not available with a collection: the collection owns the item keys. */
 			key?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			selected?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			selectable?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			onselectionchange?: never;
 	  }
 	| {
 			/** Not available with plain items. */
@@ -100,6 +123,24 @@ export type TableSourceProps<Item> =
 			items: readonly Item[];
 			/** Reads the unique key of an item. */
 			key: (item: Item, index: number) => CollectionKey;
+			/**
+			 * The selected keys, with `selection`. Bindable: the table writes a new set when the user
+			 * changes the selection, and shows the keys it holds. Keys of rows that are not in `items`
+			 * stay.
+			 * @default an empty set
+			 */
+			selected?: ReadonlySet<CollectionKey>;
+			/**
+			 * Tells whether a row can be selected: `true`, or `false` or the reason it cannot, which
+			 * names its disabled checkbox. Without it every row can. A row that stops being selectable
+			 * stays selected until it is deselected.
+			 */
+			selectable?: (item: Item) => boolean | string;
+			/**
+			 * Called with the new keys and what changed, after the user changes the selection and
+			 * `selected` was written, but not when nothing would change.
+			 */
+			onselectionchange?: (next: ReadonlySet<CollectionKey>, change: SelectionChange) => void;
 	  };
 
 /**
@@ -109,7 +150,10 @@ export type TableSourceProps<Item> =
 export type TableTemplates<Item, Id extends string> = {
 	/** Renders a cell in place of its column's `value`. */
 	cell?: Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>;
-	/** Renders the content of the full-width empty row. It replaces `labels.empty`. */
+	/**
+	 * Renders the content of the full-width empty row. It replaces `labels.empty`. `columnCount` is
+	 * the number of columns the row spans, with the checkbox column when there is one.
+	 */
 	empty?: Snippet<[context: { columnCount: number }]>;
 	/**
 	 * Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false`
@@ -134,7 +178,7 @@ export type TableTemplates<Item, Id extends string> = {
 	 */
 	onrowactivate?: (item: Item, context: TableRowContext, event: MouseEvent) => void;
 	/**
-	 * The name of a row for its activation button.
+	 * The name of a row for its activation button and its checkbox.
 	 * @default String(key)
 	 */
 	rowLabel?: (item: Item) => string;
@@ -157,7 +201,7 @@ export type TableName =
  */
 export type TableProps<Item, Id extends string = string> = Omit<
 	HTMLAttributes<HTMLTableElement>,
-	'children' | 'aria-label' | 'aria-labelledby'
+	'children' | 'aria-label' | 'aria-labelledby' | 'onselectionchange'
 > &
 	DataDrivenAuthoring<TableSourceProps<Item>, TableTemplates<Item, Id>> &
 	TableName & {
@@ -168,6 +212,15 @@ export type TableProps<Item, Id extends string = string> = Omit<
 		 * @default 'comfortable'
 		 */
 		density?: 'compact' | 'comfortable';
+		/**
+		 * Adds a leading column of checkboxes: one per row and a select-all in the header, which
+		 * selects the rows of the shown page and shows none, some or all of them. With a `collection`
+		 * it must have been created with the `selection` option, otherwise the table throws
+		 * `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable`
+		 * and `onselectionchange`.
+		 * @default false
+		 */
+		selection?: boolean;
 		/** The texts of the table's parts. A partial set is merged over the English defaults. */
 		labels?: Partial<TableLabels>;
 	};

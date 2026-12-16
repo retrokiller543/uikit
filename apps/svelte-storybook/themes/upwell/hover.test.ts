@@ -53,10 +53,19 @@ const targets: Record<string, string> = {
 	'accordion trigger': '[data-ui-accordion-trigger]',
 	'page button': '[data-ui-pagination-page]:not([data-current])',
 	'table sort button': '[data-ui-table-sort]',
-	'activatable table row': '[data-ui-table-row][data-activatable]',
+	'activatable table row': '[data-ui-table-row][data-activatable]:not([data-selected])',
+	'selected activatable table row': '[data-ui-table-row][data-activatable][data-selected]',
+	'table row checkbox': '[data-ui-table-select] > [data-ui-checkbox]',
 	'data view handle': '[data-ui-data-view-handle]',
 	checkbox: '[data-ui-checkbox-label]'
 };
+
+// The halo of a checkbox sits on its control, so the control is watched while the checkbox, or its
+// label, is hovered.
+const watchedControl = new Set([
+	'[data-ui-checkbox-label]',
+	'[data-ui-table-select] > [data-ui-checkbox]'
+]);
 
 describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 	const setup = () => {
@@ -67,17 +76,17 @@ describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 	test.each(Object.entries(targets))('%s changes', async (_name, selector) => {
 		setup();
 		const element = document.querySelector(selector);
+
 		expect(element, selector).not.toBeNull();
-		// The checkbox halo sits on its control, not its label.
-		const watchedElement =
-			selector === '[data-ui-checkbox-label]'
-				? document.querySelector('[data-ui-checkbox-control]')!
-				: element!;
-		const probe = selector === '[data-ui-checkbox-label]' ? element! : watchedElement;
+
+		const watchedElement = watchedControl.has(selector)
+			? element!.closest('[data-ui-checkbox]')!.querySelector('[data-ui-checkbox-control]')!
+			: element!;
+
 		await userEvent.unhover(document.body);
 		await settle();
 		const before = look(watchedElement);
-		await userEvent.hover(probe);
+		await userEvent.hover(element!);
 		await settle();
 		expect(look(watchedElement)).not.toBe(before);
 	});

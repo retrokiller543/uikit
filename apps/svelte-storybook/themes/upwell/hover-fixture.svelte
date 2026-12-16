@@ -65,11 +65,14 @@
 	key={(account) => account.id}
 	columns={[{ id: 'name', header: 'Name', value: (account) => account.name, sort: true }]}
 	onrowactivate={() => {}}
+	selection
+	selected={new Set([2])}
 />
 <DataView
 	items={[{ id: 1, name: 'Lamp' }]}
 	key={(product) => product.id}
 	reorderable
+	selection
 	listProps={{ 'aria-label': 'Products' }}
 >
 	{#snippet item(product)}{product.name}{/snippet}

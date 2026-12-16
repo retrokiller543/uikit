@@ -72,10 +72,26 @@ is called. It works with plain `items` and with a collection, and is off, the ha
 focusable with `aria-disabled`, while the collection is sorted, loading or storing a move.
 `data-reorderable` is set on the root.
 
+With `selection`, every item holds a checkbox, and a select-all checkbox sits between the
+layout toggle and the list, outside it, so it is not an item. Select-all selects the items of
+the shown page and is checked, indeterminate or unchecked as all, some or none of them are
+selected; selected items of other pages stay. It is disabled when no item of the page can be
+selected. Shift+click or Shift+Space selects the range from the item toggled last. An item that
+`selectable` rejects has a disabled checkbox named with the reason, and select-all and ranges
+leave it as it is. Selection is by key, so it survives a reorder and a layout change. With a
+`collection`, create it with the `selection` option, which owns the selected keys and
+`onchange`; with plain `items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and
+`onselectionchange`. The `item` snippet gets `selected` and `disabled` in its context. A
+checkbox never starts a drag or picks the item up, with the handle and with
+`{ pointer: 'item' }`, and a press anywhere in its part does not start one either. The
+checkboxes belong to no form, so a surrounding form neither submits nor resets them.
+
 The component ships only structural CSS: the grid's tracks are as wide as
 `--ui-data-view-min-item-width` (16rem). A theme styles `[data-ui-data-view]`, its `toggle`,
-`list`, `item`, `empty` and `handle` parts, and the `data-layout`, `data-status` and
-`data-reorderable` states. While items are reordered it also styles the sortable's
+`list`, `item`, `empty`, `handle`, `select-all` and `select` parts (the last two are the
+elements holding the checkboxes, which are the kit's Checkbox, styled by its own parts), and
+the `data-layout`, `data-status`, `data-reorderable`, `data-selected` and `data-unavailable`
+states. While items are reordered it also styles the sortable's
 `data-ui-sortable-dragging`, `data-ui-sortable-target` and `data-ui-sortable-placement`.
 
 **Example: A collection as a list or a grid**
@@ -369,18 +385,19 @@ Takes exactly one alternative of `ButtonName`.
 Props of `DataView`. It takes either a `collection` or `items` with a `key`, an `item`
 snippet and a `listProps` name. `class` and every other attribute go to the root `<div>`.
 
-| Member            | Type                                                                                                                 | Default  | Description                                                                                                                                                                                                                                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listProps`       | `Omit< HTMLAttributes<HTMLDivElement>, 'children' \| 'role' \| 'aria-label' \| 'aria-labelledby' > & AccessibleName` |          | Attributes of the `role="list"` element, with its required accessible name.                                                                                                                                                                                                                               |
-| `layout?`         | `DataViewLayout`                                                                                                     | `'list'` | The layout in use. Bindable.                                                                                                                                                                                                                                                                              |
-| `toggle?`         | `boolean`                                                                                                            | `false`  | Shows the layout toggle, a ToggleGroup that cannot be emptied.                                                                                                                                                                                                                                            |
-| `onlayoutchange?` | `(change: DataViewLayoutChange) => void`                                                                             |          | Called when a person switches the layout with the toggle, not when the app sets `layout`.                                                                                                                                                                                                                 |
-| `reorderable?`    | `boolean \| DataViewReorderOptions`                                                                                  | `false`  | Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items` too, because the view makes its own collection from them. It is off while the query is sorted, while anything loads or while an earlier move is being stored.                                                 |
-| `onreorder?`      | `(event: DataViewReorderEvent<Item>) => void \| Promise<unknown>`                                                    |          | Called to store a move, which already shows. A throw or rejection undoes the move.                                                                                                                                                                                                                        |
-| `onreordererror?` | `(error: unknown, event: DataViewReorderEvent<Item>) => void`                                                        |          | Called with the error when `onreorder` throws or rejects and the move was rolled back. An error it does not receive goes to `reportError`, so the window gets an `error` event: a failed `onreorder` without this callback, an error this callback throws itself, and a move that the collection refuses. |
-| `labels?`         | `Partial<DataViewLabels>`                                                                                            |          | The texts of the view's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                         |
+| Member            | Type                                                                                                                 | Default  | Description                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listProps`       | `Omit< HTMLAttributes<HTMLDivElement>, 'children' \| 'role' \| 'aria-label' \| 'aria-labelledby' > & AccessibleName` |          | Attributes of the `role="list"` element, with its required accessible name.                                                                                                                                                                                                                                                                                                       |
+| `layout?`         | `DataViewLayout`                                                                                                     | `'list'` | The layout in use. Bindable.                                                                                                                                                                                                                                                                                                                                                      |
+| `toggle?`         | `boolean`                                                                                                            | `false`  | Shows the layout toggle, a ToggleGroup that cannot be emptied.                                                                                                                                                                                                                                                                                                                    |
+| `onlayoutchange?` | `(change: DataViewLayoutChange) => void`                                                                             |          | Called when a person switches the layout with the toggle, not when the app sets `layout`.                                                                                                                                                                                                                                                                                         |
+| `reorderable?`    | `boolean \| DataViewReorderOptions`                                                                                  | `false`  | Lets items be moved by drag or keyboard, as `data-reorderable`. It works with plain `items` too, because the view makes its own collection from them. It is off while the query is sorted, while anything loads or while an earlier move is being stored.                                                                                                                         |
+| `onreorder?`      | `(event: DataViewReorderEvent<Item>) => void \| Promise<unknown>`                                                    |          | Called to store a move, which already shows. A throw or rejection undoes the move.                                                                                                                                                                                                                                                                                                |
+| `onreordererror?` | `(error: unknown, event: DataViewReorderEvent<Item>) => void`                                                        |          | Called with the error when `onreorder` throws or rejects and the move was rolled back. An error it does not receive goes to `reportError`, so the window gets an `error` event: a failed `onreorder` without this callback, an error this callback throws itself, and a move that the collection refuses.                                                                         |
+| `selection?`      | `boolean`                                                                                                            | `false`  | Adds a checkbox to every item and a select-all checkbox, outside the list, that selects the items of the shown page and shows none, some or all of them. With a `collection` it must have been created with the `selection` option, otherwise the view throws `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable` and `onselectionchange`. |
+| `labels?`         | `Partial<DataViewLabels>`                                                                                            |          | The texts of the view's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                                                                                                 |
 
-Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `placeholder`.
+Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `placeholder`, `onselectionchange`.
 
 Takes exactly one alternative of `DataDrivenAuthoring<DataViewSourceProps<Item>, DataViewTemplates<Item>>`.
 
@@ -403,19 +420,25 @@ Exactly one of these alternatives applies.
 
 **Alternative 1**
 
-| Member       | Type                         | Default | Description                                                                                     |
-| ------------ | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `collection` | `Collection<Item, any, any>` |         | The collection to show. Its page and status are read, and its order written, through the model. |
-| `items?`     | `never`                      |         | Not available with a collection.                                                                |
-| `key?`       | `never`                      |         | Not available with a collection: the collection owns the item keys.                             |
+| Member               | Type                         | Default | Description                                                                                     |
+| -------------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `collection`         | `Collection<Item, any, any>` |         | The collection to show. Its page and status are read, and its order written, through the model. |
+| `items?`             | `never`                      |         | Not available with a collection.                                                                |
+| `key?`               | `never`                      |         | Not available with a collection: the collection owns the item keys.                             |
+| `selected?`          | `never`                      |         | Not available with a collection: create it with a `selection` option instead.                   |
+| `selectable?`        | `never`                      |         | Not available with a collection: create it with a `selection` option instead.                   |
+| `onselectionchange?` | `never`                      |         | Not available with a collection: create it with a `selection` option instead.                   |
 
 **Alternative 2**
 
-| Member        | Type                                           | Default | Description                      |
-| ------------- | ---------------------------------------------- | ------- | -------------------------------- |
-| `collection?` | `never`                                        |         | Not available with plain items.  |
-| `items`       | `readonly Item[]`                              |         | The items, in order.             |
-| `key`         | `(item: Item, index: number) => CollectionKey` |         | Reads the unique key of an item. |
+| Member               | Type                                                                  | Default        | Description                                                                                                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection?`        | `never`                                                               |                | Not available with plain items.                                                                                                                                                                                             |
+| `items`              | `readonly Item[]`                                                     |                | The items, in order.                                                                                                                                                                                                        |
+| `key`                | `(item: Item, index: number) => CollectionKey`                        |                | Reads the unique key of an item.                                                                                                                                                                                            |
+| `selected?`          | `ReadonlySet<CollectionKey>`                                          | `an empty set` | The selected keys, with `selection`. Bindable: the view writes a new set when the user changes the selection, and shows the keys it holds. Keys of items that are not in `items` stay.                                      |
+| `selectable?`        | `(item: Item) => boolean \| string`                                   |                | Tells whether an item can be selected: `true`, or `false` or the reason it cannot, which names its disabled checkbox. Without it every item can. An item that stops being selectable stays selected until it is deselected. |
+| `onselectionchange?` | `(next: ReadonlySet<CollectionKey>, change: SelectionChange) => void` |                | Called with the new keys and what changed, after the user changes the selection and `selected` was written, but not when nothing would change.                                                                              |
 
 ### DataViewTemplates<Item>
 
@@ -428,18 +451,20 @@ The `item` snippet is required.
 | `empty?`          | `Snippet<[context: DataViewEmptyContext]>`                                                    |               | Renders the content of the empty item. It replaces `labels.empty`.                                                                                                                                                                                                                                                  |
 | `placeholder?`    | `Snippet`                                                                                     |               | Renders a skeleton placeholder, emitted as `<template data-ui-skeleton-template>` inside the list. It shows nothing by itself: it appears, copied once per expected item, only while `skeleton()` is attached to the list through `listProps`. It must render exactly one root element, or the skeleton ignores it. |
 | `itemAttributes?` | `( item: Item, context: DataViewItemContext ) => HTMLAttributes<HTMLDivElement> \| undefined` |               | Returns attributes for the item's native element. The view's own attributes win.                                                                                                                                                                                                                                    |
-| `itemLabel?`      | `(item: Item) => string`                                                                      | `String(key)` | The name of an item for its reorder handle.                                                                                                                                                                                                                                                                         |
+| `itemLabel?`      | `(item: Item) => string`                                                                      | `String(key)` | The name of an item for its reorder handle and its checkbox.                                                                                                                                                                                                                                                        |
 
 ### DataViewItemContext
 
 What a `DataView` tells about an item to its snippets and `itemAttributes`.
 
-| Member   | Type             | Default | Description                                                        |
-| -------- | ---------------- | ------- | ------------------------------------------------------------------ |
-| `key`    | `CollectionKey`  |         | The key of the item.                                               |
-| `index`  | `number`         |         | The zero-based position of the item on the shown page.             |
-| `count`  | `number`         |         | The number of items in the whole collection, counting other pages. |
-| `layout` | `DataViewLayout` |         | The layout the item is rendered in.                                |
+| Member     | Type             | Default | Description                                                                                                                                 |
+| ---------- | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`      | `CollectionKey`  |         | The key of the item.                                                                                                                        |
+| `index`    | `number`         |         | The zero-based position of the item on the shown page.                                                                                      |
+| `count`    | `number`         |         | The number of items in the whole collection, counting other pages.                                                                          |
+| `layout`   | `DataViewLayout` |         | The layout the item is rendered in.                                                                                                         |
+| `selected` | `boolean`        |         | Whether the item is selected. Always `false` without `selection`.                                                                           |
+| `disabled` | `boolean`        |         | Whether the item cannot be selected, because `selectable` or the collection's `selectable` rejected it. Always `false` without `selection`. |
 
 ### DataViewEmptyContext
 
@@ -492,13 +517,16 @@ Options of `reorderable`.
 The texts and accessible names of a DataView's parts. A partial set is merged over the English
 defaults.
 
-| Member    | Type                       | Default                                     | Description                                                                              |
-| --------- | -------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `toggle`  | `string`                   | `'Layout'`                                  | The accessible name of the layout toggle.                                                |
-| `list`    | `string`                   | `'List'`                                    | The name of the list option of the toggle.                                               |
-| `grid`    | `string`                   | `'Grid'`                                    | The name of the grid option of the toggle.                                               |
-| `empty`   | `string`                   | `'No results'`                              | The text of the empty item shown when there are no items.                                |
-| `reorder` | `(name: string) => string` | `'Reorder Item 7' for an item named Item 7` | The accessible name of an item's reorder handle, given the item's name from `itemLabel`. |
+| Member            | Type                                       | Default                                                                                | Description                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `toggle`          | `string`                                   | `'Layout'`                                                                             | The accessible name of the layout toggle.                                                                                                                                                                                |
+| `list`            | `string`                                   | `'List'`                                                                               | The name of the list option of the toggle.                                                                                                                                                                               |
+| `grid`            | `string`                                   | `'Grid'`                                                                               | The name of the grid option of the toggle.                                                                                                                                                                               |
+| `empty`           | `string`                                   | `'No results'`                                                                         | The text of the empty item shown when there are no items.                                                                                                                                                                |
+| `reorder`         | `(name: string) => string`                 | `'Reorder Item 7' for an item named Item 7`                                            | The accessible name of an item's reorder handle, given the item's name from `itemLabel`.                                                                                                                                 |
+| `selectAll`       | `string`                                   | `'Select all items'`                                                                   | The accessible name of the select-all checkbox, which selects the items of the shown page.                                                                                                                               |
+| `selectItem`      | `(name: string) => string`                 | `'Select Item 7' for an item named Item 7`                                             | The accessible name of an item's checkbox, given the item's name from `itemLabel`.                                                                                                                                       |
+| `unavailableItem` | `(name: string, reason: string) => string` | `'Item 7 cannot be selected: Locked' for an item named Item 7 and the reason 'Locked'` | The accessible name of the disabled checkbox of an item that cannot be selected, given the item's name and the reason `selectable` returned. An item that cannot be selected and has no reason is named by `selectItem`. |
 
 ## Examples
 
@@ -784,5 +812,108 @@ defaults.
 		{#snippet item(product)}{product.name}{/snippet}
 	</DataView>
 	<p>order: {gridOrder.map((product) => product.name).join(', ')}</p>
+</div>
+```
+
+### Selection
+
+```svelte
+<script lang="ts">
+	import { DataView, type DataViewLayout } from '@tosic/uikit-svelte/data-view';
+	import {
+		createCollection,
+		localSource,
+		type CollectionKey
+	} from '@tosic/uikit-svelte/collection';
+
+	type Product = { id: number; name: string; summary: string };
+	const catalog: Product[] = [
+		{ id: 1, name: 'Desk lamp', summary: 'Warm light with a weighted base.' },
+		{ id: 2, name: 'Notebook', summary: 'Dotted pages that lie flat.' },
+		{ id: 3, name: 'Kettle', summary: 'Boils a litre in three minutes.' },
+		{ id: 4, name: 'Backpack', summary: 'Twenty litres, waterproof zips.' },
+		{ id: 5, name: 'Headphones', summary: 'Closed back, thirty hours of battery.' },
+		{ id: 6, name: 'Planter', summary: 'Glazed clay with a drainage hole.' }
+	];
+	const key = (product: Product) => product.id;
+	let layout = $state<DataViewLayout>('list');
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+	const picking = createCollection({
+		key,
+		source: localSource(() => catalog),
+		pageSize: 6,
+		selection: {
+			selectable: (product) => (product.id === 3 ? 'Out of stock' : true),
+			onchange: (next) => (chosen = next)
+		}
+	});
+</script>
+
+<div class="frame">
+	<DataView
+		collection={picking}
+		bind:layout
+		toggle
+		selection
+		listProps={{ 'aria-label': 'Products' }}
+		itemLabel={(product) => product.name}
+	>
+		{#snippet item(product, context)}
+			<strong>{product.name}</strong>
+			{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
+		{/snippet}
+	</DataView>
+	<p>
+		{chosen.size} selected in the {layout}. The kettle cannot be selected. Shift+click, or
+		Shift+Space on a focused checkbox, selects the items from the last one toggled.
+	</p>
+</div>
+```
+
+### Selection with reorder
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { DataView, type DataViewReorderEvent } from '@tosic/uikit-svelte/data-view';
+
+	type Product = { id: number; name: string; summary: string };
+	const catalog: Product[] = [
+		{ id: 1, name: 'Desk lamp', summary: 'Warm light with a weighted base.' },
+		{ id: 2, name: 'Notebook', summary: 'Dotted pages that lie flat.' },
+		{ id: 3, name: 'Kettle', summary: 'Boils a litre in three minutes.' },
+		{ id: 4, name: 'Backpack', summary: 'Twenty litres, waterproof zips.' },
+		{ id: 5, name: 'Headphones', summary: 'Closed back, thirty hours of battery.' },
+		{ id: 6, name: 'Planter', summary: 'Glazed clay with a drainage hole.' }
+	];
+	const key = (product: Product) => product.id;
+	let ordered = $state<ReadonlySet<CollectionKey>>(new Set());
+	let selectionOrder = $state(catalog);
+	function movedBy(order: Product[], { intent }: DataViewReorderEvent<Product>): Product[] {
+		const next = order.filter((product) => product.id !== intent.activeId);
+
+		next.splice(intent.toIndex, 0, order[intent.fromIndex]);
+
+		return next;
+	}
+</script>
+
+<div class="frame">
+	<DataView
+		items={selectionOrder}
+		{key}
+		reorderable
+		selection
+		bind:selected={ordered}
+		listProps={{ 'aria-label': 'Products in order' }}
+		itemLabel={(product) => product.name}
+		onreorder={(event) => void (selectionOrder = movedBy(selectionOrder, event))}
+	>
+		{#snippet item(product)}{product.name}{/snippet}
+	</DataView>
+	<p>
+		{ordered.size} selected. The handle moves an item and the checkbox selects it; the selection follows
+		the item. Shift+click selects a range.
+	</p>
 </div>
 ```

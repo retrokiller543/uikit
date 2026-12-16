@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'svelte/elements';
 import type { CollectionKey } from '@tosic/uikit-core/collection';
 import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { ReorderIntent } from '../../attachments/sortable/types.js';
-import type { Collection } from '../../collection/types.js';
+import type { Collection, SelectionChange } from '../../collection/types.js';
 import type { AccessibleName } from '../../utils/index.js';
 
 /** How a {@link DataView} lays its items out: one per line, or wrapped into a grid. */
@@ -19,6 +19,13 @@ export type DataViewItemContext = {
 	count: number;
 	/** The layout the item is rendered in. */
 	layout: DataViewLayout;
+	/** Whether the item is selected. Always `false` without `selection`. */
+	selected: boolean;
+	/**
+	 * Whether the item cannot be selected, because `selectable` or the collection's `selectable`
+	 * rejected it. Always `false` without `selection`.
+	 */
+	disabled: boolean;
 };
 
 /** Passed to `onlayoutchange` when the layout switches. */
@@ -67,6 +74,23 @@ export type DataViewLabels = {
 	 * @default 'Reorder Item 7' for an item named Item 7
 	 */
 	reorder: (name: string) => string;
+	/**
+	 * The accessible name of the select-all checkbox, which selects the items of the shown page.
+	 * @default 'Select all items'
+	 */
+	selectAll: string;
+	/**
+	 * The accessible name of an item's checkbox, given the item's name from `itemLabel`.
+	 * @default 'Select Item 7' for an item named Item 7
+	 */
+	selectItem: (name: string) => string;
+	/**
+	 * The accessible name of the disabled checkbox of an item that cannot be selected, given the
+	 * item's name and the reason `selectable` returned. An item that cannot be selected and has no
+	 * reason is named by `selectItem`.
+	 * @default 'Item 7 cannot be selected: Locked' for an item named Item 7 and the reason 'Locked'
+	 */
+	unavailableItem: (name: string, reason: string) => string;
 };
 
 /** What a {@link DataView} tells about itself to its `empty` snippet. */
@@ -84,6 +108,12 @@ export type DataViewSourceProps<Item> =
 			items?: never;
 			/** Not available with a collection: the collection owns the item keys. */
 			key?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			selected?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			selectable?: never;
+			/** Not available with a collection: create it with a `selection` option instead. */
+			onselectionchange?: never;
 	  }
 	| {
 			/** Not available with plain items. */
@@ -92,6 +122,24 @@ export type DataViewSourceProps<Item> =
 			items: readonly Item[];
 			/** Reads the unique key of an item. */
 			key: (item: Item, index: number) => CollectionKey;
+			/**
+			 * The selected keys, with `selection`. Bindable: the view writes a new set when the user
+			 * changes the selection, and shows the keys it holds. Keys of items that are not in `items`
+			 * stay.
+			 * @default an empty set
+			 */
+			selected?: ReadonlySet<CollectionKey>;
+			/**
+			 * Tells whether an item can be selected: `true`, or `false` or the reason it cannot, which
+			 * names its disabled checkbox. Without it every item can. An item that stops being
+			 * selectable stays selected until it is deselected.
+			 */
+			selectable?: (item: Item) => boolean | string;
+			/**
+			 * Called with the new keys and what changed, after the user changes the selection and
+			 * `selected` was written, but not when nothing would change.
+			 */
+			onselectionchange?: (next: ReadonlySet<CollectionKey>, change: SelectionChange) => void;
 	  };
 
 /**
@@ -116,7 +164,7 @@ export type DataViewTemplates<Item> = {
 		context: DataViewItemContext
 	) => HTMLAttributes<HTMLDivElement> | undefined;
 	/**
-	 * The name of an item for its reorder handle.
+	 * The name of an item for its reorder handle and its checkbox.
 	 * @default String(key)
 	 */
 	itemLabel?: (item: Item) => string;
@@ -136,7 +184,10 @@ export type DataViewReorderOptions = {
  * Props of {@link DataView}. It takes either a `collection` or `items` with a `key`, an `item`
  * snippet and a `listProps` name. `class` and every other attribute go to the root `<div>`.
  */
-export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'placeholder'> &
+export type DataViewProps<Item> = Omit<
+	HTMLAttributes<HTMLDivElement>,
+	'children' | 'placeholder' | 'onselectionchange'
+> &
 	DataDrivenAuthoring<DataViewSourceProps<Item>, DataViewTemplates<Item>> & {
 		/** Attributes of the `role="list"` element, with its required accessible name. */
 		listProps: Omit<
@@ -174,6 +225,15 @@ export type DataViewProps<Item> = Omit<HTMLAttributes<HTMLDivElement>, 'children
 		 * that the collection refuses.
 		 */
 		onreordererror?: (error: unknown, event: DataViewReorderEvent<Item>) => void;
+		/**
+		 * Adds a checkbox to every item and a select-all checkbox, outside the list, that selects the
+		 * items of the shown page and shows none, some or all of them. With a `collection` it must
+		 * have been created with the `selection` option, otherwise the view throws `CollectionError`
+		 * `selection-unavailable`. With plain `items` use `selected`, `selectable` and
+		 * `onselectionchange`.
+		 * @default false
+		 */
+		selection?: boolean;
 		/** The texts of the view's parts. A partial set is merged over the English defaults. */
 		labels?: Partial<DataViewLabels>;
 	};

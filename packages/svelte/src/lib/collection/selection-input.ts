@@ -5,6 +5,12 @@ import type { CollectionSelection } from './types.js';
 /** What the handlers need of a selection. */
 type Target = Pick<CollectionSelection<never>, 'has' | 'pageState' | 'toggle' | 'togglePage'>;
 
+/**
+ * The write half of a checkbox's function binding, `bind:checked={() => selection.has(key), ignoreWrite}`.
+ * It does nothing: the handlers propose the change to the selection, and the binding only reads it.
+ */
+export function ignoreWrite(): void {}
+
 /** Handlers to spread on the checkbox of one row. */
 export type RowSelectionHandlers = {
 	/** Remembers whether Shift was held, which the change event does not say. */
@@ -40,7 +46,7 @@ async function show(
  * release, so a held key or an early release of Shift cannot toggle twice. The checkbox always
  * shows `has(key)` once the app has answered, also when its `onchange` throws; the error still
  * reaches the app. Bind the checkbox with a function binding,
- * `bind:checked={() => selection.has(key), noop}`, so the checkbox follows the selection and not its
+ * `bind:checked={() => selection.has(key), ignoreWrite}`, so the checkbox follows the selection and not its
  * own last click.
  */
 export function rowSelectionHandlers(selection: Target, key: CollectionKey): RowSelectionHandlers {

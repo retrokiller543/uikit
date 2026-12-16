@@ -1,7 +1,11 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { Button } from '@tosic/uikit-svelte/button';
-	import { createCollection, localSource } from '@tosic/uikit-svelte/collection';
+	import {
+		createCollection,
+		localSource,
+		type CollectionKey
+	} from '@tosic/uikit-svelte/collection';
 	import {
 		DataView,
 		type DataViewLayout,
@@ -36,6 +40,9 @@
 	let changes = $state('no switch yet');
 	let failing = $state(false);
 	let message = $state('');
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+	let ordered = $state<ReadonlySet<CollectionKey>>(new Set());
+	let selectionOrder = $state(catalog);
 	let listOrder = $state(catalog);
 	let gridOrder = $state(catalog);
 
@@ -50,6 +57,15 @@
 		pageSize: 6
 	});
 	const local = createCollection({ key, source: localSource(() => catalog), pageSize: 6 });
+	const picking = createCollection({
+		key,
+		source: localSource(() => catalog),
+		pageSize: 6,
+		selection: {
+			selectable: (product) => (product.id === 3 ? 'Out of stock' : true),
+			onchange: (next) => (chosen = next)
+		}
+	});
 	const pending = $derived(remote.status === 'loading');
 
 	function movedBy(order: Product[], { intent }: DataViewReorderEvent<Product>): Product[] {
@@ -194,6 +210,49 @@
 			{#snippet item(product)}{product.name}{/snippet}
 		</DataView>
 		<p>order: {gridOrder.map((product) => product.name).join(', ')}</p>
+	</div>
+</Story>
+
+<Story name="Selection" asChild>
+	<div class="frame">
+		<DataView
+			collection={picking}
+			bind:layout
+			toggle
+			selection
+			listProps={{ 'aria-label': 'Products' }}
+			itemLabel={(product) => product.name}
+		>
+			{#snippet item(product, context)}
+				<strong>{product.name}</strong>
+				{#if context.layout === 'list'}<p>{product.summary}</p>{/if}
+			{/snippet}
+		</DataView>
+		<p>
+			{chosen.size} selected in the {layout}. The kettle cannot be selected. Shift+click, or
+			Shift+Space on a focused checkbox, selects the items from the last one toggled.
+		</p>
+	</div>
+</Story>
+
+<Story name="Selection with reorder" asChild>
+	<div class="frame">
+		<DataView
+			items={selectionOrder}
+			{key}
+			reorderable
+			selection
+			bind:selected={ordered}
+			listProps={{ 'aria-label': 'Products in order' }}
+			itemLabel={(product) => product.name}
+			onreorder={(event) => void (selectionOrder = movedBy(selectionOrder, event))}
+		>
+			{#snippet item(product)}{product.name}{/snippet}
+		</DataView>
+		<p>
+			{ordered.size} selected. The handle moves an item and the checkbox selects it; the selection follows
+			the item. Shift+click selects a range.
+		</p>
 	</div>
 </Story>
 

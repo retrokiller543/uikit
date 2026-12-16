@@ -145,6 +145,45 @@
 	outline-offset: -2px;
 }
 
+/*
+ * Selection: a narrow checkbox column. The checkbox is the cue, so it stays visible; a selected row
+ * adds the accent surface, which hover deepens instead of replacing. A row that cannot be selected
+ * mutes its text to the muted colour, which stays readable, and leaves the disabled checkbox to
+ * explain it.
+ */
+:is([data-ui-table-select-all], [data-ui-table-select]) {
+	inline-size: 1%;
+	padding-inline-end: 0;
+	white-space: nowrap;
+}
+
+:is([data-ui-table-select-all], [data-ui-table-select]) > [data-ui-checkbox] {
+	align-items: center;
+}
+
+:is([data-ui-table-select-all], [data-ui-table-select]) [data-ui-checkbox-control] {
+	display: block;
+	margin: 0;
+}
+
+[data-ui-table-row][data-selected] {
+	background: var(--accent-surface);
+}
+
+[data-ui-table-row][data-selected][data-activatable]:hover {
+	background: var(--hover-accent-surface);
+}
+
+[data-ui-table-row][data-unavailable] > [data-ui-table-cell]:not([data-ui-table-select]) {
+	color: var(--text-muted);
+}
+
+@media (forced-colors: active) {
+	[data-ui-table-row][data-selected] > [data-ui-table-cell] {
+		border-block-end: 2px solid Highlight;
+	}
+}
+
 [data-ui-table][aria-busy='true'] > tbody {
 	opacity: 0.6;
 }

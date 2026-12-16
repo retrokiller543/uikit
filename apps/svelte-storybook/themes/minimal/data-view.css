@@ -84,6 +84,87 @@
 	opacity: 0.4;
 }
 
+/*
+ * Selection: the select part is a box placed like the handle, at the item's inline start and after
+ * the handle in a reorderable list; the item reserves room for it, so it never covers the content.
+ * Select-all shares the toggle's row, lined up with the item checkboxes. A selected item gets an
+ * accent border and surface, which the checkbox backs up; an item that cannot be selected mutes its
+ * text.
+ */
+[data-ui-data-view]:has(> [data-ui-data-view-select-all]) {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+[data-ui-data-view]:has(> [data-ui-data-view-select-all]) > * {
+	grid-column: 1 / -1;
+}
+
+[data-ui-data-view] > [data-ui-data-view-select-all] {
+	display: flex;
+	align-items: center;
+	min-block-size: 1.5rem;
+	grid-column: 1;
+	grid-row: 1;
+	padding-inline-start: calc(var(--gap) + 1px);
+}
+
+[data-ui-data-view]:has(> [data-ui-data-view-select-all]) > [data-ui-data-view-toggle] {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+[data-ui-data-view][data-layout='list'][data-reorderable] > [data-ui-data-view-select-all] {
+	padding-inline-start: calc(var(--gap) + 1px + 1.5rem + var(--gap));
+}
+
+[data-ui-data-view-select] {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	position: absolute;
+	inset-block-start: var(--gap);
+	inset-inline-start: var(--gap);
+}
+
+:is([data-ui-data-view-select], [data-ui-data-view-select-all]) [data-ui-checkbox-control] {
+	display: block;
+	margin: 0;
+}
+
+[data-ui-data-view-item]:has(> [data-ui-data-view-select]) {
+	padding-inline-start: calc(var(--gap) + 1.5rem + var(--gap));
+}
+
+[data-ui-data-view][data-reorderable]
+	> [data-ui-data-view-list]:not([data-layout='grid'])
+	> [data-ui-data-view-item]:has(> [data-ui-data-view-select]) {
+	padding-inline-start: calc(var(--gap) + 1.5rem + var(--gap) + 1.5rem + var(--gap));
+}
+
+[data-ui-data-view][data-reorderable]
+	> [data-ui-data-view-list]:not([data-layout='grid'])
+	> [data-ui-data-view-item]
+	> [data-ui-data-view-select] {
+	inset-inline-start: calc(var(--gap) + 1.5rem + var(--gap));
+}
+
+[data-ui-data-view-item][data-selected] {
+	border-color: var(--accent);
+	background: var(--selected);
+}
+
+[data-ui-data-view-item][data-unavailable] {
+	color: var(--muted);
+}
+
+@media (forced-colors: active) {
+	[data-ui-data-view-item][data-selected] {
+		border: 3px solid Highlight;
+	}
+}
+
 [data-ui-data-view-item][data-ui-sortable-dragging] {
 	border-color: var(--accent);
 	background: var(--selected);

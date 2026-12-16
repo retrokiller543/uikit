@@ -33,4 +33,18 @@ describe('items collection', () => {
 
 		expect(keysOf(collection)).toEqual([2, 3, 1]);
 	});
+
+	test('has a selection only when given the option', () => {
+		const plain = createItemsCollection({ items: () => accounts, key: (account) => account.id });
+		const selecting = createItemsCollection({
+			items: () => accounts,
+			key: (account) => account.id,
+			selection: { selectable: (account) => account.id !== 2 }
+		});
+
+		selecting.selection!.togglePage(true);
+
+		expect(plain.selection).toBeUndefined();
+		expect([...selecting.selection!.keys]).toEqual([1, 3]);
+	});
 });

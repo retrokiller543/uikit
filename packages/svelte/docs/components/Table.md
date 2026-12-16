@@ -127,9 +127,21 @@ and `cellAttributes` add attributes to the native `<tr>` and cell (`<td>`, or `<
 `preventDefault` stops the activation. The `cell` snippet renders a cell, `empty` the full-width
 row shown when there are no rows, and `labels` replaces the texts.
 
+With `selection`, a leading column holds a checkbox per row and, in the header, a select-all
+checkbox that selects the rows of the shown page and is checked, indeterminate or unchecked as all,
+some or none of them are selected; selected rows of other pages stay. Shift+click or Shift+Space
+selects the range from the row toggled last. A row that `selectable` rejects has a disabled
+checkbox named with the reason, and select-all and ranges leave it as it is. With a `collection`,
+create it with the `selection` option, which owns the selected keys and `onchange`; with plain
+`items`, use `bind:selected` (a `ReadonlySet` of keys), `selectable` and `onselectionchange`. A
+checkbox never activates its row. The checkboxes belong to no form, so a surrounding form
+neither submits nor resets them.
+
 The component ships only structural CSS. A theme styles `[data-ui-table]`, its `header`, `sort`,
-`sort-indicator`, `row`, `cell`, `activate` and `empty` parts, and the `data-status`,
-`data-density`, `data-align`, `data-sort` and `data-activatable` states.
+`sort-indicator`, `row`, `cell`, `activate`, `empty`, `select-all` and `select` parts (the last two
+are the header and body cells holding the checkboxes), and the `data-status`, `data-density`,
+`data-align`, `data-sort`, `data-activatable`, `data-selected` and `data-unavailable` states. The
+checkboxes are the kit's Checkbox, which a theme styles by its own parts.
 
 **Example: Items sorted in memory**
 
@@ -377,13 +389,14 @@ Standalone Pagination: the app supplies the current page and the page count.
 Props of `Table`. It takes either a `collection` or `items` with a `key`, a `columns` list
 and a name. `class` and every other attribute go to the `<table>`.
 
-| Member     | Type                               | Default         | Description                                                                        |
-| ---------- | ---------------------------------- | --------------- | ---------------------------------------------------------------------------------- |
-| `columns`  | `readonly TableColumn<Item, Id>[]` |                 | The columns, in order. Ids must be non-empty and unique.                           |
-| `density?` | `'compact' \| 'comfortable'`       | `'comfortable'` | The spacing density, as `data-density`.                                            |
-| `labels?`  | `Partial<TableLabels>`             |                 | The texts of the table's parts. A partial set is merged over the English defaults. |
+| Member       | Type                               | Default         | Description                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`    | `readonly TableColumn<Item, Id>[]` |                 | The columns, in order. Ids must be non-empty and unique.                                                                                                                                                                                                                                                                                                                                 |
+| `density?`   | `'compact' \| 'comfortable'`       | `'comfortable'` | The spacing density, as `data-density`.                                                                                                                                                                                                                                                                                                                                                  |
+| `selection?` | `boolean`                          | `false`         | Adds a leading column of checkboxes: one per row and a select-all in the header, which selects the rows of the shown page and shows none, some or all of them. With a `collection` it must have been created with the `selection` option, otherwise the table throws `CollectionError` `selection-unavailable`. With plain `items` use `selected`, `selectable` and `onselectionchange`. |
+| `labels?`    | `Partial<TableLabels>`             |                 | The texts of the table's parts. A partial set is merged over the English defaults.                                                                                                                                                                                                                                                                                                       |
 
-Also takes every `HTMLAttributes<HTMLTableElement>` member except `children`, `aria-label`, `aria-labelledby`.
+Also takes every `HTMLAttributes<HTMLTableElement>` member except `children`, `aria-label`, `aria-labelledby`, `onselectionchange`.
 
 Takes exactly one alternative of `DataDrivenAuthoring<TableSourceProps<Item>, TableTemplates<Item, Id>>`.
 
@@ -408,33 +421,39 @@ Exactly one of these alternatives applies.
 
 **Alternative 1**
 
-| Member       | Type                         | Default | Description                                                                               |
-| ------------ | ---------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `collection` | `Collection<Item, any, any>` |         | The collection to show. Its sort, page and status are read and written through the model. |
-| `items?`     | `never`                      |         | Not available with a collection.                                                          |
-| `key?`       | `never`                      |         | Not available with a collection: the collection owns the item keys.                       |
+| Member               | Type                         | Default | Description                                                                               |
+| -------------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `collection`         | `Collection<Item, any, any>` |         | The collection to show. Its sort, page and status are read and written through the model. |
+| `items?`             | `never`                      |         | Not available with a collection.                                                          |
+| `key?`               | `never`                      |         | Not available with a collection: the collection owns the item keys.                       |
+| `selected?`          | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
+| `selectable?`        | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
+| `onselectionchange?` | `never`                      |         | Not available with a collection: create it with a `selection` option instead.             |
 
 **Alternative 2**
 
-| Member        | Type                                           | Default | Description                                                               |
-| ------------- | ---------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| `collection?` | `never`                                        |         | Not available with plain items.                                           |
-| `items`       | `readonly Item[]`                              |         | The rows. The table sorts them in memory by the columns that have `sort`. |
-| `key`         | `(item: Item, index: number) => CollectionKey` |         | Reads the unique key of an item.                                          |
+| Member               | Type                                                                  | Default        | Description                                                                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection?`        | `never`                                                               |                | Not available with plain items.                                                                                                                                                                                        |
+| `items`              | `readonly Item[]`                                                     |                | The rows. The table sorts them in memory by the columns that have `sort`.                                                                                                                                              |
+| `key`                | `(item: Item, index: number) => CollectionKey`                        |                | Reads the unique key of an item.                                                                                                                                                                                       |
+| `selected?`          | `ReadonlySet<CollectionKey>`                                          | `an empty set` | The selected keys, with `selection`. Bindable: the table writes a new set when the user changes the selection, and shows the keys it holds. Keys of rows that are not in `items` stay.                                 |
+| `selectable?`        | `(item: Item) => boolean \| string`                                   |                | Tells whether a row can be selected: `true`, or `false` or the reason it cannot, which names its disabled checkbox. Without it every row can. A row that stops being selectable stays selected until it is deselected. |
+| `onselectionchange?` | `(next: ReadonlySet<CollectionKey>, change: SelectionChange) => void` |                | Called with the new keys and what changed, after the user changes the selection and `selected` was written, but not when nothing would change.                                                                         |
 
 ### TableTemplates<Item, Id extends string>
 
 Optional snippets and callbacks that customise a `Table`'s presentation, not its
 structure.
 
-| Member            | Type                                                                                                       | Default       | Description                                                                                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                  |
-| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`.                                                                      |
-| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.            |
-| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored. |
-| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.        |
-| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button.                                                                                                      |
+| Member            | Type                                                                                                       | Default       | Description                                                                                                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cell?`           | `Snippet<[item: Item, column: TableColumn<Item, Id>, context: TableCellContext]>`                          |               | Renders a cell in place of its column's `value`.                                                                                                                               |
+| `empty?`          | `Snippet<[context: { columnCount: number }]>`                                                              |               | Renders the content of the full-width empty row. It replaces `labels.empty`. `columnCount` is the number of columns the row spans, with the checkbox column when there is one. |
+| `rowAttributes?`  | `( item: Item, context: TableRowContext ) => HTMLAttributes<HTMLTableRowElement> \| undefined`             |               | Returns attributes for the native `<tr>` of a row. `data-no-row-open` (other than `false` or `'false'`) makes the row not activatable.                                         |
+| `cellAttributes?` | `( item: Item, column: TableColumn<Item, Id>, context: TableRowContext ) => HTMLTdAttributes \| undefined` |               | Returns attributes for the native cell, a `<td>` or the `<th>` of a `rowHeader` column. The table's own attributes win, and `colspan` is ignored.                              |
+| `onrowactivate?`  | `(item: Item, context: TableRowContext, event: MouseEvent) => void`                                        |               | Called when a row is activated by a click on non-interactive content or by its activation button. Giving it makes rows `data-activatable`.                                     |
+| `rowLabel?`       | `(item: Item) => string`                                                                                   | `String(key)` | The name of a row for its activation button and its checkbox.                                                                                                                  |
 
 ### TableCellContext
 
@@ -502,10 +521,13 @@ Exactly one of these alternatives applies.
 The texts and accessible names of a Table's parts. A partial set is merged over the English
 defaults.
 
-| Member        | Type                       | Default                          | Description                                                                                    |
-| ------------- | -------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `empty`       | `string`                   | `'No results'`                   | The text of the full-width row shown when there are no rows.                                   |
-| `activateRow` | `(name: string) => string` | `'Open row 7' for a row named 7` | The accessible name of a row's hidden activation button, given the row's name from `rowLabel`. |
+| Member           | Type                                       | Default                                                                        | Description                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `empty`          | `string`                                   | `'No results'`                                                                 | The text of the full-width row shown when there are no rows.                                                                                                                                                       |
+| `activateRow`    | `(name: string) => string`                 | `'Open row 7' for a row named 7`                                               | The accessible name of a row's hidden activation button, given the row's name from `rowLabel`.                                                                                                                     |
+| `selectAll`      | `string`                                   | `'Select all rows'`                                                            | The accessible name of the select-all checkbox, which selects the rows of the shown page.                                                                                                                          |
+| `selectRow`      | `(name: string) => string`                 | `'Select row 7' for a row named 7`                                             | The accessible name of a row's checkbox, given the row's name from `rowLabel`.                                                                                                                                     |
+| `unavailableRow` | `(name: string, reason: string) => string` | `'Row 7 cannot be selected: Locked' for a row named 7 and the reason 'Locked'` | The accessible name of the disabled checkbox of a row that cannot be selected, given the row's name and the reason `selectable` returned. A row that cannot be selected and has no reason is named by `selectRow`. |
 
 ## Examples
 
@@ -936,5 +958,261 @@ defaults.
 		{/snippet}
 	</Table>
 	<p>opened: {opened}</p>
+</div>
+```
+
+### Selection
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	let chosen = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, tick the rows to select"
+		items={accounts.slice(0, 6)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		bind:selected={chosen}
+	/>
+	<p>
+		{chosen.size} of 6 selected. Shift+click, or Shift+Space on a focused checkbox, selects the rows from
+		the last one toggled.
+	</p>
+</div>
+```
+
+### Selection across pages
+
+```svelte
+<script lang="ts">
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+	import { Pagination } from '@tosic/uikit-svelte/pagination';
+	import { Button } from '@tosic/uikit-svelte/button';
+	import { createCollection, localSource, sortBy } from '@tosic/uikit-svelte/collection';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	const sorts = {
+		name: sortBy<Account>({ label: 'Account', value: (account) => account.name }),
+		owner: sortBy<Account>({ label: 'Owner', value: (account) => account.owner }),
+		balance: sortBy<Account>({ label: 'Balance', value: (account) => account.balance })
+	};
+	const picking = createCollection({
+		key: (account: Account) => account.id,
+		source: localSource(() => accounts),
+		sort: sorts,
+		pageSize: 8,
+		selection: {}
+	});
+</script>
+
+<div class="frame">
+	<Table caption="All accounts" collection={picking} {columns} selection />
+	<div class="row">
+		<Pagination collection={picking} status aria-label="Account pages" />
+		<span>{picking.selection?.keys.size} selected on every page</span>
+		<Button label="Clear" variant="secondary" onclick={() => picking.selection?.clear()} />
+	</div>
+	<p>
+		Select-all takes the shown page and leaves the other pages' rows as they are. Shift+click, or
+		Shift+Space, selects a range within the page.
+	</p>
+</div>
+```
+
+### Rows that cannot be selected
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	const locked = (account: Account) =>
+		account.status === 'closed' ? 'Closed accounts cannot be changed' : true;
+	let unlocked = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, closed ones are locked"
+		items={accounts.slice(0, 10)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		selectable={locked}
+		bind:selected={unlocked}
+	/>
+	<p>
+		{unlocked.size} selected. A locked row has a disabled checkbox named with its reason, and select-all
+		and Shift+click ranges skip it.
+	</p>
+</div>
+```
+
+### Selection with row activation
+
+```svelte
+<script lang="ts">
+	import type { CollectionKey } from '@tosic/uikit-svelte/collection';
+	import { Table, type TableColumn } from '@tosic/uikit-svelte/table';
+
+	type Account = {
+		id: number;
+		name: string;
+		owner: string;
+		status: 'active' | 'frozen' | 'closed';
+		balance: number;
+	};
+	const owners = ['Ada Lind', 'Noor Haddad', 'Sven Berg', 'Mina Ortiz', 'Jules Okoye'];
+	const statuses: Account['status'][] = ['active', 'active', 'frozen', 'active', 'closed'];
+	const accounts: Account[] = Array.from({ length: 27 }, (_, index) => ({
+		id: 1001 + index,
+		name: ['Operating', 'Payroll', 'Reserve', 'Travel', 'Tax'][index % 5] + ` ${index + 1}`,
+		owner: owners[(index * 3) % owners.length],
+		status: statuses[(index * 2) % statuses.length],
+		balance: ((index * 7919) % 9000) - 1500
+	}));
+	const columns: TableColumn<Account>[] = [
+		{
+			id: 'name',
+			header: 'Account',
+			value: (account) => account.name,
+			sort: true,
+			rowHeader: true
+		},
+		{ id: 'owner', header: 'Owner', value: (account) => account.owner, sort: true },
+		{ id: 'status', header: 'Status', value: (account) => account.status, align: 'center' },
+		{
+			id: 'balance',
+			header: 'Balance (EUR)',
+			value: (account) => account.balance,
+			align: 'end',
+			sort: 'balance'
+		}
+	];
+	let opened = $state('nothing yet');
+	let activated = $state<ReadonlySet<CollectionKey>>(new Set());
+</script>
+
+<div class="frame">
+	<Table
+		caption="Accounts, click a row to open it, tick its checkbox to select it"
+		items={accounts.slice(0, 6)}
+		key={(account) => account.id}
+		{columns}
+		selection
+		bind:selected={activated}
+		rowLabel={(account) => account.name}
+		onrowactivate={(account) => (opened = account.name)}
+	/>
+	<p>
+		opened: {opened}, selected: {activated.size}. A click on a checkbox cell never opens a row.
+	</p>
 </div>
 ```
