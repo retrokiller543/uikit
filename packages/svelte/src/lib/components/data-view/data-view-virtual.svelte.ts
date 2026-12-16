@@ -120,7 +120,7 @@ export class DataViewVirtual {
 
 		const { items, hasBefore, hasAfter, before, between, betweenAfter, after, totalSize } =
 			this.#window;
-		const next = between > 0 ? items[betweenAfter + 1] : undefined;
+		const next = betweenAfter >= 0 ? items[betweenAfter + 1] : undefined;
 		const unrendered = totalSize > 0 ? totalSize : undefined;
 
 		return {

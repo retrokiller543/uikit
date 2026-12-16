@@ -27,7 +27,7 @@ export type VirtualWindow = {
 	hasBefore: boolean;
 	/** Size of the spacer before the first rendered row; the spacer is there even at zero. */
 	before: number;
-	/** Size of the spacer between a pinned row and the range next to it; zero when contiguous. */
+	/** Size of the spacer between a pinned row and the range next to it; there is one wherever `betweenAfter` is not -1, even at zero. */
 	between: number;
 	/** Position in `items` after which the `between` spacer goes, or -1 when there is none. */
 	betweenAfter: number;

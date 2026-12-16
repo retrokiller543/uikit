@@ -114,6 +114,14 @@ describe('createWindow', () => {
 		expect(window.between).toBe(560 - 10 - 8);
 	});
 
+	test('has a between spacer for a single omitted row without height', () => {
+		const apart = { ...item(2, 10, 4), start: 18, end: 28 };
+		const window = createWindow([item(0, 10, 4), apart], 28, 3, 4);
+
+		expect(window.betweenAfter).toBe(0);
+		expect(window.between).toBe(0);
+	});
+
 	test('has no between spacer when the pinned item touches the range', () => {
 		const window = createWindow([item(3), item(4), item(5)], 1000, 100, 0);
 

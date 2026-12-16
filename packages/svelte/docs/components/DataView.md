@@ -271,16 +271,16 @@ A live connection between a virtualizer and one rendered list or grid.
 
 The rendered slice of a virtual collection and the spacers that stand in for the rest.
 
-| Member         | Type                     | Default | Description                                                                             |
-| -------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.               |
-| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                               |
-| `hasBefore`    | `boolean`                |         | Whether rows are omitted before the first rendered row, so a spacer stands in for them. |
-| `before`       | `number`                 |         | Size of the spacer before the first rendered row; the spacer is there even at zero.     |
-| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; zero when contiguous. |
-| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.    |
-| `hasAfter`     | `boolean`                |         | Whether rows are omitted after the last rendered row, so a spacer stands in for them.   |
-| `after`        | `number`                 |         | Size of the spacer after the last rendered row; the spacer is there even at zero.       |
+| Member         | Type                     | Default | Description                                                                                                                     |
+| -------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.                                                       |
+| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                                                                       |
+| `hasBefore`    | `boolean`                |         | Whether rows are omitted before the first rendered row, so a spacer stands in for them.                                         |
+| `before`       | `number`                 |         | Size of the spacer before the first rendered row; the spacer is there even at zero.                                             |
+| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; there is one wherever `betweenAfter` is not -1, even at zero. |
+| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.                                            |
+| `hasAfter`     | `boolean`                |         | Whether rows are omitted after the last rendered row, so a spacer stands in for them.                                           |
+| `after`        | `number`                 |         | Size of the spacer after the last rendered row; the spacer is there even at zero.                                               |
 
 ### VirtualItem
 

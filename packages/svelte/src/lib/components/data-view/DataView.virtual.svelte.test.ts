@@ -13,6 +13,7 @@ import { expectContract } from '../../test/contract.js';
 import { handleElement, ignore as reorderIgnore, view } from '../../test/data-view-fixtures.js';
 import { expectNoReportedErrors } from '../../test/reported-errors.js';
 import {
+	control,
 	expectIds,
 	idsOf,
 	isFree,
@@ -68,6 +69,20 @@ describe('the range', () => {
 
 		await scrollTo(screen, 5860, span(294, 298));
 		expect(spacerOf(screen, 'after')).toBe(0);
+	});
+
+	test('keeps the between spacer of a single omitted row that has no height', async () => {
+		const flat = (id: number) => (id === 102 ? 0 : 20);
+		const screen = await renderVirtual({
+			itemHeight: flat,
+			virtualizer: smallVirtualizer({ estimateSize: (index) => flat(index) })
+		});
+
+		await scrollTo(screen, 2000, span(100, 105));
+		control(screen, 'input-100').focus();
+		await scrollTo(screen, 2040, [...span(99, 101), ...span(103, 107)]);
+
+		expect(spacerOf(screen, 'between')).toBe(0);
 	});
 
 	test('reaches the last item, also when items are taller than estimated', async () => {
