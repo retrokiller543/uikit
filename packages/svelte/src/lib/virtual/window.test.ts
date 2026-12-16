@@ -70,6 +70,28 @@ describe('createWindow', () => {
 		expect(whole.after).toBe(0);
 	});
 
+	test('has a spacer wherever rows are omitted, even when they have no height', () => {
+		const middle = createWindow([item(1, 10, 4)], 10 + 4 + 10 + 4 + 10, 3, 4);
+
+		expect(middle.before).toBe(10);
+		expect(middle.hasBefore).toBe(true);
+		expect(middle.hasAfter).toBe(true);
+
+		const flat = createWindow([item(1, 0, 4)], 8, 3, 4);
+
+		expect(flat.before).toBe(0);
+		expect(flat.hasBefore).toBe(true);
+		expect(flat.after).toBe(0);
+		expect(flat.hasAfter).toBe(true);
+	});
+
+	test('has no spacer where no rows are omitted', () => {
+		const whole = createWindow([item(0), item(1)], 20, 2, 0);
+
+		expect(whole.hasBefore).toBe(false);
+		expect(whole.hasAfter).toBe(false);
+	});
+
 	test('never returns a negative spacer when the list shrinks below the range', () => {
 		const window = createWindow([item(5), item(6)], 20, 7, 0);
 

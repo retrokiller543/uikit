@@ -23,14 +23,21 @@ type DataViewVirtualOptions = {
 
 /** The spacers to render around and between the items. */
 type DataViewSpacers = {
-	before: number;
+	/** Size of the spacer before the items, or `undefined` when no rows are omitted there. */
+	before: number | undefined;
 	between: number;
 	/** Index of the item that the `between` spacer goes in front of. */
 	betweenBefore: number | undefined;
-	after: number;
+	/** Size of the spacer after the items, or `undefined` when no rows are omitted there. */
+	after: number | undefined;
 };
 
-const noSpacers: DataViewSpacers = { before: 0, between: 0, betweenBefore: undefined, after: 0 };
+const noSpacers: DataViewSpacers = {
+	before: undefined,
+	between: 0,
+	betweenBefore: undefined,
+	after: undefined
+};
 
 /**
  * Virtual rendering of a DataView's items: which of them to render, and the spacers for the rest.
@@ -111,14 +118,16 @@ export class DataViewVirtual {
 	readonly spacers = $derived.by((): DataViewSpacers => {
 		if (!this.active || !this.#window) return noSpacers;
 
-		const { items, before, between, betweenAfter, after, totalSize } = this.#window;
+		const { items, hasBefore, hasAfter, before, between, betweenAfter, after, totalSize } =
+			this.#window;
 		const next = between > 0 ? items[betweenAfter + 1] : undefined;
+		const unrendered = totalSize > 0 ? totalSize : undefined;
 
 		return {
-			before,
+			before: hasBefore ? before : undefined,
 			between,
 			betweenBefore: next && this.#positions.get(next.key),
-			after: items.length > 0 ? after : totalSize
+			after: items.length === 0 ? unrendered : hasAfter ? after : undefined
 		};
 	});
 
@@ -166,11 +175,16 @@ export class DataViewVirtual {
 		return this.active ? this.#binding?.measure(Math.floor(index / this.#columns)) : undefined;
 	}
 
-	/** Attach to an item: tells its element apart by key, whatever the key's type. */
+	/**
+	 * Attach to an item: tells its element apart by key, whatever the key's type. Focus that came
+	 * into the item before this ran is picked up here.
+	 */
 	readonly key =
 		(key: CollectionKey): Attachment<HTMLElement> =>
 		(element) => {
 			this.#keys.set(element, key);
+
+			if (element.contains(focusedElement(element) ?? null)) this.#followFocus(element);
 		};
 
 	/**
@@ -191,6 +205,11 @@ export class DataViewVirtual {
 	/** Reads the columns and the focused item that the first rows are made from. */
 	#readStart(layout: DataViewLayout, element: HTMLElement): void {
 		this.#columns = layout === 'grid' ? (columnsOf(element) ?? this.#columns) : 1;
+		this.#followFocus(element);
+	}
+
+	/** Takes the item that holds the focused element of the document or shadow tree of `element`. */
+	#followFocus(element: HTMLElement): void {
 		this.#focusedKey = this.#keyOf(focusedElement(element));
 	}
 

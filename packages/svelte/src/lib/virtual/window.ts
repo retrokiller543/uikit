@@ -4,9 +4,11 @@ import type { VirtualItem, VirtualWindow } from '../components/data-view/virtual
 export const emptyVirtualWindow: VirtualWindow = {
 	items: [],
 	totalSize: 0,
+	hasBefore: false,
 	before: 0,
 	between: 0,
 	betweenAfter: -1,
+	hasAfter: false,
 	after: 0
 };
 
@@ -78,9 +80,11 @@ export function createWindow(
 	return {
 		items,
 		totalSize,
+		hasBefore: first.index > 0,
 		before: Math.max(0, first.start - leadingGap),
 		between: next ? Math.max(0, next.start - items[betweenAfter].end - 2 * gap) : 0,
 		betweenAfter,
+		hasAfter: last.index < count - 1,
 		after: Math.max(0, totalSize - last.end - trailingGap)
 	};
 }

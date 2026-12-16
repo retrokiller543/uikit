@@ -56,6 +56,20 @@ describe('the range', () => {
 		expectContract(view(screen), 'data-view', { ignore });
 	});
 
+	test('keeps the spacers of omitted rows that have no height', async () => {
+		const flat = (id: number) => (id === 0 || id === 299 ? 0 : 20);
+		const screen = await renderVirtual({
+			itemHeight: flat,
+			virtualizer: smallVirtualizer({ estimateSize: (index) => flat(index) })
+		});
+
+		await scrollTo(screen, 20, span(1, 5));
+		expect(spacerOf(screen, 'before')).toBe(0);
+
+		await scrollTo(screen, 5860, span(294, 298));
+		expect(spacerOf(screen, 'after')).toBe(0);
+	});
+
 	test('reaches the last item, also when items are taller than estimated', async () => {
 		const screen = await renderVirtual({ items: manyAccounts(400), itemHeight: 30 });
 		const list = listOf(screen);

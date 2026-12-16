@@ -296,7 +296,10 @@
 		{#if placeholder}
 			<template data-ui-skeleton-template>{@render placeholder()}</template>
 		{/if}
-		{#if virtual.spacers.before > 0}{@render spacer('before', virtual.spacers.before)}{/if}
+		{#if virtual.spacers.before !== undefined}{@render spacer(
+				'before',
+				virtual.spacers.before
+			)}{/if}
 		{#each virtual.indexes as index (result.entries[index].key)}
 			{@const entry = result.entries[index]}
 			{@const context = contextOf(entry, index)}
@@ -317,7 +320,7 @@
 				content={item}
 			/>
 		{/each}
-		{#if virtual.spacers.after > 0}{@render spacer('after', virtual.spacers.after)}{/if}
+		{#if virtual.spacers.after !== undefined}{@render spacer('after', virtual.spacers.after)}{/if}
 		{#if showEmpty}
 			<div role="listitem" data-ui-data-view-empty>
 				{#if empty}{@render empty({ layout })}{:else}{text.empty}{/if}

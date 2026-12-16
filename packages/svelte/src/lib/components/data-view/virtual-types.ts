@@ -23,13 +23,17 @@ export type VirtualWindow = {
 	items: readonly VirtualItem[];
 	/** Size of all rows together, gaps included. */
 	totalSize: number;
-	/** Size of the spacer before the first rendered row. */
+	/** Whether rows are omitted before the first rendered row, so a spacer stands in for them. */
+	hasBefore: boolean;
+	/** Size of the spacer before the first rendered row; the spacer is there even at zero. */
 	before: number;
 	/** Size of the spacer between a pinned row and the range next to it; zero when contiguous. */
 	between: number;
 	/** Position in `items` after which the `between` spacer goes, or -1 when there is none. */
 	betweenAfter: number;
-	/** Size of the spacer after the last rendered row. */
+	/** Whether rows are omitted after the last rendered row, so a spacer stands in for them. */
+	hasAfter: boolean;
+	/** Size of the spacer after the last rendered row; the spacer is there even at zero. */
 	after: number;
 };
 

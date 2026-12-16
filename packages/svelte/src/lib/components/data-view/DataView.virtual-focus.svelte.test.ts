@@ -53,6 +53,21 @@ describe('the focused item', () => {
 		expect(input.value).toBe('draft');
 	});
 
+	test('stays mounted when it took focus as it mounted, before its key was known', async () => {
+		const screen = await renderVirtual();
+
+		await screen.rerender({ focusOnMount: 202 });
+		await scrollTo(screen, 4000, span(200, 204));
+
+		const input = control(screen, 'input-202');
+
+		expect(document.activeElement).toBe(input);
+		await scrollTo(screen, 2000, [...span(100, 104), ...span(201, 203)]);
+
+		expect(input.isConnected).toBe(true);
+		expect(document.activeElement).toBe(input);
+	});
+
 	test('is followed by key when items are prepended', async () => {
 		const { screen, input } = await renderFocused(2);
 

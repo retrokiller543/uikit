@@ -27,6 +27,8 @@
 		withPlaceholder?: boolean;
 		/** Called when an item's element is mounted, and its result when it is unmounted. */
 		onitem?: (id: number) => () => void;
+		/** The id of the item whose input takes focus as soon as it is mounted. */
+		focusOnMount?: number;
 		onfocusin?: () => void;
 		onfocusout?: () => void;
 		/** The style of the root element. */
@@ -46,6 +48,7 @@
 		selected = $bindable(new Set<CollectionKey>()),
 		withPlaceholder = false,
 		onitem,
+		focusOnMount,
 		onfocusin,
 		onfocusout,
 		style = 'width: 330px; --ui-data-view-min-item-width: 100px',
@@ -70,6 +73,9 @@
 	<input
 		aria-label={account.name}
 		data-testid="input-{account.id}"
+		{@attach (input) => {
+			if (account.id === focusOnMount) input.focus();
+		}}
 		{@attach () => onitem?.(account.id)}
 	/>
 	<button data-testid="button-{account.id}">Open</button>
