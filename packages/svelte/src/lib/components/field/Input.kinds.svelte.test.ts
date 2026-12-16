@@ -47,6 +47,17 @@ test('a binding that turns undefined into 0 keeps a lone minus sign in a number 
 	expect((input.element() as HTMLInputElement).validity.badInput).toBe(true);
 });
 
+test('a number field shows an outside value after a cleared edit, even one equal to the settled 0', async () => {
+	const { screen, input } = await renderKind({ type: 'number', zeroed: true }, 'spinbutton');
+
+	await userEvent.keyboard('5{Backspace}');
+	press(screen, 'Set four');
+	await expect.element(input).toHaveValue(4);
+	press(screen, 'Set zero');
+
+	await expect.element(input).toHaveValue(0);
+});
+
 test('a text input shows a number set from outside after the user typed spaces', async () => {
 	const { screen, input } = await renderKind({ type: 'text' }, 'textbox');
 

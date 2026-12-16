@@ -85,6 +85,15 @@ test('the vertical keys move tabs of a vertical list, and the tab advertises its
 	await expect.poll(() => names(screen)).toEqual(['Disabled', 'Overview', 'Activity', 'Settings']);
 });
 
+test('the reorder handle shows a grip icon that assistive technology skips', async () => {
+	const screen = await render(TabsTestHost, { reorderable: { pointer: 'handle' } });
+	const icon = grip(screen, 'Overview').querySelector('svg')!;
+
+	expect(icon.getAttribute('aria-hidden')).toBe('true');
+	expect(icon.getAttribute('width')).toBe('1em');
+	expect(icon.getAttribute('height')).toBe('1em');
+});
+
 test('Shift+F10 opens the reorder menu, whose options follow the tab’s place', async () => {
 	const onreorder = vi.fn();
 	const screen = await render(TabsTestHost, { reorderable: { pointer: 'handle' }, onreorder });

@@ -39,7 +39,10 @@
 	// writes nothing and `defaultValue` and a form reset keep working.
 	const shown = $derived.by(() => {
 		if (text && value !== '' && +text == value) return (last = text);
+
 		if (text === '' && value !== undefined && value === settled) return last;
+
+		settled = undefined;
 
 		return (last = value ?? (text && ''));
 	});
@@ -50,10 +53,9 @@
 		} else if (element.type === 'file') {
 			files = element.files;
 		} else if (/number|range/.test(element.type)) {
+			const typed = element.value ? +element.value : undefined;
+
 			text = element.value;
-
-			const typed = text ? +text : undefined;
-
 			value = typed;
 
 			if (text && value != typed) element.value = text = String(value ?? '');
