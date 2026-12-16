@@ -121,7 +121,7 @@ describe('reconcile', () => {
 
 		await collection.reorder(moveFirstDown, () => {});
 		expect(keysOf(collection)).toEqual([2, 1]);
-		collection.reconcile({ query: accountQuery(), items: accounts.slice(0, 2), total: 3 });
+		collection.reconcile({ ...firstPage, query: accountQuery() });
 
 		expect(keysOf(collection)).toEqual([1, 2]);
 	});

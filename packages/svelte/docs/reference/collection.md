@@ -363,7 +363,7 @@ A request to produce a result for a query, handed to an external source.
 
 ### TypedQuery<Criteria, Sorts>
 
-The query type a collection exposes.
+`CollectionQuery` with the criterion values and sort ids of the given definitions.
 
 | Member     | Type                | Default | Description                                     |
 | ---------- | ------------------- | ------- | ----------------------------------------------- |
@@ -433,7 +433,7 @@ type SelectionReason = 'row' | 'range' | 'page' | 'clear';
 
 ### TypedSnapshot<Criteria, Sorts>
 
-The snapshot type a collection exposes.
+`CollectionModelSnapshot` with the criterion values and sort ids of the given definitions.
 
 | Member     | Type                | Default | Description                                  |
 | ---------- | ------------------- | ------- | -------------------------------------------- |

@@ -87,13 +87,13 @@ export type CollectionModelSnapshot<
 	pageSize: number | 'all';
 };
 
-/** The query type a collection exposes. */
+/** `CollectionQuery` with the criterion values and sort ids of the given definitions. */
 export type TypedQuery<Criteria, Sorts> = CollectionQuery<
 	CriteriaValues<Criteria>,
 	keyof Sorts & string
 >;
 
-/** The snapshot type a collection exposes. */
+/** `CollectionModelSnapshot` with the criterion values and sort ids of the given definitions. */
 export type TypedSnapshot<Criteria, Sorts> = CollectionModelSnapshot<
 	CriteriaValues<Criteria>,
 	keyof Sorts & string

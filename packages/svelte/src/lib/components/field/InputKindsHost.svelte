@@ -5,12 +5,14 @@
 		type,
 		asString = false,
 		round = false,
+		zeroed = false,
 		received = [],
 		defaultValue
 	}: {
 		type: 'number' | 'range' | 'text';
 		asString?: boolean;
 		round?: boolean;
+		zeroed?: boolean;
 		received?: unknown[];
 		defaultValue?: number;
 	} = $props();
@@ -28,7 +30,12 @@
 			() => (asString && value !== undefined ? String(value) : value),
 			(next) => {
 				received.push(typeof next);
-				value = round && typeof next === 'number' ? Math.round(next * 100) / 100 : next;
+				value =
+					round && typeof next === 'number'
+						? Math.round(next * 100) / 100
+						: zeroed
+							? (next ?? 0)
+							: next;
 			}
 		}
 	/>

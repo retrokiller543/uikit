@@ -52,6 +52,7 @@ async function drag(source: Element, target: Element, release = true) {
 	firePointer(source, 'pointerdown', centre(source));
 	firePointer(source, 'pointermove', end);
 	if (release) firePointer(source, 'pointerup', end);
+
 	await Promise.resolve();
 }
 

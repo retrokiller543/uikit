@@ -28,12 +28,21 @@
 	}: InputProps = $props();
 
 	let text: string | undefined;
+	let settled: typeof value;
+	let last: typeof value;
 
 	// "-" reads back as '' and "1." as 1, so writing the bound number to the element would erase what
 	// the user is typing. While the typed number text still equals the bound value (a numeric string
-	// too), it is shown as typed. Only number and range inputs keep `text`; an untouched input has
-	// none, so an undefined value writes nothing and `defaultValue` and a form reset keep working.
-	const shown = $derived(text && value !== '' && +text == value ? text : (value ?? (text && '')));
+	// too), it is shown as typed. So is text that reads back '' while the binding holds a value it
+	// settled on after the last edit, such as the 0 an undefined was turned into: nothing is written.
+	// Only number and range inputs keep `text`; an untouched input has none, so an undefined value
+	// writes nothing and `defaultValue` and a form reset keep working.
+	const shown = $derived.by(() => {
+		if (text && value !== '' && +text == value) return (last = text);
+		if (text === '' && value !== undefined && value === settled) return last;
+
+		return (last = value ?? (text && ''));
+	});
 
 	function update(element: HTMLInputElement): void {
 		if (/checkbox|radio/.test(element.type)) {
@@ -42,9 +51,14 @@
 			files = element.files;
 		} else if (/number|range/.test(element.type)) {
 			text = element.value;
-			value = text ? +text : undefined;
 
-			if (value != (text ? +text : undefined)) element.value = text = String(value ?? '');
+			const typed = text ? +text : undefined;
+
+			value = typed;
+
+			if (text && value != typed) element.value = text = String(value ?? '');
+
+			settled = value;
 		} else {
 			text = undefined;
 			value = element.value;

@@ -39,6 +39,14 @@ test('a rounding function binding that keeps the bound value replaces the typed 
 	await expect.element(value).toHaveTextContent('1.06');
 });
 
+test('a binding that turns undefined into 0 keeps a lone minus sign in a number field', async () => {
+	const { input } = await renderKind({ type: 'number', zeroed: true }, 'spinbutton');
+
+	await userEvent.keyboard('-');
+
+	expect((input.element() as HTMLInputElement).validity.badInput).toBe(true);
+});
+
 test('a text input shows a number set from outside after the user typed spaces', async () => {
 	const { screen, input } = await renderKind({ type: 'text' }, 'textbox');
 
@@ -84,7 +92,7 @@ test('a native form reset of a number input agrees with the bound value', async 
 });
 
 test('text typed after the type changes from number to text is kept', async () => {
-	const { screen, value } = await renderKind({ type: 'number' }, 'spinbutton');
+	const { screen, value } = await renderKind({ type: 'number', zeroed: true }, 'spinbutton');
 	const text = screen.getByRole('textbox', { name: 'Field' });
 
 	await userEvent.keyboard('12');
