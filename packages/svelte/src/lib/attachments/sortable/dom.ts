@@ -13,10 +13,15 @@ export type InlineProperty = {
 const OFFSET_PROPERTIES = ['--ui-sortable-x', '--ui-sortable-y'];
 
 /**
- * Gives a drag source the grab cursor and turns off touch panning, through variables a theme can
- * override. The cleanup puts back the element's own inline values.
+ * Gives a drag source the grab cursor and, when `touch` can start its drag, turns off touch
+ * panning, through variables a theme can override. The cleanup puts back the element's own inline
+ * values.
  */
-export function applyActivationStyle(element: HTMLElement, type: ActivationStyle): () => void {
+export function applyActivationStyle(
+	element: HTMLElement,
+	type: ActivationStyle,
+	touch: boolean
+): () => void {
 	const cursor = element.style.getPropertyValue('cursor');
 	const cursorPriority = element.style.getPropertyPriority('cursor');
 	const touchAction = element.style.getPropertyValue('touch-action');
@@ -28,13 +33,13 @@ export function applyActivationStyle(element: HTMLElement, type: ActivationStyle
 		'cursor',
 		`var(--ui-sortable-active-source-cursor, var(${cursorVariable}, grab))`
 	);
-	element.style.setProperty('touch-action', 'var(--ui-sortable-touch-action, none)');
+
+	if (touch) element.style.setProperty('touch-action', 'var(--ui-sortable-touch-action, none)');
 
 	return () => {
-		if (cursor) element.style.setProperty('cursor', cursor, cursorPriority);
-		else element.style.removeProperty('cursor');
-		if (touchAction) element.style.setProperty('touch-action', touchAction, touchActionPriority);
-		else element.style.removeProperty('touch-action');
+		element.style.setProperty('cursor', cursor, cursorPriority);
+
+		if (touch) element.style.setProperty('touch-action', touchAction, touchActionPriority);
 	};
 }
 
@@ -74,6 +79,18 @@ export function snapshotOffset(node: HTMLElement): ReadonlyMap<string, InlinePro
 	);
 }
 
+/**
+ * Measures an item where it comes to rest: a theme may still be animating it back from the drag
+ * before, so its running transitions jump to their end first.
+ */
+export function restingRect(node: HTMLElement): DOMRectReadOnly {
+	for (const animation of node.getAnimations()) {
+		if (animation instanceof CSSTransition) animation.finish();
+	}
+
+	return node.getBoundingClientRect();
+}
+
 /** Writes an item's projected offset and drag state while a drag is active. */
 export function paintItem(node: HTMLElement, offset: Point, dragging: boolean): void {
 	node.style.setProperty('--ui-sortable-x', `${offset.x}px`);
@@ -98,16 +115,14 @@ export function markTarget(before: HTMLElement | undefined, after: HTMLElement |
 }
 
 /** Puts back an item's own offset variables and removes the drag state attributes. */
-export function resetItem(
-	node: HTMLElement,
-	original: ReadonlyMap<string, InlineProperty> | undefined
-): void {
+export function resetItem(node: HTMLElement, original: ReadonlyMap<string, InlineProperty>): void {
 	for (const property of OFFSET_PROPERTIES) {
-		const saved = original?.get(property);
+		const saved = original.get(property);
 
 		if (saved?.value) node.style.setProperty(property, saved.value, saved.priority);
 		else node.style.removeProperty(property);
 	}
+
 	node.removeAttribute('data-ui-sortable-dragging');
 	node.removeAttribute('data-ui-sortable-displaced');
 	node.removeAttribute('data-ui-sortable-target');

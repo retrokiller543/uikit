@@ -1,4 +1,4 @@
-import type { Point } from '@tosic/uikit-core/attachments';
+import type { Point, PointerType } from '@tosic/uikit-core/attachments';
 import type { Attachment } from 'svelte/attachments';
 
 /** Stable identity of a sortable item. Must be unique within one sortable and not change when items reorder. */
@@ -84,13 +84,13 @@ export type SortableVisualState<Id extends SortableId> = {
 	activeId: Id;
 	/** The dragged item's element. */
 	activeElement: HTMLElement;
-	/** The dragged item's viewport rectangle, captured at drag start and adjusted for auto-scroll. */
+	/** The dragged item's viewport rectangle, captured at drag start and, in a pointer drag, adjusted for any scrolling since. */
 	activeRect: DOMRectReadOnly;
 	/** Where the item would land if dropped now. */
 	intent: ReorderIntent<Id>;
-	/** Pointer travel since the drag started, in pixels, including auto-scroll. Zero for keyboard drags. */
+	/** How far the dragged item has to move to stay under the pointer, in pixels: pointer travel plus any scrolling since the drag started. Zero for keyboard drags. */
 	movement: Point;
-	/** Viewport rectangles of the registered items, captured at drag start (adjusted for auto-scroll). */
+	/** Viewport rectangles of the registered items, captured at drag start and, in a pointer drag, adjusted for any scrolling since. */
 	rects: ReadonlyMap<Id, DOMRectReadOnly>;
 	/** Pixel translation to apply to each item so the list looks reordered; the active item's offset equals `movement`. */
 	offsets: ReadonlyMap<Id, Point>;
@@ -104,7 +104,7 @@ export type SortableVisualChange<Id extends SortableId> =
 	| {
 			/** A drag is in progress. */
 			phase: 'active';
-			/** `start` on pickup, `move` for pointer movement and auto-scroll, `preview` for keyboard steps. */
+			/** `start` on pickup, `move` for pointer movement and scrolling, `preview` for keyboard steps. */
 			reason: 'start' | 'move' | 'preview';
 			/** The drag as it is now. */
 			state: SortableVisualState<Id>;
@@ -113,13 +113,22 @@ export type SortableVisualChange<Id extends SortableId> =
 			/** The drag has ended. */
 			phase: 'idle';
 			/**
-			 * `drop` on commit (fires before your mutation runs), `cancel` for Escape or `cancel()`,
-			 * `destroyed`, or `item-detached` / `zone-detached` when the active item or zone left the DOM.
+			 * `drop` on commit (fires before your mutation runs), `cancel` for Escape, `cancel()`, a
+			 * lost pointer or another drag starting, `destroyed`, or `item-detached` / `zone-detached`
+			 * when the active item or zone left the DOM.
 			 */
 			reason: 'drop' | 'cancel' | 'destroyed' | 'item-detached' | 'zone-detached';
 			/** The last state of the drag that ended. */
 			previous: SortableVisualState<Id>;
 	  };
+
+/** The place of an item as screen reader announcements state it: "Position 12 of 40". */
+export type SortableAnnouncedPosition = {
+	/** Position in the whole list, counted from 1. */
+	position: number;
+	/** Number of items in the whole list. */
+	total: number;
+};
 
 /** Options for {@link createSortable}. Options typed as `T | (() => T)` accept a getter and are re-read on each use. */
 export type SortableOptions<Id extends SortableId> = {
@@ -133,16 +142,28 @@ export type SortableOptions<Id extends SortableId> = {
 	activationDistance?: number | (() => number);
 	/** Turns off pointer and keyboard dragging while keeping the attachments in place. @default false */
 	disabled?: boolean | (() => boolean);
-	/** Return false to make an item undraggable (it still takes part in the layout and as a drop target). Defaults to every item draggable. */
+	/** Return false to make an item undraggable (it still takes part in the layout and as a drop target). @default () => true */
 	canDrag?: (id: Id) => boolean;
 	/** Prevents native focus on pointer down so dragging does not steal focus; a press that never becomes a drag still produces its click. @default false */
 	preventFocusOnPointerDown?: boolean | (() => boolean);
-	/** Pointer types (`'mouse'`, `'touch'`, `'pen'`) allowed to start a drag. Defaults to all. */
-	pointerTypes?: readonly string[] | (() => readonly string[] | undefined);
-	/** Edge-scrolls an overflowing zone during pointer drag. Off by default; `true` uses the default tuning. */
+	/**
+	 * Pointer types (`'mouse'`, `'touch'`, `'pen'`) allowed to start a drag; a handle can set its own.
+	 * A drag source that takes touch gets `touch-action: none`, one that does not keeps scrolling by
+	 * touch. A getter is read on each pointer down, and for `touch-action` when the source is attached.
+	 * @default every pointer type
+	 */
+	pointerTypes?: readonly PointerType[] | (() => readonly PointerType[] | undefined);
+	/** Edge-scrolls an overflowing zone during pointer drag. `true` uses the default tuning. @default false */
 	autoScroll?: boolean | SortableAutoScrollOptions | (() => boolean | SortableAutoScrollOptions);
 	/** Human-readable name of an item, used for the handle's "Move …" label and screen reader announcements. @default String(id) */
 	label?: (id: Id) => string;
+	/**
+	 * Maps an index in `order.ids` to the position and total that screen reader announcements state.
+	 * Use it when the sortable holds only part of a longer list, such as one page:
+	 * `(index) => ({ position: pageStart + index + 1, total })`.
+	 * @default (index) => ({ position: index + 1, total: order.ids.length })
+	 */
+	announcedPosition?: (index: number) => SortableAnnouncedPosition;
 	/** Applies the bundled lift/displacement presentation. State hooks remain available with `none`. @default 'default' */
 	visual?: SortableVisual | (() => SortableVisual);
 	/** Called when a drag starts and each time the previewed landing position is recomputed (pointer move, keyboard step), before anything is committed. */
@@ -165,6 +186,12 @@ export type SortableItemOptions = {
 export type SortableHandleOptions = {
 	/** Makes the handle a pointer drag source. @default true */
 	pointer?: boolean;
+	/**
+	 * Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`.
+	 * A getter is read at the same moments as that option; undefined falls back to it.
+	 * @default the sortable's pointerTypes
+	 */
+	pointerTypes?: readonly PointerType[] | (() => readonly PointerType[] | undefined);
 	/** Adds generic pickup/drop keyboard handling. @default true */
 	keyboard?: boolean;
 };
@@ -190,7 +217,7 @@ export type SortableController<Id extends SortableId> = {
 	 * `order.move`, clamped to the list. Rejects like `order.move` does; unaffected by `disabled` and `canDrag`.
 	 */
 	move(id: Id, offset: number): Promise<void>;
-	/** Cancels any active drag and restores items without moving anything. */
+	/** Cancels any active drag and restores items without moving anything. Ending a keyboard pickup is announced, as with Escape. */
 	cancel(): void;
 	/** Cancels any active drag and releases all registrations. Call when the sortable is no longer used. */
 	destroy(): void;

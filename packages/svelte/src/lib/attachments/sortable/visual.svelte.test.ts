@@ -1,9 +1,6 @@
 import { expect, test, vi } from 'vitest';
+import { centre, cleanup, mountSortable, startDrag } from '../../test/sortable-fixtures.js';
 import { createOrderController, createSortable } from './index.js';
-
-function cleanup(result: void | (() => void)): void {
-	if (typeof result === 'function') result();
-}
 
 test('projects pointer movement and neighbor displacement through visual hooks', async () => {
 	let ids = ['a', 'b', 'c'];
@@ -183,4 +180,32 @@ test('visual callback errors still clear active sortable state', async () => {
 
 	window.removeEventListener('error', catchError);
 	sortable.destroy();
+});
+
+test("an item's own offset survives a drag and a cancel() without one", () => {
+	const { items, sortable, unmount } = mountSortable();
+	const item = items.get('b')!;
+
+	item.style.setProperty('--ui-sortable-x', '3px');
+	sortable.cancel();
+	expect(item.style.getPropertyValue('--ui-sortable-x')).toBe('3px');
+
+	startDrag(items.get('a')!);
+	expect(item.style.getPropertyValue('--ui-sortable-x')).toBe('0px');
+	sortable.cancel();
+	expect(item.style.getPropertyValue('--ui-sortable-x')).toBe('3px');
+	unmount();
+});
+
+test('an item detached while another one is dragged is cleaned up when the drag ends', () => {
+	const { items, sortable, detachItem, unmount } = mountSortable();
+	const neighbour = items.get('b')!;
+
+	startDrag(items.get('a')!);
+	detachItem('b');
+	sortable.cancel();
+
+	expect(neighbour.style.getPropertyValue('--ui-sortable-x')).toBe('');
+	expect(neighbour).not.toHaveAttribute('data-ui-sortable-target');
+	unmount();
 });

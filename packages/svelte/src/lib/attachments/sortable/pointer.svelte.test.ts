@@ -1,9 +1,6 @@
 import { expect, test, vi } from 'vitest';
+import { centre, cleanup, firePointer, mountSortable } from '../../test/sortable-fixtures.js';
 import { createOrderController, createSortable } from './index.js';
-
-function cleanup(result: void | (() => void)): void {
-	if (typeof result === 'function') result();
-}
 
 test('pointer sorting calculates downward insertion after removing the active item', async () => {
 	let ids = ['a', 'b', 'c'];
@@ -210,6 +207,29 @@ test('horizontal collision follows visual RTL order', async () => {
 	expect(ids).toEqual(['b', 'c', 'a']);
 	sortable.destroy();
 	zone.remove();
+});
+
+test.each([
+	{ dir: 'rtl', towards: -1 },
+	{ dir: 'ltr', towards: 1 }
+] as const)('a wrapped $dir row drops past the far side of an item', ({ dir, towards }) => {
+	const { items, order, unmount } = mountSortable({
+		dir,
+		layout: 'wrapped',
+		ids: ['a', 'b', 'c', 'd', 'e', 'f'],
+		zoneStyle: 'display: grid; grid-template-columns: repeat(3, 50px); width: 150px',
+		itemStyle: 'height: 50px'
+	});
+	const first = items.get('a')!;
+	const last = centre(items.get('c')!);
+	const drop = { x: last.x + towards * 20, y: last.y };
+
+	firePointer(first, 'pointerdown', centre(first));
+	firePointer(first, 'pointermove', drop);
+	firePointer(first, 'pointerup', drop);
+
+	expect(order()).toBe('bcadef');
+	unmount();
 });
 
 test('autoscroll clamps to the pre-drag scroll extent', () => {

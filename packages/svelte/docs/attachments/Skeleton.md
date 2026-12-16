@@ -14,7 +14,9 @@ It marks text and replaced elements (inputs, images, media and so on) inside the
 `data-ui-skeleton-text` and `data-ui-skeleton-block` for the theme to paint, sets
 `data-ui-skeleton-root` and `data-ui-skeleton-animation` on the root, and by default sets
 `aria-busy` and `inert`. Cleanup (or the promise settling, see below) removes everything it
-added and restores the previous attribute values, so the content shows again unchanged.
+added and restores the previous attribute values, so the content shows again unchanged. What
+the app set itself stays the app's: on a root that is already busy or inert, the skeleton neither
+sets nor restores that attribute, so the app may clear it while loading.
 
 Pass a promise, either as `options.promise` or as the first argument of the second overload, to
 remove the skeleton automatically one task after it settles; rejection counts as settled too.

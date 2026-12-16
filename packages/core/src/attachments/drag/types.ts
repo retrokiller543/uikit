@@ -8,6 +8,9 @@ export type Point = {
 	y: number;
 };
 
+/** Kind of device that a pointer event comes from, as in `PointerEvent.pointerType`. */
+export type PointerType = 'mouse' | 'touch' | 'pen';
+
 /** Pointer position in the coordinate spaces a drag handler may need. */
 export type DragCoordinates = {
 	/** Pointer position relative to the viewport (`clientX`/`clientY`). */
@@ -92,9 +95,15 @@ export type DraggableOptions<Data = unknown> = {
 	modifiers?: readonly DragModifier<Data>[];
 	/** Prevents new drags from starting while true. Checked on pointer down; a drag already in progress is not cancelled. A function is read on each pointer down. @default false */
 	disabled?: boolean | (() => boolean);
-	/** Pointer types allowed to begin this drag. All pointer types are allowed by default. */
-	pointerTypes?: readonly string[] | (() => readonly string[] | undefined);
-	/** Prevents native pointer focus while preserving the eventual click when no drag starts. */
+	/**
+	 * Pointer types allowed to begin this drag. A function receives the source element (the handle, or
+	 * the target itself) and is read on each pointer down, and when a source is attached to decide
+	 * whether it needs `touch-action: none`.
+	 * @default every pointer type
+	 */
+	pointerTypes?:
+		readonly PointerType[] | ((source: HTMLElement) => readonly PointerType[] | undefined);
+	/** Prevents native pointer focus while preserving the eventual click when no drag starts. @default false */
 	preventFocusOnPointerDown?: boolean | (() => boolean);
 	/** Called once when the activation distance is passed, before the first `onMove`. If it throws, the drag is reset and the error is rethrown. */
 	onStart?: (event: DragEvent<Data>) => void;
@@ -108,11 +117,11 @@ export type DraggableOptions<Data = unknown> = {
 
 /** Handle returned by {@link createDraggable}. Attach `target` (and optionally `handle`) to elements with `{@attach}`. */
 export type DraggableController = {
-	/** Registers the element being dragged and marks it `data-ui-draggable`. With no `handle` attached the whole target starts drags, except from interactive descendants such as buttons and inputs. While it is a pointer source it gets inline `touch-action: none` (restored when it stops being one), so touch drags are not claimed by scrolling or zooming. While dragging it gets `data-ui-dragging`. Only one target is tracked at a time. */
+	/** Registers the element being dragged and marks it `data-ui-draggable`. With no `handle` attached the whole target starts drags, except from interactive descendants such as buttons and inputs. While it is a pointer source that `pointerTypes` lets touch start, it gets inline `touch-action: none` (restored when it stops being one), so touch drags are not claimed by scrolling or zooming. While dragging it gets `data-ui-dragging`. Only one target is tracked at a time. */
 	target: Attachment<HTMLElement>;
 	/** Registers the manipulated element without making it a pointer source. */
 	targetOnly: Attachment<HTMLElement>;
-	/** Registers an element that starts drags (marked `data-ui-drag-handle`). While at least one handle is attached the target itself no longer starts drags. Handles may be attached before or after the target. A handle gets inline `touch-action: none` while attached, so it cannot be used to scroll or zoom by touch. */
+	/** Registers an element that starts drags (marked `data-ui-drag-handle`). While at least one handle is attached the target itself no longer starts drags. Handles may be attached before or after the target. A handle gets inline `touch-action: none` while attached, so it cannot be used to scroll or zoom by touch, unless `pointerTypes` excludes touch. */
 	handle: Attachment<HTMLElement>;
 	/** Silently abandons a drag in progress: clears dragging state and releases pointer capture without calling `onEnd` or `onCancel`. Does nothing when idle. */
 	cancel(): void;

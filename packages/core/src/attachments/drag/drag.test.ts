@@ -123,3 +123,28 @@ test('removing the last handle moves touch-action back to a target but not a tar
 	cleanup(detachOnly);
 	drag.destroy();
 });
+
+test('a source whose pointer types exclude touch keeps its touch-action', () => {
+	const element = document.createElement('div');
+	const handle = document.createElement('div');
+	const pen = document.createElement('div');
+	element.style.touchAction = 'pan-y';
+	const fixed = createDraggable({ pointerTypes: ['mouse', 'pen'] });
+	const detachTarget = fixed.target(element);
+	const bySource = createDraggable({
+		pointerTypes: (source) => (source === pen ? ['pen'] : undefined)
+	});
+	const detachHandle = bySource.handle(handle);
+	const detachPen = bySource.handle(pen);
+
+	expect(element.style.touchAction).toBe('pan-y');
+	expect(handle.style.touchAction).toBe('none');
+	expect(pen.style.touchAction).toBe('');
+
+	cleanup(detachTarget);
+	cleanup(detachHandle);
+	cleanup(detachPen);
+	expect(element.style.touchAction).toBe('pan-y');
+	fixed.destroy();
+	bySource.destroy();
+});

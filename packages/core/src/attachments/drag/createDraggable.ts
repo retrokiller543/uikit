@@ -5,7 +5,8 @@ import type {
 	DragSession,
 	DraggableController,
 	DraggableOptions,
-	Point
+	Point,
+	PointerType
 } from './types.js';
 
 function point(event: PointerEvent): Point {
@@ -73,6 +74,15 @@ export function createDraggable<Data = unknown>(
 	const data = () =>
 		(typeof options.data === 'function' ? (options.data as () => Data)() : options.data) as Data;
 
+	function allows(source: HTMLElement, pointerType: string): boolean {
+		const types: readonly PointerType[] | undefined =
+			typeof options.pointerTypes === 'function'
+				? options.pointerTypes(source)
+				: options.pointerTypes;
+
+		return (types as readonly string[] | undefined)?.includes(pointerType) ?? true;
+	}
+
 	function coordinates(event: PointerEvent): DragCoordinates {
 		const surface = options.surface?.();
 		const rect = surface?.getBoundingClientRect();
@@ -131,6 +141,7 @@ export function createDraggable<Data = unknown>(
 		} catch {
 			// Synthetic events and detached test nodes may not represent an active pointer.
 		}
+
 		target.setAttribute('data-ui-dragging', '');
 		activeSource.setAttribute('data-ui-drag-source-active', '');
 		try {
@@ -225,15 +236,12 @@ export function createDraggable<Data = unknown>(
 
 	function attachSource(element: HTMLElement): () => void {
 		const down = (event: PointerEvent) => {
-			const pointerTypes =
-				typeof options.pointerTypes === 'function' ? options.pointerTypes() : options.pointerTypes;
-
 			if (
 				destroyed ||
 				disabled() ||
 				event.defaultPrevented ||
 				event.button !== 0 ||
-				(pointerTypes !== undefined && !pointerTypes.includes(event.pointerType)) ||
+				!allows(element, event.pointerType) ||
 				pendingEvent ||
 				(element === target && startsFromInteractiveDescendant(event, element))
 			) {
@@ -260,10 +268,12 @@ export function createDraggable<Data = unknown>(
 		const cancelPointer = (event: PointerEvent) => finish(event, true);
 		const lostCapture = (event: PointerEvent) => finish(event, true);
 
+		const touch = allows(element, 'touch');
 		const touchAction = element.style.getPropertyValue('touch-action');
 		const touchActionPriority = element.style.getPropertyPriority('touch-action');
 
-		element.style.setProperty('touch-action', 'none');
+		if (touch) element.style.setProperty('touch-action', 'none');
+
 		element.addEventListener('pointerdown', down);
 		element.addEventListener('pointermove', move);
 		element.addEventListener('pointerup', up);
@@ -277,8 +287,7 @@ export function createDraggable<Data = unknown>(
 			element.removeEventListener('pointercancel', cancelPointer);
 			element.removeEventListener('lostpointercapture', lostCapture);
 
-			if (touchAction) element.style.setProperty('touch-action', touchAction, touchActionPriority);
-			else element.style.removeProperty('touch-action');
+			if (touch) element.style.setProperty('touch-action', touchAction, touchActionPriority);
 
 			if (activeSource === element && lastEvent) finish(lastEvent, true);
 			else if (activeSource === element) reset();

@@ -1,9 +1,7 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { cleanup, mountSortable } from '../../test/sortable-fixtures.js';
 import { createOrderController, createSortable } from './index.js';
-
-function cleanup(result: void | (() => void)): void {
-	if (typeof result === 'function') result();
-}
 
 test('sortable exposes semantic keyboard movement through handles', async () => {
 	let ids = ['a', 'b', 'c'];
@@ -124,3 +122,26 @@ test('vertical sortable keeps ArrowUp and ArrowDown under rtl', async () => {
 	expect(await arrowMove('rtl', 'vertical', 'ArrowDown')).toEqual(['a', 'c', 'b']);
 	expect(await arrowMove('rtl', 'vertical', 'ArrowLeft')).toEqual(['a', 'b', 'c']);
 });
+
+test.each([
+	{ zone: 'ltr', item: 'rtl', order: 'bacd' },
+	{ zone: 'rtl', item: 'ltr', order: 'abcd' }
+] as const)(
+	'ArrowRight in a horizontal $zone list ignores the $item direction of the item',
+	async ({ zone, item, order }) => {
+		const list = mountSortable({
+			dir: zone,
+			orientation: 'horizontal',
+			zoneStyle: 'display: flex; width: 200px',
+			itemStyle: 'width: 50px; height: 40px'
+		});
+		const first = list.items.get('a')!;
+
+		first.dir = item;
+		first.focus();
+		await userEvent.keyboard(' {ArrowRight}{Enter}');
+
+		expect(list.order()).toBe(order);
+		list.unmount();
+	}
+);

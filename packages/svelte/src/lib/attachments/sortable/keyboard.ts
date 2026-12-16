@@ -22,8 +22,10 @@ export function keyAction(
 		if (!picking) return 'pick';
 		return own ? 'drop' : undefined;
 	}
+
 	if (key === 'Escape') return picking ? 'cancel' : undefined;
 	if (!picking || !own) return undefined;
+
 	const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
 	const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
 
@@ -38,35 +40,44 @@ export function rtl(element: Element): boolean {
 	return getComputedStyle(element).direction === 'rtl';
 }
 
-function restoreAttribute(element: HTMLElement, name: string, value: string | null): void {
-	if (value === null) element.removeAttribute(name);
-	else element.setAttribute(name, value);
+/**
+ * Sets an attribute for as long as the sortable needs it. The returned cleanup puts the element's
+ * own value back, unless the app has changed the attribute since.
+ */
+function lendAttribute(element: HTMLElement, name: string, value: string): () => void {
+	const original = element.getAttribute(name);
+
+	element.setAttribute(name, value);
+
+	return () => {
+		if (element.getAttribute(name) !== value) return;
+		if (original === null) element.removeAttribute(name);
+		else element.setAttribute(name, original);
+	};
 }
 
 /**
- * Makes `element` focusable as a keyboard drag source; a handle also becomes a button labelled
- * "Move …". Returns a cleanup that puts back the element's own role, tab index and label.
+ * Makes `element` focusable as a keyboard drag source; a handle also becomes a button, labelled
+ * "Move …" unless it has a label of its own. Returns a cleanup that takes back only what was set.
  */
 export function prepareKeyboardSource(
 	element: HTMLElement,
 	handle: boolean,
 	label: string
 ): () => void {
-	const originalRole = element.getAttribute('role');
-	const originalTabIndex = element.getAttribute('tabindex');
-	const originalLabel = element.getAttribute('aria-label');
+	const customHandle = handle && !(element instanceof HTMLButtonElement);
+	const restores: (() => void)[] = [];
 
-	if (handle && !(element instanceof HTMLButtonElement)) {
-		element.setAttribute('role', 'button');
-		element.tabIndex = 0;
-	} else if (!handle && element.tabIndex < 0) {
-		element.tabIndex = 0;
+	if (customHandle) restores.push(lendAttribute(element, 'role', 'button'));
+	if (customHandle || (!handle && element.tabIndex < 0)) {
+		restores.push(lendAttribute(element, 'tabindex', '0'));
 	}
-	if (handle) element.setAttribute('aria-label', originalLabel ?? `Move ${label}`);
+
+	if (handle && !element.hasAttribute('aria-label')) {
+		restores.push(lendAttribute(element, 'aria-label', `Move ${label}`));
+	}
 
 	return () => {
-		restoreAttribute(element, 'role', originalRole);
-		restoreAttribute(element, 'tabindex', originalTabIndex);
-		restoreAttribute(element, 'aria-label', originalLabel);
+		for (const restore of restores) restore();
 	};
 }

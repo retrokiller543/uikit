@@ -30,7 +30,9 @@ asks `options.order` to apply the move. Attach `zone` to the list container, `it
 item and, optionally, `handle(id)` to a grip inside the item (with a handle, only the handle
 starts a drag). Keyboard: Space or Enter on the focused item or handle picks it up, the
 orientation's arrow keys step it (reversed in a horizontal list under `dir="rtl"`), Space or
-Enter drops and Escape cancels; progress is announced through a polite live region. Dragging is disabled while a move is pending.
+Enter drops and Escape cancels; progress is announced through a polite live region. One drag
+runs at a time: a second pointer or a keyboard pickup cancels the drag before it, and the end of
+a keyboard pickup is announced. Dragging is disabled while a move is pending.
 
 ```ts
 function createSortable<Id extends SortableId>(
@@ -122,22 +124,23 @@ Bridges a sortable to your data: exposes the ordered ids, turns a requested move
 
 Options for `createSortable`. Options typed as `T | (() => T)` accept a getter and are re-read on each use.
 
-| Option                       | Type                                                                                   | Default      | Description                                                                                                                                       |
-| ---------------------------- | -------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`                      | `OrderController<Id>`                                                                  |              | Supplies the ordered ids and applies moves. The sortable is disabled while `order.pending` is true.                                               |
-| `orientation?`               | `SortableOrientation \| (() => SortableOrientation)`                                   | `'vertical'` | Axis of the list; also picks the arrow keys for keyboard sorting; horizontal lists reverse Left and Right under `dir="rtl"`.                      |
-| `layout?`                    | `SortableLayout \| (() => SortableLayout)`                                             | `'linear'`   | Uses two-dimensional collision and slot projection for wrapped rows such as CSS Grid.                                                             |
-| `activationDistance?`        | `number \| (() => number)`                                                             | `5`          | Pointer travel in pixels before a press becomes a drag.                                                                                           |
-| `disabled?`                  | `boolean \| (() => boolean)`                                                           | `false`      | Turns off pointer and keyboard dragging while keeping the attachments in place.                                                                   |
-| `canDrag?`                   | `(id: Id) => boolean`                                                                  |              | Return false to make an item undraggable (it still takes part in the layout and as a drop target). Defaults to every item draggable.              |
-| `preventFocusOnPointerDown?` | `boolean \| (() => boolean)`                                                           | `false`      | Prevents native focus on pointer down so dragging does not steal focus; a press that never becomes a drag still produces its click.               |
-| `pointerTypes?`              | `readonly string[] \| (() => readonly string[] \| undefined)`                          |              | Pointer types (`'mouse'`, `'touch'`, `'pen'`) allowed to start a drag. Defaults to all.                                                           |
-| `autoScroll?`                | `boolean \| SortableAutoScrollOptions \| (() => boolean \| SortableAutoScrollOptions)` |              | Edge-scrolls an overflowing zone during pointer drag. Off by default; `true` uses the default tuning.                                             |
-| `label?`                     | `(id: Id) => string`                                                                   | `String(id)` | Human-readable name of an item, used for the handle's "Move …" label and screen reader announcements.                                             |
-| `visual?`                    | `SortableVisual \| (() => SortableVisual)`                                             | `'default'`  | Applies the bundled lift/displacement presentation. State hooks remain available with `none`.                                                     |
-| `onPreview?`                 | `(intent: ReorderIntent<Id>) => void`                                                  |              | Called when a drag starts and each time the previewed landing position is recomputed (pointer move, keyboard step), before anything is committed. |
-| `onVisualChange?`            | `(change: SortableVisualChange<Id>) => void`                                           |              | Called with the full drag state when a drag starts, updates and ends. Use it to drive custom visuals.                                             |
-| `onError?`                   | `(error: unknown, intent: ReorderIntent<Id>) => void`                                  |              | Called when committing a drop fails (the mutation threw or rejected). Moves started with `move()` reject instead.                                 |
+| Option                       | Type                                                                                   | Default                                                         | Description                                                                                                                                                                                                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`                      | `OrderController<Id>`                                                                  |                                                                 | Supplies the ordered ids and applies moves. The sortable is disabled while `order.pending` is true.                                                                                                                                                                                               |
+| `orientation?`               | `SortableOrientation \| (() => SortableOrientation)`                                   | `'vertical'`                                                    | Axis of the list; also picks the arrow keys for keyboard sorting; horizontal lists reverse Left and Right under `dir="rtl"`.                                                                                                                                                                      |
+| `layout?`                    | `SortableLayout \| (() => SortableLayout)`                                             | `'linear'`                                                      | Uses two-dimensional collision and slot projection for wrapped rows such as CSS Grid.                                                                                                                                                                                                             |
+| `activationDistance?`        | `number \| (() => number)`                                                             | `5`                                                             | Pointer travel in pixels before a press becomes a drag.                                                                                                                                                                                                                                           |
+| `disabled?`                  | `boolean \| (() => boolean)`                                                           | `false`                                                         | Turns off pointer and keyboard dragging while keeping the attachments in place.                                                                                                                                                                                                                   |
+| `canDrag?`                   | `(id: Id) => boolean`                                                                  | `() => true`                                                    | Return false to make an item undraggable (it still takes part in the layout and as a drop target).                                                                                                                                                                                                |
+| `preventFocusOnPointerDown?` | `boolean \| (() => boolean)`                                                           | `false`                                                         | Prevents native focus on pointer down so dragging does not steal focus; a press that never becomes a drag still produces its click.                                                                                                                                                               |
+| `pointerTypes?`              | `readonly PointerType[] \| (() => readonly PointerType[] \| undefined)`                | `every pointer type`                                            | Pointer types (`'mouse'`, `'touch'`, `'pen'`) allowed to start a drag; a handle can set its own. A drag source that takes touch gets `touch-action: none`, one that does not keeps scrolling by touch. A getter is read on each pointer down, and for `touch-action` when the source is attached. |
+| `autoScroll?`                | `boolean \| SortableAutoScrollOptions \| (() => boolean \| SortableAutoScrollOptions)` | `false`                                                         | Edge-scrolls an overflowing zone during pointer drag. `true` uses the default tuning.                                                                                                                                                                                                             |
+| `label?`                     | `(id: Id) => string`                                                                   | `String(id)`                                                    | Human-readable name of an item, used for the handle's "Move …" label and screen reader announcements.                                                                                                                                                                                             |
+| `announcedPosition?`         | `(index: number) => SortableAnnouncedPosition`                                         | `(index) => ({ position: index + 1, total: order.ids.length })` | Maps an index in `order.ids` to the position and total that screen reader announcements state. Use it when the sortable holds only part of a longer list, such as one page: `(index) => ({ position: pageStart + index + 1, total })`.                                                            |
+| `visual?`                    | `SortableVisual \| (() => SortableVisual)`                                             | `'default'`                                                     | Applies the bundled lift/displacement presentation. State hooks remain available with `none`.                                                                                                                                                                                                     |
+| `onPreview?`                 | `(intent: ReorderIntent<Id>) => void`                                                  |                                                                 | Called when a drag starts and each time the previewed landing position is recomputed (pointer move, keyboard step), before anything is committed.                                                                                                                                                 |
+| `onVisualChange?`            | `(change: SortableVisualChange<Id>) => void`                                           |                                                                 | Called with the full drag state when a drag starts, updates and ends. Use it to drive custom visuals.                                                                                                                                                                                             |
+| `onError?`                   | `(error: unknown, intent: ReorderIntent<Id>) => void`                                  |                                                                 | Called when committing a drop fails (the mutation threw or rejected). Moves started with `move()` reject instead.                                                                                                                                                                                 |
 
 ### SortableOrientation
 
@@ -156,6 +159,14 @@ where the drop slot is the nearest item edge in two dimensions.
 type SortableLayout = 'linear' | 'wrapped';
 ```
 
+### PointerType
+
+Kind of device that a pointer event comes from, as in `PointerEvent.pointerType`.
+
+```ts
+type PointerType = 'mouse' | 'touch' | 'pen';
+```
+
 ### SortableAutoScrollOptions
 
 Tuning for edge auto-scroll of the zone during a pointer drag.
@@ -164,6 +175,15 @@ Tuning for edge auto-scroll of the zone during a pointer drag.
 | ----------- | -------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `edge?`     | `number` | `32`    | Distance from the zone edge, in pixels, that starts scrolling. Speed ramps up toward the edge. |
 | `maxSpeed?` | `number` | `18`    | Maximum pixels scrolled per animation frame.                                                   |
+
+### SortableAnnouncedPosition
+
+The place of an item as screen reader announcements state it: "Position 12 of 40".
+
+| Member     | Type     | Default | Description                                 |
+| ---------- | -------- | ------- | ------------------------------------------- |
+| `position` | `number` |         | Position in the whole list, counted from 1. |
+| `total`    | `number` |         | Number of items in the whole list.          |
 
 ### SortableVisual
 
@@ -182,34 +202,34 @@ Exactly one of these alternatives applies.
 
 **Alternative 1**
 
-| Member   | Type                             | Default | Description                                                                                   |
-| -------- | -------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
-| `phase`  | `'active'`                       |         | A drag is in progress.                                                                        |
-| `reason` | `'start' \| 'move' \| 'preview'` |         | `start` on pickup, `move` for pointer movement and auto-scroll, `preview` for keyboard steps. |
-| `state`  | `SortableVisualState<Id>`        |         | The drag as it is now.                                                                        |
+| Member   | Type                             | Default | Description                                                                                 |
+| -------- | -------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `phase`  | `'active'`                       |         | A drag is in progress.                                                                      |
+| `reason` | `'start' \| 'move' \| 'preview'` |         | `start` on pickup, `move` for pointer movement and scrolling, `preview` for keyboard steps. |
+| `state`  | `SortableVisualState<Id>`        |         | The drag as it is now.                                                                      |
 
 **Alternative 2**
 
-| Member     | Type                                                                      | Default | Description                                                                                                                                                                         |
-| ---------- | ------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `phase`    | `'idle'`                                                                  |         | The drag has ended.                                                                                                                                                                 |
-| `reason`   | `'drop' \| 'cancel' \| 'destroyed' \| 'item-detached' \| 'zone-detached'` |         | `drop` on commit (fires before your mutation runs), `cancel` for Escape or `cancel()`, `destroyed`, or `item-detached` / `zone-detached` when the active item or zone left the DOM. |
-| `previous` | `SortableVisualState<Id>`                                                 |         | The last state of the drag that ended.                                                                                                                                              |
+| Member     | Type                                                                      | Default | Description                                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase`    | `'idle'`                                                                  |         | The drag has ended.                                                                                                                                                                                                        |
+| `reason`   | `'drop' \| 'cancel' \| 'destroyed' \| 'item-detached' \| 'zone-detached'` |         | `drop` on commit (fires before your mutation runs), `cancel` for Escape, `cancel()`, a lost pointer or another drag starting, `destroyed`, or `item-detached` / `zone-detached` when the active item or zone left the DOM. |
+| `previous` | `SortableVisualState<Id>`                                                 |         | The last state of the drag that ended.                                                                                                                                                                                     |
 
 ### SortableVisualState<Id extends SortableId>
 
 Snapshot of an in-progress drag, passed to `onVisualChange` so you can render your own presentation.
 
-| Member          | Type                               | Default | Description                                                                                                      |
-| --------------- | ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `input`         | `SortableInput`                    |         | Whether the drag was started by pointer or keyboard.                                                             |
-| `activeId`      | `Id`                               |         | The item being dragged.                                                                                          |
-| `activeElement` | `HTMLElement`                      |         | The dragged item's element.                                                                                      |
-| `activeRect`    | `DOMRectReadOnly`                  |         | The dragged item's viewport rectangle, captured at drag start and adjusted for auto-scroll.                      |
-| `intent`        | `ReorderIntent<Id>`                |         | Where the item would land if dropped now.                                                                        |
-| `movement`      | `Point`                            |         | Pointer travel since the drag started, in pixels, including auto-scroll. Zero for keyboard drags.                |
-| `rects`         | `ReadonlyMap<Id, DOMRectReadOnly>` |         | Viewport rectangles of the registered items, captured at drag start (adjusted for auto-scroll).                  |
-| `offsets`       | `ReadonlyMap<Id, Point>`           |         | Pixel translation to apply to each item so the list looks reordered; the active item's offset equals `movement`. |
+| Member          | Type                               | Default | Description                                                                                                                                                   |
+| --------------- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`         | `SortableInput`                    |         | Whether the drag was started by pointer or keyboard.                                                                                                          |
+| `activeId`      | `Id`                               |         | The item being dragged.                                                                                                                                       |
+| `activeElement` | `HTMLElement`                      |         | The dragged item's element.                                                                                                                                   |
+| `activeRect`    | `DOMRectReadOnly`                  |         | The dragged item's viewport rectangle, captured at drag start and, in a pointer drag, adjusted for any scrolling since.                                       |
+| `intent`        | `ReorderIntent<Id>`                |         | Where the item would land if dropped now.                                                                                                                     |
+| `movement`      | `Point`                            |         | How far the dragged item has to move to stay under the pointer, in pixels: pointer travel plus any scrolling since the drag started. Zero for keyboard drags. |
+| `rects`         | `ReadonlyMap<Id, DOMRectReadOnly>` |         | Viewport rectangles of the registered items, captured at drag start and, in a pointer drag, adjusted for any scrolling since.                                 |
+| `offsets`       | `ReadonlyMap<Id, Point>`           |         | Pixel translation to apply to each item so the list looks reordered; the active item's offset equals `movement`.                                              |
 
 ### SortableInput
 
@@ -240,7 +260,7 @@ to each item and optionally `handle(id)` inside it.
 | `item`     | `(id: Id, options?: SortableItemOptions) => Attachment<HTMLElement>`   |         | Registers item geometry and acts as the drag surface when no handle is attached. Attaching a second element with an id that is already registered throws.                                              |
 | `handle`   | `(id: Id, options?: SortableHandleOptions) => Attachment<HTMLElement>` |         | Optionally transfers pointer and keyboard drag activation from the item to this element.                                                                                                               |
 | `move`     | `(id: Id, offset: number) => Promise<void>`                            |         | Moves an item by a relative number of positions (for example from a menu or button) through `order.move`, clamped to the list. Rejects like `order.move` does; unaffected by `disabled` and `canDrag`. |
-| `cancel`   | `() => void`                                                           |         | Cancels any active drag and restores items without moving anything.                                                                                                                                    |
+| `cancel`   | `() => void`                                                           |         | Cancels any active drag and restores items without moving anything. Ending a keyboard pickup is announced, as with Escape.                                                                             |
 | `destroy`  | `() => void`                                                           |         | Cancels any active drag and releases all registrations. Call when the sortable is no longer used.                                                                                                      |
 
 ### SortableItemOptions
@@ -256,10 +276,11 @@ Options for `SortableController.item`.
 
 Options for `SortableController.handle`.
 
-| Option      | Type      | Default | Description                                 |
-| ----------- | --------- | ------- | ------------------------------------------- |
-| `pointer?`  | `boolean` | `true`  | Makes the handle a pointer drag source.     |
-| `keyboard?` | `boolean` | `true`  | Adds generic pickup/drop keyboard handling. |
+| Option          | Type                                                                    | Default                       | Description                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pointer?`      | `boolean`                                                               | `true`                        | Makes the handle a pointer drag source.                                                                                                                                          |
+| `pointerTypes?` | `readonly PointerType[] \| (() => readonly PointerType[] \| undefined)` | `the sortable's pointerTypes` | Pointer types that may start a drag from this handle, instead of the sortable's `pointerTypes`. A getter is read at the same moments as that option; undefined falls back to it. |
+| `keyboard?`     | `boolean`                                                               | `true`                        | Adds generic pickup/drop keyboard handling.                                                                                                                                      |
 
 ## Examples
 

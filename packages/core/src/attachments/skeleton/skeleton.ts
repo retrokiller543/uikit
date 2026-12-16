@@ -6,8 +6,8 @@ import {
 	genericPlaceholder,
 	hasText,
 	hideReplaced,
+	lendAttribute,
 	length,
-	restoreAttribute,
 	restoreReplaced,
 	SECURE_ROOT_UNSUPPORTED_SELECTOR,
 	SKIP_SELECTOR,
@@ -28,7 +28,9 @@ import './skeleton.css';
  * `data-ui-skeleton-text` and `data-ui-skeleton-block` for the theme to paint, sets
  * `data-ui-skeleton-root` and `data-ui-skeleton-animation` on the root, and by default sets
  * `aria-busy` and `inert`. Cleanup (or the promise settling, see below) removes everything it
- * added and restores the previous attribute values, so the content shows again unchanged.
+ * added and restores the previous attribute values, so the content shows again unchanged. What
+ * the app set itself stays the app's: on a root that is already busy or inert, the skeleton neither
+ * sets nor restores that attribute, so the app may clear it while loading.
  *
  * Pass a promise, either as `options.promise` or as the first argument of the second overload, to
  * remove the skeleton automatically one task after it settles; rejection counts as settled too.
@@ -77,10 +79,10 @@ export function skeleton(
 						!(child instanceof HTMLTemplateElement) && !child.matches('[data-ui-skeleton-ignore]')
 				)
 			: undefined;
-		const originalBusy = root.getAttribute('aria-busy');
-		const originalInert = root.inert;
-		const originalRootMarker = root.getAttribute('data-ui-skeleton-root');
-		const originalAnimation = root.getAttribute('data-ui-skeleton-animation');
+		const rootAttributes = [
+			lendAttribute(root, 'data-ui-skeleton-root', ''),
+			lendAttribute(root, 'data-ui-skeleton-animation', options.animation ?? 'wave')
+		];
 		let secureAttributes: ReadonlyMap<string, string> = new Map();
 		let secureStyles: ReadonlyMap<string, InlineStyle> = new Map();
 		let active = true;
@@ -153,6 +155,7 @@ export function skeleton(
 					replacedNodes.set(child, hideReplaced(child));
 				}
 			}
+
 			const needed = options.replaceExisting
 				? expectedCount
 				: Math.max(0, expectedCount - actual.length);
@@ -178,16 +181,14 @@ export function skeleton(
 						length(options.placeholderHeight ?? '2.75rem')
 					);
 				}
+
 				container.append(element);
 				scan(element);
 			}
 		}
 
-		root.setAttribute('data-ui-skeleton-root', '');
-		root.setAttribute('data-ui-skeleton-animation', options.animation ?? 'wave');
-
-		if (options.busy ?? true) root.setAttribute('aria-busy', 'true');
-		if (options.inert ?? true) root.inert = true;
+		if (options.busy ?? true) rootAttributes.push(lendAttribute(root, 'aria-busy', 'true'));
+		if (options.inert ?? true) rootAttributes.push(lendAttribute(root, 'inert', ''));
 		if (secureFragment) {
 			secureAttributes = stashRootAttributes(root);
 
@@ -220,6 +221,7 @@ export function skeleton(
 									secureFragment.append(node);
 									continue;
 								}
+
 								if (node instanceof Element) scan(node);
 								else if (node.parentElement) scan(node.parentElement);
 							}
@@ -245,6 +247,7 @@ export function skeleton(
 				clearTimeout(promiseCleanupTimer);
 				promiseCleanupTimer = undefined;
 			}
+
 			observer?.disconnect();
 
 			for (const element of generatedNodes) element.remove();
@@ -257,11 +260,7 @@ export function skeleton(
 				restoreSecureRoot(root, secureAttributes, secureStyles);
 			}
 
-			restoreAttribute(root, 'data-ui-skeleton-root', originalRootMarker);
-			restoreAttribute(root, 'data-ui-skeleton-animation', originalAnimation);
-			restoreAttribute(root, 'aria-busy', originalBusy);
-
-			root.inert = originalInert;
+			for (const restore of rootAttributes) restore();
 		}
 
 		if (options.promise) {

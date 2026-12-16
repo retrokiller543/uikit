@@ -144,8 +144,6 @@
 		background: var(--surface);
 		cursor: grab;
 		user-select: none;
-		/* createDraggable doesn't set this yet; without it touch drags scroll the page. */
-		touch-action: none;
 	}
 
 	output {
