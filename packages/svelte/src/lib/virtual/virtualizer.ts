@@ -22,7 +22,8 @@ export type VirtualizerOptions = {
 	 */
 	estimateSize: (index: number, layout: DataViewLayout) => number;
 	/**
-	 * How many rows to render beyond each edge of the visible range.
+	 * How many rows to render beyond each edge of the visible range. Whatever it is, the rows next to
+	 * the one holding focus are rendered, so Tab and Shift+Tab reach every item.
 	 * @default 1
 	 */
 	overscan?: number;
@@ -54,12 +55,18 @@ type TanStackInstance = Parameters<Parameters<TanStackVirtualizer['subscribe']>[
  *
  * Rows are measured here rather than with TanStack's `measureElement`, which can only let go of an
  * element that left the document. A grid keeps its items mounted when its column count changes, so
- * an item can stop being the first of its row and must stop being measured while it stays.
+ * an item can move to another row and must be measured for that one while it stays. A row is as tall
+ * as the tallest of its items.
+ *
+ * The gap is read again whenever TanStack reports a change, such as a scroll, as well as on every
+ * update and resize: a theme can change it without resizing anything, which no observer reports.
  */
 class VirtualizerBinding implements DataViewVirtualizerBinding {
 	readonly #store = writable(emptyVirtualWindow);
 	readonly #attachments = new Map<number, Attachment<HTMLElement>>();
 	readonly #indexes = new WeakMap<Element, number>();
+	readonly #rowElements = new Map<number, Set<HTMLElement>>();
+	readonly #remeasuring = new Set<number>();
 	readonly #observer: ResizeObserver | undefined;
 	readonly #unsubscribe: () => void;
 	readonly #release: () => void;
@@ -92,7 +99,9 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 			initialOffset: options.initialOffset
 		}).subscribe((instance) => {
 			this.#instance = instance;
-			this.#publish();
+
+			if (this.#gapChanged()) this.#configure();
+			else this.#publish();
 		});
 		this.#instance.shouldAdjustScrollPositionOnItemSizeChange = (item) =>
 			this.#shouldKeepPosition(item);
@@ -135,7 +144,10 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 			if (this.#destroyed) return;
 
 			const stopObserving = this.#observeNextFrame(element);
+			const row = this.#rowElements.get(index) ?? new Set<HTMLElement>();
 
+			row.add(element);
+			this.#rowElements.set(index, row);
 			this.#indexes.set(element, index);
 			this.#mounting = true;
 
@@ -148,6 +160,17 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 			return () => {
 				stopObserving();
 				this.#indexes.delete(element);
+				row.delete(element);
+
+				if (row.size > 0) {
+					this.#measureRowNextFrame(index);
+
+					return;
+				}
+
+				if (this.#rowElements.get(index) !== row) return;
+
+				this.#rowElements.delete(index);
 
 				if (this.#attachments.get(index) === attachment) {
 					this.#attachments.delete(index);
@@ -179,6 +202,7 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 		this.#observer?.disconnect();
 		this.#unsubscribe();
 		this.#attachments.clear();
+		this.#rowElements.clear();
 		this.#release();
 	}
 
@@ -222,6 +246,11 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 		return finiteGap(Number.parseFloat(getComputedStyle(element).rowGap));
 	}
 
+	/** Whether the rendered list's gap differs from the one the rows are laid out with. */
+	#gapChanged(): boolean {
+		return this.#element !== null && this.#readGap(this.#element) !== this.#gap;
+	}
+
 	/** Publishes the window, unless TanStack reports a change that leaves every row in place. */
 	#publish(): void {
 		const items = this.#instance.getVirtualItems();
@@ -246,21 +275,45 @@ class VirtualizerBinding implements DataViewVirtualizerBinding {
 	}
 
 	/**
-	 * Handles a new size of the list or of a row. A row without a height is hidden with the list, so
-	 * its last size is kept.
+	 * Handles a new size of the list or of an item of a row, which is as tall as its tallest item. A
+	 * row without a height is hidden with the list, so its last size is kept.
 	 */
 	#resized(element: HTMLElement): void {
 		const index = this.#indexes.get(element);
 
 		if (element === this.#element) {
-			if (this.#readGap(element) !== this.#gap) this.#configure();
+			if (this.#gapChanged()) this.#configure();
 
 			return;
 		}
 
-		if (index !== undefined && element.offsetHeight > 0) {
-			this.#instance.resizeItem(index, element.offsetHeight);
-		}
+		if (index !== undefined) this.#measureRow(index);
+	}
+
+	/** Records the height of a row's tallest item, unless no item of it has a height. */
+	#measureRow(index: number): void {
+		const size = Math.max(
+			0,
+			...[...(this.#rowElements.get(index) ?? [])].map((item) => item.offsetHeight)
+		);
+
+		if (size > 0) this.#instance.resizeItem(index, size);
+	}
+
+	/**
+	 * Measures a row again on the next frame, after an item left it: the tallest item may be gone
+	 * while the others keep their size, so no observer reports. Waiting lets a row that scrolls away
+	 * item by item leave entirely, so its size is not taken from the items that were left last.
+	 */
+	#measureRowNextFrame(index: number): void {
+		if (this.#remeasuring.has(index)) return;
+
+		this.#remeasuring.add(index);
+		requestAnimationFrame(() => {
+			this.#remeasuring.delete(index);
+
+			if (!this.#destroyed && this.#rowElements.has(index)) this.#measureRow(index);
+		});
 	}
 
 	/**

@@ -23,14 +23,21 @@ type DataViewVirtualOptions = {
 
 /** The spacers to render around and between the items. */
 type DataViewSpacers = {
-	before: number;
+	/** Size of the spacer before the items, or `undefined` when no rows are omitted there. */
+	before: number | undefined;
 	between: number;
 	/** Index of the item that the `between` spacer goes in front of. */
 	betweenBefore: number | undefined;
-	after: number;
+	/** Size of the spacer after the items, or `undefined` when no rows are omitted there. */
+	after: number | undefined;
 };
 
-const noSpacers: DataViewSpacers = { before: 0, between: 0, betweenBefore: undefined, after: 0 };
+const noSpacers: DataViewSpacers = {
+	before: undefined,
+	between: 0,
+	betweenBefore: undefined,
+	after: undefined
+};
 
 /**
  * Virtual rendering of a DataView's items: which of them to render, and the spacers for the rest.
@@ -49,6 +56,7 @@ export class DataViewVirtual {
 	#columns = $state(1);
 	#focusedKey = $state.raw<CollectionKey>();
 	#list: HTMLElement | undefined;
+	readonly #keys = new WeakMap<Element, CollectionKey>();
 
 	readonly #virtualizer = $derived.by(() => {
 		const virtualizer = this.#options.virtualizer();
@@ -110,14 +118,16 @@ export class DataViewVirtual {
 	readonly spacers = $derived.by((): DataViewSpacers => {
 		if (!this.active || !this.#window) return noSpacers;
 
-		const { items, before, between, betweenAfter, after, totalSize } = this.#window;
-		const next = between > 0 ? items[betweenAfter + 1] : undefined;
+		const { items, hasBefore, hasAfter, before, between, betweenAfter, after, totalSize } =
+			this.#window;
+		const next = betweenAfter >= 0 ? items[betweenAfter + 1] : undefined;
+		const unrendered = totalSize > 0 ? totalSize : undefined;
 
 		return {
-			before,
+			before: hasBefore ? before : undefined,
 			between,
 			betweenBefore: next && this.#positions.get(next.key),
-			after: items.length > 0 ? after : totalSize
+			after: items.length === 0 ? unrendered : hasAfter ? after : undefined
 		};
 	});
 
@@ -160,12 +170,22 @@ export class DataViewVirtual {
 		});
 	};
 
-	/** What to attach to an item to measure its row: only the first item of a row is measured. */
+	/** What to attach to an item to measure its row, which is as tall as its tallest item. */
 	measure(index: number): Attachment<HTMLElement> | undefined {
-		const row = index / this.#columns;
-
-		return this.active && Number.isInteger(row) ? this.#binding?.measure(row) : undefined;
+		return this.active ? this.#binding?.measure(Math.floor(index / this.#columns)) : undefined;
 	}
+
+	/**
+	 * Attach to an item: tells its element apart by key, whatever the key's type. Focus that came
+	 * into the item before this ran is picked up here.
+	 */
+	readonly key =
+		(key: CollectionKey): Attachment<HTMLElement> =>
+		(element) => {
+			this.#keys.set(element, key);
+
+			if (element.contains(focusedElement(element) ?? null)) this.#followFocus(element);
+		};
 
 	/**
 	 * Renders the range a virtualizer knows without a browser, on the server and while hydrating. The
@@ -185,6 +205,11 @@ export class DataViewVirtual {
 	/** Reads the columns and the focused item that the first rows are made from. */
 	#readStart(layout: DataViewLayout, element: HTMLElement): void {
 		this.#columns = layout === 'grid' ? (columnsOf(element) ?? this.#columns) : 1;
+		this.#followFocus(element);
+	}
+
+	/** Takes the item that holds the focused element of the document or shadow tree of `element`. */
+	#followFocus(element: HTMLElement): void {
 		this.#focusedKey = this.#keyOf(focusedElement(element));
 	}
 
@@ -238,21 +263,20 @@ export class DataViewVirtual {
 	/** The indexes of the items that are in the list now. */
 	#shown(): number[] {
 		const entries = this.#options.entries();
-		const keys = new Set(
-			[...(this.#list?.children ?? [])].map((child) => child.getAttribute('data-key'))
-		);
+		const keys = new Set([...(this.#list?.children ?? [])].map((child) => this.#keys.get(child)));
 
-		return this.#all.filter((index) => keys.has(String(entries[index].key)));
+		return this.#all.filter((index) => keys.has(entries[index].key));
 	}
 
 	/**
-	 * The key of the item that holds a node, read from the item's `data-key`. That is text, so of the
-	 * keys `1` and `'1'` in one collection it finds the first.
+	 * The key of the item that holds a node, as the item was rendered with it: the keys `1` and `'1'`
+	 * are told apart, which the text of `data-key` cannot do.
 	 */
 	#keyOf(target: EventTarget | null | undefined): CollectionKey | undefined {
-		const key = this.#itemElementOf(target)?.getAttribute('data-key');
+		const element = this.#itemElementOf(target);
+		const key = element ? this.#keys.get(element) : undefined;
 
-		return this.#options.entries().find((entry) => String(entry.key) === key)?.key;
+		return key !== undefined && this.#positions.has(key) ? key : undefined;
 	}
 
 	/** The child of the list that holds a node, or `null` for a node outside the list. */

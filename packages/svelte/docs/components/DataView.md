@@ -89,8 +89,9 @@ checkboxes belong to no form, so a surrounding form neither submits nor resets t
 With a `virtualizer`, made by `createVirtualizer` from `@tosic/uikit-svelte/virtual`, a view with
 more loaded items than its `threshold` (200) renders only the items in view. The list has
 `data-virtual` and scrolls, so give it a height; without one it grows to show every item. Space
-the items with `gap`, not with margins. The item that holds focus stays rendered, and the items of
-a grid keep their element when the number of columns changes. Positions, counts, select-all and
+the items with `gap`, not with margins. The item that holds focus stays rendered with the items
+next to it, so Tab and Shift+Tab reach every item, and the items of a grid keep their element
+when the number of columns changes. A grid row is as tall as its tallest item. Positions, counts, select-all and
 ranges cover all loaded items. A `reorderable` view renders every item. On the server every item
 is rendered, unless the virtualizer has an `initialRect`: then the first range is.
 
@@ -221,7 +222,7 @@ Options of `createVirtualizer`.
 | Option           | Type                                                | Default | Description                                                                                                                                                                   |
 | ---------------- | --------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `estimateSize`   | `(index: number, layout: DataViewLayout) => number` |         | The expected height in pixels of a row that has not been measured yet: an item in a list, a whole row of items in a grid, where `index` counts rows.                          |
-| `overscan?`      | `number`                                            | `1`     | How many rows to render beyond each edge of the visible range.                                                                                                                |
+| `overscan?`      | `number`                                            | `1`     | How many rows to render beyond each edge of the visible range. Whatever it is, the rows next to the one holding focus are rendered, so Tab and Shift+Tab reach every item.    |
 | `initialRect?`   | `{ width: number; height: number }`                 |         | The size of the list assumed until it is mounted. With it the server renders the first range; without it the server renders every item and virtualization starts after mount. |
 | `initialOffset?` | `number \| (() => number)`                          | `0`     | The scroll position in pixels a view starts at, unless its list is already scrolled.                                                                                          |
 | `threshold?`     | `number`                                            | `200`   | A view virtualizes when it holds more loaded items than this. A non-negative integer.                                                                                         |
@@ -252,32 +253,34 @@ The rows a `DataViewVirtualizerBinding` virtualizes.
 | Member         | Type                       | Default | Description                                                                                                                                                                                                                                     |
 | -------------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `keys`         | `readonly CollectionKey[]` |         | The unique key of every loaded row, in order: the item keys in a list, the key of each row's first item in a grid. Pass a new array when the rows change, and the same one when they do not: the layout is only computed again for a new array. |
-| `pinnedIndex?` | `number`                   |         | Index of a row to keep rendered wherever the range is, such as the one holding focus.                                                                                                                                                           |
+| `pinnedIndex?` | `number`                   |         | Index of a row to keep rendered wherever the range is, such as the one holding focus. The rows next to it are kept too, so focus can move on to them by keyboard.                                                                               |
 
 ### DataViewVirtualizerBinding
 
 A live connection between a virtualizer and one rendered list or grid.
 
-| Member    | Type                                         | Default | Description                                                                                                                                                    |
-| --------- | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `window`  | `Readable<VirtualWindow>`                    |         | The rows to render and the spacers around them.                                                                                                                |
-| `root`    | `Attachment<HTMLElement>`                    |         | Attach to the scrolling list element. The window is up to date when it returns, so attaching right after `bind` gives the first range before anything renders. |
-| `measure` | `(index: number) => Attachment<HTMLElement>` |         | Measures the row at an index. Attach to the list item, or to the first item of a grid row. The same attachment is returned for an index while it is attached.  |
-| `update`  | `(rows: VirtualRows) => void`                |         | Replaces the rows or the pinned row. Measured sizes are kept by key.                                                                                           |
-| `destroy` | `() => void`                                 |         | Releases every listener and observer and frees the virtualizer. Safe to call again.                                                                            |
+| Member    | Type                                         | Default | Description                                                                                                                                                                                       |
+| --------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window`  | `Readable<VirtualWindow>`                    |         | The rows to render and the spacers around them.                                                                                                                                                   |
+| `root`    | `Attachment<HTMLElement>`                    |         | Attach to the scrolling list element. The window is up to date when it returns, so attaching right after `bind` gives the first range before anything renders.                                    |
+| `measure` | `(index: number) => Attachment<HTMLElement>` |         | Measures the row at an index. Attach to the list item, or to every item of a grid row: the row is as tall as its tallest item. The same attachment is returned for an index while it is attached. |
+| `update`  | `(rows: VirtualRows) => void`                |         | Replaces the rows or the pinned row. Measured sizes are kept by key.                                                                                                                              |
+| `destroy` | `() => void`                                 |         | Releases every listener and observer and frees the virtualizer. Safe to call again.                                                                                                               |
 
 ### VirtualWindow
 
 The rendered slice of a virtual collection and the spacers that stand in for the rest.
 
-| Member         | Type                     | Default | Description                                                                             |
-| -------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.               |
-| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                               |
-| `before`       | `number`                 |         | Size of the spacer before the first rendered row.                                       |
-| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; zero when contiguous. |
-| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.    |
-| `after`        | `number`                 |         | Size of the spacer after the last rendered row.                                         |
+| Member         | Type                     | Default | Description                                                                                                                     |
+| -------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `readonly VirtualItem[]` |         | Rows to render, in index order. A pinned row may sit apart from the rest.                                                       |
+| `totalSize`    | `number`                 |         | Size of all rows together, gaps included.                                                                                       |
+| `hasBefore`    | `boolean`                |         | Whether rows are omitted before the first rendered row, so a spacer stands in for them.                                         |
+| `before`       | `number`                 |         | Size of the spacer before the first rendered row; the spacer is there even at zero.                                             |
+| `between`      | `number`                 |         | Size of the spacer between a pinned row and the range next to it; there is one wherever `betweenAfter` is not -1, even at zero. |
+| `betweenAfter` | `number`                 |         | Position in `items` after which the `between` spacer goes, or -1 when there is none.                                            |
+| `hasAfter`     | `boolean`                |         | Whether rows are omitted after the last rendered row, so a spacer stands in for them.                                           |
+| `after`        | `number`                 |         | Size of the spacer after the last rendered row; the spacer is there even at zero.                                               |
 
 ### VirtualItem
 

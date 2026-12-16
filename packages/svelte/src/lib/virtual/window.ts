@@ -4,9 +4,11 @@ import type { VirtualItem, VirtualWindow } from '../components/data-view/virtual
 export const emptyVirtualWindow: VirtualWindow = {
 	items: [],
 	totalSize: 0,
+	hasBefore: false,
 	before: 0,
 	between: 0,
 	betweenAfter: -1,
+	hasAfter: false,
 	after: 0
 };
 
@@ -21,12 +23,14 @@ export function finiteGap(value: number | undefined): number {
 }
 
 /**
- * Adds a pinned index to an extracted range so a focused item is never unmounted.
+ * Adds a pinned index and the indexes on either side of it to an extracted range, so a focused item
+ * is never unmounted and focus can always move on to the item before or after it, whatever the
+ * overscan and wherever the range is.
  *
  * @param indexes - The indexes the range extractor chose, in ascending order.
  * @param pinned - The index to keep, or `undefined` or a value outside `0..count - 1` for none.
  * @param count - The number of entries in the collection.
- * @returns The indexes in ascending order, with the pinned one included.
+ * @returns The indexes in ascending order, with the pinned one and its neighbours included.
  */
 export function pinIndex(
 	indexes: readonly number[],
@@ -37,7 +41,9 @@ export function pinIndex(
 		return [...indexes];
 	}
 
-	return indexes.includes(pinned) ? [...indexes] : [...indexes, pinned].sort((a, b) => a - b);
+	const kept = [pinned - 1, pinned, pinned + 1].filter((index) => index >= 0 && index < count);
+
+	return [...new Set([...indexes, ...kept])].sort((a, b) => a - b);
 }
 
 /**
@@ -74,9 +80,11 @@ export function createWindow(
 	return {
 		items,
 		totalSize,
+		hasBefore: first.index > 0,
 		before: Math.max(0, first.start - leadingGap),
 		between: next ? Math.max(0, next.start - items[betweenAfter].end - 2 * gap) : 0,
 		betweenAfter,
+		hasAfter: last.index < count - 1,
 		after: Math.max(0, totalSize - last.end - trailingGap)
 	};
 }

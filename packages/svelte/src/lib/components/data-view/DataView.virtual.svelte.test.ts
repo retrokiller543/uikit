@@ -13,6 +13,7 @@ import { expectContract } from '../../test/contract.js';
 import { handleElement, ignore as reorderIgnore, view } from '../../test/data-view-fixtures.js';
 import { expectNoReportedErrors } from '../../test/reported-errors.js';
 import {
+	control,
 	expectIds,
 	idsOf,
 	isFree,
@@ -54,6 +55,34 @@ describe('the range', () => {
 		expect(screen.getByTestId('context-100').element()).toHaveTextContent('100/300');
 		expect(listOf(screen).scrollHeight).toBe(6000);
 		expectContract(view(screen), 'data-view', { ignore });
+	});
+
+	test('keeps the spacers of omitted rows that have no height', async () => {
+		const flat = (id: number) => (id === 0 || id === 299 ? 0 : 20);
+		const screen = await renderVirtual({
+			itemHeight: flat,
+			virtualizer: smallVirtualizer({ estimateSize: (index) => flat(index) })
+		});
+
+		await scrollTo(screen, 20, span(1, 5));
+		expect(spacerOf(screen, 'before')).toBe(0);
+
+		await scrollTo(screen, 5860, span(294, 298));
+		expect(spacerOf(screen, 'after')).toBe(0);
+	});
+
+	test('keeps the between spacer of a single omitted row that has no height', async () => {
+		const flat = (id: number) => (id === 102 ? 0 : 20);
+		const screen = await renderVirtual({
+			itemHeight: flat,
+			virtualizer: smallVirtualizer({ estimateSize: (index) => flat(index) })
+		});
+
+		await scrollTo(screen, 2000, span(100, 105));
+		control(screen, 'input-100').focus();
+		await scrollTo(screen, 2040, [...span(99, 101), ...span(103, 107)]);
+
+		expect(spacerOf(screen, 'between')).toBe(0);
 	});
 
 	test('reaches the last item, also when items are taller than estimated', async () => {
@@ -177,7 +206,7 @@ describe('switching while mounted', () => {
 		input.focus();
 		input.value = 'draft';
 		await screen.rerender({ items });
-		await expectIds(screen, [...span(0, 4), 49]);
+		await expectIds(screen, [...span(0, 4), ...span(48, 50)]);
 		expect(document.activeElement).toBe(input);
 		expect(isFree(virtualizer)).toBe(false);
 
@@ -273,7 +302,7 @@ describe('selection', () => {
 		expect(collection.selection!.keys.size).toBe(0);
 
 		await box(1).click();
-		await scrollTo(screen, 2000, [1, ...span(100, 104)]);
+		await scrollTo(screen, 2000, [...span(0, 2), ...span(100, 104)]);
 		await box(102).click({ modifiers: ['Shift'] });
 
 		expect([...collection.selection!.keys]).toEqual(span(1, 102));

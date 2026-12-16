@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectNoReportedErrors } from '../test/reported-errors.js';
 import { sizesDelivered } from '../test/virtual-fixtures.js';
@@ -72,7 +72,23 @@ describe('a mounted list', () => {
 		await vi.waitFor(() => expect(list().scrollHeight).toBe(300 * 25 - 5));
 	});
 
-	test('keeps the pinned item mounted while the range moves and items are prepended', async () => {
+	test('reads a gap again that an inherited value changed without resizing anything', async () => {
+		document.body.style.setProperty('--test-gap', '0px');
+		onTestFinished(() => {
+			document.body.style.removeProperty('--test-gap');
+		});
+		await render(VirtualListHost, { virtualizer: create(), items });
+		list().style.rowGap = 'var(--test-gap)';
+		await sizesDelivered();
+
+		document.body.style.setProperty('--test-gap', '5px');
+		await scrollTo(2500, 'item-100');
+
+		await vi.waitFor(() => expect(topOf('item-100')).toBe(0));
+		expect(list().scrollHeight).toBe(300 * 25 - 5);
+	});
+
+	test('keeps the pinned item and its neighbours mounted while the range moves and items are prepended', async () => {
 		const screen = await render(VirtualListHost, {
 			virtualizer: create(),
 			items,
@@ -84,13 +100,17 @@ describe('a mounted list', () => {
 		const pinned = item('item-2');
 
 		await scrollTo(2000, 'item-100');
-		await vi.waitFor(() => expect(renderedItems()).toEqual(['item-2', ...items.slice(100, 105)]));
+		await vi.waitFor(() =>
+			expect(renderedItems()).toEqual([...items.slice(1, 4), ...items.slice(100, 105)])
+		);
 		expect(topOf('item-100')).toBe(0);
 		expect(item('item-2')).toBe(pinned);
 
 		await screen.rerender({ items: ['new-0', 'new-1', ...items] });
 
-		await vi.waitFor(() => expect(renderedItems()).toEqual(['item-2', ...items.slice(98, 103)]));
+		await vi.waitFor(() =>
+			expect(renderedItems()).toEqual([...items.slice(1, 4), ...items.slice(98, 103)])
+		);
 		expect(item('item-2')).toBe(pinned);
 		expect(topOf('item-98')).toBe(0);
 	});

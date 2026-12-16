@@ -95,7 +95,7 @@
 >
 	{@render spacer(view.window.before)}
 	{#each rendered as { item, column, row, position } (item)}
-		{#if column === 0 && position === view.window.betweenAfter + 1 && view.window.between > 0}
+		{#if column === 0 && position === view.window.betweenAfter + 1 && view.window.betweenAfter >= 0}
 			{@render spacer(view.window.between)}
 		{/if}
 		<div
