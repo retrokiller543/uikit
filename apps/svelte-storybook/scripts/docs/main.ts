@@ -39,11 +39,26 @@ const api = createApi({
 const stories = await listStories(join(appRoot, 'stories'));
 const storybook = await openStorybookTools(appRoot);
 const markdown: string[] = [];
+const failures: unknown[] = [];
 
 try {
 	for (const story of stories) markdown.push(await storybookPage(storybook, story.id));
-} finally {
+} catch (error) {
+	failures.push(error);
+}
+
+try {
 	await storybook.close();
+} catch (error) {
+	failures.push(error);
+}
+
+if (failures.length === 1) throw failures[0];
+if (failures.length > 1) {
+	throw new AggregateError(
+		failures,
+		'Building the Storybook pages failed and closing Storybook failed too'
+	);
 }
 
 const pages = new Map<string, string>();

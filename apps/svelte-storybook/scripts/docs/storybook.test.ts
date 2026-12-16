@@ -7,9 +7,11 @@ function fakeTools(answers: Record<string, { ok: boolean; markdown: string | str
 	const calls: Call[] = [];
 	const tools: DocsTools = {
 		call: async (tool, input) => {
+			const key = `${tool} ${JSON.stringify(input)}`;
+			const answer = answers[key];
+
 			calls.push({ tool, input });
-			const answer = answers[`${tool} ${JSON.stringify(input)}`];
-			if (!answer) throw new Error(`unexpected call ${tool} ${JSON.stringify(input)}`);
+			if (!answer) throw new Error(`unexpected call ${key}`);
 
 			return { ...answer, data: {} } as Awaited<ReturnType<DocsTools['call']>>;
 		}
