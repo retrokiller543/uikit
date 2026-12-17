@@ -265,6 +265,7 @@ Which item an error passed to `onselecterror` came from.
 	];
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="scroller" role="region" aria-label="Rows" tabindex="0">
 	{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 	<ActionBar aria-label="Row actions" placement="sticky">
@@ -293,6 +294,7 @@ Which item an error passed to `onselecterror` came from.
 </script>
 
 <div class="wrapper">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div bind:this={overlayHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 		{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 	</div>
@@ -327,6 +329,7 @@ Which item an error passed to `onselecterror` came from.
 		{selected === 0 ? 'Select rows' : 'Clear selection'}
 	</button>
 	<div class="wrapper">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div bind:this={selectionHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 			{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 		</div>
@@ -370,6 +373,7 @@ Which item an error passed to `onselecterror` came from.
 	</button>
 	<label><input type="checkbox" bind:checked={keepSpace} /> Keep its space</label>
 	<div class="wrapper">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div bind:this={keepHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 			{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 		</div>

@@ -27,6 +27,7 @@
 </script>
 
 <Story name="Sticky" asChild>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="scroller" role="region" aria-label="Rows" tabindex="0">
 		{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 		<ActionBar aria-label="Row actions" placement="sticky">
@@ -37,6 +38,7 @@
 
 <Story name="Overlay" asChild>
 	<div class="wrapper">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div bind:this={overlayHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 			{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 		</div>
@@ -52,6 +54,7 @@
 			{selected === 0 ? 'Select rows' : 'Clear selection'}
 		</button>
 		<div class="wrapper">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div bind:this={selectionHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 				{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 			</div>
@@ -75,6 +78,7 @@
 		</button>
 		<label><input type="checkbox" bind:checked={keepSpace} /> Keep its space</label>
 		<div class="wrapper">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div bind:this={keepHost} class="scroller" role="region" aria-label="Rows" tabindex="0">
 				{#each rows as row (row.id)}<p>{row.name}</p>{/each}
 			</div>
