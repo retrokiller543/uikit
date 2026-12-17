@@ -253,3 +253,11 @@ structural CSS, both themes, stories, docs and budget.
 - Extra `labels` keys `placeholder` and `list`, so every text is configurable.
 - Review fixes reached DialogBase: a press that starts inside the box and is released over the backdrop no longer closes Dialog, ConfirmDialog, Sheet or the palette, and a consumer `onpointerdown` is still called.
 - CommandPalette and Toolbar are also exported from the package root (CodeRabbit on #108).
+
+### T3 ActionBar
+
+- An overlay bar sits beside the scroller in a wrapper that does not scroll (inside the scroller it would scroll away); `host` names the scroller, and the bar marks its parent `data-ui-action-bar-anchor`, which the structural CSS makes `position: relative`.
+- The host marker is valued: `data-ui-action-bar-host="sticky|overlay"`. Host and anchor are contract parts.
+- Room is reserved on the host (`padding-block-end`, `scroll-padding-block-end`) only for `overlay`; a sticky bar is already in the flow. The host gets `box-sizing: border-box`.
+- `visible=false` with `keepSpace` gives `visibility: hidden`, `inert` and `aria-hidden`.
+- Story scrollers are `role="region" tabindex="0"`, so they are keyboard reachable.
