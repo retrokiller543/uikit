@@ -99,7 +99,9 @@ export class ToolbarModel<Item extends ToolbarItem> {
 		};
 
 		const outside = (event: FocusEvent) => {
-			if (!(event.target instanceof Node) || !root.contains(event.target)) this.#owed = false;
+			if (event.target instanceof Node && root.contains(event.target)) return;
+			this.#owed = false;
+			this.#inside = false;
 		};
 
 		root.ownerDocument.addEventListener('focusin', outside);

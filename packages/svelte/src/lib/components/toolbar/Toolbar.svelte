@@ -8,7 +8,7 @@
 
 	Exactly one enabled, visible item is in the tab order. Arrow keys move along `orientation` and
 	wrap (horizontal arrows are swapped in a right-to-left context), Home and End go to the ends. A
-	`disabled`, `hidden` or `loading` item is skipped and never runs. The tab stop stays on the same
+	`disabled`, `hidden` or `loading` item is skipped by the keys and never runs; a `loading` item that already has focus keeps it. The tab stop stays on the same
 	id when `items` changes; when the item that held focus goes away, focus moves to the nearest
 	item, and an update while focus is elsewhere never takes it.
 

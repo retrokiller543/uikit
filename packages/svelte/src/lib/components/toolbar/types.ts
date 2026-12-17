@@ -18,7 +18,7 @@ export type ToolbarItem = {
 	disabled?: boolean;
 	/** Leaves the item out of the markup and the keyboard order. @default false */
 	hidden?: boolean;
-	/** Shows the button's loading state and takes the item out of focus and activation. @default false */
+	/** Shows the button's loading state, takes the item out of the tab order and activation, and leaves focus that is already on it in place. @default false */
 	loading?: boolean;
 };
 
