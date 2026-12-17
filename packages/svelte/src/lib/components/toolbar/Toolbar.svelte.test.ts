@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
-import { item } from '../../test/toolbar-fixtures.js';
+import { enter, item } from '../../test/toolbar-fixtures.js';
 import ToolbarTestHost from './ToolbarTestHost.svelte';
 
 const ignore = ['data-testid'];
@@ -66,8 +66,7 @@ test('Enter and Space activate the focused item', async () => {
 	const onselect = vi.fn();
 	const screen = await render(ToolbarTestHost, { onselect });
 
-	await item(screen, 'Before').click();
-	await userEvent.tab();
+	await enter(screen);
 	await userEvent.keyboard('{Enter}');
 	await userEvent.keyboard(' ');
 	expect(onselect.mock.calls.map(([event]) => event.id)).toEqual(['cut', 'cut']);
@@ -131,8 +130,7 @@ test('a loading focused item sends the arrows to its neighbours', async () => {
 	];
 	const screen = await render(ToolbarTestHost, { items });
 
-	await item(screen, 'Before').click();
-	await userEvent.tab();
+	await enter(screen);
 	await userEvent.keyboard('{ArrowRight}');
 	await expect.element(item(screen, 'Beta')).toHaveFocus();
 	await screen.rerender({ items: [items[0], { ...items[1], loading: true }, items[2]] });
