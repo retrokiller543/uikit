@@ -51,3 +51,4 @@
 @import './data-view.css' layer(minimal);
 @import './table.css' layer(minimal);
 @import './filter-bar.css' layer(minimal);
+@import './toolbar.css' layer(minimal);

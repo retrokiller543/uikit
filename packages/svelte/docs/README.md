@@ -57,6 +57,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/textarea`
 - `@tosic/uikit-svelte/toggle`
 - `@tosic/uikit-svelte/toggle-group`
+- `@tosic/uikit-svelte/toolbar`
 - `@tosic/uikit-svelte/validation-summary`
 
 ## Exports
@@ -485,6 +486,13 @@ Each page below documents one component or attachment: its signatures, option ta
 | `ToggleGroupSingleDefaultProps`      | type      | `@tosic/uikit-svelte/toggle-group`       | [components/ToggleGroup](components/ToggleGroup.md#togglegroupsingledefaultpropsvalue-extends-string--string-data--unknown)                                                  |
 | `ToggleProps`                        | type      | `@tosic/uikit-svelte/toggle`             | [components/Toggle](components/Toggle.md#toggleprops)                                                                                                                        |
 | `ToggleState`                        | type      | `@tosic/uikit-svelte/toggle`             | [components/Toggle](components/Toggle.md#togglestate)                                                                                                                        |
+| `Toolbar`                            | component | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbar)                                                                                                                          |
+| `ToolbarItem`                        | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbaritem)                                                                                                                      |
+| `ToolbarItemState`                   | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbaritemstate)                                                                                                                 |
+| `ToolbarOrientation`                 | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbarorientation)                                                                                                               |
+| `ToolbarProps`                       | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbarpropsitem-extends-toolbaritem--toolbaritem)                                                                                |
+| `ToolbarSelectErrorContext`          | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbarselecterrorcontextitem-extends-toolbaritem--toolbaritem)                                                                   |
+| `ToolbarSelectEvent`                 | type      | `@tosic/uikit-svelte/toolbar`            | [components/Toolbar](components/Toolbar.md#toolbarselecteventitem-extends-toolbaritem--toolbaritem)                                                                          |
 | `TooltipConfig`                      | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Tooltip](attachments/Tooltip.md#tooltipconfig)                                                                                                                  |
 | `TooltipContent`                     | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Tooltip](attachments/Tooltip.md#tooltipcontent)                                                                                                                 |
 | `TooltipOptions`                     | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Tooltip](attachments/Tooltip.md#tooltipoptions)                                                                                                                 |

@@ -44,6 +44,7 @@ export * from './components/tag/index.js';
 export * from './components/textarea/index.js';
 export * from './components/toggle/index.js';
 export * from './components/toggle-group/index.js';
+export * from './components/toolbar/index.js';
 export * from './components/validation-summary/index.js';
 export * from './floating/index.js';
 export * from './collection/index.js';

@@ -1,0 +1,30 @@
+/*
+ * Toolbar: a bordered row (or column) of flat buttons. The items are Buttons with the default
+ * variant, so these rules out-rank the primary variant and its hover (0,4,0) from button.css.
+ */
+[data-ui-toolbar] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.25rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+[data-ui-toolbar][data-orientation='vertical'] {
+	align-items: stretch;
+}
+
+[data-ui-toolbar] [data-ui-button][data-variant] {
+	min-height: 1.5rem;
+	padding-inline: 0.5rem;
+	border-color: transparent;
+	background: transparent;
+	color: var(--text);
+	font-size: 0.9em;
+}
+
+[data-ui-toolbar] [data-ui-button][data-variant]:hover:not(:disabled, [aria-disabled='true']) {
+	background: var(--hover);
+}

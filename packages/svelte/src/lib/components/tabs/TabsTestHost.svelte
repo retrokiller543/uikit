@@ -27,6 +27,8 @@
 		initialValue?: string;
 		defaultValue?: string;
 		initialItems?: Item[];
+		/** Disables this item on top of the items, as the source may at any time. */
+		disabledId?: string;
 		activation?: TabsActivation;
 		orientation?: TabsOrientation;
 		placement?: TabsPlacement;
@@ -69,6 +71,7 @@
 		initialValue,
 		defaultValue,
 		initialItems = createItems(),
+		disabledId,
 		indicator = true,
 		withActions = false,
 		withLabel = false,
@@ -145,7 +148,9 @@
 		<Tabs
 			{...rest}
 			{...editing}
-			{items}
+			items={disabledId
+				? items.map((item) => (item.id === disabledId ? { ...item, disabled: true } : item))
+				: items}
 			{panel}
 			{indicator}
 			label={withLabel ? label : undefined}

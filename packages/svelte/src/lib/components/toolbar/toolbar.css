@@ -1,0 +1,14 @@
+/*
+ * Structural rule for the toolbar: the items line up along the orientation. Spacing, borders and
+ * the look of the buttons belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-toolbar] {
+		display: flex;
+		flex-direction: row;
+	}
+
+	[data-ui-toolbar][data-orientation='vertical'] {
+		flex-direction: column;
+	}
+}

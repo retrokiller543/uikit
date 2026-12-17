@@ -184,7 +184,7 @@ export class TabsReorder<Item extends TabsItem> {
 		const { model, onreorder, onreordererror, snap } = this.#options;
 		const { items } = model;
 		const item = this.#item(intent.activeId);
-		const tab = model.tabElement(intent.activeId);
+		const tab = model.roving.element(intent.activeId);
 
 		if (!item || !tab) throw new Error(`Cannot reorder missing tab "${intent.activeId}".`);
 
@@ -209,7 +209,7 @@ export class TabsReorder<Item extends TabsItem> {
 			}
 
 			// A pointer drag leaves focus where the press put it.
-			if (event.source !== 'pointer') model.refocus(item.id);
+			if (event.source !== 'pointer') model.roving.refocus(item.id);
 			snap();
 		} catch (error) {
 			onreordererror()?.(error, event);
