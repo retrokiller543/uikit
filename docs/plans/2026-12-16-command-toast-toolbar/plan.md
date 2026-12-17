@@ -214,7 +214,7 @@ structural CSS, both themes, stories, docs and budget.
     the active item scrolled into view, an outside change of `query` shown in the field, the empty
     and loading states announced, `labels`, invalid ids throwing and SSR are tested;
   - `just check test` passes.
-- [ ] **T3 — ActionBar** (`port/action-bar`), tier: standard. Depends on: T2. Done when:
+- [x] **T3 — ActionBar** (`port/action-bar`), tier: standard. Depends on: T2. Done when:
   - the region and its name, both placements unthemed, the size variable and host marker written on
     the parent and on a given `host`, the variable following a wrap that makes the bar taller, the
     last row of a scrolled host visible above the bar, `visible` and `keepSpace` (`inert`,
