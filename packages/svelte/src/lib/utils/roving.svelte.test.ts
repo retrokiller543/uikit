@@ -216,3 +216,47 @@ test('a move from a focused item that is not enabled goes to its neighbours, wra
 	model.move('d', 'previous');
 	expect(focused()).toBe('c');
 });
+
+test('tabStop is the current item when it is enabled', () => {
+	const { model } = setup(abc());
+
+	expect(model.tabStop('b')).toBe('b');
+});
+
+test('tabStop is the first enabled item for an undefined or unknown id when nothing has settled', () => {
+	const { model } = setup([{ id: 'a', disabled: true }, { id: 'b' }, { id: 'c' }]);
+
+	expect(model.tabStop(undefined)).toBe('b');
+	expect(model.tabStop('missing')).toBe('b');
+});
+
+test('tabStop falls back to the item nearest the settled index when the current one is disabled', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+	const { model } = setup(items);
+
+	model.settle('c');
+	items[2].disabled = true;
+	expect(model.tabStop('c')).toBe('d');
+	items[3].disabled = true;
+	expect(model.tabStop('c')).toBe('b');
+});
+
+test('tabStop falls back to the item nearest the settled index when the current one is removed', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+	const { model } = setup(items);
+
+	model.settle('b');
+	items.splice(1, 1);
+	expect(model.tabStop('b')).toBe('c');
+});
+
+test('settle tells whether the id is an item, and an unknown id keeps the previous index', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+	const { model } = setup(items);
+
+	expect(model.settle('c')).toBe(true);
+	expect(model.settle('missing')).toBe(false);
+	expect(model.settle(undefined)).toBe(false);
+	items.pop();
+	expect(model.tabStop('c')).toBe('b');
+});
