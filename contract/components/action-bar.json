@@ -2,7 +2,10 @@
 	"$schema": "../component.schema.json",
 	"component": "ActionBar",
 	"root": "data-ui-action-bar",
-	"parts": {},
+	"parts": {
+		"host": "data-ui-action-bar-host",
+		"anchor": "data-ui-action-bar-anchor"
+	},
 	"state": {
 		"data-placement": ["sticky", "overlay"],
 		"data-visible": ["true", "false"]

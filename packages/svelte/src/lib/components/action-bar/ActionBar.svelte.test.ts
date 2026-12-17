@@ -46,6 +46,10 @@ test('an overlay bar covers the end of the view and stays put while it scrolls',
 	scroller.scrollTop = scroller.scrollHeight;
 	expect(bar.getBoundingClientRect().top).toBe(before);
 	expectContract(bar, 'action-bar', { ignore });
+	expectContract(screen.getByTestId('wrapper').element(), 'action-bar', {
+		part: 'anchor',
+		ignore
+	});
 });
 
 test('writes its size and the host marker on the parent', async () => {
@@ -68,6 +72,7 @@ test('writes its size and the host marker on a given host instead of the parent'
 
 	await expect.element(scroller).toHaveAttribute('data-ui-action-bar-host', 'overlay');
 	await expect.poll(() => reservedSize(scroller.element())).toBe(`${height}px`);
+	expectContract(scroller.element(), 'action-bar', { part: 'host', ignore });
 	await expect.element(wrapper).not.toHaveAttribute('data-ui-action-bar-host');
 	expect(reservedSize(wrapper.element())).toBe('');
 });
