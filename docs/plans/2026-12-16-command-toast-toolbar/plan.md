@@ -205,7 +205,7 @@ structural CSS, both themes, stories, docs and budget.
     disabled, hidden or loading items, the tab stop kept by id across updates, focus moving to the
     nearest item only while focused, the `item` snippet, the accessible name and SSR are tested;
   - `just check test` passes.
-- [ ] **T2 — CommandPalette** (`port/command-palette`), tier: standard. Depends on: T1. Done when:
+- [x] **T2 — CommandPalette** (`port/command-palette`), tier: standard. Depends on: T1. Done when:
   - `ListboxModel`'s `wrap` is tested, and Combobox's tests pass unchanged;
   - filtering and a custom `filter`, groups and their headings, the first match active on open and
     on query change, wrap with disabled items skipped and still announced, Home/End, Enter running
