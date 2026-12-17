@@ -11,7 +11,7 @@ import type { SnippetOrLabel } from '../../utils/index.js';
 export type DialogKind = 'dialog' | 'confirm-dialog' | 'sheet' | 'command-palette';
 
 /**
- * Props of DialogBase, the unexported component under Dialog, ConfirmDialog and Sheet. Not part of
+ * Props of DialogBase, the unexported component under Dialog, ConfirmDialog, Sheet and CommandPalette. Not part of
  * the public API: `kind` and `dialogRole` stay out of the exported types.
  */
 export type DialogBaseProps = DialogNativeProps &

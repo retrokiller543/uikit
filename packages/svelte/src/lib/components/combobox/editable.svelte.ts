@@ -1,3 +1,4 @@
+import { isComposing } from '../../utils/composing.js';
 import type { ComboboxCore, ComboboxSelection } from './core.svelte.js';
 import { matchesQuery } from './listbox.svelte.js';
 import type { ComboboxOption } from './types.js';
@@ -108,7 +109,7 @@ export class EditableText<Option extends ComboboxOption> {
 	keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
 		this.#call('onkeydown', event);
 		if (event.defaultPrevented || this.#host.disabled()) return;
-		if (event.isComposing || event.keyCode === 229) return;
+		if (isComposing(event)) return;
 
 		const { core, selection, custom } = this.#host;
 		const { key, altKey } = event;

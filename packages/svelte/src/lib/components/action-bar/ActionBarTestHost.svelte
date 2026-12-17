@@ -2,6 +2,7 @@
 	import ActionBar from './ActionBar.svelte';
 	import type { ActionBarPlacement } from './types.js';
 
+	/** What the test host forwards to ActionBar, plus the content around it. */
 	type Props = {
 		placement?: ActionBarPlacement;
 		visible?: boolean;

@@ -1,16 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-svelte';
+import { open } from '../../test/command-palette-browser.js';
 import { activeName, key as press } from '../../test/command-palette-fixtures.js';
-import CommandPaletteTestHost from './CommandPaletteTestHost.svelte';
-
-async function open(props: Record<string, unknown> = {}) {
-	const screen = await render(CommandPaletteTestHost, props);
-
-	await screen.getByRole('button', { name: 'Open palette' }).click();
-
-	return screen;
-}
 
 const field = () => document.querySelector('[role="combobox"]') as HTMLInputElement;
 
@@ -42,10 +33,9 @@ test('Home and End go to the first and last enabled commands', async () => {
 });
 
 test('the arrow keys have their default prevented, so the caret stays', async () => {
-	await open();
-
 	const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
 
+	await open();
 	field().dispatchEvent(event);
 	expect(event.defaultPrevented).toBe(true);
 });

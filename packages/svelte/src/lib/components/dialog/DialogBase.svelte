@@ -1,6 +1,6 @@
 <!--
 	@component
-	The modal behind Dialog, ConfirmDialog and Sheet. Not exported: it takes the `kind` that names
+	The modal behind Dialog, ConfirmDialog, Sheet and CommandPalette. Not exported: it takes the `kind` that names
 	its markup and the `dialogRole` the wrappers set, and leaves everything else to Dialog's public
 	props.
 -->

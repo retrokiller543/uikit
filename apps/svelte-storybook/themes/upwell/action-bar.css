@@ -26,10 +26,9 @@
 }
 
 [data-ui-action-bar-host='overlay'] {
-	padding-block-end: calc(
+	--_room: calc(
 		var(--ui-action-bar-size, 0px) + var(--space-3) * 2 + env(safe-area-inset-bottom, 0px)
 	);
-	scroll-padding-block-end: calc(
-		var(--ui-action-bar-size, 0px) + var(--space-3) * 2 + env(safe-area-inset-bottom, 0px)
-	);
+	padding-block-end: var(--_room);
+	scroll-padding-block-end: var(--_room);
 }

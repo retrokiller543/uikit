@@ -1,17 +1,8 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { ignore, open } from '../../test/command-palette-browser.js';
 import { expectContract } from '../../test/contract.js';
 import CommandPaletteTestHost from './CommandPaletteTestHost.svelte';
-
-const ignore = ['data-testid'];
-
-async function open(props: Record<string, unknown> = {}) {
-	const screen = await render(CommandPaletteTestHost, props);
-
-	await screen.getByRole('button', { name: 'Open palette' }).click();
-
-	return screen;
-}
 
 test('announces the default empty text politely when nothing matches', async () => {
 	const screen = await open();

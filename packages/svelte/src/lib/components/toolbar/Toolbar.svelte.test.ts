@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
+import { enter, item } from '../../test/toolbar-fixtures.js';
 import ToolbarTestHost from './ToolbarTestHost.svelte';
 
 const ignore = ['data-testid'];
@@ -36,13 +37,13 @@ test('the vertical orientation is reflected in the markup', async () => {
 test('Tab enters the toolbar once and leaves it for the next control', async () => {
 	const screen = await render(ToolbarTestHost);
 
-	await screen.getByRole('button', { name: 'Before' }).click();
+	await item(screen, 'Before').click();
 	await userEvent.tab();
-	await expect.element(screen.getByRole('button', { name: 'Cut' })).toHaveFocus();
+	await expect.element(item(screen, 'Cut')).toHaveFocus();
 	await userEvent.tab();
-	await expect.element(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+	await expect.element(item(screen, 'After')).toHaveFocus();
 	await userEvent.tab({ shift: true });
-	await expect.element(screen.getByRole('button', { name: 'Cut' })).toHaveFocus();
+	await expect.element(item(screen, 'Cut')).toHaveFocus();
 });
 
 test('a click reports the typed id, the item and the original event', async () => {
@@ -52,7 +53,7 @@ test('a click reports the typed id, the item and the original event', async () =
 		onselect
 	});
 
-	await screen.getByRole('button', { name: 'Two' }).click();
+	await item(screen, 'Two').click();
 	expect(onselect).toHaveBeenCalledOnce();
 	expect(onselect).toHaveBeenCalledWith({
 		id: 2,
@@ -65,8 +66,7 @@ test('Enter and Space activate the focused item', async () => {
 	const onselect = vi.fn();
 	const screen = await render(ToolbarTestHost, { onselect });
 
-	await screen.getByRole('button', { name: 'Before' }).click();
-	await userEvent.tab();
+	await enter(screen);
 	await userEvent.keyboard('{Enter}');
 	await userEvent.keyboard(' ');
 	expect(onselect.mock.calls.map(([event]) => event.id)).toEqual(['cut', 'cut']);
@@ -81,9 +81,9 @@ test('a throw and a rejection go to onselecterror and the toolbar keeps working'
 	});
 	const screen = await render(ToolbarTestHost, { onselect, onselecterror });
 
-	await screen.getByRole('button', { name: 'Cut' }).click();
-	await screen.getByRole('button', { name: 'Copy' }).click();
-	await screen.getByRole('button', { name: 'Paste' }).click();
+	await item(screen, 'Cut').click();
+	await item(screen, 'Copy').click();
+	await item(screen, 'Paste').click();
 	await vi.waitFor(() => expect(onselecterror).toHaveBeenCalledTimes(2));
 	expect(onselecterror).toHaveBeenNthCalledWith(1, boom, {
 		id: 'cut',
@@ -113,8 +113,8 @@ test('without onselecterror a throw and a rejection reach the window error event
 	try {
 		const screen = await render(ToolbarTestHost, { onselect });
 
-		await screen.getByRole('button', { name: 'Cut' }).click();
-		await screen.getByRole('button', { name: 'Copy' }).click();
+		await item(screen, 'Cut').click();
+		await item(screen, 'Copy').click();
 		await vi.waitFor(() => expect(reported).toEqual([boom, boom]));
 		expect(onselect).toHaveBeenCalledTimes(2);
 	} finally {
@@ -130,18 +130,17 @@ test('a loading focused item sends the arrows to its neighbours', async () => {
 	];
 	const screen = await render(ToolbarTestHost, { items });
 
-	await screen.getByRole('button', { name: 'Before' }).click();
-	await userEvent.tab();
+	await enter(screen);
 	await userEvent.keyboard('{ArrowRight}');
-	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await expect.element(item(screen, 'Beta')).toHaveFocus();
 	await screen.rerender({ items: [items[0], { ...items[1], loading: true }, items[2]] });
-	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await expect.element(item(screen, 'Beta')).toHaveFocus();
 	await userEvent.keyboard('{ArrowRight}');
-	await expect.element(screen.getByRole('button', { name: 'Gamma' })).toHaveFocus();
-	await screen.getByRole('button', { name: 'Beta' }).click({ force: true });
-	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await expect.element(item(screen, 'Gamma')).toHaveFocus();
+	await item(screen, 'Beta').click({ force: true });
+	await expect.element(item(screen, 'Beta')).toHaveFocus();
 	await userEvent.keyboard('{ArrowLeft}');
-	await expect.element(screen.getByRole('button', { name: 'Alpha' })).toHaveFocus();
+	await expect.element(item(screen, 'Alpha')).toHaveFocus();
 });
 
 test('disabled, hidden and loading items never run, and hidden ones are not rendered', async () => {
@@ -156,29 +155,25 @@ test('disabled, hidden and loading items never run, and hidden ones are not rend
 		onselect
 	});
 
-	await screen.getByRole('button', { name: 'Alpha' }).click({ force: true });
-	await screen.getByRole('button', { name: 'Beta' }).click({ force: true });
-	await expect.element(screen.getByRole('button', { name: 'Gamma' })).not.toBeInTheDocument();
+	await item(screen, 'Alpha').click({ force: true });
+	await item(screen, 'Beta').click({ force: true });
+	await expect.element(item(screen, 'Gamma')).not.toBeInTheDocument();
 	expect(onselect).not.toHaveBeenCalled();
-	await expect
-		.element(screen.getByRole('button', { name: 'Beta' }))
-		.toHaveAttribute('aria-busy', 'true');
-	await expect
-		.element(screen.getByRole('button', { name: 'Delta' }))
-		.toHaveAttribute('tabindex', '0');
-	await screen.getByRole('button', { name: 'Delta' }).click();
+	await expect.element(item(screen, 'Beta')).toHaveAttribute('aria-busy', 'true');
+	await expect.element(item(screen, 'Delta')).toHaveAttribute('tabindex', '0');
+	await item(screen, 'Delta').click();
 	expect(onselect).toHaveBeenCalledOnce();
 });
 
 test('the item snippet renders an item inside its button with its state', async () => {
 	const screen = await render(ToolbarTestHost, { withItem: true });
-	const copy = screen.getByRole('button', { name: 'Copy' });
+	const copy = item(screen, 'Copy');
 
 	await expect.element(copy).toBeVisible();
 	await expect.element(copy.getByText('Copy')).toHaveAttribute('data-custom', 'copy');
 	await expect.element(copy.getByText('Copy')).toHaveAttribute('data-index', '1');
 	await expect.element(copy.getByText('Copy')).toHaveAttribute('data-count', '3');
-	await expect.element(screen.getByRole('button', { name: 'Cut (stop)' })).toBeVisible();
+	await expect.element(item(screen, 'Cut (stop)')).toBeVisible();
 });
 
 test('an item icon is rendered beside the label, hidden from assistive technology', async () => {
@@ -186,7 +181,7 @@ test('an item icon is rendered beside the label, hidden from assistive technolog
 		items: [{ id: 'a', label: 'Alpha', icon: icon }]
 	});
 
-	await expect.element(screen.getByRole('button', { name: 'Alpha' })).toBeVisible();
+	await expect.element(item(screen, 'Alpha')).toBeVisible();
 	expect(document.querySelector('[data-ui-button-icon][aria-hidden="true"]')).not.toBeNull();
 });
 

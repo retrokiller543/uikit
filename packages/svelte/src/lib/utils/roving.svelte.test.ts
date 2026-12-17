@@ -12,7 +12,6 @@ function setup(
 	items: Item[],
 	{ orientation = 'horizontal' as 'horizontal' | 'vertical', dir = 'ltr' } = {}
 ) {
-	container.dir = dir;
 	const model = new RovingModel<Item>({
 		items: () => items,
 		isEnabled: (item) => !item.disabled,
@@ -49,33 +48,36 @@ function setup(
 	};
 	const focused = () => [...buttons].find(([, button]) => button === document.activeElement)?.[0];
 
+	container.dir = dir;
+
 	return { model, buttons, press, focused };
 }
 
 const abc = () => [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
-test('horizontal arrows move and wrap, and follow right-to-left', () => {
-	const ltr = setup(abc());
+test('horizontal arrows move and wrap', () => {
+	const { buttons, press, focused } = setup(abc());
 
-	ltr.buttons.get('a')!.focus();
-	ltr.press('a', 'ArrowRight');
-	expect(ltr.focused()).toBe('b');
-	ltr.press('b', 'ArrowLeft');
-	ltr.press('a', 'ArrowLeft');
-	expect(ltr.focused()).toBe('c');
-	ltr.press('c', 'ArrowRight');
-	expect(ltr.focused()).toBe('a');
-	ltr.press('a', 'ArrowDown');
-	expect(ltr.focused()).toBe('a');
-	container.replaceChildren();
+	buttons.get('a')!.focus();
+	press('a', 'ArrowRight');
+	expect(focused()).toBe('b');
+	press('b', 'ArrowLeft');
+	press('a', 'ArrowLeft');
+	expect(focused()).toBe('c');
+	press('c', 'ArrowRight');
+	expect(focused()).toBe('a');
+	press('a', 'ArrowDown');
+	expect(focused()).toBe('a');
+});
 
-	const rtl = setup(abc(), { dir: 'rtl' });
+test('horizontal arrows follow right-to-left', () => {
+	const { buttons, press, focused } = setup(abc(), { dir: 'rtl' });
 
-	rtl.buttons.get('a')!.focus();
-	rtl.press('a', 'ArrowLeft');
-	expect(rtl.focused()).toBe('b');
-	rtl.press('b', 'ArrowRight');
-	expect(rtl.focused()).toBe('a');
+	buttons.get('a')!.focus();
+	press('a', 'ArrowLeft');
+	expect(focused()).toBe('b');
+	press('b', 'ArrowRight');
+	expect(focused()).toBe('a');
 });
 
 test('vertical arrows move and wrap, and ignore the horizontal keys', () => {
@@ -165,15 +167,13 @@ test('the nearest enabled item is the one at the index, else after it, else befo
 test('refocus focuses an item quietly and a cleanup unregisters its element', () => {
 	const { model, buttons, focused } = setup(abc());
 	const seen: boolean[] = [];
+	const unregister = model.register('z', document.createElement('button'));
 
 	buttons.get('b')!.addEventListener('focus', () => seen.push(model.quiet));
 	model.refocus('b');
 	expect(focused()).toBe('b');
 	expect(seen).toEqual([true]);
 	expect(model.quiet).toBe(false);
-
-	const unregister = model.register('z', document.createElement('button'));
-
 	unregister();
 	expect(model.element('z')).toBeUndefined();
 	model.refocus('missing');
@@ -215,4 +215,48 @@ test('a move from a focused item that is not enabled goes to its neighbours, wra
 	model.move('a', 'next');
 	model.move('d', 'previous');
 	expect(focused()).toBe('c');
+});
+
+test('tabStop is the current item when it is enabled', () => {
+	const { model } = setup(abc());
+
+	expect(model.tabStop('b')).toBe('b');
+});
+
+test('tabStop is the first enabled item for an undefined or unknown id when nothing has settled', () => {
+	const { model } = setup([{ id: 'a', disabled: true }, { id: 'b' }, { id: 'c' }]);
+
+	expect(model.tabStop(undefined)).toBe('b');
+	expect(model.tabStop('missing')).toBe('b');
+});
+
+test('tabStop falls back to the item nearest the settled index when the current one is disabled', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+	const { model } = setup(items);
+
+	model.settle('c');
+	items[2].disabled = true;
+	expect(model.tabStop('c')).toBe('d');
+	items[3].disabled = true;
+	expect(model.tabStop('c')).toBe('b');
+});
+
+test('tabStop falls back to the item nearest the settled index when the current one is removed', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+	const { model } = setup(items);
+
+	model.settle('b');
+	items.splice(1, 1);
+	expect(model.tabStop('b')).toBe('c');
+});
+
+test('settle tells whether the id is an item, and an unknown id keeps the previous index', () => {
+	const items: Item[] = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+	const { model } = setup(items);
+
+	expect(model.settle('c')).toBe(true);
+	expect(model.settle('missing')).toBe(false);
+	expect(model.settle(undefined)).toBe(false);
+	items.pop();
+	expect(model.tabStop('c')).toBe('b');
 });

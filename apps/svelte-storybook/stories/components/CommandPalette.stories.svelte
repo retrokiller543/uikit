@@ -93,6 +93,7 @@
 			items={commands}
 			onselect={(event) => {
 				if (keepOpen) event.preventDefault();
+
 				run(event.item.label);
 			}}
 		/>
