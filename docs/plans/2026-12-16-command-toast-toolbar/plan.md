@@ -196,7 +196,7 @@ internally only.
 Each task is one branch; its worktree comes from `work` (`branch`). Every task ships its contract,
 structural CSS, both themes, stories, docs and budget.
 
-- [ ] **T1 — Toolbar and the shared roving model** (`port/toolbar`), tier: standard. Done when:
+- [x] **T1 — Toolbar and the shared roving model** (`port/toolbar`), tier: standard. Done when:
   - `RovingModel` is tested on its own: direction by orientation and right-to-left, wrap over
     enabled items, Home/End, nearest enabled item, refocus by id;
   - every existing Tabs test passes unchanged with `TabsModel` on `RovingModel`;
