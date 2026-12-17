@@ -243,3 +243,13 @@ structural CSS, both themes, stories, docs and budget.
 - **T1, ids.** One `validateIds(items, noun)` in `utils/ids.ts` serves Tabs and Toolbar;
   `validateTabsItems` stays as a thin wrapper. Items are `Item extends ToolbarItem` with
   `id: string | number`, as in Carousel.
+
+### T2 CommandPalette
+
+- Item ids are `string` only: the listbox option value is a string, and a number id would let `1` and `'1'` collide.
+- A custom `filter` decides which items show, not their order; display order stays that of `items`.
+- `closeOnOutside` defaults to `true` for the palette (DialogBase defaults to `false`).
+- An error thrown in `onselect` is not caught and keeps the palette open; the plan lists no `onselecterror` for the palette.
+- Extra `labels` keys `placeholder` and `list`, so every text is configurable.
+- Review fixes reached DialogBase: a press that starts inside the box and is released over the backdrop no longer closes Dialog, ConfirmDialog, Sheet or the palette, and a consumer `onpointerdown` is still called.
+- CommandPalette and Toolbar are also exported from the package root (CodeRabbit on #108).
