@@ -8,6 +8,7 @@
 		keepSpace?: boolean;
 		show?: boolean;
 		beside?: boolean;
+		swapHost?: boolean;
 		rows?: number;
 		width?: string;
 		text?: string;
@@ -19,12 +20,14 @@
 		keepSpace,
 		show = true,
 		beside = false,
+		swapHost = false,
 		rows = 20,
 		width = '300px',
 		text = 'Actions'
 	}: Props = $props();
 
 	let scroller = $state<HTMLElement | null>(null);
+	let other = $state<HTMLElement | null>(null);
 </script>
 
 {#snippet bar()}
@@ -36,7 +39,7 @@
 			{placement}
 			{visible}
 			{keepSpace}
-			host={beside ? scroller : undefined}
+			host={beside ? (swapHost ? other : scroller) : undefined}
 		>
 			<span>{text}</span>
 		</ActionBar>
@@ -50,5 +53,6 @@
 		{/each}
 		{#if !beside}{@render bar()}{/if}
 	</div>
+	<div bind:this={other} data-testid="other"></div>
 	{#if beside}{@render bar()}{/if}
 </section>
