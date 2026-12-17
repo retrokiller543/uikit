@@ -26,8 +26,9 @@
 
 	There is no shortcut prop: open the palette with the `shortcut` attachment, as in the example
 	(`mod` is Cmd on Apple platforms and Ctrl elsewhere). The `<dialog>` takes the consumer's `class`
-	and every other native attribute. Structural CSS only styles the hidden title and the scrolling
-	list; a theme styles `[data-ui-command-palette]` and its parts.
+	and every other native attribute. Structural CSS hides the title, lets the list scroll inside the
+	body, and outlines the active option until a theme replaces it; a theme styles
+	`[data-ui-command-palette]` and its parts.
 
 	@example
 	```svelte
@@ -36,6 +37,10 @@
 		import { CommandPalette } from '@tosic/uikit-svelte/command-palette';
 
 		let open = $state(false);
+
+		function run(id: string): void {
+			console.log(id);
+		}
 	</script>
 
 	<button
@@ -159,6 +164,7 @@
 
 	function keydown(event: KeyboardEvent): void {
 		if (event.isComposing || event.keyCode === 229) return;
+		if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
 
 		const run = action(event.key);
 

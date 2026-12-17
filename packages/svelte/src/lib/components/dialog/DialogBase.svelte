@@ -57,6 +57,7 @@
 	let destroyed = false;
 	// Set when a keydown already asked `onrequestclose` about Escape, so `cancel` doesn't ask twice.
 	let escapeAsked = false;
+	let pressedInside = false;
 
 	function emitOpenChange(nextOpen: boolean, source: DialogOpenChangeSource): void {
 		if (element) onopenchange?.({ open: nextOpen, source, dialog: element });
@@ -252,20 +253,33 @@
 		}
 	}
 
-	// A click on the backdrop lands on the dialog itself, outside its box.
-	function handleClick(event: MouseEvent): void {
-		if (!closeOnOutside || event.target !== event.currentTarget || !element) return;
+	function outsideBox(event: MouseEvent): boolean {
+		if (!element) return false;
 
 		const rect = element.getBoundingClientRect();
 
-		if (
+		return (
 			event.clientX < rect.left ||
 			event.clientX > rect.right ||
 			event.clientY < rect.top ||
 			event.clientY > rect.bottom
-		) {
-			requestClose('', 'outside');
-		}
+		);
+	}
+
+	function handlePointerdown(event: PointerEvent): void {
+		pressedInside = !outsideBox(event);
+	}
+
+	// A click on the backdrop lands on the dialog itself, outside its box. One that began inside
+	// (a text selection dragged out over the backdrop) does not count.
+	function handleClick(event: MouseEvent): void {
+		const startedInside = pressedInside;
+
+		pressedInside = false;
+
+		if (!closeOnOutside || event.target !== event.currentTarget || startedInside) return;
+
+		if (outsideBox(event)) requestClose('', 'outside');
 	}
 
 	const triggerProps: DialogTriggerProps = {
@@ -302,6 +316,7 @@
 	onkeydown={handleKeydown}
 	oncancel={handleCancel}
 	onclose={handleClose}
+	onpointerdown={handlePointerdown}
 	onclick={handleClick}
 >
 	<header {...mark('header')}>

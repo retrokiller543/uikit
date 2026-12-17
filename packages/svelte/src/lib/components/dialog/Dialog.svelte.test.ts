@@ -168,6 +168,28 @@ test('a backdrop click closes only when closeOnOutside is set', async () => {
 	expect(onclose).toHaveBeenCalledWith(expect.objectContaining({ source: 'outside' }));
 });
 
+test('a press inside that is released over the backdrop does not close', async () => {
+	const screen = await render(DialogTestHost, { closeOnOutside: true });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+
+	const dialog = dialogOf(screen);
+	const field = screen.getByLabelText('Account name').element();
+	const press = (target: Element, x: number, y: number) =>
+		target.dispatchEvent(
+			new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })
+		);
+	const rect = dialog.getBoundingClientRect();
+
+	press(field, rect.left + 10, rect.top + 10);
+	dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
+	await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+	press(dialog, 0, 0);
+	dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
+});
+
 test('locks document scrolling while open unless preventScroll is off', async () => {
 	const locked = await render(DialogTestHost);
 

@@ -28,6 +28,11 @@ test('accepts items with the optional props', () => {
 test('rejects children next to items and an unknown source', () => {
 	expectTypeOf({ items, children: null as unknown as Snippet }).not.toMatchTypeOf<Props>();
 	expectTypeOf({ items, labels: { unknown: 'x' } }).not.toMatchTypeOf<Props>();
+	expectTypeOf({
+		items,
+		onselect: (event: { item: (typeof items)[number]; source: 'touch'; preventDefault(): void }) =>
+			event.source
+	}).not.toMatchTypeOf<Props>();
 	expect(true).toBe(true);
 });
 

@@ -50,6 +50,31 @@ test('the arrow keys have their default prevented, so the caret stays', async ()
 	expect(event.defaultPrevented).toBe(true);
 });
 
+test('modified keys keep their native text editing and run nothing', async () => {
+	const onselect = vi.fn();
+
+	await open({ onselect });
+
+	const shiftHome = new KeyboardEvent('keydown', {
+		key: 'Home',
+		shiftKey: true,
+		bubbles: true,
+		cancelable: true
+	});
+	const ctrlEnter = new KeyboardEvent('keydown', {
+		key: 'Enter',
+		ctrlKey: true,
+		bubbles: true,
+		cancelable: true
+	});
+
+	field().dispatchEvent(shiftHome);
+	field().dispatchEvent(ctrlEnter);
+	expect(shiftHome.defaultPrevented).toBe(false);
+	expect(ctrlEnter.defaultPrevented).toBe(false);
+	expect(onselect).not.toHaveBeenCalled();
+});
+
 test('Enter runs the active command with the keyboard source and closes', async () => {
 	const onselect = vi.fn();
 	const screen = await open({ onselect });
