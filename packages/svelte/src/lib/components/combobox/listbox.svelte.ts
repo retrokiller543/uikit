@@ -12,6 +12,8 @@ export type ListboxConfig<Option extends ComboboxOption> = {
 	filter?: () => ((option: Option) => boolean) | undefined;
 	/** Whether a value is part of the selection. */
 	isSelected: (value: string) => boolean;
+	/** Whether a single step past either end continues at the other end. @default false */
+	wrap?: boolean;
 };
 
 /**
@@ -116,7 +118,9 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 
 	/**
 	 * Moves the active option to the last enabled one within `|step|` positions forward (positive) or
-	 * back, counting disabled options in the distance and stopping at the ends rather than wrapping. Without an active option it starts at the matching end.
+	 * back, counting disabled options in the distance and stopping at the ends, or, with `wrap`, a
+	 * single step that has no enabled option left continues at the other end. Without an active
+	 * option it starts at the matching end.
 	 */
 	move(step: number): void {
 		const start = this.activeIndex;
@@ -134,6 +138,10 @@ export class ListboxModel<Option extends ComboboxOption = ComboboxOption> {
 			if (this.options[index].disabled) continue;
 			target = index;
 			if (Math.abs(index - start) >= Math.abs(step)) break;
+		}
+
+		if (target === start && this.#config.wrap && Math.abs(step) === 1) {
+			return direction > 0 ? this.first() : this.last();
 		}
 
 		this.#activeValue = this.options[target].value;

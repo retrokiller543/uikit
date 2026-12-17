@@ -67,6 +67,7 @@
 	"@tosic/uikit-svelte CheckboxGroup": 1480,
 	"@tosic/uikit-svelte CollectionError": 150,
 	"@tosic/uikit-svelte Combobox": 8000,
+	"@tosic/uikit-svelte CommandPalette": 5810,
 	"@tosic/uikit-svelte ConfirmDialog": 3580,
 	"@tosic/uikit-svelte DataView": 16720,
 	"@tosic/uikit-svelte DatePicker": 1190,

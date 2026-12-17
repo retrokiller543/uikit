@@ -52,3 +52,4 @@
 @import './table.css' layer(minimal);
 @import './filter-bar.css' layer(minimal);
 @import './toolbar.css' layer(minimal);
+@import './command-palette.css' layer(minimal);
