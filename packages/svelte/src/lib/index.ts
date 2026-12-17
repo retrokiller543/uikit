@@ -10,6 +10,7 @@ export * from './components/card/index.js';
 export * from './components/carousel/index.js';
 export * from './components/checkbox/index.js';
 export * from './components/checkbox-group/index.js';
+export * from './components/command-palette/index.js';
 export * from './components/combobox/index.js';
 export * from './components/confirm-dialog/index.js';
 export * from './components/data-view/index.js';
