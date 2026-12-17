@@ -61,3 +61,25 @@ test('wrap leaves a larger step, such as a page, stopping at the end', () => {
 	model.move(5);
 	expect(model.active?.value).toBe('c');
 });
+
+test('with wrap, moving up from the first enabled option wraps past leading disabled ones', () => {
+	const model = new ListboxModel({
+		id: 'listbox',
+		options: () => [
+			{ value: 'x', label: 'X', disabled: true },
+			{ value: 'y', label: 'Y', disabled: true },
+			{ value: 'a', label: 'A' },
+			{ value: 'b', label: 'B' },
+			{ value: 'c', label: 'C' }
+		],
+		isSelected: () => false,
+		wrap: true
+	});
+
+	model.first();
+	expect(model.active?.value).toBe('a');
+	model.move(-1);
+	expect(model.active?.value).toBe('c');
+	model.move(1);
+	expect(model.active?.value).toBe('a');
+});

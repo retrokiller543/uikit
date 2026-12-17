@@ -55,6 +55,23 @@ test('loading replaces the commands with an announced loading text', async () =>
 	expectContract(screen.getByRole('dialog').element(), 'command-palette', { ignore });
 });
 
+test('loading clears the active option and the first one returns when it ends', async () => {
+	const screen = await open();
+	const field = screen.getByRole('combobox');
+
+	await expect.element(field).toHaveAttribute('aria-activedescendant');
+	expect(document.querySelectorAll('[data-active]')).toHaveLength(1);
+
+	await screen.rerender({ loading: true });
+	await expect.element(field).not.toHaveAttribute('aria-activedescendant');
+	expect(document.querySelectorAll('[data-active]')).toHaveLength(0);
+
+	await screen.rerender({ loading: false });
+	await expect.element(field).toHaveAttribute('aria-activedescendant');
+	expect(document.querySelectorAll('[data-active]')).toHaveLength(1);
+	expect(document.querySelector('[data-active]')?.textContent).toContain('Search transactions');
+});
+
 test('every text comes from labels, and a label left out keeps its default', async () => {
 	const screen = await open({
 		labels: {
