@@ -1,0 +1,9 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Toolbar",
+	"root": "data-ui-toolbar",
+	"parts": {},
+	"state": {
+		"data-orientation": ["horizontal", "vertical"]
+	}
+}

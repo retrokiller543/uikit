@@ -17,7 +17,7 @@
 		$props();
 
 	const item = $derived(model.items.find((candidate) => candidate.id === id));
-	const anchor = $derived(model.tabElement(id));
+	const anchor = $derived(model.roving.element(id));
 	let layer = $state.raw<HTMLElement>();
 
 	// After the layer, attached before this, has shown the menu.
@@ -30,7 +30,7 @@
 		const tab = id;
 
 		// Focus leaves the menu first, so closing it does not select the tab through a focus return.
-		model.refocus(tab);
+		model.roving.refocus(tab);
 		reorder.closeMenu();
 
 		return tab;

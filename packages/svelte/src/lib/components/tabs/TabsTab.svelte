@@ -65,20 +65,20 @@
 			event.preventDefault();
 			reorder.openMenu(item.id);
 		} else if (event.altKey && event.shiftKey && reorder.enabled) {
-			const direction = model.direction(event, tab, true);
+			const direction = model.roving.direction(event, tab, true);
 
 			if (direction !== 'previous' && direction !== 'next') return;
 			event.preventDefault();
 			reorder.request(item.id, direction, 'keyboard');
 		} else {
-			model.keydown(item, event);
+			model.roving.keydown(item, event);
 		}
 	}
 </script>
 
 <button
 	{@attach (node) =>
-		model.register(
+		model.roving.register(
 			untrack(() => item.id),
 			node
 		)}

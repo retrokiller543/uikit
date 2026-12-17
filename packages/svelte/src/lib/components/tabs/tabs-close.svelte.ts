@@ -61,8 +61,8 @@ export class TabsClose<Item extends TabsItem> {
 		// The source kept the item, so nothing closed.
 		if (model.items.some((item) => item.id === id)) return;
 
-		const target = model.nearestEnabled(index);
+		const target = model.roving.nearestEnabled(index);
 
-		if (target) model.focus(target.id);
+		if (target) model.roving.focus(target.id);
 	}
 }

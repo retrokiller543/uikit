@@ -102,6 +102,7 @@
 	"@tosic/uikit-svelte Textarea": 350,
 	"@tosic/uikit-svelte Toggle": 610,
 	"@tosic/uikit-svelte ToggleGroup": 1220,
+	"@tosic/uikit-svelte Toolbar": 2810,
 	"@tosic/uikit-svelte ValidationSummary": 1220,
 	"@tosic/uikit-svelte autofocus": 280,
 	"@tosic/uikit-svelte booleanCriterion": 240,
