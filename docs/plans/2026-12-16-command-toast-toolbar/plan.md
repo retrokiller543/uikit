@@ -220,7 +220,7 @@ structural CSS, both themes, stories, docs and budget.
     last row of a scrolled host visible above the bar, `visible` and `keepSpace` (`inert`,
     `aria-hidden`, room kept), cleanup on unmount and SSR are tested;
   - `just check test` passes.
-- [ ] **T4 — Tidying pass** (`port/row-15-tidy`), tier: standard. Depends on: T3. Fixes every
+- [x] **T4 — Tidying pass** (`port/row-15-tidy`), tier: standard. Depends on: T3. Fixes every
       finding the gates of T1–T3 deferred as tidying, before this branch's first review. Done when the
       deferred tidying rows are fixed and `just check test` passes.
 - [ ] **Review** — `workflow:review` passes on each branch, CodeRabbit has finished on each pull
