@@ -120,7 +120,7 @@ test('a move wraps over the enabled items only', () => {
 	expect(focused()).toBe('a');
 });
 
-test('a move from a disabled item starts at the end it faces', () => {
+test('a move from an id that is not an item starts at the end it faces', () => {
 	const { model, buttons, focused } = setup([
 		{ id: 'a' },
 		{ id: 'x', disabled: true },
@@ -128,9 +128,9 @@ test('a move from a disabled item starts at the end it faces', () => {
 	]);
 
 	buttons.get('x')!.removeAttribute('disabled');
-	model.move('x', 'next');
+	model.move('missing', 'next');
 	expect(focused()).toBe('a');
-	model.move('x', 'previous');
+	model.move('missing', 'previous');
 	expect(focused()).toBe('c');
 });
 
@@ -195,4 +195,24 @@ test('focus calls beforeFocus only when it moves focus', () => {
 	model.focus('a');
 	model.focus('a');
 	expect(calls).toBe(1);
+});
+
+test('a move from a focused item that is not enabled goes to its neighbours, wrapping', () => {
+	const items = [
+		{ id: 'a' },
+		{ id: 'b', disabled: true },
+		{ id: 'c' },
+		{ id: 'd', disabled: true }
+	];
+	const { model, focused } = setup(items);
+
+	model.move('b', 'next');
+	expect(focused()).toBe('c');
+	model.move('b', 'previous');
+	expect(focused()).toBe('a');
+	model.move('d', 'next');
+	expect(focused()).toBe('a');
+	model.move('a', 'next');
+	model.move('d', 'previous');
+	expect(focused()).toBe('c');
 });

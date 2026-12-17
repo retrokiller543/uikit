@@ -70,12 +70,8 @@ export class ToolbarModel<Item extends ToolbarItem> {
 
 		const focusin = () => (this.#inside = true);
 		const focusout = (event: FocusEvent) => {
-			const target = event.target as Element;
-
 			if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
-			queueMicrotask(() => {
-				if (target.isConnected) this.#inside = false;
-			});
+			queueMicrotask(() => (this.#inside = root.contains(document.activeElement)));
 		};
 
 		root.addEventListener('focusin', focusin);
@@ -97,6 +93,8 @@ export class ToolbarModel<Item extends ToolbarItem> {
 		const active = document.activeElement;
 		const lost = !root?.contains(active) || (active as HTMLElement).matches(':disabled');
 
-		if (this.#inside && lost && this.tabStop !== undefined) this.roving.focus(this.tabStop);
+		if (!this.#inside || !lost) return;
+		if (this.tabStop === undefined) this.#inside = false;
+		else this.roving.focus(this.tabStop);
 	}
 }

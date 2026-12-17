@@ -96,15 +96,52 @@ test('a throw and a rejection go to onselecterror and the toolbar keeps working'
 	expect(onselect).toHaveBeenCalledTimes(3);
 });
 
-test('a failing onselect without onselecterror breaks nothing', async () => {
-	const onselect = vi.fn(() => {
-		throw new Error('boom');
+test('without onselecterror a throw and a rejection reach the window error event', async () => {
+	const boom = new Error('boom');
+	const reported: unknown[] = [];
+	const listener = (event: ErrorEvent) => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		reported.push(event.error);
+	};
+	const onselect = vi.fn((event: { id: string | number }) => {
+		if (event.id === 'cut') throw boom;
+		return Promise.reject(boom);
 	});
-	const screen = await render(ToolbarTestHost, { onselect });
 
-	await screen.getByRole('button', { name: 'Cut' }).click();
-	await screen.getByRole('button', { name: 'Copy' }).click();
-	expect(onselect).toHaveBeenCalledTimes(2);
+	window.addEventListener('error', listener, true);
+	try {
+		const screen = await render(ToolbarTestHost, { onselect });
+
+		await screen.getByRole('button', { name: 'Cut' }).click();
+		await screen.getByRole('button', { name: 'Copy' }).click();
+		await vi.waitFor(() => expect(reported).toEqual([boom, boom]));
+		expect(onselect).toHaveBeenCalledTimes(2);
+	} finally {
+		window.removeEventListener('error', listener, true);
+	}
+});
+
+test('a loading focused item sends the arrows to its neighbours', async () => {
+	const items = [
+		{ id: 'a', label: 'Alpha' },
+		{ id: 'b', label: 'Beta' },
+		{ id: 'c', label: 'Gamma' }
+	];
+	const screen = await render(ToolbarTestHost, { items });
+
+	await screen.getByRole('button', { name: 'Before' }).click();
+	await userEvent.tab();
+	await userEvent.keyboard('{ArrowRight}');
+	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await screen.rerender({ items: [items[0], { ...items[1], loading: true }, items[2]] });
+	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await userEvent.keyboard('{ArrowRight}');
+	await expect.element(screen.getByRole('button', { name: 'Gamma' })).toHaveFocus();
+	await screen.getByRole('button', { name: 'Beta' }).click({ force: true });
+	await expect.element(screen.getByRole('button', { name: 'Beta' })).toHaveFocus();
+	await userEvent.keyboard('{ArrowLeft}');
+	await expect.element(screen.getByRole('button', { name: 'Alpha' })).toHaveFocus();
 });
 
 test('disabled, hidden and loading items never run, and hidden ones are not rendered', async () => {

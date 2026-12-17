@@ -14,7 +14,8 @@
 
 	`onselect` receives `{ id, item, event }` with the original click, which Enter and Space also
 	produce. What it throws, or the promise it returns rejects with, goes to `onselecterror(error,
-	{ id, item })` and nothing else breaks. The `item` snippet renders an item's content inside its
+	{ id, item })` and nothing else breaks. Without `onselecterror` the error is
+	reported to the window's `error` event (`reportError`), never swallowed. The `item` snippet renders an item's content inside its
 	button and receives the item and `{ active, disabled, index, count, loading }`. Variant and size
 	of the buttons are left to the theme.
 
@@ -67,13 +68,13 @@
 		if (!ToolbarModel.isEnabled(item)) return;
 
 		const context = { id: item.id, item };
+		const fail = (error: unknown) =>
+			onselecterror ? onselecterror(error, context) : reportError(error);
 
 		try {
-			Promise.resolve(onselect?.({ ...context, event })).catch((error: unknown) =>
-				onselecterror?.(error, context)
-			);
+			Promise.resolve(onselect?.({ ...context, event })).catch(fail);
 		} catch (error) {
-			onselecterror?.(error, context);
+			fail(error);
 		}
 	}
 </script>

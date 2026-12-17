@@ -76,6 +76,6 @@ export type ToolbarProps<Item extends ToolbarItem = ToolbarItem> = Omit<
 		orientation?: ToolbarOrientation;
 		/** Runs when an enabled item is activated. May return a promise. */
 		onselect?: (event: ToolbarSelectEvent<NoInfer<Item>>) => void | Promise<void>;
-		/** Receives what `onselect` throws or rejects with; nothing else breaks. */
+		/** Receives what `onselect` throws or rejects with; nothing else breaks. Without it the error is reported to the window's `error` event. */
 		onselecterror?: (error: unknown, context: ToolbarSelectErrorContext<NoInfer<Item>>) => void;
 	};

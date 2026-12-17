@@ -73,3 +73,14 @@ test('the tab stop falls to the nearest enabled item when its item goes away unf
 	await screen.rerender({ items: abc.map((entry) => ({ ...entry, disabled: true })) });
 	expect(document.querySelectorAll('[data-ui-toolbar] [tabindex="0"]')).toHaveLength(0);
 });
+
+test('focus lost with the only item is not owed once the user focuses elsewhere', async () => {
+	const only = [{ id: 'a', label: 'Alpha' }];
+	const screen = await render(ToolbarTestHost, { items: only });
+
+	await focusItem(screen, 'Alpha');
+	await screen.rerender({ items: [] });
+	await item(screen, 'After').click();
+	await screen.rerender({ items: only });
+	await expect.element(item(screen, 'After')).toHaveFocus();
+});

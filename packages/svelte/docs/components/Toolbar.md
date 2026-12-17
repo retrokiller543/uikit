@@ -22,7 +22,8 @@ item, and an update while focus is elsewhere never takes it.
 
 `onselect` receives `{ id, item, event }` with the original click, which Enter and Space also
 produce. What it throws, or the promise it returns rejects with, goes to `onselecterror(error,
-{ id, item })` and nothing else breaks. The `item` snippet renders an item's content inside its
+{ id, item })` and nothing else breaks. Without `onselecterror` the error is
+reported to the window's `error` event (`reportError`), never swallowed. The `item` snippet renders an item's content inside its
 button and receives the item and `{ active, disabled, index, count, loading }`. Variant and size
 of the buttons are left to the theme.
 
@@ -55,11 +56,11 @@ the items are Buttons, styled as `[data-ui-toolbar] [data-ui-button]`.
 Props of `Toolbar`: `items` is the data and an accessible name is required. `class` and
 every other attribute go to the root element.
 
-| Member           | Type                                                                          | Default        | Description                                                           |
-| ---------------- | ----------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
-| `orientation?`   | `ToolbarOrientation`                                                          | `'horizontal'` | The axis of the items, which decides the arrow keys.                  |
-| `onselect?`      | `(event: ToolbarSelectEvent<NoInfer<Item>>) => void \| Promise<void>`         |                | Runs when an enabled item is activated. May return a promise.         |
-| `onselecterror?` | `(error: unknown, context: ToolbarSelectErrorContext<NoInfer<Item>>) => void` |                | Receives what `onselect` throws or rejects with; nothing else breaks. |
+| Member           | Type                                                                          | Default        | Description                                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `orientation?`   | `ToolbarOrientation`                                                          | `'horizontal'` | The axis of the items, which decides the arrow keys.                                                                                  |
+| `onselect?`      | `(event: ToolbarSelectEvent<NoInfer<Item>>) => void \| Promise<void>`         |                | Runs when an enabled item is activated. May return a promise.                                                                         |
+| `onselecterror?` | `(error: unknown, context: ToolbarSelectErrorContext<NoInfer<Item>>) => void` |                | Receives what `onselect` throws or rejects with; nothing else breaks. Without it the error is reported to the window's `error` event. |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onselect`, `role`, `aria-orientation`, `aria-label`, `aria-labelledby` and every member of `DataDrivenAuthoring<ToolbarSource<Item>, ToolbarTemplates<Item>>`.
 
