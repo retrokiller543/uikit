@@ -24,6 +24,10 @@
 			"types": "./src/lib/components/accordion/index.ts",
 			"svelte": "./src/lib/components/accordion/index.ts"
 		},
+		"./action-bar": {
+			"types": "./src/lib/components/action-bar/index.ts",
+			"svelte": "./src/lib/components/action-bar/index.ts"
+		},
 		"./badge": {
 			"types": "./src/lib/components/badge/index.ts",
 			"svelte": "./src/lib/components/badge/index.ts"
@@ -242,6 +246,10 @@
 			"./accordion": {
 				"types": "./dist/components/accordion/index.d.ts",
 				"svelte": "./dist/components/accordion/index.js"
+			},
+			"./action-bar": {
+				"types": "./dist/components/action-bar/index.d.ts",
+				"svelte": "./dist/components/action-bar/index.js"
 			},
 			"./badge": {
 				"types": "./dist/components/badge/index.d.ts",

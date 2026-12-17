@@ -54,3 +54,4 @@
 @import './filter-bar.css' layer(upwell);
 @import './toolbar.css' layer(upwell);
 @import './command-palette.css' layer(upwell);
+@import './action-bar.css' layer(upwell);

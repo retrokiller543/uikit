@@ -1,0 +1,34 @@
+/*
+ * ActionBar: a bordered, padded strip. A sticky bar keeps a margin from the edge of its view; an
+ * overlay bar is inset from it, and the host keeps that inset free on top of the bar's own size.
+ */
+[data-ui-action-bar] {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+}
+
+[data-ui-action-bar][data-placement='sticky'] {
+	margin: 0.75rem;
+}
+
+[data-ui-action-bar][data-placement='overlay'] {
+	inset-inline: 0.75rem;
+	inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+[data-ui-action-bar-host='overlay'] {
+	padding-block-end: calc(
+		var(--ui-action-bar-size, 0px) + 1.5rem + env(safe-area-inset-bottom, 0px)
+	);
+	scroll-padding-block-end: calc(
+		var(--ui-action-bar-size, 0px) + 1.5rem + env(safe-area-inset-bottom, 0px)
+	);
+}

@@ -1,0 +1,34 @@
+/*
+ * Structural rules for the action bar: where it sits in its scroll container and how much room its
+ * host keeps free for it. A sticky bar stays in the flow, so it needs no reserved room; an overlay
+ * bar is positioned against its parent, which it marks as the anchor, and covers the end of the
+ * host, which pads and scroll-pads by the bar's measured size without growing (border-box). A hidden
+ * bar that keeps its space stays laid out but cannot be seen. Spacing, surface and safe-area insets
+ * belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-action-bar][data-placement='sticky'] {
+		position: sticky;
+		inset-block-end: 0;
+	}
+
+	[data-ui-action-bar][data-placement='overlay'] {
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
+	}
+
+	[data-ui-action-bar][data-visible='false'] {
+		visibility: hidden;
+	}
+
+	[data-ui-action-bar-anchor] {
+		position: relative;
+	}
+
+	[data-ui-action-bar-host='overlay'] {
+		box-sizing: border-box;
+		padding-block-end: var(--ui-action-bar-size, 0px);
+		scroll-padding-block-end: var(--ui-action-bar-size, 0px);
+	}
+}

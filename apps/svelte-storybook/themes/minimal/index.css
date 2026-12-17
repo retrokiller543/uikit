@@ -53,3 +53,4 @@
 @import './filter-bar.css' layer(minimal);
 @import './toolbar.css' layer(minimal);
 @import './command-palette.css' layer(minimal);
+@import './action-bar.css' layer(minimal);
