@@ -8,7 +8,7 @@ import type {
 import type { SnippetOrLabel } from '../../utils/index.js';
 
 /** The components that render a DialogBase, which names their `data-ui-<kind>` markup. */
-export type DialogKind = 'dialog' | 'confirm-dialog' | 'sheet';
+export type DialogKind = 'dialog' | 'confirm-dialog' | 'sheet' | 'command-palette';
 
 /**
  * Props of DialogBase, the unexported component under Dialog, ConfirmDialog and Sheet. Not part of

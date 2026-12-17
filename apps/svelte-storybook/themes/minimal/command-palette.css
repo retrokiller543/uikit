@@ -1,0 +1,78 @@
+/* CommandPalette: the Dialog panel with a search field and a plain list of commands under quiet headings. */
+[data-ui-command-palette] {
+	inline-size: 36rem;
+	max-inline-size: calc(100vw - 2rem);
+	max-block-size: min(28rem, 80vh);
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow);
+}
+
+[data-ui-command-palette]::backdrop {
+	background: rgb(0 0 0 / 0.4);
+}
+
+[data-ui-command-palette-input] {
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding: 0.75rem 1rem;
+	border: 0;
+	border-block-end: 1px solid var(--border);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+[data-ui-command-palette-input]:focus-visible {
+	outline: none;
+	border-block-end-color: var(--accent);
+}
+
+[data-ui-command-palette-list] {
+	padding: 0.25rem;
+}
+
+[data-ui-command-palette-heading] {
+	padding: 0.5rem 0.5rem 0.25rem;
+	color: var(--muted);
+	font-size: 0.8em;
+}
+
+[data-ui-command-palette-option] {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.4rem 0.5rem;
+	border-radius: var(--radius);
+	cursor: default;
+}
+
+[data-ui-command-palette-option][data-active] {
+	outline: none;
+	background: var(--hover);
+}
+
+[data-ui-command-palette-option][data-disabled] {
+	opacity: 0.5;
+}
+
+[data-ui-command-palette-shortcut] {
+	color: var(--muted);
+	font: inherit;
+	font-size: 0.85em;
+}
+
+[data-ui-command-palette-status]:not(:empty) {
+	padding: 0.75rem 1rem;
+	color: var(--muted);
+}
+
+@media (forced-colors: active) {
+	[data-ui-command-palette-option][data-active] {
+		outline: 2px solid Highlight;
+	}
+}

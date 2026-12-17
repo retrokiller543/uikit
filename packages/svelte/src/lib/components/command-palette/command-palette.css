@@ -1,0 +1,38 @@
+/*
+ * Structural rules for the command palette. Its dialog title only names it, so it is visually
+ * hidden. The body holds the search field and the list; the list scrolls on its own when a theme caps
+ * its height. Focus stays on the search field while a command is active, so the browser draws no ring
+ * on the options: the active option gets the user agent's own focus outline until a theme replaces
+ * it. Surface, spacing and every state look belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-command-palette-header] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	[data-ui-command-palette-body] {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-block-size: 0;
+	}
+
+	[data-ui-command-palette-list] {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	[data-ui-command-palette-option][data-active] {
+		outline: auto;
+	}
+}

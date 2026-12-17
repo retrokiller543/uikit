@@ -1,0 +1,24 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "CommandPalette",
+	"root": "data-ui-command-palette",
+	"parts": {
+		"header": "data-ui-command-palette-header",
+		"title": "data-ui-command-palette-title",
+		"body": "data-ui-command-palette-body",
+		"input": "data-ui-command-palette-input",
+		"list": "data-ui-command-palette-list",
+		"group": "data-ui-command-palette-group",
+		"heading": "data-ui-command-palette-heading",
+		"option": "data-ui-command-palette-option",
+		"label": "data-ui-command-palette-label",
+		"shortcut": "data-ui-command-palette-shortcut",
+		"status": "data-ui-command-palette-status",
+		"loading": "data-ui-command-palette-loading",
+		"empty": "data-ui-command-palette-empty"
+	},
+	"state": {
+		"data-active": "boolean",
+		"data-disabled": "boolean"
+	}
+}

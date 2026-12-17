@@ -5,7 +5,7 @@
  * and motion belong to the theme.
  */
 @layer uikit-structure {
-	:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet]) {
+	:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet], [data-ui-command-palette]) {
 		box-sizing: border-box;
 
 		&[open] {

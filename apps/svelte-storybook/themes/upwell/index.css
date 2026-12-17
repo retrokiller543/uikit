@@ -53,3 +53,4 @@
 @import './table.css' layer(upwell);
 @import './filter-bar.css' layer(upwell);
 @import './toolbar.css' layer(upwell);
+@import './command-palette.css' layer(upwell);
