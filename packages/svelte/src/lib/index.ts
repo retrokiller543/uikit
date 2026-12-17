@@ -1,6 +1,7 @@
 export type * from './authoring.js';
 export * from './attachments/index.js';
 export * from './components/accordion/index.js';
+export * from './components/action-bar/index.js';
 export * from './components/badge/index.js';
 export * from './components/banner/index.js';
 export * from './components/breadcrumbs/index.js';
