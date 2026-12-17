@@ -93,6 +93,7 @@ follows `focusin`/`focusout` state held in the model instead of uikit-old's vers
 timeout.
 
 **CommandPalette (T2).**
+
 - Renders `DialogBase` (`components/dialog/DialogBase.svelte`) with a new `DialogKind`
   `'command-palette'`: that gives `data-ui-command-palette` markers, scroll lock, focus return,
   outside-click close and `onrequestclose` without uikit-old's mirrored `open` effect. The title is
@@ -220,9 +221,9 @@ structural CSS, both themes, stories, docs and budget.
     `aria-hidden`, room kept), cleanup on unmount and SSR are tested;
   - `just check test` passes.
 - [ ] **T4 — Tidying pass** (`port/row-15-tidy`), tier: standard. Depends on: T3. Fixes every
-  finding the gates of T1–T3 deferred as tidying, before this branch's first review. Done when the
-  deferred tidying rows are fixed and `just check test` passes.
+      finding the gates of T1–T3 deferred as tidying, before this branch's first review. Done when the
+      deferred tidying rows are fixed and `just check test` passes.
 - [ ] **Review** — `workflow:review` passes on each branch, CodeRabbit has finished on each pull
-  request with every thread answered, and the deferred rare faults are in one follow-up issue.
+      request with every thread answered, and the deferred rare faults are in one follow-up issue.
 
 ## Deviations
