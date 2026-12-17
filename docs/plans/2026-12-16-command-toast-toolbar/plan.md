@@ -227,3 +227,19 @@ structural CSS, both themes, stories, docs and budget.
       request with every thread answered, and the deferred rare faults are in one follow-up issue.
 
 ## Deviations
+
+- **T1, Toolbar markers.** No `data-ui-toolbar-item` marker: the contract helper checks a nested
+  kit Button against the Button contract only, so the toolbar contract has no parts and themes
+  style `[data-ui-toolbar] [data-ui-button]`. Button keeps its default `variant` in the markup; the
+  themes override it under `[data-ui-toolbar]`.
+- **T1, loading items.** A loading item is skipped for the tab stop and activation and gets
+  `tabindex="-1"`; arrows from a focused item that turned loading or disabled go to its enabled
+  neighbours (Toolbar and Tabs).
+- **T1, focus tracking.** "Focus owed after removal" follows `focusin`/`focusout` listeners on the
+  root, settled in a microtask (a removed element's blur has no `relatedTarget`), not `$effect.pre`.
+  Only Chromium is tested.
+- **T1, errors.** Without `onselecterror`, a throw or rejection from `onselect` goes to
+  `reportError` (the window `error` event) instead of being dropped as in uikit-old.
+- **T1, ids.** One `validateIds(items, noun)` in `utils/ids.ts` serves Tabs and Toolbar;
+  `validateTabsItems` stays as a thin wrapper. Items are `Item extends ToolbarItem` with
+  `id: string | number`, as in Carousel.
