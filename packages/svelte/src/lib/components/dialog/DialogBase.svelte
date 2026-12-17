@@ -37,6 +37,7 @@
 		onopenchange,
 		onrequestclose,
 		onclose,
+		onpointerdown,
 		id: suppliedId,
 		...rest
 	}: DialogBaseProps = $props();
@@ -266,7 +267,10 @@
 		);
 	}
 
-	function handlePointerdown(event: PointerEvent): void {
+	function handlePointerdown(
+		event: PointerEvent & { currentTarget: EventTarget & HTMLDialogElement }
+	): void {
+		onpointerdown?.(event);
 		pressedInside = !outsideBox(event);
 	}
 

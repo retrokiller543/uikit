@@ -190,6 +190,15 @@ test('a press inside that is released over the backdrop does not close', async (
 	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
 });
 
+test('a consumer onpointerdown is still called', async () => {
+	const onpointerdown = vi.fn();
+	const screen = await render(DialogTestHost, { onpointerdown });
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	await screen.getByLabelText('Account name').click();
+	expect(onpointerdown).toHaveBeenCalled();
+});
+
 test('locks document scrolling while open unless preventScroll is off', async () => {
 	const locked = await render(DialogTestHost);
 
