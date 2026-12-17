@@ -2,6 +2,7 @@ import { validateIds } from '../../utils/ids.js';
 import { RovingModel } from '../../utils/roving.svelte.js';
 import type { ToolbarItem, ToolbarOrientation } from './types.js';
 
+/** What a {@link ToolbarModel} reads from its owner: the items and the layout direction. */
 type ToolbarModelOptions<Item extends ToolbarItem> = {
 	items: () => readonly Item[];
 	orientation: () => ToolbarOrientation;
@@ -20,8 +21,6 @@ export class ToolbarModel<Item extends ToolbarItem> {
 	readonly tabStop: Item['id'] | undefined;
 
 	#current = $state.raw<Item['id']>();
-	/** Position of the last settled tab stop: where a fallback is looked for. Not reactive. */
-	#lastIndex = 0;
 	#inside = false;
 	#owed = false;
 	#root: HTMLElement | undefined;
@@ -35,13 +34,7 @@ export class ToolbarModel<Item extends ToolbarItem> {
 			isEnabled: ToolbarModel.isEnabled,
 			orientation: options.orientation
 		});
-		this.tabStop = $derived.by(() => {
-			const current = this.visible.find((item) => item.id === this.#current);
-
-			return current && ToolbarModel.isEnabled(current)
-				? current.id
-				: this.roving.nearestEnabled(this.#lastIndex)?.id;
-		});
+		this.tabStop = $derived.by(() => this.roving.tabStop(this.#current));
 	}
 
 	/** Whether the item can take focus and run. */
@@ -72,9 +65,7 @@ export class ToolbarModel<Item extends ToolbarItem> {
 
 	/** Records where the tab stop settled, so a later fallback starts from its index. Call it from an effect. */
 	settle(): void {
-		const index = this.visible.findIndex((item) => item.id === this.tabStop);
-
-		if (index >= 0) this.#lastIndex = index;
+		this.roving.settle(this.tabStop);
 	}
 
 	/**
@@ -83,12 +74,11 @@ export class ToolbarModel<Item extends ToolbarItem> {
 	 * still owed to the nearest item. Returns the cleanup.
 	 */
 	track(root: HTMLElement): () => void {
-		this.#root = root;
-
 		const focusin = () => (this.#inside = true);
 		const focusout = (event: FocusEvent) => {
 			if (event.relatedTarget instanceof Node) {
 				if (root.contains(event.relatedTarget)) return;
+
 				this.#inside = false;
 				this.#owed = false;
 
@@ -100,10 +90,12 @@ export class ToolbarModel<Item extends ToolbarItem> {
 
 		const outside = (event: FocusEvent) => {
 			if (event.target instanceof Node && root.contains(event.target)) return;
+
 			this.#owed = false;
 			this.#inside = false;
 		};
 
+		this.#root = root;
 		root.ownerDocument.addEventListener('focusin', outside);
 		root.addEventListener('focusin', focusin);
 		root.addEventListener('focusout', focusout);

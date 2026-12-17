@@ -1,11 +1,9 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
+import { enter, item, type Screen } from '../../test/toolbar-fixtures.js';
 import ToolbarTestHost from './ToolbarTestHost.svelte';
 
-type Screen = Awaited<ReturnType<typeof render>>;
-
-const item = (screen: Screen, name: string) => screen.getByRole('button', { name });
 const abc = [
 	{ id: 'a', label: 'Alpha' },
 	{ id: 'b', label: 'Beta' },
@@ -14,8 +12,7 @@ const abc = [
 ];
 
 async function focusItem(screen: Screen, name: string) {
-	await item(screen, 'Before').click();
-	await userEvent.tab();
+	await enter(screen);
 	while (document.activeElement?.textContent?.trim() !== name)
 		await userEvent.keyboard('{ArrowRight}');
 }

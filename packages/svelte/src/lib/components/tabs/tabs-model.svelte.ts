@@ -42,8 +42,6 @@ export class TabsModel<Item extends TabsItem> {
 
 	readonly #options: TabsModelOptions<Item>;
 	#visited = $state.raw<readonly string[]>([]);
-	/** Index of the last settled selection: where a fallback is looked for. Not reactive. */
-	#lastIndex = 0;
 	#focusSource: TabsChangeSource | undefined;
 
 	constructor(options: TabsModelOptions<Item>) {
@@ -55,13 +53,7 @@ export class TabsModel<Item extends TabsItem> {
 			orientation: options.orientation,
 			beforeFocus: () => (this.#focusSource = 'keyboard')
 		});
-		this.selected = $derived.by(() => {
-			const current = this.items.find((item) => item.id === options.value());
-
-			return current && !current.disabled
-				? current.id
-				: this.roving.nearestEnabled(this.#lastIndex)?.id;
-		});
+		this.selected = $derived.by(() => this.roving.tabStop(options.value()));
 	}
 
 	get selectedItem(): Item | undefined {
@@ -98,10 +90,8 @@ export class TabsModel<Item extends TabsItem> {
 	 */
 	settle(): Item['id'] | undefined {
 		const selected = this.selected;
-		const index = this.items.findIndex((item) => item.id === selected);
 
-		if (selected !== undefined && index >= 0) {
-			this.#lastIndex = index;
+		if (selected !== undefined && this.roving.settle(selected)) {
 			untrack(() => {
 				if (!this.#visited.includes(selected)) this.#visited = [...this.#visited, selected];
 			});

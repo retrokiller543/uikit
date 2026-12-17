@@ -1,19 +1,8 @@
 import { expect, test } from 'vitest';
-import { render } from 'vitest-browser-svelte';
+import { ignore, open } from '../../test/command-palette-browser.js';
 import { activeName, optionNames } from '../../test/command-palette-fixtures.js';
 import { press } from '../../test/press.js';
 import { expectContract } from '../../test/contract.js';
-import CommandPaletteTestHost from './CommandPaletteTestHost.svelte';
-
-const ignore = ['data-testid'];
-
-async function open(props: Record<string, unknown> = {}) {
-	const screen = await render(CommandPaletteTestHost, props);
-
-	await screen.getByRole('button', { name: 'Open palette' }).click();
-
-	return screen;
-}
 
 test('opens a named modal with a combobox pointing at a listbox, within its contract', async () => {
 	const screen = await open();

@@ -1,16 +1,8 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
+import { enter, item } from '../../test/toolbar-fixtures.js';
 import ToolbarTestHost from './ToolbarTestHost.svelte';
-
-type Screen = Awaited<ReturnType<typeof render>>;
-
-const item = (screen: Screen, name: string) => screen.getByRole('button', { name });
-
-async function enter(screen: Screen) {
-	await item(screen, 'Before').click();
-	await userEvent.tab();
-}
 
 const items = [
 	{ id: 'a', label: 'Alpha' },

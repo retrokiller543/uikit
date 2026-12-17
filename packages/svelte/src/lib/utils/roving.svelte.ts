@@ -1,6 +1,7 @@
 /** Where a key moves focus among the enabled items. */
 export type RovingDirection = 'previous' | 'next' | 'first' | 'last';
 
+/** What a {@link RovingModel} reads from its owner: the items, which can take focus, and the layout. */
 type RovingOptions<Item extends { id: string | number }> = {
 	/** The items in order, already validated. */
 	items: () => readonly Item[];
@@ -23,6 +24,8 @@ export class RovingModel<
 	readonly #options: RovingOptions<Item>;
 	readonly #elements = new Map<Item['id'], Element>();
 	#quiet = false;
+	/** Index of the last settled tab stop: where a fallback is looked for. Not reactive. */
+	#lastIndex = 0;
 
 	constructor(options: RovingOptions<Item>) {
 		this.#options = options;
@@ -58,11 +61,33 @@ export class RovingModel<
 		);
 	}
 
+	/**
+	 * The tab stop: `current` when it names an enabled item, otherwise the nearest enabled item to
+	 * where the last one settled.
+	 */
+	tabStop(current: Item['id'] | undefined): Item['id'] | undefined {
+		const item = this.#options.items().find((candidate) => candidate.id === current);
+
+		return item && this.#options.isEnabled(item)
+			? item.id
+			: this.nearestEnabled(this.#lastIndex)?.id;
+	}
+
+	/** Records where the tab stop settled, so a later fallback starts from its index. True if `id` is an item. */
+	settle(id: Item['id'] | undefined): boolean {
+		const index = this.#options.items().findIndex((item) => item.id === id);
+
+		if (index >= 0) this.#lastIndex = index;
+
+		return index >= 0;
+	}
+
 	/** Moves focus to the item's element, as the keyboard does, unless it already has it. */
 	focus(id: Item['id']): void {
 		const element = this.#elements.get(id);
 
 		if (!element || element === document.activeElement) return;
+
 		this.#options.beforeFocus?.();
 		element.focus();
 	}
@@ -75,6 +100,7 @@ export class RovingModel<
 		const element = this.#elements.get(id);
 
 		if (!element) return;
+
 		this.#quiet = true;
 		element.focus({ preventScroll: true });
 		this.#quiet = false;
@@ -124,16 +150,15 @@ export class RovingModel<
 		id: Item['id'],
 		direction: RovingDirection
 	): Item | undefined {
+		const index = enabled.findIndex((item) => item.id === id);
+		const position = items.findIndex((item) => item.id === id);
+
 		if (direction === 'first') return enabled[0];
 		if (direction === 'last') return enabled.at(-1);
-
-		const index = enabled.findIndex((item) => item.id === id);
 
 		if (index >= 0) {
 			return enabled[(index + (direction === 'next' ? 1 : -1) + enabled.length) % enabled.length];
 		}
-
-		const position = items.findIndex((item) => item.id === id);
 
 		if (position < 0) return enabled[direction === 'next' ? 0 : enabled.length - 1];
 
@@ -148,6 +173,7 @@ export class RovingModel<
 		const direction = this.direction(event, event.currentTarget);
 
 		if (!direction) return;
+
 		event.preventDefault();
 		this.move(item.id, direction);
 	}

@@ -69,7 +69,8 @@
 	import type { ComboboxOption } from '../combobox/types.js';
 	import DialogBase from '../dialog/DialogBase.svelte';
 	import './command-palette.css';
-	import { arrange, sections } from './groups.js';
+	import { isComposing } from '../../utils/composing.js';
+	import { arrange, sections, type Section } from './groups.js';
 	import { defaultLabels } from './labels.js';
 	import type {
 		CommandPaletteItem,
@@ -163,7 +164,7 @@
 	}
 
 	function keydown(event: KeyboardEvent): void {
-		if (event.isComposing || event.keyCode === 229) return;
+		if (isComposing(event)) return;
 		if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
 
 		const run = action(event.key);
@@ -191,6 +192,10 @@
 		if (id) list?.querySelector(`[id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
 	});
 </script>
+
+{#snippet rows(section: Section<Option>)}
+	{#each section.options as option (option.value)}{@render row(option)}{/each}
+{/snippet}
 
 {#snippet row(option: Option)}
 	{@const entry = itemOf(option)}
@@ -253,10 +258,10 @@
 					{@const headingId = `${listId}-group-${index}`}
 					<div role="group" aria-labelledby={headingId} data-ui-command-palette-group>
 						<div id={headingId} data-ui-command-palette-heading>{section.heading}</div>
-						{#each section.options as option (option.value)}{@render row(option)}{/each}
+						{@render rows(section)}
 					</div>
 				{:else}
-					{#each section.options as option (option.value)}{@render row(option)}{/each}
+					{@render rows(section)}
 				{/if}
 			{/each}
 		</div>
