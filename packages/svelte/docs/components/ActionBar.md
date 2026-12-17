@@ -65,7 +65,7 @@ what a command does and any pending state.
 
 Exactly one enabled, visible item is in the tab order. Arrow keys move along `orientation` and
 wrap (horizontal arrows are swapped in a right-to-left context), Home and End go to the ends. A
-`disabled`, `hidden` or `loading` item is skipped and never runs. The tab stop stays on the same
+`disabled`, `hidden` or `loading` item is skipped by the keys and never runs; a `loading` item that already has focus keeps it. The tab stop stays on the same
 id when `items` changes; when the item that held focus goes away, focus moves to the nearest
 item, and an update while focus is elsewhere never takes it.
 
@@ -164,14 +164,14 @@ Takes exactly one alternative of `AccessibleName`.
 
 One command button of a `Toolbar`. Extra members are kept and reach the snippets and `onselect`.
 
-| Member      | Type               | Default | Description                                                                                             |
-| ----------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `id`        | `string \| number` |         | Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty, not `NaN` and unique. |
-| `label`     | `string`           |         | Visible text and accessible name of the button, unless the `item` snippet renders it.                   |
-| `icon?`     | `Snippet`          |         | Decorative icon shown beside the label.                                                                 |
-| `disabled?` | `boolean`          | `false` | Takes the item out of focus and activation.                                                             |
-| `hidden?`   | `boolean`          | `false` | Leaves the item out of the markup and the keyboard order.                                               |
-| `loading?`  | `boolean`          | `false` | Shows the button's loading state and takes the item out of focus and activation.                        |
+| Member      | Type               | Default | Description                                                                                                                            |
+| ----------- | ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | `string \| number` |         | Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty, not `NaN` and unique.                                |
+| `label`     | `string`           |         | Visible text and accessible name of the button, unless the `item` snippet renders it.                                                  |
+| `icon?`     | `Snippet`          |         | Decorative icon shown beside the label.                                                                                                |
+| `disabled?` | `boolean`          | `false` | Takes the item out of focus and activation.                                                                                            |
+| `hidden?`   | `boolean`          | `false` | Leaves the item out of the markup and the keyboard order.                                                                              |
+| `loading?`  | `boolean`          | `false` | Shows the button's loading state, takes the item out of the tab order and activation, and leaves focus that is already on it in place. |
 
 ### DataDrivenAuthoring<Source extends object, Templates extends object = object>
 
