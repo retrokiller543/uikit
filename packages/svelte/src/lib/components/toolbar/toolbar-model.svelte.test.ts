@@ -60,6 +60,20 @@ test('focus owed is dropped once focus goes to a control outside the toolbar', (
 	stop();
 });
 
+test('focus owed is dropped when an outside control took focus and then blurred to the body', () => {
+	const { root, outside, model, stop } = setUp();
+	const gone = addButton(root);
+
+	gone.focus();
+	gone.remove();
+	model.restore();
+	outside.focus();
+	outside.blur();
+	model.register('a', addButton(root));
+	expect(document.activeElement).toBe(document.body);
+	stop();
+});
+
 test('restore leaves focus on a control outside the toolbar, even right after a focus loss inside', () => {
 	const { root, outside, model, stop } = setUp();
 	const inside = addButton(root);

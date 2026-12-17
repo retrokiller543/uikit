@@ -98,10 +98,16 @@ export class ToolbarModel<Item extends ToolbarItem> {
 			queueMicrotask(() => (this.#inside = root.contains(document.activeElement)));
 		};
 
+		const outside = (event: FocusEvent) => {
+			if (!(event.target instanceof Node) || !root.contains(event.target)) this.#owed = false;
+		};
+
+		root.ownerDocument.addEventListener('focusin', outside);
 		root.addEventListener('focusin', focusin);
 		root.addEventListener('focusout', focusout);
 
 		return () => {
+			root.ownerDocument.removeEventListener('focusin', outside);
 			root.removeEventListener('focusin', focusin);
 			root.removeEventListener('focusout', focusout);
 			this.#root = undefined;
