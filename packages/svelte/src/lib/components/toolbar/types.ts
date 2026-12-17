@@ -8,7 +8,7 @@ export type ToolbarOrientation = 'horizontal' | 'vertical';
 
 /** One command button of a {@link Toolbar}. Extra members are kept and reach the snippets and `onselect`. */
 export type ToolbarItem = {
-	/** Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty and unique. */
+	/** Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty, not `NaN` and unique. */
 	id: string | number;
 	/** Visible text and accessible name of the button, unless the `item` snippet renders it. */
 	label: string;

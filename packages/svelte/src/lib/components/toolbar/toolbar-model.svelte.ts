@@ -23,6 +23,7 @@ export class ToolbarModel<Item extends ToolbarItem> {
 	/** Position of the last settled tab stop: where a fallback is looked for. Not reactive. */
 	#lastIndex = 0;
 	#inside = false;
+	#owed = false;
 	#root: HTMLElement | undefined;
 
 	constructor(options: ToolbarModelOptions<Item>) {
@@ -53,6 +54,22 @@ export class ToolbarModel<Item extends ToolbarItem> {
 		if (ToolbarModel.isEnabled(item)) this.#current = item.id;
 	}
 
+	/** Registers the element of an item; if focus is owed to it, it gets the focus now. Returns the cleanup. */
+	register(id: Item['id'], element: HTMLElement): () => void {
+		const cleanup = this.roving.register(id, element);
+
+		if (this.#owed && id === this.tabStop && ToolbarModel.#unclaimed()) {
+			this.#owed = false;
+			this.roving.focus(id);
+		}
+
+		return cleanup;
+	}
+
+	static #unclaimed(): boolean {
+		return !document.activeElement || document.activeElement === document.body;
+	}
+
 	/** Records where the tab stop settled, so a later fallback starts from its index. Call it from an effect. */
 	settle(): void {
 		const index = this.visible.findIndex((item) => item.id === this.tabStop);
@@ -70,7 +87,14 @@ export class ToolbarModel<Item extends ToolbarItem> {
 
 		const focusin = () => (this.#inside = true);
 		const focusout = (event: FocusEvent) => {
-			if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
+			if (event.relatedTarget instanceof Node) {
+				if (root.contains(event.relatedTarget)) return;
+				this.#inside = false;
+				this.#owed = false;
+
+				return;
+			}
+
 			queueMicrotask(() => (this.#inside = root.contains(document.activeElement)));
 		};
 
@@ -91,11 +115,12 @@ export class ToolbarModel<Item extends ToolbarItem> {
 	restore(): void {
 		const root = this.#root;
 		const active = document.activeElement;
-		const lost = !root?.contains(active) || (active as HTMLElement).matches(':disabled');
+		const lost = ToolbarModel.#unclaimed() || (active as HTMLElement).matches(':disabled');
 
-		if (!this.#inside || !lost) return;
+		if (!this.#inside || !lost || !root) return;
 
-		if (this.tabStop === undefined) this.#inside = Boolean(root?.contains(active));
-		else this.roving.focus(this.tabStop);
+		if (this.tabStop === undefined) this.#inside = root.contains(active);
+		else if (this.roving.element(this.tabStop)) this.roving.focus(this.tabStop);
+		else this.#owed = true;
 	}
 }

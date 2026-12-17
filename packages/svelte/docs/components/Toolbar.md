@@ -10,7 +10,7 @@ The exports documented here come from `@tosic/uikit-svelte/toolbar`, `@tosic/uik
 
 A row or column of command buttons rendered from `items`, with one tab stop: a `role="toolbar"`
 holding one kit Button per visible item. The required accessible name is `aria-label` or
-`aria-labelledby`. Item ids may be strings or numbers and must be non-empty and unique; Toolbar
+`aria-labelledby`. Item ids may be strings or numbers and must be non-empty, not `NaN` and unique; Toolbar
 throws otherwise. Toolbar owns the rendering, the roving focus and the dispatch; the consumer owns
 what a command does and any pending state.
 
@@ -70,14 +70,14 @@ Takes exactly one alternative of `AccessibleName`.
 
 One command button of a `Toolbar`. Extra members are kept and reach the snippets and `onselect`.
 
-| Member      | Type               | Default | Description                                                                                  |
-| ----------- | ------------------ | ------- | -------------------------------------------------------------------------------------------- |
-| `id`        | `string \| number` |         | Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty and unique. |
-| `label`     | `string`           |         | Visible text and accessible name of the button, unless the `item` snippet renders it.        |
-| `icon?`     | `Snippet`          |         | Decorative icon shown beside the label.                                                      |
-| `disabled?` | `boolean`          | `false` | Takes the item out of focus and activation.                                                  |
-| `hidden?`   | `boolean`          | `false` | Leaves the item out of the markup and the keyboard order.                                    |
-| `loading?`  | `boolean`          | `false` | Shows the button's loading state and takes the item out of focus and activation.             |
+| Member      | Type               | Default | Description                                                                                             |
+| ----------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
+| `id`        | `string \| number` |         | Identity of the item: the tab stop holds it and `onselect` reports it. Non-empty, not `NaN` and unique. |
+| `label`     | `string`           |         | Visible text and accessible name of the button, unless the `item` snippet renders it.                   |
+| `icon?`     | `Snippet`          |         | Decorative icon shown beside the label.                                                                 |
+| `disabled?` | `boolean`          | `false` | Takes the item out of focus and activation.                                                             |
+| `hidden?`   | `boolean`          | `false` | Leaves the item out of the markup and the keyboard order.                                               |
+| `loading?`  | `boolean`          | `false` | Shows the button's loading state and takes the item out of focus and activation.                        |
 
 ### AccessibleName
 

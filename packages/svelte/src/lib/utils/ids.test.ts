@@ -13,3 +13,9 @@ test('throws for an empty id and for a repeated id, naming the item', () => {
 	);
 	expect(() => validateIds([{ id: 1 }, { id: 1 }], 'Thing')).toThrow('Thing id "1" is not unique.');
 });
+
+test('throws for a NaN id, which never equals itself', () => {
+	expect(() => validateIds([{ id: 'a' }, { id: NaN }], 'Thing')).toThrow(
+		'Thing 1 needs an id that is not NaN.'
+	);
+});

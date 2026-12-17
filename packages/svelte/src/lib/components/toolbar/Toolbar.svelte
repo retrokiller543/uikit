@@ -2,7 +2,7 @@
 	@component
 	A row or column of command buttons rendered from `items`, with one tab stop: a `role="toolbar"`
 	holding one kit Button per visible item. The required accessible name is `aria-label` or
-	`aria-labelledby`. Item ids may be strings or numbers and must be non-empty and unique; Toolbar
+	`aria-labelledby`. Item ids may be strings or numbers and must be non-empty, not `NaN` and unique; Toolbar
 	throws otherwise. Toolbar owns the rendering, the roving focus and the dispatch; the consumer owns
 	what a command does and any pending state.
 
@@ -98,7 +98,7 @@
 			})}
 		{/snippet}
 		<Button
-			{@attach (node: HTMLElement) => model.roving.register(entry.id, node)}
+			{@attach (node: HTMLElement) => model.register(entry.id, node)}
 			label={content ? label : entry.label}
 			icon={entry.icon}
 			disabled={entry.disabled}

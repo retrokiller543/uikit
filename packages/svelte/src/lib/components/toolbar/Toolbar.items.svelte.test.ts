@@ -94,3 +94,24 @@ test('focus stuck on a disabled item moves to the nearest item once one is enabl
 	await screen.rerender({ items: [{ ...pair[0], disabled: true }, pair[1]] });
 	await expect.element(item(screen, 'Beta')).toHaveFocus();
 });
+
+test('focus handed to a control outside the toolbar in the same update is not taken back', async () => {
+	const screen = await render(ToolbarTestHost, { items: abc });
+
+	await focusItem(screen, 'Beta');
+
+	const update = screen.rerender({ items: [abc[0], abc[2], abc[3]] });
+
+	item(screen, 'After').element().focus();
+	await update;
+	await expect.element(item(screen, 'After')).toHaveFocus();
+});
+
+test('when every visible item is replaced, focus moves to the new tab stop', async () => {
+	const screen = await render(ToolbarTestHost, { items: abc.slice(0, 2) });
+
+	await focusItem(screen, 'Beta');
+	await screen.rerender({ items: abc.slice(2) });
+	await expect.element(item(screen, 'Delta')).toHaveFocus();
+	await expect.element(item(screen, 'Delta')).toHaveAttribute('tabindex', '0');
+});
