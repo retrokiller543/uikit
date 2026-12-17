@@ -136,9 +136,9 @@ test('Tab leaves the list from the selected tab to the panel', async () => {
 	await expect.element(screen.getByRole('tabpanel', { name: 'Activity' })).toHaveFocus();
 });
 
+// A disabled tab gets no key from the browser, so the key is dispatched to it.
 test('arrows from a focused tab that became disabled go to its neighbours', async () => {
 	const screen = await render(TabsTestHost, { activation: 'manual' });
-	// A disabled tab gets no key from the browser, so the key is dispatched to it.
 	const press = (name: string, key: string) =>
 		tab(screen, name)
 			.element()

@@ -105,31 +105,42 @@ export class RovingModel<
 		return event.key === back ? 'previous' : event.key === forward ? 'next' : undefined;
 	}
 
-	/** Moves focus from the item in `direction` among the enabled items, wrapping at the ends. */
+	/**
+	 * Moves focus from the item in `direction` among the enabled items, wrapping at the ends. An id
+	 * that is not an item starts at the end the move faces; a focused item that is not enabled, such
+	 * as a loading one, moves to its enabled neighbour.
+	 */
 	move(id: Item['id'], direction: RovingDirection): void {
 		const items = this.#options.items();
 		const enabled = items.filter(this.#options.isEnabled);
-		const count = enabled.length;
-		const index = enabled.findIndex((item) => item.id === id);
-		const position = items.findIndex((item) => item.id === id);
-		let target: Item | undefined;
-
-		if (direction === 'first') target = enabled[0];
-		else if (direction === 'last') target = enabled.at(-1);
-		else if (index >= 0) {
-			target = enabled[(index + (direction === 'next' ? 1 : -1) + count) % count];
-		} else if (position < 0) {
-			// Not an item at all: start at the end the move faces.
-			target = enabled[direction === 'next' ? 0 : count - 1];
-		} else {
-			// A focused item that is not enabled, such as a loading one: go to its neighbour.
-			const after = items.slice(position + 1).filter(this.#options.isEnabled);
-			const before = items.slice(0, position).filter(this.#options.isEnabled);
-
-			target = direction === 'next' ? (after[0] ?? before[0]) : (before.at(-1) ?? after.at(-1));
-		}
+		const target = this.#target(items, enabled, id, direction);
 
 		if (target) this.focus(target.id);
+	}
+
+	#target(
+		items: readonly Item[],
+		enabled: Item[],
+		id: Item['id'],
+		direction: RovingDirection
+	): Item | undefined {
+		if (direction === 'first') return enabled[0];
+		if (direction === 'last') return enabled.at(-1);
+
+		const index = enabled.findIndex((item) => item.id === id);
+
+		if (index >= 0) {
+			return enabled[(index + (direction === 'next' ? 1 : -1) + enabled.length) % enabled.length];
+		}
+
+		const position = items.findIndex((item) => item.id === id);
+
+		if (position < 0) return enabled[direction === 'next' ? 0 : enabled.length - 1];
+
+		const after = items.slice(position + 1).filter(this.#options.isEnabled);
+		const before = items.slice(0, position).filter(this.#options.isEnabled);
+
+		return direction === 'next' ? (after[0] ?? before[0]) : (before.at(-1) ?? after.at(-1));
 	}
 
 	/** Handles a key on the item's element: the arrow keys, Home and End move focus. */

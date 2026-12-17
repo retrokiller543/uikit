@@ -94,7 +94,8 @@ export class ToolbarModel<Item extends ToolbarItem> {
 		const lost = !root?.contains(active) || (active as HTMLElement).matches(':disabled');
 
 		if (!this.#inside || !lost) return;
-		if (this.tabStop === undefined) this.#inside = false;
+
+		if (this.tabStop === undefined) this.#inside = Boolean(root?.contains(active));
 		else this.roving.focus(this.tabStop);
 	}
 }

@@ -84,3 +84,13 @@ test('focus lost with the only item is not owed once the user focuses elsewhere'
 	await screen.rerender({ items: only });
 	await expect.element(item(screen, 'After')).toHaveFocus();
 });
+
+test('focus stuck on a disabled item moves to the nearest item once one is enabled again', async () => {
+	const pair = abc.slice(0, 2);
+	const screen = await render(ToolbarTestHost, { items: pair });
+
+	await focusItem(screen, 'Alpha');
+	await screen.rerender({ items: pair.map((entry) => ({ ...entry, disabled: true })) });
+	await screen.rerender({ items: [{ ...pair[0], disabled: true }, pair[1]] });
+	await expect.element(item(screen, 'Beta')).toHaveFocus();
+});
