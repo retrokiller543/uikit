@@ -6,7 +6,7 @@ type Follower = {
 
 /**
  * The hosts of one document in mount order, its modal dialogs with the topmost last, and the
- * element focused last.
+ * element focused last, unless focus has left it for nothing since.
  */
 type Coordinator = {
 	followers: Set<Follower>;
@@ -33,6 +33,7 @@ const coordinators = new WeakMap<Document, Coordinator>();
  * - Focus inside the element survives a move, also when its dialog is removed. A dialog that opens
  *   still takes focus, and one that closes still returns it to what was focused before. The browser
  *   cannot return it to something inside this element, so handle the dialog's `close` event for that.
+ * - Showing the element never takes focus, so `autofocus` inside it has no effect then.
  * - The attachment owns the `popover` attribute, and the browser's default popover styles (such as
  *   `margin`, `border`, `padding` and `background`) apply, so reset the ones you do not want.
  * - The element leaves its parent while a modal is open. Wrap it in an element that stays put when
@@ -69,6 +70,9 @@ function createCoordinator(document: Document): Coordinator {
 	const trackFocus = ({ target }: FocusEvent) => {
 		coordinator.focused = target as Element;
 	};
+	const trackBlur = ({ target, relatedTarget }: FocusEvent) => {
+		if (!relatedTarget) forgetBlurred(document, coordinator, target as Element);
+	};
 	const observer = new MutationObserver((records) => {
 		let opened = false;
 
@@ -88,6 +92,7 @@ function createCoordinator(document: Document): Coordinator {
 		stop: () => {
 			observer.disconnect();
 			document.removeEventListener('focusin', trackFocus, true);
+			document.removeEventListener('focusout', trackBlur, true);
 			coordinators.delete(document);
 		}
 	};
@@ -96,9 +101,27 @@ function createCoordinator(document: Document): Coordinator {
 
 	observer.observe(document, { attributeFilter: ['open'], childList: true, subtree: true });
 	document.addEventListener('focusin', trackFocus, true);
+	document.addEventListener('focusout', trackBlur, true);
 	coordinators.set(document, coordinator);
 
 	return coordinator;
+}
+
+/**
+ * Forgets an element that was blurred on purpose, but not one that lost focus because it was removed
+ * or because the window did. Chromium reports a removal just before it happens, so whether the
+ * element is still there is only known a microtask later. A dialog that closes is synced before that.
+ */
+function forgetBlurred(document: Document, coordinator: Coordinator, blurred: Element): void {
+	queueMicrotask(() => {
+		if (
+			coordinator.focused === blurred &&
+			blurred.isConnected &&
+			document.activeElement !== blurred
+		) {
+			coordinator.focused = null;
+		}
+	});
 }
 
 function bringToFront(modals: Set<Element>, modal: Element): void {
@@ -127,7 +150,6 @@ function sync(document: Document, coordinator: Coordinator, raise = false): void
 
 	for (const follower of coordinator.followers) {
 		const { host, marker } = follower;
-		const { parentNode } = host;
 		const home = marker ?? host;
 
 		if (marker && !marker.isConnected) {
@@ -137,24 +159,24 @@ function sync(document: Document, coordinator: Coordinator, raise = false): void
 
 		if (!home.isConnected || (modal && host.contains(modal))) continue;
 
-		if (!modal || modal.contains(home)) returnHome(follower);
-		else if (host.parentNode !== modal) {
-			if (!marker) {
-				follower.marker = document.createComment('');
-				host.before(follower.marker);
+		keepFocus(document, coordinator, host, () => {
+			if (!modal || modal.contains(home)) returnHome(follower);
+			else if (host.parentNode !== modal) {
+				if (!marker) {
+					follower.marker = document.createComment('');
+					host.before(follower.marker);
+				}
+
+				move(host, modal, null);
 			}
 
-			move(host, modal, null);
-		}
+			raise ||= !host.matches(':popover-open');
 
-		raise ||= !host.matches(':popover-open');
-
-		if (raise) {
-			host.hidePopover();
-			host.showPopover();
-		}
-
-		if (host.parentNode !== parentNode) restoreFocus(document, coordinator, host);
+			if (raise) {
+				host.hidePopover();
+				host.showPopover();
+			}
+		});
 	}
 }
 
@@ -179,12 +201,13 @@ function release(document: Document, coordinator: Coordinator, follower: Followe
 
 	if (!followers.delete(follower)) return;
 
-	if (host.parentNode) returnHome(follower);
-	else marker?.remove();
+	keepFocus(document, coordinator, host, () => {
+		if (host.parentNode) returnHome(follower);
+		else marker?.remove();
 
-	host.popover = null;
+		host.popover = null;
+	});
 
-	if (marker) restoreFocus(document, coordinator, host);
 	if (followers.size === 0) stop();
 }
 
@@ -199,11 +222,36 @@ function move(host: HTMLElement, parent: Node, before: Node | null): void {
 	}
 }
 
-/** Focuses what was focused last when it is in the host and moving it left nothing focused. */
-function restoreFocus(document: Document, { focused }: Coordinator, host: HTMLElement): void {
+/**
+ * Runs `place` and leaves focus as it was: moving can lose it, and showing a popover focuses an
+ * `autofocus` element inside. When nothing had focus and the host moved, the element in it that was
+ * focused last gets focus back, since it lost it with its dialog.
+ */
+function keepFocus(
+	document: Document,
+	coordinator: Coordinator,
+	host: HTMLElement,
+	place: () => void
+): void {
 	const { activeElement, body } = document;
+	const { focused } = coordinator;
+	const { parentNode } = host;
 
-	if (focused && host.contains(focused) && (!activeElement || activeElement === body)) {
-		(focused as HTMLElement).focus({ preventScroll: true });
+	place();
+
+	const lost =
+		(!activeElement || activeElement === body) &&
+		host.parentNode !== parentNode &&
+		!!focused &&
+		host.contains(focused);
+	const target = (lost ? focused : activeElement) as HTMLElement | null;
+
+	if (document.activeElement === target) return;
+
+	target?.focus({ preventScroll: true });
+
+	if (document.activeElement !== target && host.contains(document.activeElement)) {
+		(document.activeElement as HTMLElement).blur();
+		coordinator.focused = focused;
 	}
 }

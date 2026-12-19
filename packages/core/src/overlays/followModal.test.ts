@@ -1,79 +1,18 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import {
+	addDialog,
+	addHost,
+	addPlace,
+	cleanUp,
+	expectNothingLeft,
+	expectOnTop,
+	follow,
+	openModal,
+	settle
+} from './followModal.fixtures.js';
 import { followModal } from './followModal.js';
 
-const cleanups: (() => void)[] = [];
-
-afterEach(() => {
-	for (const cleanup of cleanups.splice(0)) cleanup();
-
-	document.body.replaceChildren();
-	vi.restoreAllMocks();
-});
-
-function addPlace(parent: Element = document.body) {
-	const place = document.createElement('div');
-	const host = document.createElement('div');
-
-	host.style.cssText = 'position: fixed; inset: 0; width: 200px; height: 200px; margin: 0;';
-	host.innerHTML = '<button>Undo</button>';
-	place.append(host);
-	parent.append(place);
-
-	return { place, host, button: host.querySelector('button')! };
-}
-
-function follow(host: HTMLElement): () => void {
-	const cleanup = followModal(host) as () => void;
-
-	cleanups.push(cleanup);
-
-	return cleanup;
-}
-
-function addHost(parent?: Element) {
-	const parts = addPlace(parent);
-
-	return { ...parts, cleanup: follow(parts.host) };
-}
-
-function addDialog(parent: Element = document.body): HTMLDialogElement {
-	const dialog = document.createElement('dialog');
-
-	dialog.innerHTML = '<button>Inside</button>';
-	parent.append(dialog);
-
-	return dialog;
-}
-
-function openModal(parent?: Element): HTMLDialogElement {
-	const dialog = addDialog(parent);
-
-	dialog.showModal();
-
-	return dialog;
-}
-
-/** Makes the module fall back to `insertBefore` for the rest of the test. */
-function withoutMoveBefore(): void {
-	const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'moveBefore')!;
-
-	Reflect.deleteProperty(Element.prototype, 'moveBefore');
-	cleanups.push(() => Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
-}
-
-/** Waits until the mutations made so far have been observed, and then for a frame. */
-async function settle(): Promise<void> {
-	await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-}
-
-function expectOnTop(host: HTMLElement): void {
-	expect(host.contains(document.elementFromPoint(150, 150))).toBe(true);
-}
-
-function expectNothingLeft(place: HTMLElement, host: HTMLElement): void {
-	expect(host.hasAttribute('popover')).toBe(false);
-	expect([...place.childNodes].filter((node) => node !== host)).toEqual([]);
-}
+afterEach(cleanUp);
 
 test('moves a host mounted after a modal opened into it, above it', () => {
 	const dialog = openModal();
@@ -186,77 +125,6 @@ test('stays where it is when the modal was opened from inside it', async () => {
 
 	expect(host.parentNode).toBe(place);
 	expect(dialog.matches(':modal')).toBe(true);
-});
-
-test.each([
-	{ leave: 'remove', supported: true },
-	{ leave: 'remove', supported: false },
-	{ leave: 'close', supported: true },
-	{ leave: 'close', supported: false }
-] as const)('keeps focus across a move ($leave, moveBefore: $supported)', async (options) => {
-	if (!options.supported) withoutMoveBefore();
-
-	const { place, host, button } = addHost();
-	const dialog = openModal();
-	await settle();
-	button.focus();
-	dialog[options.leave]();
-	await settle();
-
-	expect(host.parentNode).toBe(place);
-	expect(document.activeElement).toBe(button);
-});
-
-test('lets a closing modal return focus to its opener', async () => {
-	const { button } = addHost();
-	const opener = document.createElement('button');
-	document.body.append(opener);
-	opener.focus();
-	const dialog = openModal();
-	await settle();
-	button.focus();
-	dialog.close();
-	await settle();
-
-	expect(document.activeElement).toBe(opener);
-});
-
-test('does not take focus from an element whose focus event it never saw', async () => {
-	const { button } = addHost();
-	const opener = document.createElement('button');
-	const hide = (event: Event) => event.target === opener && event.stopImmediatePropagation();
-	document.body.append(opener);
-	opener.focus();
-	const dialog = openModal();
-	await settle();
-	button.focus();
-	window.addEventListener('focusin', hide, true);
-	cleanups.push(() => window.removeEventListener('focusin', hide, true));
-	dialog.close();
-	await settle();
-
-	expect(document.activeElement).toBe(opener);
-});
-
-test('keeps focus when cleanup runs right after its modal was removed', async () => {
-	const { button, cleanup } = addHost();
-	const dialog = openModal();
-	await settle();
-	button.focus();
-	dialog.remove();
-	cleanup();
-
-	expect(document.activeElement).toBe(button);
-});
-
-test('does not take focus back while the host stays where it is', async () => {
-	const { button } = addHost();
-	button.focus();
-	button.blur();
-	document.body.append(document.createElement('p'));
-	await settle();
-
-	expect(document.activeElement).toBe(document.body);
 });
 
 test('goes home when the open attribute of its modal is removed', async () => {

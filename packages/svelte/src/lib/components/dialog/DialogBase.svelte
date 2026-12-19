@@ -193,12 +193,9 @@
 			return;
 		}
 
-		// An open popover inside the dialog takes this Escape through the browser's close-watcher stack.
-		const popover =
-			(event.target as Element | null)?.closest?.(':popover-open') ??
-			element?.querySelector(':popover-open:not([popover=manual])');
-
-		if (popover && element?.contains(popover)) return;
+		// An open popover inside the dialog takes this Escape through the browser's close-watcher stack,
+		// except a manual one, which has no close watcher.
+		if (element?.querySelector(':popover-open:not([popover=manual])')) return;
 
 		if (allowClose('escape', event.currentTarget as HTMLDialogElement)) {
 			escapeAsked = true;
