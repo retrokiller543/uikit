@@ -76,6 +76,7 @@
 	 */
 	function handleKeydown(event: KeyboardEvent): void {
 		if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return;
+
 		if (element.querySelector(':popover-open:not([popover=manual])')) return;
 
 		event.preventDefault();

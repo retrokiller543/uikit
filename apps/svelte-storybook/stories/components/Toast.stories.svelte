@@ -184,9 +184,7 @@
 			'Long text'
 		);
 		await waitFor(() => expect(shown()).toHaveLength(7));
-		await expect(new Set(shown().map((toast) => toast.dataset.variant))).toEqual(
-			new Set(['neutral', 'info', 'success', 'warning', 'danger'])
-		);
+		await expect(new Set(shown().map((toast) => toast.dataset.variant))).toEqual(new Set(variants));
 		await expect(shown().filter((toast) => toast.hasAttribute('data-loading'))).toHaveLength(1);
 		await settle();
 		await expect(

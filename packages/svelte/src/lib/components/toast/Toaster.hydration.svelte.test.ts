@@ -23,6 +23,7 @@ test.each([false, true])('hydrates without a warning (toast already open: %s)', 
 	const root = target.querySelector('[data-ui-toaster]');
 	const regions = [...target.querySelectorAll('[data-ui-toaster-announcer]')];
 	if (early) toaster('Early');
+
 	const component = hydrate(Toaster, { target, props: { toaster } });
 	onTestFinished(async () => {
 		await unmount(component);
@@ -37,6 +38,7 @@ test.each([false, true])('hydrates without a warning (toast already open: %s)', 
 	expect([...target.querySelectorAll('[data-ui-toaster-announcer]')]).toEqual(regions);
 	expect(toastElement('Late')).toBeDefined();
 	if (early) expect(toastElement('Early')).toBeDefined();
+
 	expect(warn).not.toHaveBeenCalled();
 	expect(error).not.toHaveBeenCalled();
 });

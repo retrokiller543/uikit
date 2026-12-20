@@ -15,14 +15,19 @@ export type ToastInteraction = {
 };
 
 /**
- * Follows pointer and focus for the toasts `shown` returns, oldest first. Both are tied to a toast
- * rather than to the list, because a toast that closes under the pointer or with focus sends no
- * reliable leave event. Focus in a toast that is no longer shown goes to the next one, else
- * to where it was before it entered the toasts. When the focused element is removed from a toast that
- * is still shown, its toast gets the focus, unless something else has it: browsers differ in whether
- * they send `focusout` for that, so both ways are followed. Chromium sends it just before the removal,
- * so whether the element is gone is checked in a microtask, queued before `forgetFocus` writes state
- * and Svelte queues its own. Call it while a component initialises.
+ * Follows pointer and focus for the toasts `shown` returns, oldest first. Call it while a component
+ * initialises. Both are tied to a toast rather than to the list, because a toast that closes under the
+ * pointer or with focus sends no reliable leave event.
+ *
+ * Focus in a toast that is no longer shown goes to the next one, else to where it was before it
+ * entered the toasts. After a mouse click the new focus is not visible, and does not hold the timers:
+ * the user is not there.
+ *
+ * A `focusout` without a new target also comes when only the window lost focus, which is then still
+ * here. When the focused element is removed from a toast that is still shown, the toast itself gets
+ * the focus, unless something else has it. Browsers differ in whether they send `focusout` for that, so
+ * a mutation observer follows it too. Chromium sends it just before the removal, so a microtask checks
+ * whether the element is gone; it is queued before `forgetFocus` writes state and Svelte queues its own.
  */
 export function createInteraction(shown: () => readonly Toast[]): ToastInteraction {
 	const elements = new Map<number, HTMLElement>();
@@ -57,10 +62,6 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		if (element.matches(':focus-visible')) focusHolds = true;
 	}
 
-	/**
-	 * Moves focus out of a toast that is no longer shown. After a mouse click the new focus is not
-	 * visible, and does not hold the timers: the user is not there.
-	 */
 	function handOver(key: number): void {
 		const toasts = shown();
 		const next = toasts.find((toast) => toast.key > key) ?? toasts.at(-1);
@@ -102,7 +103,6 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 			if (focusHolds) handedTo = undefined;
 		};
 
-		/** Without a new target, focus is still here when only the window lost it. */
 		const leave = ({ target, relatedTarget }: FocusEvent) => {
 			const next = (relatedTarget ?? ownerDocument.activeElement) as Node | null;
 

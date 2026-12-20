@@ -1,12 +1,13 @@
 import { expect, test, vi } from 'vitest';
+import { deferred } from '../../test/deferred.js';
 import { catchReportedErrors } from '../../test/reported-errors.js';
 import { createToaster, toasterInternals } from './store.svelte.js';
 
-function deferred<Value = string>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((res, rej) => ((resolve = res), (reject = rej)));
-	return { promise, resolve, reject };
+/** Runs what settles the promise, and waits until the store has followed it. */
+async function settled(promise: Promise<unknown>, settle: () => void): Promise<void> {
+	settle();
+	await promise.catch(() => {});
+	await Promise.resolve();
 }
 
 test('promise turns one loading toast into success and returns its result', async () => {
@@ -59,7 +60,7 @@ test('promise accepts a function and turns a rejection into an error toast', asy
 
 test('promise keeps shared options on every phase and lets loading options add to them', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 
 	store.promise(promise, {
 		duration: 9000,
@@ -68,16 +69,14 @@ test('promise keeps shared options on every phase and lets loading options add t
 	});
 
 	expect(store.toasts[0]).toMatchObject({ title: 'Wait', description: 'busy', duration: 9000 });
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 	expect(store.toasts[0]).toMatchObject({ title: 'Done', duration: 9000, loading: false });
 	expect(store.toasts[0].description).toBeUndefined();
 });
 
 test('options given only for loading go when the promise settles, falling back to shared ones', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 
 	store.promise(promise, {
 		description: 'shared',
@@ -86,9 +85,7 @@ test('options given only for loading go when the promise settles, falling back t
 	});
 	expect(store.toasts[0]).toMatchObject({ description: 'busy', variant: 'info', duration: 99 });
 
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts[0]).toMatchObject({
 		title: 'Done',
@@ -100,7 +97,7 @@ test('options given only for loading go when the promise settles, falling back t
 
 test('a loading option changed by update while pending is kept', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 	store.promise(promise, {
 		id: 'p',
 		loading: { title: 'Wait', description: 'busy' },
@@ -108,22 +105,18 @@ test('a loading option changed by update while pending is kept', async () => {
 	});
 
 	store.update('p', { description: 'changed' });
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts[0]).toMatchObject({ title: 'Done', description: 'changed' });
 });
 
 test('an outcome without text dismisses the toast', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 	const ondismiss = vi.fn();
 	store.promise(promise, { loading: 'Wait', ondismiss });
 
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts).toEqual([]);
 	expect(ondismiss).toHaveBeenCalledTimes(1);
@@ -131,12 +124,10 @@ test('an outcome without text dismisses the toast', async () => {
 
 test('a text function that returns nothing dismisses the toast', async () => {
 	const store = createToaster();
-	const { promise, reject } = deferred();
+	const { promise, reject } = deferred<string>();
 	const returned = store.promise(promise, { loading: 'Wait', error: () => undefined });
 
-	reject(new Error('x'));
-	await returned.catch(() => {});
-	await Promise.resolve();
+	await settled(returned, () => reject(new Error('x')));
 
 	expect(store.toasts).toEqual([]);
 });
@@ -145,7 +136,7 @@ test('a throwing text callback dismisses the toast and reports the error', async
 	const reported = catchReportedErrors();
 	const store = createToaster();
 	const failure = new Error('bad text');
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 
 	store.promise(promise, {
 		loading: 'Wait',
@@ -153,9 +144,7 @@ test('a throwing text callback dismisses the toast and reports the error', async
 			throw failure;
 		}
 	});
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 	reported.stop();
 
 	expect(store.toasts).toEqual([]);
@@ -164,28 +153,24 @@ test('a throwing text callback dismisses the toast and reports the error', async
 
 test('an update by id while pending is kept, and the outcome then replaces the text', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 	store.promise(promise, { id: 'p', loading: 'Wait', success: 'Done' });
 
 	store.update('p', { description: 'half way' });
 	expect(store.toasts[0]).toMatchObject({ title: 'Wait', description: 'half way', loading: true });
 
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 	expect(store.toasts[0]).toMatchObject({ title: 'Done', description: 'half way' });
 });
 
 test('a toast dismissed while pending is not brought back when the promise settles', async () => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 	store.promise(promise, { id: 'p', loading: 'Wait', success: 'Done' });
 
 	store.dismiss('p');
 	store.update('p', { title: 'Late update' });
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts).toEqual([]);
 });
@@ -193,14 +178,12 @@ test('a toast dismissed while pending is not brought back when the promise settl
 test('a settled promise leaves a toast that reuses the id after a dismissal alone', async () => {
 	const store = createToaster();
 	toasterInternals(store).attach();
-	const { promise, resolve } = deferred();
+	const { promise, resolve } = deferred<string>();
 	store.promise(promise, { id: 'p', loading: 'Wait', success: 'Done' });
 	store.dismiss('p');
 	store('Mine', { id: 'p' });
 
-	resolve('x');
-	await promise;
-	await Promise.resolve();
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts.map((t) => [t.title, t.state])).toEqual([
 		['Wait', 'closing'],
@@ -213,19 +196,18 @@ test.each([
 	['a function that returns one', () => '']
 ])('an empty outcome text, as %s, dismisses the toast', async (_, success) => {
 	const store = createToaster();
-	const { promise, resolve } = deferred();
-	const returned = store.promise(promise, { loading: 'Wait', success });
+	const { promise, resolve } = deferred<string>();
+	store.promise(promise, { loading: 'Wait', success });
 
-	resolve('x');
-	await returned;
+	await settled(promise, () => resolve('x'));
 
 	expect(store.toasts).toEqual([]);
 });
 
 test('the latest promise with an id owns the toast when the older one settles first', async () => {
 	const store = createToaster();
-	const older = deferred();
-	const latest = deferred();
+	const older = deferred<string>();
+	const latest = deferred<string>();
 	const first = store.promise(older.promise, { id: 'p', loading: 'One', success: 'One done' });
 	const second = store.promise(latest.promise, {
 		id: 'p',
@@ -234,28 +216,24 @@ test('the latest promise with an id owns the toast when the older one settles fi
 		error: 'Two failed'
 	});
 
-	older.resolve('x');
-	await first;
+	await settled(first, () => older.resolve('x'));
 	expect(store.toasts).toHaveLength(1);
 	expect(store.toasts[0]).toMatchObject({ title: 'Two', loading: true });
 
-	latest.reject(new Error('no'));
-	await second.catch(() => {});
+	await settled(second, () => latest.reject(new Error('no')));
 
 	expect(store.toasts[0]).toMatchObject({ title: 'Two failed', loading: false, variant: 'danger' });
 });
 
 test('an older promise that settles last leaves the outcome of the latest one', async () => {
 	const store = createToaster();
-	const older = deferred();
-	const latest = deferred();
+	const older = deferred<string>();
+	const latest = deferred<string>();
 	const first = store.promise(older.promise, { id: 'p', loading: 'One', error: 'One failed' });
 	const second = store.promise(latest.promise, { id: 'p', loading: 'Two', success: 'Two done' });
 
-	latest.resolve('x');
-	await second;
-	older.reject(new Error('no'));
-	await first.catch(() => {});
+	await settled(second, () => latest.resolve('x'));
+	await settled(first, () => older.reject(new Error('no')));
 
 	expect(store.toasts).toHaveLength(1);
 	expect(store.toasts[0]).toMatchObject({ title: 'Two done', variant: 'success' });
@@ -263,8 +241,8 @@ test('an older promise that settles last leaves the outcome of the latest one', 
 
 test('a promise whose text callback starts another one with the id leaves the toast to it', async () => {
 	const store = createToaster();
-	const latest = deferred();
-	const { promise, resolve } = deferred();
+	const latest = deferred<string>();
+	const { promise, resolve } = deferred<string>();
 	const returned = store.promise(promise, {
 		id: 'p',
 		loading: 'One',
@@ -275,8 +253,7 @@ test('a promise whose text callback starts another one with the id leaves the to
 		}
 	});
 
-	resolve('x');
-	await returned;
+	await settled(returned, () => resolve('x'));
 
 	expect(store.toasts[0]).toMatchObject({ title: 'Two', loading: true });
 });

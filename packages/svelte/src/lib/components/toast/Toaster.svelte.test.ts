@@ -1,8 +1,9 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { expectContract } from '../../test/contract.js';
+import { addStyles } from '../../test/styles.js';
 import { createToaster } from './store.svelte.js';
 import {
-	addStyles,
+	closingStyles,
 	renderToaster,
 	rootElement,
 	settle,
@@ -31,6 +32,7 @@ function expectAt(box: DOMRect, position: ToastPosition, dir: 'ltr' | 'rtl'): vo
 	expect(edge === 'top' ? box.top : clientHeight - box.bottom).toBeCloseTo(0, 0);
 	if (side === 'center') expect(box.left + box.right).toBeCloseTo(clientWidth, -1);
 	else expect(left ? box.left : clientWidth - box.right).toBeCloseTo(0, 0);
+
 	expect(box.width).toBeLessThan(clientWidth / 2);
 }
 
@@ -109,6 +111,7 @@ test('toasts beyond the limit wait hidden and inert, whatever display a theme gi
 	const { screen, store } = await renderToaster({ limit: 2 });
 
 	for (const title of ['One', 'Two', 'Three']) store(title, { id: title });
+
 	await settle();
 
 	expect(toastElement('One')).toHaveAttribute('data-hidden');
@@ -131,15 +134,14 @@ test.each([
 	const { screen, store } = await renderToaster({ limit });
 
 	for (const title of ['One', 'Two', 'Three', 'Four']) store(title);
+
 	await settle();
 
 	expect(screen.getByRole('listitem').elements()).toHaveLength(count);
 });
 
 test('an update changes the same element and a reused id of a closing toast makes a new one', async () => {
-	addStyles(
-		'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }'
-	);
+	addStyles(closingStyles);
 	const { store } = await renderToaster();
 
 	store('One', { id: 'a' });

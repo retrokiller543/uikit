@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import {
+	closeButton,
 	fakeTimers,
+	pageField,
 	pass,
 	renderToaster,
 	settle,
@@ -12,7 +14,7 @@ import {
 type Screen = Awaited<ReturnType<typeof renderToaster>>['screen'];
 
 function focusField(screen: Screen): HTMLElement {
-	const field = screen.getByLabelText('Page field').element() as HTMLElement;
+	const field = pageField(screen);
 
 	field.focus();
 
@@ -42,8 +44,9 @@ test('focus goes to the toast after the closed one when there is one', async () 
 	const { store } = await renderToaster({ limit: 4 });
 
 	for (const title of ['One', 'Two', 'Three', 'Four']) store(title);
+
 	await settle();
-	toastElement('Two').querySelector<HTMLElement>('[data-ui-toast-close]')!.focus();
+	closeButton('Two').focus();
 	await userEvent.keyboard('{Enter}');
 	await settle();
 
@@ -67,7 +70,7 @@ test('focus that moved within the toast still goes back to where it was', async 
 
 test('closing leaves focus where ondismiss put it', async () => {
 	const { screen, store } = await renderToaster();
-	const field = screen.getByLabelText('Page field').element() as HTMLElement;
+	const field = pageField(screen);
 
 	store('One');
 	store('Two', { ondismiss: () => field.focus() });
@@ -114,7 +117,7 @@ test('a focused toast that the limit hides passes focus on', async () => {
 
 test('closing takes no focus from what the action focused, nor when no toast had it', async () => {
 	const { screen, store } = await renderToaster();
-	const field = screen.getByLabelText('Page field').element() as HTMLElement;
+	const field = pageField(screen);
 
 	store('One', { action: { label: 'Edit', onclick: () => field.focus() } });
 	store('Two', { id: 'b' });

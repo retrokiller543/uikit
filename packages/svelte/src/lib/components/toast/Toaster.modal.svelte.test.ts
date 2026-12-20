@@ -2,6 +2,7 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { press } from '../../test/press.js';
 import {
+	closeButton,
 	fakeTimers,
 	pass,
 	recordAnnouncements,
@@ -13,6 +14,17 @@ import {
 } from '../../test/toaster-fixtures.js';
 
 const dialogs = () => [...document.querySelectorAll('dialog')];
+
+/** Opens an empty modal dialog that no component owns, until the test ends. */
+function openNativeDialog(): HTMLDialogElement {
+	const dialog = document.createElement('dialog');
+
+	document.body.append(dialog);
+	onTestFinished(() => dialog.remove());
+	dialog.showModal();
+
+	return dialog;
+}
 
 function expectOnTop(element: HTMLElement): void {
 	const box = element.getBoundingClientRect();
@@ -26,9 +38,11 @@ test.each(['before', 'after'])('a toast opened %s the dialog is usable above it'
 	const open = () => store('Saved', { id: 'a', ondismiss });
 
 	if (when === 'before') open();
+
 	press(screen, 'Open outer');
 	await settle();
 	if (when === 'after') open();
+
 	await settle();
 
 	expect(dialogs()[0].contains(rootElement())).toBe(true);
@@ -122,14 +136,11 @@ test.each([true, false])(
 
 		await fakeTimers();
 		const { store } = await renderToaster({ duration: 1000 });
-		const dialog = document.createElement('dialog');
+		const dialog = openNativeDialog();
 
-		document.body.append(dialog);
-		onTestFinished(() => dialog.remove());
-		dialog.showModal();
 		store('Saved');
 		await settle();
-		const button = toastElement('Saved').querySelector<HTMLElement>('[data-ui-toast-close]')!;
+		const button = closeButton('Saved');
 		button.focus();
 		dialog.remove();
 		await settle();
@@ -146,11 +157,8 @@ test.each([true, false])(
 
 test('unmounting while a dialog is open takes the moved toaster with it', async () => {
 	const { store, screen } = await renderToaster();
-	const dialog = document.createElement('dialog');
+	const dialog = openNativeDialog();
 
-	document.body.append(dialog);
-	onTestFinished(() => dialog.remove());
-	dialog.showModal();
 	store('Saved');
 	await settle();
 	expect(dialog.contains(rootElement())).toBe(true);

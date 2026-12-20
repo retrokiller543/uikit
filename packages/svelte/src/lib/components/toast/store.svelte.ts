@@ -1,12 +1,11 @@
 import { untrack, type Snippet } from 'svelte';
+import { createPromiseFollower } from './promise.js';
 import type {
 	Toast,
 	ToastDismissReason,
+	ToasterStore,
 	ToastItemState,
-	ToastOptions,
-	ToastPromiseMessage,
-	ToastPromiseOptions,
-	ToasterStore
+	ToastOptions
 } from './types.js';
 
 /**
@@ -34,80 +33,81 @@ const internalsOf = /* @__PURE__ */ new WeakMap<ToasterStore, ToasterInternals>(
 /** The internals of a store made by {@link createToaster}; internal, for the Toaster. */
 export function toasterInternals(store: ToasterStore): ToasterInternals {
 	const internals = internalsOf.get(store);
-	if (!internals) throw new Error('Toaster needs a store made by createToaster().');
+
+	if (!internals) throw new TypeError('Toaster needs a store made by createToaster().');
+
 	return internals;
 }
 
-const generatedId = (key: number) => `ui-toast-${key}`;
-
-function messageOptions<Value>(
-	message: ToastPromiseMessage<Value>,
-	value: Value
-): ToastOptions | undefined {
-	const resolved = typeof message === 'function' ? message(value) : message;
-	if (typeof resolved !== 'string') return resolved;
-
-	return resolved ? { title: resolved } : undefined;
+/** Makes a function whose reads no effect depends on, so that calling the store in one is safe. */
+function untracked<Args extends unknown[], Result>(
+	run: (...args: Args) => Result
+): (...args: Args) => Result {
+	return (...args) => untrack(() => run(...args));
 }
 
-/** Makes a store for a {@link Toaster}. On the server every call does nothing but return an id. */
+/**
+ * Makes a store for a {@link Toaster}. On the server every call does nothing but return an id.
+ *
+ * Every change gives a toast a new object, which restarts its timer. A call that opens or reuses a
+ * toast shows it as not loading, unless its options say otherwise.
+ */
 export function createToaster(): ToasterStore {
 	let list = $state.raw<readonly Toast[]>([]);
 	let attached = 0;
-	const owners = new Map<number, symbol>();
 	const server = typeof document === 'undefined';
 
 	const find = (key: number) => list.find((toast) => toast.key === key);
+	const findOpen = (id: Id) => list.find((toast) => toast.id === id && toast.state === 'open');
 	const replace = (toast: Toast) =>
 		(list = list.map((item) => (item.key === toast.key ? toast : item)));
 
-	function open(options: ToastOptions): Id {
-		return untrack(() => openTracked(options));
-	}
+	function freeId(): string {
+		let id: string;
 
-	function openTracked(options: ToastOptions): Id {
-		const isTaken = (id: Id) => list.some((toast) => toast.id === id);
-		let key = ++lastKey;
+		do id = `ui-toast-${++lastKey}`;
+		while (list.some((toast) => toast.id === id));
 
-		while (options.id === undefined && isTaken(generatedId(key))) key = ++lastKey;
-
-		const id = options.id ?? generatedId(key);
-
-		if (server) return id;
-
-		const existing = list.find((toast) => toast.id === id && toast.state === 'open');
-		if (existing) {
-			patch(existing.key, options);
-			return id;
-		}
-
-		list = [...list, { ...options, id, key, state: 'open' }];
 		return id;
 	}
 
-	/** Changes an open toast and gives it a new object, which restarts its timer. */
-	function patch(key: number, options: ToastOptions): void {
-		untrack(() => patchTracked(key, options));
-	}
-
-	function patchTracked(key: number, options: ToastOptions): void {
+	function patch(key: number, { id: _id, ...options }: ToastOptions): void {
 		const toast = find(key);
-		if (toast?.state !== 'open') return;
-		const { id: _id, ...rest } = options;
-		replace({ ...toast, ...rest });
+
+		if (toast?.state === 'open') replace({ ...toast, ...options });
 	}
 
-	function close(key: number, reason: ToastDismissReason): void {
-		untrack(() => closeTracked(key, reason));
-	}
+	const open = untracked((options: ToastOptions): Pick<Toast, 'id' | 'key'> => {
+		const id = options.id ?? freeId();
+		const existing = findOpen(id);
 
-	function closeTracked(key: number, reason: ToastDismissReason): void {
+		if (existing) {
+			patch(existing.key, options);
+
+			return existing;
+		}
+
+		const toast: Toast = { ...options, id, key: ++lastKey, state: 'open' };
+
+		if (!server) list = [...list, toast];
+
+		return toast;
+	});
+
+	const remove = untracked((key: number) => {
+		list = list.filter((toast) => toast.key !== key);
+	});
+
+	const close = untracked((key: number, reason: ToastDismissReason) => {
 		const toast = find(key);
+
 		if (toast?.state !== 'open') return;
 
 		const closing: Toast = { ...toast, state: 'closing' };
+
 		replace(closing);
-		owners.delete(key);
+		release(key);
+
 		if (attached === 0) remove(key);
 
 		try {
@@ -115,110 +115,29 @@ export function createToaster(): ToasterStore {
 		} catch (error) {
 			reportError(error);
 		}
-	}
+	});
 
-	function remove(key: number): void {
-		untrack(() => (list = list.filter((toast) => toast.key !== key)));
-	}
+	const { promise, release } = createPromiseFollower({ server, open, find, patch, close });
+
+	const detach = untracked(() => {
+		if (--attached === 0) list = list.filter((toast) => toast.state === 'open');
+	});
 
 	function attach(): () => void {
-		attached++;
 		let attachedHere = true;
 
+		attached++;
+
 		return () => {
-			if (!attachedHere) return;
+			if (attachedHere) detach();
+
 			attachedHere = false;
-			if (--attached === 0) untrack(() => (list = list.filter((toast) => toast.state === 'open')));
 		};
 	}
 
-	/** A call that opens or reuses a toast shows it as not loading, unless the options say otherwise. */
 	function typed(variant: ToastOptions['variant'], extra?: ToastOptions) {
 		return (title: string, options?: ToastOptions) =>
-			open({ variant, loading: false, ...extra, ...options, title });
-	}
-
-	function promise<Result>(
-		source: Promise<Result> | (() => Promise<Result>),
-		options: ToastPromiseOptions<Result>
-	): Promise<Result> {
-		const running = typeof source === 'function' ? source() : source;
-		const { loading, success, error, ...shared } = options;
-		const loadingOptions = typeof loading === 'string' ? { title: loading } : loading;
-		const id = open({ ...shared, ...loadingOptions, loading: true });
-		const key = untrack(() => list.find((toast) => toast.id === id && toast.state === 'open')?.key);
-
-		const owner = Symbol();
-
-		if (key !== undefined) owners.set(key, owner);
-
-		function owned(): Toast | undefined {
-			return key !== undefined && owners.get(key) === owner ? find(key) : undefined;
-		}
-
-		function dismissOwned(): void {
-			const current = owned();
-
-			if (current) close(current.key, 'api');
-		}
-
-		function settle<Value>(
-			message: ToastPromiseMessage<Value>,
-			value: Value,
-			variant: 'success' | 'danger'
-		): boolean {
-			if (server) return Boolean(message);
-			if (!owned()) return false;
-
-			let next: ToastOptions | undefined;
-
-			try {
-				next = messageOptions(message, value);
-			} catch (failure) {
-				dismissOwned();
-				reportError(failure);
-
-				return false;
-			}
-
-			const current = owned();
-
-			if (!current || !next) {
-				dismissOwned();
-
-				return false;
-			}
-
-			const left: Record<string, unknown> = {};
-
-			for (const [name, given] of Object.entries(loadingOptions ?? {}))
-				if (Object.is(current[name as keyof Toast], given))
-					left[name] = shared[name as keyof typeof shared];
-
-			patch(current.key, {
-				...left,
-				variant: shared.variant ?? variant,
-				...next,
-				loading: false
-			});
-
-			return true;
-		}
-
-		const result = running.then(
-			(value) => {
-				settle(success, value, 'success');
-
-				return value;
-			},
-			(reason) => {
-				if (settle(error, reason, 'danger')) result.catch(() => {});
-
-				throw reason;
-			}
-		);
-
-		return result;
+			open({ variant, loading: false, ...extra, ...options, title }).id;
 	}
 
 	const store = Object.assign(typed(undefined), {
@@ -228,18 +147,15 @@ export function createToaster(): ToasterStore {
 		error: typed('danger'),
 		loading: typed(undefined, { loading: true }),
 		custom: (content: Snippet<[ToastItemState]>, options?: ToastOptions) =>
-			open({ loading: false, ...options, content }),
-		update(id: Id, options: ToastOptions) {
-			untrack(() => {
-				const toast = list.find((item) => item.id === id && item.state === 'open');
-				if (toast) patch(toast.key, options);
-			});
-		},
-		dismiss(id?: Id) {
-			untrack(() => {
-				for (const toast of list) if (id === undefined || toast.id === id) close(toast.key, 'api');
-			});
-		},
+			open({ loading: false, ...options, content }).id,
+		update: untracked((id: Id, options: ToastOptions) => {
+			const toast = findOpen(id);
+
+			if (toast) patch(toast.key, options);
+		}),
+		dismiss: untracked((id?: Id) => {
+			for (const toast of list) if (id === undefined || toast.id === id) close(toast.key, 'api');
+		}),
 		promise
 	});
 

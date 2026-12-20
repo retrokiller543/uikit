@@ -100,6 +100,9 @@ leaves when its own CSS animation or transition ends.
 
 Makes a store for a `Toaster`. On the server every call does nothing but return an id.
 
+Every change gives a toast a new object, which restarts its timer. A call that opens or reuses a
+toast shows it as not loading, unless its options say otherwise.
+
 ```ts
 function createToaster(): ToasterStore;
 ```

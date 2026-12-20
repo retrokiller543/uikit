@@ -12,6 +12,7 @@ function runEffect(effect: () => void) {
 		});
 	});
 	flushSync();
+
 	return { runs: () => runs, flush: flushSync, stop };
 }
 

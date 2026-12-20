@@ -1,16 +1,14 @@
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { addStyles } from '../../test/styles.js';
 import {
-	addStyles,
+	closingStyles,
 	renderToaster,
 	settle,
 	toastElement,
 	toastElements
 } from '../../test/toaster-fixtures.js';
 import type { ToastOptions } from './types.js';
-
-const closingStyles =
-	'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }';
 
 test.each([
 	['close', 'Close'],

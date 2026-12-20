@@ -1,8 +1,11 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { addStyles } from '../../test/styles.js';
 import {
-	addStyles,
+	closeButton,
+	closingStyles,
 	fakeTimers,
+	pageField,
 	pass,
 	renderToaster,
 	rootElement,
@@ -87,7 +90,7 @@ test('hovering one toast holds every timer, which go on with the time left', asy
 	await pass(200_000);
 	expect(toastElements()).toHaveLength(2);
 
-	await userEvent.hover(screen.getByLabelText('Page field'));
+	await userEvent.hover(pageField(screen));
 	await pass(10_000);
 	expect(toastElements()).toHaveLength(2);
 	await pass(20_000);
@@ -101,11 +104,11 @@ test('focus inside a toast holds the timers until it leaves', async () => {
 
 	store('One');
 	await settle();
-	toastElement('One').querySelector<HTMLElement>('[data-ui-toast-close]')!.focus();
+	closeButton('One').focus();
 	await pass(5000);
 	expect(toastElements()).toHaveLength(1);
 
-	(screen.getByLabelText('Page field').element() as HTMLElement).focus();
+	pageField(screen).focus();
 	await settle();
 	await pass(1000);
 
@@ -175,6 +178,7 @@ test.each(['closes', 'hides'])(
 		expect(toastElements()).toHaveLength(1);
 		store('Two');
 		if (how === 'closes') store.dismiss('a');
+
 		await settle();
 		await pass(1000);
 		expect(toastElement('Two')).toBeUndefined();
@@ -204,9 +208,7 @@ test('a focused toast that closes without a blur event neither holds nor focuses
 
 test('a closing toast has no timer left while it plays its exit', async () => {
 	await fakeTimers();
-	addStyles(
-		'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }'
-	);
+	addStyles(closingStyles);
 	const { store } = await renderToaster({ duration: 10_000 });
 
 	store('One');

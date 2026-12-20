@@ -57,6 +57,7 @@ export function createAnnouncer(): Announcer {
 		},
 		stop() {
 			for (const handle of waiting) clearTimeout(handle);
+
 			waiting.clear();
 		}
 	};

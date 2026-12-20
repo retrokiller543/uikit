@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import {
 	fakeTimers,
+	pageField,
 	pass,
 	renderToaster,
 	settle,
@@ -20,7 +21,7 @@ async function renderIn(browser: (typeof browsers)[number]) {
 	if (browser === 'does not send') swallowFocusout();
 
 	const { screen, store } = await renderToaster({ duration: 60_000 });
-	const field = screen.getByLabelText('Page field').element() as HTMLElement;
+	const field = pageField(screen);
 
 	field.focus();
 
@@ -67,13 +68,13 @@ test.each(browsers)(
 test.each(browsers)(
 	'a button removed after a mouse click does not hold the timers (browser %s focusout)',
 	async (browser) => {
-		const { screen, store } = await renderIn(browser);
+		const { screen, store, field } = await renderIn(browser);
 
 		openRetry(store);
 		await settle();
 		await screen.getByRole('button', { name: 'Retry' }).click();
 		await settle();
-		await userEvent.hover(screen.getByLabelText('Page field'));
+		await userEvent.hover(field);
 		expect(toastElements()).toEqual([toastElement('Retried')]);
 		await pass(60_000);
 

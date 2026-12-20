@@ -17,8 +17,7 @@
 			"bottom-center",
 			"bottom-end"
 		],
-		"data-layout": ["list", "stack"],
-		"data-expanded": "boolean",
+		"data-layout": ["list"],
 		"data-politeness": ["polite", "assertive"]
 	}
 }

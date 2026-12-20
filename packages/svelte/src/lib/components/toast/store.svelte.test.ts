@@ -213,18 +213,21 @@ test('a throwing ondismiss is reported and the toast still closes', () => {
 });
 
 test('a toaster refuses a store it did not make', () => {
-	expect(() => toasterInternals((() => 1) as never)).toThrow('createToaster');
+	expect(() => toasterInternals((() => 1) as never)).toThrow(
+		new TypeError('Toaster needs a store made by createToaster().')
+	);
 });
 
 test('a generated id starts with ui-toast- and is never the id of a listed toast', () => {
 	const store = createToaster();
 	const [, prefix, number] = /^(.*?)(\d+)$/.exec(String(store('First')))!;
-	const taken = `${prefix}${Number(number) + 2}`;
-	store('Row', { id: taken });
+	const taken = Array.from({ length: 10 }, (_, index) => `${prefix}${Number(number) + 10 + index}`);
+
+	for (const id of taken) store('Row', { id });
 
 	const id = store('New');
 
-	expect(id).not.toBe(taken);
-	expect(titles(store)).toEqual(['First', 'Row', 'New']);
+	expect(taken).not.toContain(id);
+	expect(store.toasts).toHaveLength(12);
 	expect(prefix).toBe('ui-toast-');
 });

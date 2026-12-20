@@ -1,18 +1,18 @@
 // Shared by the Toaster tests; excluded from the package.
-import { flushSync } from 'svelte';
+import { flushSync, type ComponentProps } from 'svelte';
 import { onTestFinished, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-svelte';
+import { render, type RenderResult } from 'vitest-browser-svelte';
 import ToasterTestHost from '../components/toast/ToasterTestHost.svelte';
 import { createToaster } from '../components/toast/store.svelte.js';
-import type { ToasterProps, ToasterStore } from '../components/toast/types.js';
+import type { ToasterStore } from '../components/toast/types.js';
 
 /** The props of the test host. */
-export type HostProps = ToasterProps & {
-	withItem?: boolean;
-	withIcon?: boolean;
-	onformsubmit?: () => void;
-};
+export type HostProps = ComponentProps<typeof ToasterTestHost>;
+
+/** A closing animation long enough to still run when a test looks; for `addStyles`. */
+export const closingStyles =
+	'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }';
 
 /** Renders the host with a store of its own. */
 export async function renderToaster(props: HostProps = {}) {
@@ -31,6 +31,14 @@ export const toastElements = () => [...document.querySelectorAll<HTMLElement>('[
 /** The toast element that contains this text. */
 export const toastElement = (text: string) =>
 	toastElements().find((element) => element.textContent?.includes(text))!;
+
+/** The close button of the toast that contains this text. */
+export const closeButton = (text: string) =>
+	toastElement(text).querySelector<HTMLElement>('[data-ui-toast-close]')!;
+
+/** The host's input outside the toasts. */
+export const pageField = (screen: Pick<RenderResult<any>, 'getByLabelText'>) =>
+	screen.getByLabelText('Page field').element() as HTMLElement;
 
 /** Waits until state is in the DOM, mutation observers have run and a closed toast has left. */
 export async function settle(): Promise<void> {
@@ -56,15 +64,6 @@ export async function pass(milliseconds: number): Promise<void> {
 	flushSync();
 	vi.advanceTimersByTime(milliseconds);
 	await settle();
-}
-
-/** Adds a stylesheet until the test ends. */
-export function addStyles(css: string): void {
-	const style = document.createElement('style');
-
-	style.textContent = css;
-	document.head.append(style);
-	onTestFinished(() => style.remove());
 }
 
 /**
