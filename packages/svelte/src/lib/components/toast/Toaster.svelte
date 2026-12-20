@@ -11,9 +11,12 @@
 	their time left. `ondismiss` on the toast tells why it closed.
 
 	`layout="stack"` piles the toasts up with the newest in front, and spreads them out while one is
-	hovered, swiped or has focus. `layout="list"` shows them one after another. A toast can be swiped
+	hovered, swiped or has focus. When the toast under the mouse closes, they stay spread if another one
+	takes its place there. `layout="list"` shows them one after another. A toast can be swiped
 	away toward the edges of its `position`: far or fast enough closes it, else it springs back.
-	Dragging with a mouse on text selects the text instead, and controls in a toast keep working.
+	Dragging with a mouse on text selects the text instead. Buttons, links, inputs, labels and focusable
+	elements in a toast keep working. Anything clickable in `item` or `content` must be one of those,
+	since a press elsewhere can start a swipe, which takes the click.
 
 	A new toast's title and description are announced once, politely or at once by its
 	`announcement`, also when it waits hidden; an update is announced when that text changes. Toasts

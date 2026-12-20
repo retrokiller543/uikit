@@ -76,7 +76,8 @@ function swallowClick(): void {
  * there; otherwise the distance goes back to 0.
  *
  * The drag captures the pointer when it is pressed, and the click then goes to the toast. So a press
- * on a label or another focusable element does not start one; buttons, links and inputs never do.
+ * on a label, another focusable element or one with `draggable="true"` does not start one; buttons,
+ * links and inputs never do.
  */
 export function swipeAway({ position, onswipe, ondismiss }: SwipeOptions): Attachment<HTMLElement> {
 	return (element) => {
@@ -89,7 +90,18 @@ export function swipeAway({ position, onswipe, ondismiss }: SwipeOptions): Attac
 		function press(event: PointerEvent): void {
 			const target = event.target as Element;
 
-			blocked = target.closest('label, [tabindex]') !== element || selectsText(target, event);
+			blocked =
+				target.closest('label, [tabindex], [draggable="true"]') !== element ||
+				selectsText(target, event);
+		}
+
+		/** A browser drags images by itself, which would cancel the swipe. */
+		function keepImage(event: DragEvent): void {
+			const { target } = event;
+
+			if (!blocked && target instanceof HTMLImageElement && !target.closest('a')) {
+				event.preventDefault();
+			}
 		}
 
 		function stop(): void {
@@ -139,11 +151,13 @@ export function swipeAway({ position, onswipe, ondismiss }: SwipeOptions): Attac
 		});
 
 		element.addEventListener('pointerdown', press, true);
+		element.addEventListener('dragstart', keepImage);
 
 		const detach = drag.target(element);
 
 		return () => {
 			element.removeEventListener('pointerdown', press, true);
+			element.removeEventListener('dragstart', keepImage);
 			detach?.();
 			drag.destroy();
 		};

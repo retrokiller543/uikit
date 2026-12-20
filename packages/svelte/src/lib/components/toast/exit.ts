@@ -6,16 +6,21 @@ function ends(animation: Animation): boolean {
 }
 
 /**
- * Calls `done` once the element's own finite CSS animations and transitions have ended or were
- * cancelled, which hiding the element does too. Without any, that is right away.
+ * Waits until the elements' own finite CSS animations and transitions have ended or were cancelled,
+ * which hiding an element does too. Without any, that is right away.
  */
-export async function afterExit(element: HTMLElement, done: () => void): Promise<void> {
+export async function animationsEnded(elements: Iterable<HTMLElement>): Promise<void> {
 	await Promise.allSettled(
-		element
-			.getAnimations()
+		[...elements]
+			.flatMap((element) => element.getAnimations())
 			.filter(ends)
 			.map((animation) => animation.finished)
 	);
+}
+
+/** Calls `done` once the element's own animations have ended. */
+export async function afterExit(element: HTMLElement, done: () => void): Promise<void> {
+	await animationsEnded([element]);
 
 	done();
 }

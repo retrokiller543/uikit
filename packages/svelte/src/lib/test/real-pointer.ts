@@ -36,3 +36,21 @@ export async function touch(type: 'Start' | 'Move' | 'End', at: Point): Promise<
 		touchPoints: type === 'End' ? [] : [inPage(at)]
 	});
 }
+
+/** Presses the mouse and drags it there in small steps, without letting go. */
+export async function mouseDrag(from: Point, to: Point): Promise<void> {
+	await mouse('Moved', from);
+	await mouse('Pressed', from);
+
+	for (let step = 1; step <= 8; step++)
+		await mouse('Dragged', {
+			x: from.x + ((to.x - from.x) * step) / 8,
+			y: from.y + ((to.y - from.y) * step) / 8
+		});
+}
+
+/** Presses and releases the mouse there. */
+export async function mouseClick(at: Point): Promise<void> {
+	await mouseDrag(at, at);
+	await mouse('Released', at);
+}

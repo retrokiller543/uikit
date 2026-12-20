@@ -1,57 +1,22 @@
 // Swipes and presses by the browser's own mouse and touch screen, for what synthetic events do not do.
 import { createRawSnippet } from 'svelte';
 import { expect, onTestFinished, test, vi } from 'vitest';
-import type { Point } from '@tosic/uikit-core/attachments';
 import { press } from '../../test/press.js';
-import { mouse, touch } from '../../test/real-pointer.js';
+import { mouse, mouseClick as click, mouseDrag as drag, touch } from '../../test/real-pointer.js';
 import { centre } from '../../test/sortable-fixtures.js';
 import { addStyles } from '../../test/styles.js';
+import { blank, renderRoomy, right } from '../../test/roomy-toaster.js';
 import {
 	closingStyles,
 	fakeTimers,
 	pageField,
 	pass,
-	renderToaster,
 	rootElement,
 	settle,
 	toastElement,
 	toastElements,
-	withoutMoveBefore,
-	type HostProps
+	withoutMoveBefore
 } from '../../test/toaster-fixtures.js';
-
-/** A toaster whose toasts have room around their text. */
-async function renderRoomy(props: HostProps = {}) {
-	addStyles('[data-ui-toast] { width: 300px; height: 60px; padding: 20px }');
-
-	return renderToaster(props);
-}
-
-/** A place in the padding of the toast with this text. */
-function blank(title: string): Point {
-	const { left, top } = toastElement(title).getBoundingClientRect();
-
-	return { x: left + 150, y: top + 8 };
-}
-
-const right = ({ x, y }: Point, by: number): Point => ({ x: x + by, y });
-
-/** Presses the mouse and drags it there in small steps, without letting go. */
-async function drag(from: Point, to: Point): Promise<void> {
-	await mouse('Moved', from);
-	await mouse('Pressed', from);
-
-	for (let step = 1; step <= 8; step++)
-		await mouse('Dragged', {
-			x: from.x + ((to.x - from.x) * step) / 8,
-			y: from.y + ((to.y - from.y) * step) / 8
-		});
-}
-
-async function click(at: Point): Promise<void> {
-	await drag(at, at);
-	await mouse('Released', at);
-}
 
 /** Records the clicks that reach the document, until the test ends. */
 function recordClicks() {
@@ -232,3 +197,39 @@ test.each([true, false])(
 		expect(document.querySelector('dialog')!.open).toBe(true);
 	}
 );
+
+/** A red square, as large as given, for an `<img>`. */
+const picture = (attributes = '') =>
+	`<img ${attributes} width="30" height="30" alt="" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30'><rect width='30' height='30' fill='red'/></svg>" />`;
+
+test.each([
+	['an image', picture(), true],
+	['an image an app made draggable', picture('draggable="true"'), false],
+	['an image in a draggable element', `<div draggable="true">${picture()}</div>`, false],
+	['an image in a link', `<a href="#x">${picture()}</a>`, false]
+])('a mouse drag from %s swipes or drags it', async (_, html, swipes) => {
+	const dragged = vi.fn();
+	const ondismiss = vi.fn();
+	const { store } = await renderRoomy();
+
+	document.addEventListener('dragstart', dragged);
+	onTestFinished(() => document.removeEventListener('dragstart', dragged));
+	store.custom(
+		createRawSnippet(() => ({ render: () => `<div>${html}</div>` })),
+		{
+			title: 'Picture',
+			ondismiss
+		}
+	);
+	await settle();
+	const image = toastElements()[0].querySelector('img')!;
+	await image.decode();
+	const from = centre(image);
+	await drag(from, right(from, 80));
+	expect(toastElements()[0].hasAttribute('data-swiping')).toBe(swipes);
+	expect(dragged.mock.calls.map(([event]) => event.defaultPrevented)).toEqual([swipes]);
+	await mouse('Released', right(from, 80));
+	await settle();
+
+	expect(ondismiss).toHaveBeenCalledTimes(swipes ? 1 : 0);
+});
