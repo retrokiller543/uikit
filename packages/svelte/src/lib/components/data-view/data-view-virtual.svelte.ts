@@ -162,12 +162,15 @@ export class DataViewVirtual {
 	 * Attach to the list element: binds the virtualizer, again for another one or another layout. It
 	 * binds only once the view is mounted and so marked: an unmarked list without the theme's height is
 	 * as tall as all its items, which would put every one of them in view and have it measured.
+	 * Without a virtualizer it drops the range, which may be an initial one that was never bound.
 	 */
 	readonly list: Attachment<HTMLElement> = (element) => {
 		const virtualizer = this.#virtualizer;
 		const layout = virtualizer ? this.#layout : undefined;
 
 		this.#list = element;
+
+		if (!virtualizer) this.#window = undefined;
 
 		if (!virtualizer || !layout || !this.#mounted) return;
 

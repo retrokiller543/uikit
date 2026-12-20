@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import { addStyles } from '../../test/styles.js';
 import FileUploaderFieldHost from './FileUploaderFieldHost.svelte';
 import FileUploaderHost from './FileUploaderHost.svelte';
 import FileUploaderTemplatesHost from './FileUploaderTemplatesHost.svelte';
@@ -129,28 +130,23 @@ test('turns custom and count rejections into text through labels.reason', async 
 });
 
 test('makes the list a focusable labelled region only while it overflows', async () => {
-	const style = document.createElement('style');
-	style.textContent = '[data-ui-file-uploader-viewport] { max-height: 60px; }';
-	document.head.append(style);
-	try {
-		const screen = await render(FileUploaderHost);
+	addStyles('[data-ui-file-uploader-viewport] { max-height: 60px; }');
 
-		expect(viewport().hasAttribute('tabindex')).toBe(false);
-		pick(Array.from({ length: 8 }, (_, index) => file(`file-${index}.csv`)));
+	const screen = await render(FileUploaderHost);
 
-		await expect
-			.element(screen.getByRole('region', { name: 'Selected files' }))
-			.toHaveAttribute('tabindex', '0');
-		expect(getComputedStyle(viewport()).overflowY).toBe('auto');
-		expect(getComputedStyle(viewport()).overscrollBehaviorY).toBe('contain');
+	expect(viewport().hasAttribute('tabindex')).toBe(false);
+	pick(Array.from({ length: 8 }, (_, index) => file(`file-${index}.csv`)));
 
-		pick([file('only.csv')]);
-		await vi.waitFor(() => expect(viewport().hasAttribute('tabindex')).toBe(false));
-		expect(viewport().hasAttribute('role')).toBe(false);
-		expect(viewport().hasAttribute('aria-label')).toBe(false);
-	} finally {
-		style.remove();
-	}
+	await expect
+		.element(screen.getByRole('region', { name: 'Selected files' }))
+		.toHaveAttribute('tabindex', '0');
+	expect(getComputedStyle(viewport()).overflowY).toBe('auto');
+	expect(getComputedStyle(viewport()).overscrollBehaviorY).toBe('contain');
+
+	pick([file('only.csv')]);
+	await vi.waitFor(() => expect(viewport().hasAttribute('tabindex')).toBe(false));
+	expect(viewport().hasAttribute('role')).toBe(false);
+	expect(viewport().hasAttribute('aria-label')).toBe(false);
 });
 
 test('renders custom trigger, hint and item snippets, and keeps focus handling for them', async () => {

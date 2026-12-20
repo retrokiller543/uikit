@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import { addStyles } from '../../test/styles.js';
 import DisclosureTestHost from './DisclosureTestHost.svelte';
 
 const ignore = ['data-testid'];
@@ -106,17 +107,11 @@ test('reports the trigger from an async click handler', async () => {
 });
 
 test('closed content stays hidden under a theme layer that sets display', async () => {
-	const style = document.createElement('style');
+	addStyles(
+		'@layer uikit-structure, theme; @layer theme { [data-ui-disclosure-content] { display: grid; } }'
+	);
 
-	style.textContent =
-		'@layer uikit-structure, theme; @layer theme { [data-ui-disclosure-content] { display: grid; } }';
-	document.head.append(style);
+	const screen = await render(DisclosureTestHost);
 
-	try {
-		const screen = await render(DisclosureTestHost);
-
-		await expect.element(screen.getByLabelText('Account details')).not.toBeVisible();
-	} finally {
-		style.remove();
-	}
+	await expect.element(screen.getByLabelText('Account details')).not.toBeVisible();
 });

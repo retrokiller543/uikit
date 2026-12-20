@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import {
@@ -12,6 +12,7 @@ import {
 import { expectContract } from '../../test/contract.js';
 import { handleElement, ignore as reorderIgnore, view } from '../../test/data-view-fixtures.js';
 import { expectNoReportedErrors } from '../../test/reported-errors.js';
+import { addStyles } from '../../test/styles.js';
 import {
 	control,
 	expectIds,
@@ -155,14 +156,11 @@ describe('when a view is virtual', () => {
 	test.each(['list', 'grid'] as const)(
 		'a mounting %s is bound at the height a theme gives a virtual list',
 		async (layout) => {
-			const theme = document.createElement('style');
 			const virtualizer = smallVirtualizer();
 			const { bind } = virtualizer;
 			const heights: number[] = [];
 
-			theme.textContent = '[data-ui-data-view-list][data-virtual] { height: 100px }';
-			document.head.append(theme);
-			onTestFinished(() => theme.remove());
+			addStyles('[data-ui-data-view-list][data-virtual] { height: 100px }');
 			vi.spyOn(virtualizer, 'bind').mockImplementation((...args) => {
 				heights.push(document.querySelector('[data-ui-data-view-list]')!.clientHeight);
 
