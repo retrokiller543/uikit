@@ -250,9 +250,17 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
   keyboard holds them. Escape on a toast that is not dismissible does nothing, and does not reach a
   dialog around it.
 - **T2.4:** it adds the `./toast` package export, planned for T2.5, since the stories import it.
-- **T2, size:** `port/toast` stays one pull request, over the usual limit: about 1,440 code lines, or
-  1,860 with the stories file. It was estimated at 1,250 to 1,350 when the person chose to keep the
+- **T2, size:** `port/toast` stays one pull request, over the usual limit: about 1,600 code lines, or
+  2,015 with the stories file. It was estimated at 1,250 to 1,350 when the person chose to keep the
   plan's branches, since splitting off the store needed a branch outside this plan (Q30, Q31).
 - **T2.4:** the stories that open toasts have play functions, since the accessibility check runs after
   them and otherwise sees no toast. They put `Toast.stories.svelte` at about 418 lines, slightly over
   the usual 400, because a component keeps one stories file.
+- **T2, after the review:** `promise()` returns a promise with the same result or reason, not the same
+  object. A failure that no toast showed reaches `unhandledrejection` unless the caller handles it; on
+  the server it counts as handled when `error` was given. The latest `promise()` call with an id owns
+  the toast. An empty outcome text dismisses it.
+- **T2, after the review:** when an update removes the focused element of a toast that stays, focus
+  goes to the toast itself. A toast closed before it rendered leaves at once.
+- **T2, after the review:** `promise.ts` is an extra file, split from `store.svelte.ts`. The contract of
+  this branch lists only the `list` layout; T3 adds `stack` and `data-expanded`.
