@@ -6,8 +6,8 @@ import type { FeedbackAnnouncement, FeedbackVariant } from '../../utils/feedback
 export type ToastPosition =
 	'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
-/** How a {@link Toaster} arranges its toasts: one after another. */
-export type ToastLayout = 'list';
+/** How a {@link Toaster} arranges its toasts: piled up, or one after another. */
+export type ToastLayout = 'stack' | 'list';
 
 /** Visual treatment of a toast, exposed as `data-variant`. It never decides announcement. */
 export type ToastVariant = FeedbackVariant;
@@ -16,7 +16,8 @@ export type ToastVariant = FeedbackVariant;
 export type ToastAnnouncement = Exclude<FeedbackAnnouncement, 'none'>;
 
 /** Why a toast closed. */
-export type ToastDismissReason = 'timeout' | 'close' | 'action' | 'cancel' | 'escape' | 'api';
+export type ToastDismissReason =
+	'timeout' | 'close' | 'action' | 'cancel' | 'swipe' | 'escape' | 'api';
 
 /** A button of a toast. The toast closes after `onclick` unless it calls `preventDefault()`. */
 export type ToastButton = {
@@ -75,7 +76,7 @@ export type ToastOptions = {
 	cancel?: ToastButton;
 	/** Milliseconds before the toast closes; `Infinity` keeps it open. Defaults to the Toaster's `duration`. */
 	duration?: number;
-	/** Turns the close button and Escape on or off. @default true */
+	/** Turns the close button, swiping and Escape on or off. @default true */
 	dismissible?: boolean;
 	/** How the title and description are announced. @default 'polite' */
 	announcement?: ToastAnnouncement;
@@ -170,7 +171,11 @@ export type ToasterProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
 	toaster?: ToasterStore;
 	/** Where the toasts sit. @default 'bottom-end' */
 	position?: ToastPosition;
-	/** `'list'` shows them one after another, the newest nearest the edge. @default 'list' */
+	/**
+	 * `'stack'` piles them up with the newest in front, and spreads them out while one is hovered,
+	 * swiped or has focus. `'list'` shows them one after another, the newest nearest the edge.
+	 * @default 'stack'
+	 */
 	layout?: ToastLayout;
 	/** How many toasts show; older ones wait hidden with their timers paused. At least 1. @default 3 */
 	limit?: number;

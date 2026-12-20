@@ -97,7 +97,7 @@ test('a saved toast that reuses the toast of a failed save with a Retry action t
 
 test('hovering one toast holds every timer, which go on with the time left', async () => {
 	await fakeTimers();
-	const { screen, store } = await renderToaster({ duration: 60_000 });
+	const { screen, store } = await renderToaster({ duration: 60_000, layout: 'list' });
 
 	store('One');
 	store('Two');
@@ -169,7 +169,7 @@ test('a toast beyond the limit keeps its time until it shows again', async () =>
 
 test('a toast closed by a click under the pointer does not hold the others', async () => {
 	await fakeTimers();
-	const { screen, store } = await renderToaster({ duration: 60_000 });
+	const { screen, store } = await renderToaster({ duration: 60_000, layout: 'list' });
 
 	store('One');
 	store('Two');

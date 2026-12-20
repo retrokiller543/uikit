@@ -18,6 +18,10 @@
 		"data-loading": "boolean",
 		"data-dismissible": "boolean",
 		"data-hidden": "boolean",
+		"data-front": "boolean",
+		"data-expanded": "boolean",
+		"data-swiping": "boolean",
+		"data-swipe-direction": ["left", "right", "up", "down"],
 		"data-has-icon": "boolean"
 	}
 }

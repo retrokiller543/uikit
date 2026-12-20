@@ -4,12 +4,16 @@ import type { Toast } from './types.js';
 
 /** What the user does with the toasts of one Toaster: where pointer and focus are, and the page's visibility. */
 export type ToastInteraction = {
-	/** Whether the timers are held: a shown toast is hovered or has focus, or the page is hidden. */
+	/** Whether the user is at the toasts: one is hovered, swiped or has focus. */
+	readonly active: boolean;
+	/** Whether the timers are held: the user is at the toasts, or the page is hidden. */
 	readonly held: boolean;
 	/** Goes on the Toaster's root, and follows focus and the page's visibility. */
 	root: Attachment<HTMLElement>;
 	/** Goes on the element of the toast with this key, and follows the pointer. */
 	item(key: number): Attachment<HTMLElement>;
+	/** Tells that a swipe of a toast started or ended. */
+	swipe(swiping: boolean): void;
 	/** Focuses the newest shown toast. Returns false when there is none. */
 	focusNewest(): boolean;
 };
@@ -21,7 +25,7 @@ export type ToastInteraction = {
  *
  * Focus in a toast that is no longer shown goes to the next one, else to where it was before it
  * entered the toasts. After a mouse click the new focus is not visible, and does not hold the timers:
- * the user is not there.
+ * the user is not there. Focus that came with the press of a swipe does not hold them either.
  *
  * A `focusout` without a new target also comes when only the window lost focus, which is then still
  * here. When the focused element is removed from a toast that is still shown, the toast itself gets
@@ -35,13 +39,14 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 	let hovered = $state<number>();
 	let focused = $state<number>();
 	let focusHolds = $state(true);
+	let swiping = $state(false);
 	let pageHidden = $state(false);
 	let returnTo: HTMLElement | undefined;
 	let handedTo: HTMLElement | undefined;
 
 	const isShown = (key: number) => shown().some((toast) => toast.key === key);
-	const held = $derived(
-		pageHidden || hovered !== undefined || (focusHolds && focused !== undefined)
+	const active = $derived(
+		swiping || hovered !== undefined || (focusHolds && focused !== undefined)
 	);
 
 	function keyOf(target: EventTarget | null): number | undefined {
@@ -178,11 +183,19 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 	});
 
 	return {
+		get active() {
+			return active;
+		},
 		get held() {
-			return held;
+			return pageHidden || active;
 		},
 		root,
 		item,
+		swipe(now) {
+			swiping = now;
+
+			if (now && !document.activeElement?.matches(':focus-visible')) focusHolds = false;
+		},
 		focusNewest() {
 			const newest = shown().at(-1);
 			const element = newest && elements.get(newest.key);

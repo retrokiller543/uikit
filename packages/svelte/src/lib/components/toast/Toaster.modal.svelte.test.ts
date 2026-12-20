@@ -10,7 +10,8 @@ import {
 	rootElement,
 	settle,
 	toastElement,
-	toastElements
+	toastElements,
+	withoutMoveBefore
 } from '../../test/toaster-fixtures.js';
 
 const dialogs = () => [...document.querySelectorAll('dialog')];
@@ -127,12 +128,7 @@ test('moving through nested dialogs and back announces once, keeps the timer and
 test.each([true, false])(
 	'focus and its hold survive the dialog being removed (moveBefore: %s)',
 	async (supported) => {
-		if (!supported) {
-			const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'moveBefore')!;
-
-			Reflect.deleteProperty(Element.prototype, 'moveBefore');
-			onTestFinished(() => void Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
-		}
+		if (!supported) withoutMoveBefore();
 
 		await fakeTimers();
 		const { store } = await renderToaster({ duration: 1000 });

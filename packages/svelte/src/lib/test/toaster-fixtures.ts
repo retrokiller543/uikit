@@ -14,6 +14,17 @@ export type HostProps = ComponentProps<typeof ToasterTestHost>;
 export const closingStyles =
 	'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }';
 
+/** What core's drag attachment adds to a toast; not part of its contract. */
+export const dragMarkup = ['data-ui-draggable', 'data-ui-dragging', 'data-ui-drag-source-active'];
+
+/** Takes `Element.moveBefore` away until the test ends, like a browser without it. */
+export function withoutMoveBefore(): void {
+	const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'moveBefore')!;
+
+	Reflect.deleteProperty(Element.prototype, 'moveBefore');
+	onTestFinished(() => void Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
+}
+
 /** Renders the host with a store of its own. */
 export async function renderToaster(props: HostProps = {}) {
 	const store: ToasterStore = props.toaster ?? createToaster();

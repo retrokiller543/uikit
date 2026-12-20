@@ -6,6 +6,7 @@ import { createToaster, toast } from './store.svelte.js';
 import Toaster from './Toaster.svelte';
 import {
 	closingStyles,
+	dragMarkup,
 	renderToaster,
 	rootElement,
 	settle,
@@ -23,7 +24,9 @@ const positions = [
 	'bottom-end'
 ] as const;
 const cases = positions.flatMap((position) =>
-	(['ltr', 'rtl'] as const).map((dir) => [position, dir] as const)
+	(['ltr', 'rtl'] as const).flatMap((dir) =>
+		(['stack', 'list'] as const).map((layout) => [position, dir, layout] as const)
+	)
 );
 
 function expectAt(box: DOMRect, position: ToastPosition, dir: 'ltr' | 'rtl'): void {
@@ -39,11 +42,11 @@ function expectAt(box: DOMRect, position: ToastPosition, dir: 'ltr' | 'rtl'): vo
 }
 
 test.each(cases)(
-	'%s puts the newest toast at that edge without a theme (%s)',
-	async (position, dir) => {
+	'%s puts the newest toast at that edge without a theme (%s, %s)',
+	async (position, dir, layout) => {
 		document.documentElement.dir = dir;
 		onTestFinished(() => document.documentElement.removeAttribute('dir'));
-		const { store } = await renderToaster({ position });
+		const { store } = await renderToaster({ position, layout });
 
 		store('One');
 		store('Two');
@@ -65,7 +68,7 @@ test('keeps to its contracts and passes class and attributes to the root', async
 	store.loading('Wait', { dismissible: false });
 	await settle();
 
-	expectContract(rootElement(), 'toaster');
+	expectContract(rootElement(), 'toaster', { ignore: dragMarkup });
 	expect(rootElement()).toHaveClass('mine', { exact: true });
 	expect(rootElement().id).toBe('toasts');
 	expect(toastElement('Saved')).toHaveAttribute('data-variant', 'success');
@@ -140,6 +143,7 @@ test.each([
 	await settle();
 
 	expect(screen.getByRole('listitem').elements()).toHaveLength(count);
+	expect(document.querySelectorAll('[data-front]')).toHaveLength(1);
 });
 
 test('an update changes the same element and a reused id of a closing toast makes a new one', async () => {

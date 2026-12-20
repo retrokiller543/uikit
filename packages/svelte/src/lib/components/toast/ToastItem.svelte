@@ -9,23 +9,28 @@
 	import { afterExit } from './exit.js';
 	import type { ToastInteraction } from './interaction.svelte.js';
 	import { createPausableTimer } from './timer.js';
+	import type { ToastPlace, ToastStack } from './stack.svelte.js';
 	import type { ToasterInternals } from './store.svelte.js';
+	import { swipeAway } from './swipe.js';
 	import type {
 		Toast,
 		ToastButton,
 		ToastDismissReason,
 		ToasterProps,
-		ToastLabels
+		ToastLabels,
+		ToastPosition
 	} from './types.js';
 
 	type Props = Pick<ToasterProps, 'item' | 'icon'> & {
 		toast: Toast;
 		hidden: boolean;
+		position: ToastPosition;
 		duration: number;
 		closeButton: boolean;
 		labels: ToastLabels;
 		internals: ToasterInternals;
 		interaction: ToastInteraction;
+		stack: ToastStack;
 		announce: Announcer['announce'];
 	};
 
@@ -34,11 +39,13 @@
 	let {
 		toast,
 		hidden,
+		position,
 		duration: defaultDuration,
 		closeButton,
 		labels,
 		internals,
 		interaction,
+		stack,
 		announce,
 		item,
 		icon
@@ -46,12 +53,21 @@
 
 	const key = untrack(() => toast.key);
 	const follow = untrack(() => interaction).item(key);
+	const measure = untrack(() => stack).measure(key);
 	const timer = createPausableTimer(() => close('timeout'));
+	const swipe = swipeAway({
+		position: () => position,
+		onswipe: (swiping) => interaction.swipe(swiping),
+		ondismiss: () => close('swipe')
+	});
 
 	let element: HTMLLIElement;
 	let wasOpen = false;
+	let lastPlace: ToastPlace = { index: 0, offset: 0, front: 0, expanded: false };
 
 	const open = $derived(toast.state === 'open');
+	/** A toast that closes keeps its last place, so it leaves from where it was. */
+	const place = $derived.by(() => (lastPlace = stack.place(key) ?? lastPlace));
 	const dismissible = $derived(toast.dismissible ?? true);
 	const title = $derived(toast.title || (toast.loading ? labels.loading : ''));
 	const content = $derived(toast.content ?? item);
@@ -112,6 +128,8 @@
 <li
 	bind:this={element}
 	{@attach follow}
+	{@attach measure}
+	{@attach open && !hidden && dismissible && swipe}
 	tabindex="0"
 	inert={!open || hidden}
 	aria-labelledby={content || !title ? undefined : `${uid}-title`}
@@ -123,6 +141,11 @@
 	data-loading={toast.loading ? '' : undefined}
 	data-dismissible={dismissible ? '' : undefined}
 	data-hidden={hidden ? '' : undefined}
+	data-front={!hidden && place.index === 0 ? '' : undefined}
+	data-expanded={place.expanded ? '' : undefined}
+	style:--ui-toast-index={place.index}
+	style:--ui-toast-offset="{place.offset}px"
+	style:--ui-toast-front-size="{place.front}px"
 	data-has-icon={toast.icon || icon ? '' : undefined}
 >
 	{#if toast.icon || icon}
