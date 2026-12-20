@@ -18,6 +18,7 @@
 	"@tosic/uikit-core distance": 170,
 	"@tosic/uikit-core fileDrop": 350,
 	"@tosic/uikit-core focusWithin": 310,
+	"@tosic/uikit-core followModal": 1080,
 	"@tosic/uikit-core fromSearchParams": 750,
 	"@tosic/uikit-core hasSort": 130,
 	"@tosic/uikit-core isISODate": 390,

@@ -380,3 +380,23 @@ test('leaves Escape to an open popover inside the dialog', async () => {
 	await expect.element(screen.getByRole('dialog')).toBeVisible();
 	expect(onrequestclose).not.toHaveBeenCalled();
 });
+
+test('decides Escape itself when focus is in a manual popover, however often it is pressed', async () => {
+	const oncancel = vi.fn();
+	const onrequestclose = vi.fn();
+	const screen = await render(DialogTestHost, { closeOnEscape: false, onrequestclose });
+	const popover = screen.getByTestId('inner-popover').element() as HTMLElement;
+
+	await screen.getByRole('button', { name: 'Edit account' }).click();
+	// Chromium lets a page cancel only so many of these, so none may be left to chance.
+	dialogOf(screen).addEventListener('cancel', oncancel);
+	popover.popover = 'manual';
+	popover.showPopover();
+	popover.querySelector('button')!.focus();
+	for (let press = 0; press < 4; press += 1) await userEvent.keyboard('{Escape}');
+
+	expect(onrequestclose).toHaveBeenCalledTimes(4);
+	expect(oncancel).not.toHaveBeenCalled();
+	expect(dialogOf(screen).open).toBe(true);
+	expect(popover.matches(':popover-open')).toBe(true);
+});
