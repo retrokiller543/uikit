@@ -182,7 +182,7 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
 
 ## Tasks
 
-- [ ] **T1 — `followModal` in core** (GENERAL-16, 18; AGENTS.md: ship cost) — tier: senior (DOM
+- [x] **T1 — `followModal` in core** (GENERAL-16, 18; AGENTS.md: ship cost) — tier: senior (DOM
       moves, focus and observer lifetime); files: `packages/core/src/overlays/`, `size-budget.json`;
       done when: tests cover a host mounted before and after a modal opens, nested modals, a modal
       closed and one removed from the DOM, focus kept across a move, two hosts in mount order, cleanup
