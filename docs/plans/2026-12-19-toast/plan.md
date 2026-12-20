@@ -264,3 +264,7 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
   goes to the toast itself. A toast closed before it rendered leaves at once.
 - **T2, after the review:** `promise.ts` is an extra file, split from `store.svelte.ts`. The contract of
   this branch lists only the `list` layout; T3 adds `stack` and `data-expanded`.
+- **T2, after the review:** a `promise()` call that reuses an open toast drops what the earlier
+  `promise()` call set, except what was changed since, and its loading phase inherits no variant. Any
+  other call that reuses an id merges its options, as before. An action that updates its toast and lets
+  it close passes focus on like any other close.
