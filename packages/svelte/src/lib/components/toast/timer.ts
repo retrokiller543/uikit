@@ -1,6 +1,6 @@
 /** A timer that can be paused and resumed with the time left. */
 export interface PausableTimer {
-	/** Restarts with a full `duration` in milliseconds. `Infinity` never ends. Stays paused if it was paused. */
+	/** Restarts with a full `duration` in milliseconds. `Infinity`, or anything above 2147483647, never ends. Stays paused if it was paused. */
 	start(duration: number): void;
 	/** Holds the time left. Does nothing when already paused. */
 	pause(): void;
@@ -11,6 +11,9 @@ export interface PausableTimer {
 	/** Milliseconds left; `Infinity` for a timer that never ends. */
 	readonly remaining: number;
 }
+
+/** The longest delay `setTimeout` takes; a longer one fires at once, so it counts as never ending. */
+const MAX_DELAY = 2147483647;
 
 /** Makes a timer that calls `onend` once, when its time has run out. It does not run until `start`. */
 export function createPausableTimer(onend: () => void): PausableTimer {
@@ -40,7 +43,7 @@ export function createPausableTimer(onend: () => void): PausableTimer {
 	return {
 		start(duration) {
 			clear();
-			remaining = duration;
+			remaining = duration > MAX_DELAY ? Infinity : duration;
 			ended = false;
 			if (!paused) schedule();
 		},

@@ -101,3 +101,17 @@ test('stop cancels it, and resume does not bring it back', () => {
 	vi.advanceTimersByTime(5000);
 	expect(onend).not.toHaveBeenCalled();
 });
+
+test('a duration above the timeout limit never ends instead of firing at once', () => {
+	const onend = vi.fn();
+	const timer = createPausableTimer(onend);
+	timer.start(Number.MAX_SAFE_INTEGER);
+
+	vi.advanceTimersByTime(1e6);
+	expect(onend).not.toHaveBeenCalled();
+	expect(timer.remaining).toBe(Infinity);
+
+	timer.start(2147483647);
+	vi.advanceTimersByTime(2147483647);
+	expect(onend).toHaveBeenCalledTimes(1);
+});
