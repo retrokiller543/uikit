@@ -22,7 +22,11 @@ export type ToastDismissReason = 'timeout' | 'close' | 'action' | 'cancel' | 'es
 export type ToastButton = {
 	/** Visible text and accessible name of the button. */
 	label: string;
-	/** Runs on click. Call `event.preventDefault()` to keep the toast open. */
+	/**
+	 * Runs on click. Call `event.preventDefault()` to keep the toast open. An action that restarts its
+	 * own toast, such as a Retry that calls `promise()` with the same `id`, must do so: the click
+	 * otherwise closes the toast and the new outcome is not shown.
+	 */
 	onclick?: (event: MouseEvent) => void;
 };
 
@@ -44,7 +48,11 @@ export type ToastItemState = {
 
 /** Options of a toast; every one is optional. */
 export type ToastOptions = {
-	/** Identity of the toast. Reusing the id of an open toast updates it and restarts its timer. Generated when left out. */
+	/**
+	 * Identity of the toast. Reusing the id of an open toast updates it and restarts its timer. The new
+	 * options are merged over the open toast, so pass `undefined` for one it should lose, such as
+	 * `action` or `content`. Generated when left out.
+	 */
 	id?: string | number;
 	/** Short text announced and shown first. */
 	title?: string;
