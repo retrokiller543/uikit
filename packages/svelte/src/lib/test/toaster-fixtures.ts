@@ -47,7 +47,7 @@ export async function settle(): Promise<void> {
  */
 export async function fakeTimers(): Promise<void> {
 	await userEvent.hover(document.documentElement, { position: { x: 1, y: 1 } });
-	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] });
 	onTestFinished(() => void vi.useRealTimers());
 }
 
@@ -65,6 +65,19 @@ export function addStyles(css: string): void {
 	style.textContent = css;
 	document.head.append(style);
 	onTestFinished(() => style.remove());
+}
+
+/**
+ * Keeps a `focusout` without a new target from its listeners until the test ends, like a browser
+ * that sends none when the focused element is removed or becomes inert.
+ */
+export function swallowFocusout(): void {
+	const swallow = (event: FocusEvent) => {
+		if (!event.relatedTarget) event.stopImmediatePropagation();
+	};
+
+	window.addEventListener('focusout', swallow, true);
+	onTestFinished(() => window.removeEventListener('focusout', swallow, true));
 }
 
 /** Records every text written to the live regions, as `politeness: text`. */

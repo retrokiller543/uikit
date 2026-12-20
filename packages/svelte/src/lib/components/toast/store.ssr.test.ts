@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { createToaster, toast } from './store.svelte.js';
 
 test('on the server every call returns an id and nothing is stored', async () => {
@@ -25,4 +25,28 @@ test('on the server promise still runs the function and returns its result', asy
 		'no'
 	);
 	expect(store.toasts).toEqual([]);
+});
+
+test.each([
+	['with an error text', 'Failed', 0],
+	['with an error text function', () => 'Failed', 0],
+	['without one', undefined, 1],
+	['with an empty one', '', 1]
+])('on the server an ignored failure %s is handled or surfaces', async (_, error, count) => {
+	const failure = new Error('no');
+	const reasons: unknown[] = [];
+	const others = process.listeners('unhandledRejection');
+
+	process.removeAllListeners('unhandledRejection');
+	process.on('unhandledRejection', (reason) => reasons.push(reason));
+	onTestFinished(() => {
+		process.removeAllListeners('unhandledRejection');
+
+		for (const other of others) process.on('unhandledRejection', other);
+	});
+
+	void createToaster().promise(Promise.reject(failure), { loading: 'Wait', error });
+	await new Promise((resolve) => setTimeout(resolve));
+
+	expect(reasons).toEqual(Array(count).fill(failure));
 });

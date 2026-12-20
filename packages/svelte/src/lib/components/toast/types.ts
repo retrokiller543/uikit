@@ -91,7 +91,7 @@ export type Toast = Omit<ToastOptions, 'id'> & {
 export type ToastPromiseMessage<Value> =
 	string | ToastOptions | ((value: Value) => string | ToastOptions | undefined) | undefined;
 
-/** The texts of a promise toast. An outcome without text dismisses the toast. */
+/** The texts of a promise toast. An outcome without text dismisses the toast; an empty string is no text. */
 export type ToastPromiseOptions<Result = unknown> = Omit<ToastOptions, 'title' | 'loading'> & {
 	/** Shown while the promise is pending. */
 	loading?: string | ToastOptions;
@@ -101,7 +101,7 @@ export type ToastPromiseOptions<Result = unknown> = Omit<ToastOptions, 'title' |
 	error?: ToastPromiseMessage<unknown>;
 };
 
-/** The store a {@link Toaster} shows. `toast` is one, and `createToaster()` makes more. Every method returns the toast's id. */
+/** The store a {@link Toaster} shows. `toast` is one, and `createToaster()` makes more. Every call that opens a toast returns its id, except `promise`, which returns the promise. */
 export interface ToasterStore {
 	/** Opens a neutral toast. */
 	(title: string, options?: ToastOptions): string | number;
@@ -122,10 +122,16 @@ export interface ToasterStore {
 	/** Closes the toast with this id with the reason `'api'`, or every toast when left out. */
 	dismiss(id?: string | number): void;
 	/**
-	 * Follows a promise with one toast: loading, then success or error. Returns the promise with
-	 * its result or rejection unchanged. An outcome without text dismisses the toast; a text
-	 * callback that throws does too, and the error goes to `reportError`. Pass `id` to know which
-	 * toast it is.
+	 * Follows a promise with one toast: loading, then success or error. Returns a promise that
+	 * settles with the same result or the same reason. An outcome without text, or with an empty
+	 * string, dismisses the toast; a text callback that throws does too, and the error goes to
+	 * `reportError`. Pass `id` to know which toast it is. When several calls share an `id`, the
+	 * latest one owns the toast and the older ones no longer change it.
+	 *
+	 * You may ignore the returned promise when the toast shows the failure. A failure it does not
+	 * show reaches `unhandledrejection` unless you handle the returned promise: there is no `error`
+	 * text, the toast was closed, the text callback threw, or a newer call owns the toast. On the
+	 * server, where nothing is shown, a failure counts as handled when `error` was given.
 	 */
 	promise<Result>(
 		promise: Promise<Result> | (() => Promise<Result>),

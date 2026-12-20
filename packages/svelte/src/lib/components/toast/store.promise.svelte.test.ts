@@ -9,7 +9,7 @@ function deferred<Value = string>() {
 	return { promise, resolve, reject };
 }
 
-test('promise turns one loading toast into success and returns the promise unchanged', async () => {
+test('promise turns one loading toast into success and returns its result', async () => {
 	const store = createToaster();
 	const { promise, resolve } = deferred<number>();
 
@@ -19,7 +19,6 @@ test('promise turns one loading toast into success and returns the promise uncha
 		success: (n) => `Saved ${n}`
 	});
 
-	expect(returned).toBe(promise);
 	expect(store.toasts[0]).toMatchObject({ id: 'p', title: 'Saving', loading: true });
 	const key = store.toasts[0].key;
 
@@ -207,4 +206,77 @@ test('a settled promise leaves a toast that reuses the id after a dismissal alon
 		['Wait', 'closing'],
 		['Mine', 'open']
 	]);
+});
+
+test.each([
+	['a string', ''],
+	['a function that returns one', () => '']
+])('an empty outcome text, as %s, dismisses the toast', async (_, success) => {
+	const store = createToaster();
+	const { promise, resolve } = deferred();
+	const returned = store.promise(promise, { loading: 'Wait', success });
+
+	resolve('x');
+	await returned;
+
+	expect(store.toasts).toEqual([]);
+});
+
+test('the latest promise with an id owns the toast when the older one settles first', async () => {
+	const store = createToaster();
+	const older = deferred();
+	const latest = deferred();
+	const first = store.promise(older.promise, { id: 'p', loading: 'One', success: 'One done' });
+	const second = store.promise(latest.promise, {
+		id: 'p',
+		loading: 'Two',
+		success: 'Two done',
+		error: 'Two failed'
+	});
+
+	older.resolve('x');
+	await first;
+	expect(store.toasts).toHaveLength(1);
+	expect(store.toasts[0]).toMatchObject({ title: 'Two', loading: true });
+
+	latest.reject(new Error('no'));
+	await second.catch(() => {});
+
+	expect(store.toasts[0]).toMatchObject({ title: 'Two failed', loading: false, variant: 'danger' });
+});
+
+test('an older promise that settles last leaves the outcome of the latest one', async () => {
+	const store = createToaster();
+	const older = deferred();
+	const latest = deferred();
+	const first = store.promise(older.promise, { id: 'p', loading: 'One', error: 'One failed' });
+	const second = store.promise(latest.promise, { id: 'p', loading: 'Two', success: 'Two done' });
+
+	latest.resolve('x');
+	await second;
+	older.reject(new Error('no'));
+	await first.catch(() => {});
+
+	expect(store.toasts).toHaveLength(1);
+	expect(store.toasts[0]).toMatchObject({ title: 'Two done', variant: 'success' });
+});
+
+test('a promise whose text callback starts another one with the id leaves the toast to it', async () => {
+	const store = createToaster();
+	const latest = deferred();
+	const { promise, resolve } = deferred();
+	const returned = store.promise(promise, {
+		id: 'p',
+		loading: 'One',
+		success: () => {
+			void store.promise(latest.promise, { id: 'p', loading: 'Two' });
+
+			return 'One done';
+		}
+	});
+
+	resolve('x');
+	await returned;
+
+	expect(store.toasts[0]).toMatchObject({ title: 'Two', loading: true });
 });

@@ -115,3 +115,23 @@ test('a duration above the timeout limit never ends instead of firing at once', 
 	vi.advanceTimersByTime(2147483647);
 	expect(onend).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+	['back', -3_600_000],
+	['forward', 3_600_000]
+])('a system clock set %s does not change the time left', (_, jump) => {
+	const onend = vi.fn();
+	const timer = createPausableTimer(onend);
+	timer.start(1000);
+
+	vi.advanceTimersByTime(400);
+	vi.setSystemTime(Date.now() + jump);
+	expect(timer.remaining).toBe(600);
+	timer.pause();
+	timer.resume();
+
+	vi.advanceTimersByTime(599);
+	expect(onend).not.toHaveBeenCalled();
+	vi.advanceTimersByTime(1);
+	expect(onend).toHaveBeenCalledTimes(1);
+});

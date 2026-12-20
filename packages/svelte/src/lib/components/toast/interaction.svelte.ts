@@ -18,7 +18,11 @@ export type ToastInteraction = {
  * Follows pointer and focus for the toasts `shown` returns, oldest first. Both are tied to a toast
  * rather than to the list, because a toast that closes under the pointer or with focus sends no
  * reliable leave event. Focus in a toast that is no longer shown goes to the next one, else
- * to where it was before it entered the toasts. Call it while a component initialises.
+ * to where it was before it entered the toasts. When the focused element is removed from a toast that
+ * is still shown, its toast gets the focus, unless something else has it: browsers differ in whether
+ * they send `focusout` for that, so both ways are followed. Chromium sends it just before the removal,
+ * so whether the element is gone is checked in a microtask, queued before `forgetFocus` writes state
+ * and Svelte queues its own. Call it while a component initialises.
  */
 export function createInteraction(shown: () => readonly Toast[]): ToastInteraction {
 	const elements = new Map<number, HTMLElement>();
@@ -46,6 +50,13 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		handedTo = undefined;
 	}
 
+	function passFocus(element: HTMLElement): void {
+		handedTo = element;
+		element.focus({ preventScroll: true });
+
+		if (element.matches(':focus-visible')) focusHolds = true;
+	}
+
 	/**
 	 * Moves focus out of a toast that is no longer shown. After a mouse click the new focus is not
 	 * visible, and does not hold the timers: the user is not there.
@@ -54,12 +65,25 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		const toasts = shown();
 		const next = toasts.find((toast) => toast.key > key) ?? toasts.at(-1);
 		const element = next && elements.get(next.key);
-		const target = element ?? returnTo;
+		const back = returnTo;
 
-		if (!element) forgetFocus();
-		handedTo = element;
-		target?.focus({ preventScroll: true });
-		if (element?.matches(':focus-visible')) focusHolds = true;
+		if (element) {
+			passFocus(element);
+
+			return;
+		}
+
+		forgetFocus();
+		back?.focus({ preventScroll: true });
+	}
+
+	function regainFocus(key: number, back: HTMLElement | undefined): void {
+		const element = isShown(key) ? elements.get(key) : undefined;
+
+		if (!element || element.ownerDocument.activeElement !== element.ownerDocument.body) return;
+
+		passFocus(element);
+		if (focused === key) returnTo = back;
 	}
 
 	function root(element: HTMLElement): () => void {
@@ -79,18 +103,40 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		};
 
 		/** Without a new target, focus is still here when only the window lost it. */
-		const leave = ({ relatedTarget }: FocusEvent) => {
+		const leave = ({ target, relatedTarget }: FocusEvent) => {
 			const next = (relatedTarget ?? ownerDocument.activeElement) as Node | null;
 
-			if (!element.contains(next)) forgetFocus();
+			if (element.contains(next)) return;
+
+			const key = focused;
+			const back = returnTo;
+
+			queueMicrotask(() => {
+				if (key !== undefined && !element.contains(target as Node)) regainFocus(key, back);
+			});
+			forgetFocus();
 		};
+
+		const followRemoval = new MutationObserver(() => {
+			const key = focused;
+			const back = returnTo;
+
+			if (key === undefined || element.contains(ownerDocument.activeElement)) return;
+
+			forgetFocus();
+			regainFocus(key, back);
+		});
 
 		followPage();
 		ownerDocument.addEventListener('visibilitychange', followPage, { signal });
 		element.addEventListener('focusin', enter, { signal });
 		element.addEventListener('focusout', leave, { signal });
+		followRemoval.observe(element, { childList: true, subtree: true });
 
-		return () => listeners.abort();
+		return () => {
+			listeners.abort();
+			followRemoval.disconnect();
+		};
 	}
 
 	function item(key: number): Attachment<HTMLElement> {

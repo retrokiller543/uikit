@@ -38,18 +38,23 @@ export function toasterInternals(store: ToasterStore): ToasterInternals {
 	return internals;
 }
 
+const generatedId = (key: number) => `ui-toast-${key}`;
+
 function messageOptions<Value>(
 	message: ToastPromiseMessage<Value>,
 	value: Value
 ): ToastOptions | undefined {
 	const resolved = typeof message === 'function' ? message(value) : message;
-	return typeof resolved === 'string' ? { title: resolved } : resolved;
+	if (typeof resolved !== 'string') return resolved;
+
+	return resolved ? { title: resolved } : undefined;
 }
 
 /** Makes a store for a {@link Toaster}. On the server every call does nothing but return an id. */
 export function createToaster(): ToasterStore {
 	let list = $state.raw<readonly Toast[]>([]);
 	let attached = 0;
+	const owners = new Map<number, symbol>();
 	const server = typeof document === 'undefined';
 
 	const find = (key: number) => list.find((toast) => toast.key === key);
@@ -61,8 +66,13 @@ export function createToaster(): ToasterStore {
 	}
 
 	function openTracked(options: ToastOptions): Id {
-		const key = ++lastKey;
-		const id = options.id ?? `toast-${key}`;
+		const isTaken = (id: Id) => list.some((toast) => toast.id === id);
+		let key = ++lastKey;
+
+		while (options.id === undefined && isTaken(generatedId(key))) key = ++lastKey;
+
+		const id = options.id ?? generatedId(key);
+
 		if (server) return id;
 
 		const existing = list.find((toast) => toast.id === id && toast.state === 'open');
@@ -97,6 +107,7 @@ export function createToaster(): ToasterStore {
 
 		const closing: Toast = { ...toast, state: 'closing' };
 		replace(closing);
+		owners.delete(key);
 		if (attached === 0) remove(key);
 
 		try {
@@ -137,35 +148,77 @@ export function createToaster(): ToasterStore {
 		const id = open({ ...shared, ...loadingOptions, loading: true });
 		const key = untrack(() => list.find((toast) => toast.id === id && toast.state === 'open')?.key);
 
+		const owner = Symbol();
+
+		if (key !== undefined) owners.set(key, owner);
+
+		function owned(): Toast | undefined {
+			return key !== undefined && owners.get(key) === owner ? find(key) : undefined;
+		}
+
+		function dismissOwned(): void {
+			const current = owned();
+
+			if (current) close(current.key, 'api');
+		}
+
 		function settle<Value>(
 			message: ToastPromiseMessage<Value>,
 			value: Value,
 			variant: 'success' | 'danger'
-		) {
-			const current = key === undefined ? undefined : find(key);
-			if (key === undefined || current?.state !== 'open') return;
+		): boolean {
+			if (server) return Boolean(message);
+			if (!owned()) return false;
+
+			let next: ToastOptions | undefined;
 
 			try {
-				const next = messageOptions(message, value);
-				const left: Record<string, unknown> = {};
-				for (const [name, given] of Object.entries(loadingOptions ?? {}))
-					if (Object.is(current[name as keyof Toast], given))
-						left[name] = shared[name as keyof typeof shared];
-				if (next)
-					patch(key, { ...left, variant: shared.variant ?? variant, ...next, loading: false });
-				else close(key, 'api');
+				next = messageOptions(message, value);
 			} catch (failure) {
-				close(key, 'api');
+				dismissOwned();
 				reportError(failure);
+
+				return false;
 			}
+
+			const current = owned();
+
+			if (!current || !next) {
+				dismissOwned();
+
+				return false;
+			}
+
+			const left: Record<string, unknown> = {};
+
+			for (const [name, given] of Object.entries(loadingOptions ?? {}))
+				if (Object.is(current[name as keyof Toast], given))
+					left[name] = shared[name as keyof typeof shared];
+
+			patch(current.key, {
+				...left,
+				variant: shared.variant ?? variant,
+				...next,
+				loading: false
+			});
+
+			return true;
 		}
 
-		running.then(
-			(value) => settle(success, value, 'success'),
-			(reason) => settle(error, reason, 'danger')
+		const result = running.then(
+			(value) => {
+				settle(success, value, 'success');
+
+				return value;
+			},
+			(reason) => {
+				if (settle(error, reason, 'danger')) result.catch(() => {});
+
+				throw reason;
+			}
 		);
 
-		return running;
+		return result;
 	}
 
 	const store = Object.assign(typed(undefined), {

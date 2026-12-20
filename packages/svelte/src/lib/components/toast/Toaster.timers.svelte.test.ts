@@ -7,6 +7,7 @@ import {
 	renderToaster,
 	rootElement,
 	settle,
+	swallowFocusout,
 	toastElement,
 	toastElements
 } from '../../test/toaster-fixtures.js';
@@ -186,10 +187,8 @@ test.each(['closes', 'hides'])(
 test('a focused toast that closes without a blur event neither holds nor focuses the next one', async () => {
 	await fakeTimers();
 	const { store } = await renderToaster({ duration: 1000 });
-	const swallow = (event: Event) => event.stopImmediatePropagation();
 
-	window.addEventListener('focusout', swallow, true);
-	onTestFinished(() => window.removeEventListener('focusout', swallow, true));
+	swallowFocusout();
 	store('One', { id: 'a' });
 	await settle();
 	toastElement('One').focus();

@@ -31,7 +31,7 @@ export function createPausableTimer(onend: () => void): PausableTimer {
 
 	function schedule(): void {
 		if (ended || remaining === Infinity) return;
-		startedAt = Date.now();
+		startedAt = performance.now();
 		handle = setTimeout(() => {
 			handle = undefined;
 			ended = true;
@@ -52,7 +52,7 @@ export function createPausableTimer(onend: () => void): PausableTimer {
 			paused = true;
 			if (handle === undefined) return;
 			clear();
-			remaining = Math.max(0, remaining - (Date.now() - startedAt));
+			remaining = Math.max(0, remaining - (performance.now() - startedAt));
 		},
 		resume() {
 			if (!paused) return;
@@ -65,7 +65,7 @@ export function createPausableTimer(onend: () => void): PausableTimer {
 		},
 		get remaining() {
 			if (handle === undefined) return remaining;
-			return Math.max(0, remaining - (Date.now() - startedAt));
+			return Math.max(0, remaining - (performance.now() - startedAt));
 		}
 	};
 }

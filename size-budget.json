@@ -120,7 +120,7 @@
 	"@tosic/uikit-svelte createOrderController": 490,
 	"@tosic/uikit-svelte createSortable": 5730,
 	"@tosic/uikit-svelte createTemporalPlainDateAdapter": 680,
-	"@tosic/uikit-svelte createToaster": 1160,
+	"@tosic/uikit-svelte createToaster": 1310,
 	"@tosic/uikit-svelte createVirtualizer": 1910,
 	"@tosic/uikit-svelte customCriterion": 370,
 	"@tosic/uikit-svelte distance": 170,
@@ -147,7 +147,7 @@
 	"@tosic/uikit-svelte snapToGridInParent": 390,
 	"@tosic/uikit-svelte sortBy": 130,
 	"@tosic/uikit-svelte toSearchParams": 840,
-	"@tosic/uikit-svelte toast": 1150,
+	"@tosic/uikit-svelte toast": 1320,
 	"@tosic/uikit-svelte tooltip": 3160,
 	"@tosic/uikit-svelte utcDateAdapter": 580
 }
