@@ -489,7 +489,7 @@ Every text a `Toaster` shows or announces.
 		>
 			Error (assertive)
 		</button>
-		<button type="button" onclick={() => variantsStore.loading('Working')}>Loading</button>
+		<button type="button" onclick={() => variantsStore.loading('Working…')}>Loading</button>
 		<button
 			type="button"
 			onclick={() =>
@@ -503,7 +503,7 @@ Every text a `Toaster` shows or announces.
 		</button>
 		<button type="button" onclick={() => variantsStore.dismiss()}>Dismiss all</button>
 	</div>
-	<Toaster toaster={variantsStore} hotkey={null} />
+	<Toaster toaster={variantsStore} duration={Infinity} limit={10} hotkey={null} />
 </div>
 ```
 
@@ -531,7 +531,7 @@ Every text a `Toaster` shows or announces.
 <div class="frame">
 	<p>A toast with an action stays until it is dismissed. Status: {saved ? 'kept' : 'deleted'}.</p>
 	<button type="button" onclick={deleteItem}>Delete item</button>
-	<Toaster toaster={undoStore} hotkey={null} />
+	<Toaster toaster={undoStore} duration={Infinity} hotkey={null} />
 </div>
 ```
 
@@ -654,7 +654,7 @@ Every text a `Toaster` shows or announces.
 		<button type="button" onclick={() => limitStore.dismiss()}>Dismiss all</button>
 	</div>
 	<output>{limitStore.toasts.length} open</output>
-	<Toaster toaster={limitStore} limit={2} hotkey={null} />
+	<Toaster toaster={limitStore} duration={Infinity} limit={2} hotkey={null} />
 </div>
 ```
 
@@ -703,7 +703,7 @@ Every text a `Toaster` shows or announces.
 			Custom content
 		</button>
 	</div>
-	<Toaster toaster={snippetsStore} hotkey={null}>
+	<Toaster toaster={snippetsStore} duration={Infinity} hotkey={null}>
 		{#snippet icon(entry)}<span aria-hidden="true">
 				{glyphs[entry.variant ?? 'neutral']}
 			</span>{/snippet}
@@ -754,7 +754,7 @@ Every text a `Toaster` shows or announces.
 			<button type="button" onclick={() => close()}>Close</button>
 		{/snippet}
 	</Dialog>
-	<Toaster toaster={dialogStore} hotkey={null} />
+	<Toaster toaster={dialogStore} duration={Infinity} hotkey={null} />
 </div>
 ```
 
@@ -786,6 +786,6 @@ Every text a `Toaster` shows or announces.
 <div class="frame">
 	<p>Retry calls <code>preventDefault()</code> and updates the toast instead of closing it.</p>
 	<button type="button" onclick={retry}>Start upload</button>
-	<Toaster toaster={keepStore} hotkey={null} />
+	<Toaster toaster={keepStore} duration={Infinity} hotkey={null} />
 </div>
 ```

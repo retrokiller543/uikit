@@ -11,8 +11,8 @@
 [data-ui-toaster-viewport] {
 	padding-block-start: max(1rem, env(safe-area-inset-top, 0px));
 	padding-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
-	padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
-	padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+	padding-left: max(1rem, env(safe-area-inset-left, 0px));
+	padding-right: max(1rem, env(safe-area-inset-right, 0px));
 }
 
 [data-ui-toast] {
@@ -110,15 +110,12 @@
 [data-ui-toast-close] {
 	flex: none;
 	order: 2;
+	/* Centres the button on the first text line, whatever its own height. */
+	margin-block: calc((1lh - 1.75rem) / 2);
 	min-inline-size: 1.75rem;
 	padding: 0;
 	border-color: transparent;
 	background: transparent;
-}
-
-[data-ui-toast][data-loading] [data-ui-toast-title]::after {
-	content: '…';
-	margin-inline-start: 0.25em;
 }
 
 @media (prefers-reduced-motion: no-preference) {
