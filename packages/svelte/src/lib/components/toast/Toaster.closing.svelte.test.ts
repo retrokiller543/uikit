@@ -54,6 +54,29 @@ test('Escape closes the focused toast and code closes with api', async () => {
 	expect(toastElements()).toHaveLength(0);
 });
 
+test('Escape that ends a composition leaves the focused toast open, and the next one closes it', async () => {
+	const { store } = await renderToaster();
+
+	store('Saved');
+	await settle();
+	toastElement('Saved').focus();
+	toastElement('Saved').dispatchEvent(
+		new KeyboardEvent('keydown', {
+			key: 'Escape',
+			isComposing: true,
+			bubbles: true,
+			cancelable: true
+		})
+	);
+	await settle();
+	expect(toastElement('Saved')).toHaveAttribute('data-state', 'open');
+
+	await userEvent.keyboard('{Escape}');
+	await settle();
+
+	expect(toastElements()).toHaveLength(0);
+});
+
 test('preventDefault in onclick keeps the toast open', async () => {
 	const ondismiss = vi.fn();
 	const { screen, store } = await renderToaster();

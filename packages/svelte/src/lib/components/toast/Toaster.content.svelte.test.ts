@@ -64,3 +64,20 @@ test('Escape closes an open popover inside a toast before the toast', async () =
 
 	expect(toastElements()).toHaveLength(0);
 });
+
+test('an open manual popover inside a toast does not take Escape', async () => {
+	const { store } = await renderToaster();
+
+	store.custom(
+		markup('<div><button type="button">More</button><p popover="manual">Menu</p></div>')
+	);
+	await settle();
+	const popover = toastElement('Menu').querySelector('p')!;
+	toastElement('Menu').querySelector('button')!.focus();
+	popover.showPopover();
+	expect(popover.matches(':popover-open')).toBe(true);
+	await userEvent.keyboard('{Escape}');
+	await settle();
+
+	expect(toastElements()).toHaveLength(0);
+});

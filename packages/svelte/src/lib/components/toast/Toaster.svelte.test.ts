@@ -1,7 +1,9 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
 import { addStyles } from '../../test/styles.js';
-import { createToaster } from './store.svelte.js';
+import { createToaster, toast } from './store.svelte.js';
+import Toaster from './Toaster.svelte';
 import {
 	closingStyles,
 	renderToaster,
@@ -192,4 +194,15 @@ test('two toasters show their own stores', async () => {
 
 	expect(document.querySelector('#first [data-ui-toast]')).toBeNull();
 	expect(document.querySelector('#second [data-ui-toast]')).not.toBeNull();
+});
+
+test('a toaster without a store shows the shared toast', async () => {
+	onTestFinished(() => toast.dismiss());
+	await render(Toaster);
+
+	toast('Shared');
+	await settle();
+
+	expect(toastElements()).toHaveLength(1);
+	expect(toastElement('Shared')).toHaveAttribute('data-state', 'open');
 });
