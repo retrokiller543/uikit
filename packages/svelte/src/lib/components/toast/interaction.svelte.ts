@@ -25,7 +25,8 @@ export type ToastInteraction = {
  *
  * A `focusout` without a new target also comes when only the window lost focus, which is then still
  * here. When the focused element is removed from a toast that is still shown, the toast itself gets
- * the focus, unless something else has it. Browsers differ in whether they send `focusout` for that, so
+ * the focus, unless something else has it. When the toast closes at the same time, its focus goes on
+ * as for any other close. Browsers differ in whether they send `focusout` for that, so
  * a mutation observer follows it too. Chromium sends it just before the removal, so a microtask checks
  * whether the element is gone; it is queued before `forgetFocus` writes state and Svelte queues its own.
  */
@@ -78,13 +79,19 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		back?.focus({ preventScroll: true });
 	}
 
-	function regainFocus(key: number, back: HTMLElement | undefined): void {
-		const element = isShown(key) ? elements.get(key) : undefined;
+	function regainFocus(
+		{ activeElement, body }: Document,
+		key: number,
+		back: HTMLElement | undefined
+	): void {
+		const element = elements.get(key);
 
-		if (!element || element.ownerDocument.activeElement !== element.ownerDocument.body) return;
+		if (activeElement !== body) return;
 
-		passFocus(element);
-		if (focused === key) returnTo = back;
+		returnTo = back;
+
+		if (element && isShown(key)) passFocus(element);
+		else handOver(key);
 	}
 
 	function root(element: HTMLElement): () => void {
@@ -112,7 +119,8 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 			const back = returnTo;
 
 			queueMicrotask(() => {
-				if (key !== undefined && !element.contains(target as Node)) regainFocus(key, back);
+				if (key !== undefined && !element.contains(target as Node))
+					regainFocus(ownerDocument, key, back);
 			});
 			forgetFocus();
 		};
@@ -124,7 +132,7 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 			if (key === undefined || element.contains(ownerDocument.activeElement)) return;
 
 			forgetFocus();
-			regainFocus(key, back);
+			regainFocus(ownerDocument, key, back);
 		});
 
 		followPage();

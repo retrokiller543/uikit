@@ -126,7 +126,8 @@ export interface ToasterStore {
 	 * settles with the same result or the same reason. An outcome without text, or with an empty
 	 * string, dismisses the toast; a text callback that throws does too, and the error goes to
 	 * `reportError`. Pass `id` to know which toast it is. When several calls share an `id`, the
-	 * latest one owns the toast and the older ones no longer change it.
+	 * latest one owns the toast and the older ones no longer change it. A call that reuses an open
+	 * toast first drops what the earlier `promise` call set on it, except what was changed since.
 	 *
 	 * You may ignore the returned promise when the toast shows the failure. A failure it does not
 	 * show reaches `unhandledrejection` unless you handle the returned promise: there is no `error`

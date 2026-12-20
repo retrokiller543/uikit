@@ -15,11 +15,16 @@ type PromiseHost = {
 	open(options: ToastOptions): Pick<Toast, 'key'>;
 	/** The toast with this key. */
 	find(key: number): Toast | undefined;
+	/** The open toast with this id. */
+	findOpen(id?: Toast['id']): Toast | undefined;
 	/** Changes an open toast. */
 	patch(key: number, options: ToastOptions): void;
 	/** Closes an open toast. */
 	close(key: number, reason: ToastDismissReason): void;
 };
+
+/** The call that owns a toast, with the options it applied last. */
+type Owner = { applied: ToastOptions };
 
 /** The promise part of a store. */
 export type PromiseFollower = {
@@ -40,13 +45,24 @@ function messageOptions<Value>(
 	return resolved ? { title: resolved } : undefined;
 }
 
+/** Options that put `base` in place of what was applied, where the toast still has that. */
+function takeBack(toast: Toast, applied: ToastOptions, base: ToastOptions = {}): ToastOptions {
+	const left: Record<string, unknown> = {};
+
+	for (const [name, given] of Object.entries(applied)) {
+		if (Object.is(toast[name as keyof Toast], given)) left[name] = base[name as keyof ToastOptions];
+	}
+
+	return left;
+}
+
 /**
  * Makes the `promise` of a store. The latest call for a toast owns it until it closes, and only the
  * owner changes it. `settle` returns whether the outcome was shown, or on the server whether it had a
  * text; a failure that was not stays unhandled unless the caller handles it.
  */
 export function createPromiseFollower(host: PromiseHost): PromiseFollower {
-	const owners = new Map<number, symbol>();
+	const owners = new Map<number, Owner>();
 
 	function promise<Result>(
 		source: Promise<Result> | (() => Promise<Result>),
@@ -55,8 +71,14 @@ export function createPromiseFollower(host: PromiseHost): PromiseFollower {
 		const running = typeof source === 'function' ? source() : source;
 		const { loading, success, error, ...shared } = options;
 		const loadingOptions = typeof loading === 'string' ? { title: loading } : loading;
-		const { key } = host.open({ ...shared, ...loadingOptions, loading: true });
-		const owner = Symbol();
+		const applied = { variant: undefined, ...shared, ...loadingOptions, loading: true };
+		const reused = host.findOpen(applied.id);
+		const previous = reused && owners.get(reused.key);
+		const { key } = host.open({
+			...(previous && takeBack(reused, previous.applied)),
+			...applied
+		});
+		const owner: Owner = { applied };
 		const owned = () => (owners.get(key) === owner ? host.find(key) : undefined);
 
 		function dismiss(): false {
@@ -70,7 +92,6 @@ export function createPromiseFollower(host: PromiseHost): PromiseFollower {
 			value: Value,
 			variant: 'success' | 'danger'
 		): boolean {
-			const left: Record<string, unknown> = {};
 			let next: ToastOptions | undefined;
 
 			if (host.server) return Boolean(message);
@@ -90,13 +111,13 @@ export function createPromiseFollower(host: PromiseHost): PromiseFollower {
 
 			if (!current || !next) return dismiss();
 
-			for (const [name, given] of Object.entries(loadingOptions ?? {})) {
-				if (Object.is(current[name as keyof Toast], given)) {
-					left[name] = shared[name as keyof typeof shared];
-				}
-			}
-
-			host.patch(key, { ...left, variant: shared.variant ?? variant, ...next, loading: false });
+			owner.applied = {
+				...takeBack(current, owner.applied, shared),
+				variant: shared.variant ?? variant,
+				...next,
+				loading: false
+			};
+			host.patch(key, owner.applied);
 
 			return true;
 		}

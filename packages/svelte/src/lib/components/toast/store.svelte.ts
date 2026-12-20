@@ -58,7 +58,9 @@ export function createToaster(): ToasterStore {
 	const server = typeof document === 'undefined';
 
 	const find = (key: number) => list.find((toast) => toast.key === key);
-	const findOpen = (id: Id) => list.find((toast) => toast.id === id && toast.state === 'open');
+	const findOpen = untracked((id?: Id) =>
+		list.find((toast) => toast.id === id && toast.state === 'open')
+	);
 	const replace = (toast: Toast) =>
 		(list = list.map((item) => (item.key === toast.key ? toast : item)));
 
@@ -117,7 +119,14 @@ export function createToaster(): ToasterStore {
 		}
 	});
 
-	const { promise, release } = createPromiseFollower({ server, open, find, patch, close });
+	const { promise, release } = createPromiseFollower({
+		server,
+		open,
+		find,
+		findOpen,
+		patch,
+		close
+	});
 
 	const detach = untracked(() => {
 		if (--attached === 0) list = list.filter((toast) => toast.state === 'open');

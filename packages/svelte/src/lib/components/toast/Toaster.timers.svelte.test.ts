@@ -78,6 +78,23 @@ test('an update restarts the timer, and settling a loading toast starts it', asy
 	expect(toastElements()).toHaveLength(0);
 });
 
+test('a saved toast that reuses the toast of a failed save with a Retry action times out', async () => {
+	await fakeTimers();
+	const { store } = await renderToaster({ duration: 1000 });
+	const error = { title: 'Failed', action: { label: 'Retry' } };
+
+	await store.promise(Promise.reject(new Error('no')), { id: 's', error }).catch(() => {});
+	await settle();
+	await pass(5000);
+	expect(toastElements()).toEqual([toastElement('Failed')]);
+	await store.promise(Promise.resolve(), { id: 's', loading: 'Saving', success: 'Saved' });
+	await settle();
+	expect(toastElements()).toEqual([toastElement('Saved')]);
+	await pass(1000);
+
+	expect(toastElements()).toHaveLength(0);
+});
+
 test('hovering one toast holds every timer, which go on with the time left', async () => {
 	await fakeTimers();
 	const { screen, store } = await renderToaster({ duration: 60_000 });
