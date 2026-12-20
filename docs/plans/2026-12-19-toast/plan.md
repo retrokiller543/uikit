@@ -188,27 +188,27 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
       closed and one removed from the DOM, focus kept across a move, two hosts in mount order, cleanup
       of the last host disconnecting the observer, and the missing Popover API; and `just check test`
       passes
-- [ ] **T2 — Store and Toaster with the list layout** (GENERAL-6, 16, 18; AGENTS.md: headless) —
+- [x] **T2 — Store and Toaster with the list layout** (GENERAL-6, 16, 18; AGENTS.md: headless) —
       tier: standard; depends on: T1; done when: the store, placement, timer, closing, accessibility
       and modal criteria are tested, with SSR, and `just check test` passes
-  - [ ] **T2.1 — Contracts and public types** — tier: standard; files:
+  - [x] **T2.1 — Contracts and public types** — tier: standard; files:
         `contract/components/toaster.json`, `contract/components/toast.json`,
         `packages/svelte/src/lib/components/toast/types.ts`; done when: the contract test and
         `pnpm --filter @tosic/uikit-svelte check` pass
-  - [ ] **T2.2 — Store and timer** — tier: standard; depends on: T2.1; files: `toaster.svelte.ts`,
+  - [x] **T2.2 — Store and timer** — tier: standard; depends on: T2.1; files: `toaster.svelte.ts`,
         `timer.ts` and their tests; done when: ids and reuse while open and while closing, updates,
         promises (resolve, reject, missing text, throwing text callback), pause and resume with the time
         left, and no-ops on the server are tested
-  - [ ] **T2.3 — Components, announcer and structural CSS** — tier: senior (focus, live regions and
+  - [x] **T2.3 — Components, announcer and structural CSS** — tier: senior (focus, live regions and
         modals interact); depends on: T2.2; files: `Toaster.svelte`, `ToastItem.svelte`, `announce.ts`,
         `toast.css`, `index.ts`, tests and test hosts; done when: the six positions unthemed and in
         right-to-left, `limit`, pausing, every dismiss reason, closing with and without an animation, one
         announcement per toast, the hotkey, focus return, Escape over a dialog, forms and the snippets are
         tested
-  - [ ] **T2.4 — Stories and themes** — tier: standard; depends on: T2.3; files:
+  - [x] **T2.4 — Stories and themes** — tier: standard; depends on: T2.3; files:
         `Toast.stories.svelte`, both themes' `toast.css` and `index.css`; done when: the stories render in
         both themes and unthemed, including one over a modal Dialog
-  - [ ] **T2.5 — Wiring, budget and docs** — tier: junior; depends on: T2.4; files:
+  - [x] **T2.5 — Wiring, budget and docs** — tier: junior; depends on: T2.4; files:
         `packages/svelte/package.json`, `packages/svelte/src/lib/index.ts`, `size-budget.json`,
         `packages/svelte/docs/`; copy: the `./toolbar` entries; done when: `just docs` leaves no
         further change and `just check test` passes
@@ -224,3 +224,35 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
       `just check test` passes
 - [ ] **Review** — `workflow:review` passes on each branch, CodeRabbit has finished on each pull
       request with every thread answered, and deferred rare faults are in one follow-up issue
+
+## Deviations
+
+- **T2.1:** the Toaster's root is the element that moves into an open modal, so `class`, `data-position`
+  and theme selectors keep applying there. A part named `place` is the wrapper that stays. The live
+  regions sit inside the root, since everything outside an open modal is inert and is not announced.
+- **T2.1:** a toast is announced politely or assertively, never silently. The promise texts may be a
+  string, toast options, or a function that returns either; a function that returns nothing dismisses
+  the toast. `labels` holds the region's name, the close button's name and the loading text.
+- **T2.2:** with no Toaster mounted, a dismissed toast leaves the list at once; when the last Toaster
+  unmounts, closing toasts leave with it. An `ondismiss` that throws goes to `reportError` and the toast
+  still closes. The store's calls are untracked, so they are safe inside an `$effect`.
+- **T2.2:** every helper but `loading` turns loading off when it reuses an id. Options given only in a
+  promise's `loading` end with that phase. Durations above what a browser timer can hold never end.
+- **T2.3:** `toaster.svelte.ts` is named `store.svelte.ts`, since its generated types would differ from
+  those of `Toaster.svelte` only in case. `interaction.svelte.ts` (hover, focus, page visibility),
+  `exit.ts` and `labels.ts` are extra files.
+- **T2.3:** this branch documents only what it ships: `layout` is `'list'` alone, with no `'swipe'`
+  reason. T3 widens both, makes `stack` the default and adds `data-expanded`.
+- **T2.3:** a toast that `limit` hides is announced when it opens, not when it shows. An update is
+  announced only when its title or description changed. `item` and `content` replace the title and
+  description; the icon and buttons stay. A loading toast never times out, also with a `duration`.
+- **T2.3:** a close by mouse moves focus to the next toast without holding the timers; a close by
+  keyboard holds them. Escape on a toast that is not dismissible does nothing, and does not reach a
+  dialog around it.
+- **T2.4:** it adds the `./toast` package export, planned for T2.5, since the stories import it.
+- **T2, size:** `port/toast` stays one pull request, over the usual limit: about 1,440 code lines, or
+  1,860 with the stories file. It was estimated at 1,250 to 1,350 when the person chose to keep the
+  plan's branches, since splitting off the store needed a branch outside this plan (Q30, Q31).
+- **T2.4:** the stories that open toasts have play functions, since the accessibility check runs after
+  them and otherwise sees no toast. They put `Toast.stories.svelte` at about 418 lines, slightly over
+  the usual 400, because a component keeps one stories file.
