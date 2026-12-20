@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { catchReportedErrors } from '../../test/reported-errors.js';
-import { createToaster, toasterInternals } from './toaster.svelte.js';
+import { createToaster, toasterInternals } from './store.svelte.js';
 import type { ToastDismissEvent } from './types.js';
 
 const titles = (store: { toasts: readonly { title?: string }[] }) =>

@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { catchReportedErrors } from '../../test/reported-errors.js';
-import { createToaster, toasterInternals } from './toaster.svelte.js';
+import { createToaster, toasterInternals } from './store.svelte.js';
 
 function deferred<Value = string>() {
 	let resolve!: (value: Value) => void;

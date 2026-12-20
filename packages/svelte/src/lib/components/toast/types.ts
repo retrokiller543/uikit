@@ -6,8 +6,8 @@ import type { FeedbackAnnouncement, FeedbackVariant } from '../../utils/feedback
 export type ToastPosition =
 	'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
-/** How a {@link Toaster} arranges its toasts: one after another, or piled with the newest in front. */
-export type ToastLayout = 'list' | 'stack';
+/** How a {@link Toaster} arranges its toasts: one after another. */
+export type ToastLayout = 'list';
 
 /** Visual treatment of a toast, exposed as `data-variant`. It never decides announcement. */
 export type ToastVariant = FeedbackVariant;
@@ -16,8 +16,7 @@ export type ToastVariant = FeedbackVariant;
 export type ToastAnnouncement = Exclude<FeedbackAnnouncement, 'none'>;
 
 /** Why a toast closed. */
-export type ToastDismissReason =
-	'timeout' | 'close' | 'action' | 'cancel' | 'swipe' | 'escape' | 'api';
+export type ToastDismissReason = 'timeout' | 'close' | 'action' | 'cancel' | 'escape' | 'api';
 
 /** A button of a toast. The toast closes after `onclick` unless it calls `preventDefault()`. */
 export type ToastButton = {
@@ -57,7 +56,10 @@ export type ToastOptions = {
 	loading?: boolean;
 	/** Leading icon. Kept decorative unless it adds information. Wins over the Toaster's `icon` snippet. */
 	icon?: Snippet;
-	/** Replaces the toast's whole content, title and description included. Wins over the Toaster's `item` snippet. */
+	/**
+	 * Replaces the visible title and description; the icon and the buttons stay. Wins over the
+	 * Toaster's `item` snippet. Give a `title` as well: it is what gets announced.
+	 */
 	content?: Snippet<[ToastItemState]>;
 	/** Main button. A toast with an action stays open until dismissed, unless it has an explicit `duration`. */
 	action?: ToastButton;
@@ -65,7 +67,7 @@ export type ToastOptions = {
 	cancel?: ToastButton;
 	/** Milliseconds before the toast closes; `Infinity` keeps it open. Defaults to the Toaster's `duration`. */
 	duration?: number;
-	/** Turns the close button, swipe and Escape on or off. @default true */
+	/** Turns the close button and Escape on or off. @default true */
 	dismissible?: boolean;
 	/** How the title and description are announced. @default 'polite' */
 	announcement?: ToastAnnouncement;
@@ -145,17 +147,17 @@ export interface ToastLabels {
 
 /**
  * Props of {@link Toaster}. Other attributes, `class` included, go to the root element. The root
- * moves into the topmost open modal dialog and back, so they apply there as well. `data-position`,
- * `data-layout` and `data-expanded` sit on the root.
+ * moves into the topmost open modal dialog and back, so they apply there as well. `data-position` and
+ * `data-layout` sit on the root.
  */
 export type ToasterProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
 	/** The store to show. Make more with `createToaster()` for a second place on screen. @default toast */
 	toaster?: ToasterStore;
 	/** Where the toasts sit. @default 'bottom-end' */
 	position?: ToastPosition;
-	/** `'list'` shows them one after another; `'stack'` piles them, newest in front. @default 'stack' */
+	/** `'list'` shows them one after another, the newest nearest the edge. @default 'list' */
 	layout?: ToastLayout;
-	/** How many toasts show; older ones wait hidden with their timers paused. @default 3 */
+	/** How many toasts show; older ones wait hidden with their timers paused. At least 1. @default 3 */
 	limit?: number;
 	/** Milliseconds before a toast closes; `Infinity` keeps it open. @default 4000 */
 	duration?: number;
@@ -165,7 +167,7 @@ export type ToasterProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
 	closeButton?: boolean;
 	/** Texts to use in place of the English defaults; leave out the ones to keep. */
 	labels?: Partial<ToastLabels>;
-	/** Renders a toast's content in place of its title and description. A toast's own `content` wins. */
+	/** Renders in place of a toast's title and description; the icon and the buttons stay. A toast's own `content` wins. */
 	item?: Snippet<[ToastItemState]>;
 	/** Renders the leading icon of toasts that have none of their own. Gets the toast. */
 	icon?: Snippet<[Toast]>;

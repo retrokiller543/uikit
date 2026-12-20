@@ -1,6 +1,6 @@
 import { flushSync } from 'svelte';
 import { expect, test } from 'vitest';
-import { createToaster, toasterInternals } from './toaster.svelte.js';
+import { createToaster, toasterInternals } from './store.svelte.js';
 
 /** Runs `effect` in a root, flushes, and returns how often it ran plus a way to flush again. */
 function runEffect(effect: () => void) {

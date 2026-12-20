@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createToaster, toast } from './toaster.svelte.js';
+import { createToaster, toast } from './store.svelte.js';
 
 test('on the server every call returns an id and nothing is stored', async () => {
 	const store = createToaster();
