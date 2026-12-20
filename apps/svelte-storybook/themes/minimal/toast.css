@@ -6,6 +6,7 @@
  */
 [data-ui-toaster] {
 	--ui-toaster-gap: 0.5rem;
+	--ui-toaster-peek: 0.5rem;
 }
 
 [data-ui-toaster-viewport] {
@@ -51,6 +52,35 @@
 
 [data-ui-toast][data-loading] {
 	--_tone: var(--accent);
+}
+
+/* A piled toast is a little smaller than the one in front of it, with the edge that peeks out fixed. */
+[data-ui-toaster][data-layout='stack'] [data-ui-toast]:not([data-expanded]) {
+	transform: scale(calc(1 - 0.05 * var(--ui-toast-index)));
+}
+
+[data-ui-toaster][data-position^='top'] [data-ui-toast] {
+	transform-origin: bottom;
+}
+
+[data-ui-toaster][data-position^='bottom'] [data-ui-toast] {
+	transform-origin: top;
+}
+
+[data-ui-toast][data-swipe-direction='left'] {
+	--_out: -100%, 0;
+}
+
+[data-ui-toast][data-swipe-direction='right'] {
+	--_out: 100%, 0;
+}
+
+[data-ui-toast][data-swipe-direction='up'] {
+	--_out: 0, -100%;
+}
+
+[data-ui-toast][data-swipe-direction='down'] {
+	--_out: 0, 100%;
 }
 
 [data-ui-toast]:focus-visible {
@@ -123,8 +153,22 @@
 		animation: minimal-toast-in 160ms ease-out;
 	}
 
+	[data-ui-toast]:not([data-swiping]) {
+		transition:
+			translate 200ms ease,
+			transform 200ms ease;
+	}
+
+	[data-ui-toast] > * {
+		transition: opacity 200ms ease;
+	}
+
 	[data-ui-toast][data-state='closing'] {
 		animation: minimal-toast-out 140ms ease-in forwards;
+	}
+
+	[data-ui-toast][data-swipe-direction] {
+		animation-name: minimal-toast-out-swiped;
 	}
 }
 
@@ -132,6 +176,13 @@
 	from {
 		opacity: 0;
 		transform: translateY(0.5rem);
+	}
+}
+
+@keyframes minimal-toast-out-swiped {
+	to {
+		opacity: 0;
+		transform: translate(var(--_out));
 	}
 }
 
