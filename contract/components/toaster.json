@@ -3,7 +3,7 @@
 	"component": "Toaster",
 	"root": "data-ui-toaster",
 	"parts": {
-		"host": "data-ui-toaster-host",
+		"place": "data-ui-toaster-place",
 		"viewport": "data-ui-toaster-viewport",
 		"list": "data-ui-toaster-list",
 		"announcer": "data-ui-toaster-announcer"

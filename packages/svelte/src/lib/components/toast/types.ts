@@ -144,8 +144,9 @@ export interface ToastLabels {
 }
 
 /**
- * Props of {@link Toaster}. Other attributes, `class` included, go to the stable root element
- * around the layer, so the layer can move to the top of a modal dialog without the root moving.
+ * Props of {@link Toaster}. Other attributes, `class` included, go to the root element. The root
+ * moves into the topmost open modal dialog and back, so they apply there as well. `data-position`,
+ * `data-layout` and `data-expanded` sit on the root.
  */
 export type ToasterProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
 	/** The store to show. Make more with `createToaster()` for a second place on screen. @default toast */
