@@ -120,7 +120,7 @@ test.each([true, false])(
 			onTestFinished(() => void Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
 		}
 
-		fakeTimers();
+		await fakeTimers();
 		const { store } = await renderToaster({ duration: 1000 });
 		const dialog = document.createElement('dialog');
 
