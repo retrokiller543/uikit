@@ -15,12 +15,14 @@ function inPage({ x, y }: Point): Point {
 	return { x: box.left + x * scale, y: box.top + y * scale };
 }
 
-/** Sends one event of the browser's mouse; `'Dragged'` moves it with the button down. */
+/** Sends one event of the browser's mouse or pen; `'Dragged'` moves it with the button down. */
 export async function mouse(
 	type: 'Pressed' | 'Moved' | 'Dragged' | 'Released',
-	at: Point
+	at: Point,
+	pointerType: 'mouse' | 'pen' = 'mouse'
 ): Promise<void> {
 	await (cdp() as unknown as InputSession).send('Input.dispatchMouseEvent', {
+		pointerType,
 		type: type === 'Dragged' ? 'mouseMoved' : `mouse${type}`,
 		...inPage(at),
 		button: type === 'Moved' ? 'none' : 'left',
@@ -37,16 +39,24 @@ export async function touch(type: 'Start' | 'Move' | 'End', at: Point): Promise<
 	});
 }
 
-/** Presses the mouse and drags it there in small steps, without letting go. */
-export async function mouseDrag(from: Point, to: Point): Promise<void> {
-	await mouse('Moved', from);
-	await mouse('Pressed', from);
+/** Presses the mouse or pen and drags it there in small steps, without letting go. */
+export async function mouseDrag(
+	from: Point,
+	to: Point,
+	pointerType?: 'mouse' | 'pen'
+): Promise<void> {
+	await mouse('Moved', from, pointerType);
+	await mouse('Pressed', from, pointerType);
 
 	for (let step = 1; step <= 8; step++)
-		await mouse('Dragged', {
-			x: from.x + ((to.x - from.x) * step) / 8,
-			y: from.y + ((to.y - from.y) * step) / 8
-		});
+		await mouse(
+			'Dragged',
+			{
+				x: from.x + ((to.x - from.x) * step) / 8,
+				y: from.y + ((to.y - from.y) * step) / 8
+			},
+			pointerType
+		);
 }
 
 /** Presses and releases the mouse there. */

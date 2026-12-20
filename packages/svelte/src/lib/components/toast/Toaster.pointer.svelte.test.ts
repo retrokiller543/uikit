@@ -13,6 +13,7 @@ import {
 	pass,
 	rootElement,
 	settle,
+	stampEvents,
 	toastElement,
 	toastElements,
 	withoutMoveBefore
@@ -51,6 +52,45 @@ test('a finger and a mouse swipe a toast away', async () => {
 	await settle();
 
 	expect(ondismiss.mock.calls.map(([event]) => event.reason)).toEqual(['swipe', 'swipe']);
+});
+
+test('a pen swipes a toast away, also from its text, and a short swipe springs back', async () => {
+	const ondismiss = vi.fn();
+	const pressed = vi.fn();
+	const { store } = await renderRoomy();
+
+	store('Saved with a long title', { ondismiss });
+	await settle();
+	const toast = toastElement('Saved');
+	const from = centre(toast.querySelector('[data-ui-toast-title]')!);
+	toast.addEventListener('pointerdown', pressed);
+
+	stampEvents(1000);
+	await drag(from, right(from, 40), 'pen');
+	expect(toast).toHaveAttribute('data-swiping');
+	expect(toast.style.getPropertyValue('--ui-toast-swipe-x')).toBe('40px');
+	stampEvents(6000);
+	await mouse('Released', right(from, 40), 'pen');
+	await settle();
+
+	expect(toast).not.toHaveAttribute('data-swiping');
+	expect(toast.style.getPropertyValue('--ui-toast-swipe-x')).toBe('0px');
+	expect(toast).toHaveAttribute('data-state', 'open');
+	expect(ondismiss).not.toHaveBeenCalled();
+
+	stampEvents(10_000);
+	await drag(from, right(from, 50), 'pen');
+	stampEvents(15_000);
+	await mouse('Released', right(from, 50), 'pen');
+	await settle();
+
+	expect(pressed.mock.calls.map(([event]) => [event.pointerType, event.isTrusted])).toEqual([
+		['pen', true],
+		['pen', true]
+	]);
+	expect(String(getSelection())).toBe('');
+	expect(ondismiss).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: 'swipe' }));
+	expect(toastElements()).toHaveLength(0);
 });
 
 test.each(['swiped away', 'swiped back', 'closed by code'])(

@@ -11,15 +11,10 @@ import {
 	renderToaster,
 	rootElement,
 	settle,
+	stampEvents,
 	toastElement,
 	toastElements
 } from '../../test/toaster-fixtures.js';
-
-/** Sets the time that events are stamped with, until the test ends. */
-function stampEvents(at: number): void {
-	vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(at);
-	onTestFinished(() => void vi.restoreAllMocks());
-}
 
 /** Presses a toast and moves by this much; `release` lets go there. */
 function pull(title: string, by: Point, pointerId = 1) {
@@ -96,6 +91,35 @@ test.each([
 	}
 
 	expectContract(rootElement(), 'toaster', { ignore: dragMarkup });
+});
+
+test('a toast is swiped toward the new edges after the position changes', async () => {
+	const ondismiss = vi.fn();
+	const { screen, store } = await renderToaster({ position: 'bottom-end', layout: 'stack' });
+
+	for (const title of ['left', 'up']) store(title, { ondismiss });
+
+	await settle();
+	await screen.rerender({ toaster: store, position: 'top-start', layout: 'stack' });
+	await settle();
+
+	for (const way of ['right', 'down'] as const) {
+		expect(offset(swipe('up', ways[way]))).toEqual([0, 0]);
+		await settle();
+	}
+
+	expect(ondismiss).not.toHaveBeenCalled();
+
+	for (const way of ['up', 'left'] as const) {
+		expect(swipe(way, ways[way])).toHaveAttribute('data-swipe-direction', way);
+		await settle();
+	}
+
+	expect(ondismiss.mock.calls.map(([event]) => [event.toast.title, event.reason])).toEqual([
+		['up', 'swipe'],
+		['left', 'swipe']
+	]);
+	expect(toastElements()).toHaveLength(0);
 });
 
 test.each([

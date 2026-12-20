@@ -70,6 +70,12 @@ export async function fakeTimers(): Promise<void> {
 	onTestFinished(() => void vi.useRealTimers());
 }
 
+/** Sets the time that events are stamped with, until the test ends. */
+export function stampEvents(at: number): void {
+	vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(at);
+	onTestFinished(() => void vi.restoreAllMocks());
+}
+
 /** Applies what is pending, moves the faked time on and waits for what that closed to leave. */
 export async function pass(milliseconds: number): Promise<void> {
 	flushSync();

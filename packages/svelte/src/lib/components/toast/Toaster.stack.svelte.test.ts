@@ -10,6 +10,7 @@ import {
 	rootElement,
 	settle,
 	toastElement,
+	toastElements,
 	withoutMoveBefore,
 	type HostProps
 } from '../../test/toaster-fixtures.js';
@@ -154,6 +155,38 @@ test('without a theme a pile shows the front toast alone and spreads without gap
 
 	expect(span('One')[0]).toBe(span('Two')[1]);
 	expect([content('One'), content('Two')]).toEqual(['1', '1']);
+});
+
+test.each([
+	['bottom-end', 'top-start'],
+	['top-start', 'bottom-end']
+] as const)('open toasts move along from %s to %s and pile there', async (from, to) => {
+	const { screen, store } = await renderPile({ position: from });
+	const elements = toastElements();
+	const { clientWidth } = document.documentElement;
+	const expectSide = (position: typeof from | typeof to) => {
+		const { left, right } = toastElement('Three').getBoundingClientRect();
+
+		expect(position === 'top-start' ? left : clientWidth - right).toBe(0);
+	};
+
+	// Away from both corners, so that no toast is hovered.
+	await mouse('Moved', { x: clientWidth / 2, y: document.documentElement.clientHeight / 2 });
+	await settle();
+	expectPiled();
+	expectSide(from);
+	await screen.rerender({ toaster: store, position: to });
+	await settle();
+
+	expect(rootElement()).toHaveAttribute('data-position', to);
+	expectPiled();
+	expectSide(to);
+
+	toastElement('One').focus();
+	await settle();
+	expectSpread();
+	expect(toastElements()).toEqual(elements);
+	expect(elements.map((element) => element.dataset.state)).toEqual(['open', 'open', 'open']);
 });
 
 test('the toasts close up when one resizes or leaves', async () => {
