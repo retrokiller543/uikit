@@ -180,6 +180,13 @@ test('a toast closed while the limit hides it, or before it rendered, leaves at 
 	await settle();
 
 	expect(toastElements()).toEqual([toastElement('New')]);
+
+	store('Never seen', { id: 'early' });
+	store.dismiss('early');
+	await settle();
+
+	expect(store.toasts.map((toast) => toast.id)).toEqual(['new']);
+	expect(toastElements()).toEqual([toastElement('New')]);
 });
 
 test('ondismiss and onclick may call the store again', async () => {

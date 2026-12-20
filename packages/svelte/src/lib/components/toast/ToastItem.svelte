@@ -49,6 +49,8 @@
 	const timer = createPausableTimer(() => close('timeout'));
 
 	let element: HTMLLIElement;
+	/** A toast closed before it was ever shown has no exit to wait for. */
+	let wasOpen = false;
 
 	const open = $derived(toast.state === 'open');
 	const dismissible = $derived(toast.dismissible ?? true);
@@ -101,7 +103,9 @@
 	});
 
 	$effect(() => {
-		if (!open) void afterExit(element, () => internals.remove(key));
+		if (open) wasOpen = true;
+		else if (wasOpen) void afterExit(element, () => internals.remove(key));
+		else internals.remove(key);
 	});
 </script>
 
