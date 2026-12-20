@@ -264,11 +264,23 @@
 		);
 	}
 
+	/**
+	 * Whether the pointer is at the backdrop. An element inside the dialog can lie outside its box, as
+	 * a toast does, and a click that began or ended there lands on the dialog itself.
+	 */
+	function atBackdrop(event: MouseEvent): boolean {
+		if (!element || event.target !== element || !outsideBox(event)) return false;
+
+		const root = element.getRootNode() as Document | ShadowRoot;
+
+		return root.elementFromPoint(event.clientX, event.clientY) === element;
+	}
+
 	function handlePointerdown(
 		event: PointerEvent & { currentTarget: EventTarget & HTMLDialogElement }
 	): void {
 		onpointerdown?.(event);
-		pressedInside = !outsideBox(event);
+		pressedInside = !atBackdrop(event);
 	}
 
 	// A click on the backdrop lands on the dialog itself, outside its box. One that began inside
@@ -278,9 +290,7 @@
 
 		pressedInside = false;
 
-		if (!closeOnOutside || event.target !== event.currentTarget || startedInside) return;
-
-		if (outsideBox(event)) requestClose('', 'outside');
+		if (closeOnOutside && !startedInside && atBackdrop(event)) requestClose('', 'outside');
 	}
 
 	const triggerProps: DialogTriggerProps = {

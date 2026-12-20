@@ -240,3 +240,59 @@ test.each(['tapped', 'swiped'])(
 		expect(titles()).toEqual([]);
 	}
 );
+
+/** Keeps the focus that a tap gives from this toast, since that holds the timers too. */
+const withoutFocus = (title: string) =>
+	toastElement(title).addEventListener('mousedown', (event) => event.preventDefault());
+
+test('a finger holds the timers until it lifts, also when a second one came and went', async () => {
+	await fakeTimers();
+	const { store } = await renderRoomy({ duration: 1000, layout: 'list' });
+
+	for (const title of ['One', 'Two']) store(title);
+
+	await settle();
+	withoutFocus('One');
+	await touch('Start', blank('One'));
+
+	// The protocol behind `touch` cannot lift one of two fingers.
+	for (const type of ['pointerenter', 'pointerleave'])
+		toastElement('Two').dispatchEvent(
+			new PointerEvent(type, { pointerId: 99, pointerType: 'touch' })
+		);
+
+	await pass(5000);
+	expect(titles()).toEqual(['One', 'Two']);
+
+	await touch('End', blank('One'));
+	await pass(1000);
+	expect(titles()).toEqual([]);
+});
+
+test('a tap does not end the hover of a mouse that rests on another toast', async () => {
+	await renderHovered('One', { layout: 'list' });
+	const at = blank('Two');
+
+	withoutFocus('Two');
+	await touch('Start', at);
+	await touch('End', at);
+	await pass(5000);
+
+	expect(titles()).toEqual(['One', 'Two', 'Three']);
+});
+
+test('a swipe of one toast leaves the hold of the focus in another', async () => {
+	await renderHovered('One', { layout: 'list' });
+	const from = blank('Two');
+
+	await mouseClick(blank('One'));
+	await mouse('Moved', { x: 1, y: 1 });
+	expect(document.activeElement).toBe(toastElement('One'));
+	await touch('Start', from);
+	await touch('Move', right(from, -60));
+	await touch('End', from);
+	await pass(5000);
+
+	expect(document.activeElement).toBe(toastElement('One'));
+	expect(titles()).toEqual(['One', 'Two', 'Three']);
+});

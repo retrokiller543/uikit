@@ -1,5 +1,6 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { animationsEnded } from './exit.js';
 import type { Toast } from './types.js';
 
@@ -13,8 +14,8 @@ export type ToastInteraction = {
 	root: Attachment<HTMLElement>;
 	/** Goes on the element of the toast with this key, and follows the pointer. */
 	item(key: number): Attachment<HTMLElement>;
-	/** Tells that a swipe of a toast started or ended. */
-	swipe(swiping: boolean): void;
+	/** Tells that a swipe of the toast with this key started or ended. */
+	swipe(key: number, swiping: boolean): void;
 	/** Focuses the newest shown toast. Returns false when there is none. */
 	focusNewest(): boolean;
 };
@@ -23,6 +24,9 @@ export type ToastInteraction = {
  * Follows pointer and focus for the toasts `shown` returns, oldest first. Call it while a component
  * initialises. Both are tied to a toast rather than to the list, because a toast that closes under the
  * pointer or with focus sends no reliable leave event.
+ *
+ * Every pointer has its own hovered toast, and every toast its own swipe, since several fingers and a
+ * mouse can be at the toasts at once.
  *
  * When the toast under a mouse closes, it counts as hovered until the others have taken their places,
  * and then the one at the mouse does, if any. A finger leaves nothing behind, so there it ends at once.
@@ -40,18 +44,18 @@ export type ToastInteraction = {
  */
 export function createInteraction(shown: () => readonly Toast[]): ToastInteraction {
 	const elements = new Map<number, HTMLElement>();
-	let hovered = $state<number>();
+	const hovered = new SvelteMap<PointerEvent['pointerId'], Toast['key']>();
+	const swiping = new SvelteSet<Toast['key']>();
 	let focused = $state<number>();
 	let focusHolds = $state(true);
-	let swiping = $state(false);
 	let pageHidden = $state(false);
-	let pointer: PointerEvent | undefined;
+	let mouse: PointerEvent | undefined;
 	let returnTo: HTMLElement | undefined;
 	let handedTo: HTMLElement | undefined;
 
 	const isShown = (key: number) => shown().some((toast) => toast.key === key);
 	const active = $derived(
-		swiping || hovered !== undefined || (focusHolds && focused !== undefined)
+		swiping.size > 0 || hovered.size > 0 || (focusHolds && focused !== undefined)
 	);
 
 	function keyOf(target: EventTarget | null): number | undefined {
@@ -60,26 +64,33 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		return undefined;
 	}
 
+	function hover(pointerId: number, key: number | undefined): void {
+		if (key === undefined) hovered.delete(pointerId);
+		else hovered.set(pointerId, key);
+	}
+
 	/**
 	 * Follows the mouse on the whole page. It corrects the hovered toast as well, since a browser
 	 * need not tell that a toast moved under a mouse that stood still, nor then that the mouse left it.
 	 */
-	function followPointer(event: PointerEvent): void {
-		pointer = event.type === 'pointerleave' ? undefined : event;
+	function followMouse(event: PointerEvent): void {
+		if (event.pointerType !== 'mouse') return;
 
-		if (event.pointerType === 'mouse' && hovered !== undefined && isShown(hovered)) {
-			hovered = pointer && keyOf(event.target);
-		}
+		const key = hovered.get(event.pointerId);
+
+		mouse = event.type === 'pointerleave' ? undefined : event;
+
+		if (key !== undefined && isShown(key)) hover(event.pointerId, mouse && keyOf(event.target));
 	}
 
 	/** Waits a frame too, in which a toast that ended its exit is removed and the others close up. */
-	async function settleHover(signal: AbortSignal): Promise<void> {
+	async function settleHover(pointerId: number, signal: AbortSignal): Promise<void> {
 		await animationsEnded(elements.values());
 		await new Promise(requestAnimationFrame);
 
 		if (signal.aborted) return;
 
-		hovered = pointer && keyOf(document.elementFromPoint(pointer.clientX, pointer.clientY));
+		hover(pointerId, mouse && keyOf(document.elementFromPoint(mouse.clientX, mouse.clientY)));
 	}
 
 	function forgetFocus(): void {
@@ -169,8 +180,8 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 
 		followPage();
 		ownerDocument.addEventListener('visibilitychange', followPage, { signal });
-		ownerDocument.addEventListener('pointermove', followPointer, { signal, capture: true });
-		ownerDocument.documentElement.addEventListener('pointerleave', followPointer, { signal });
+		ownerDocument.addEventListener('pointermove', followMouse, { signal, capture: true });
+		ownerDocument.documentElement.addEventListener('pointerleave', followMouse, { signal });
 		element.addEventListener('focusin', enter, { signal });
 		element.addEventListener('focusout', leave, { signal });
 		followRemoval.observe(element, { childList: true, subtree: true });
@@ -190,15 +201,16 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 			element.addEventListener(
 				'pointerenter',
 				(event) => {
-					pointer = event;
-					hovered = key;
+					if (event.pointerType === 'mouse') mouse = event;
+
+					hover(event.pointerId, key);
 				},
 				{ signal }
 			);
 			element.addEventListener(
 				'pointerleave',
-				() => {
-					if (hovered === key && isShown(key)) hovered = undefined;
+				({ pointerId }) => {
+					if (hovered.get(pointerId) === key && isShown(key)) hovered.delete(pointerId);
 				},
 				{ signal }
 			);
@@ -213,9 +225,11 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 	$effect(() => {
 		const waiting = new AbortController();
 
-		if (hovered !== undefined && !isShown(hovered)) {
-			if (pointer?.pointerType === 'mouse') void settleHover(waiting.signal);
-			else hovered = undefined;
+		for (const [pointerId, key] of hovered) {
+			if (isShown(key)) continue;
+
+			if (pointerId === mouse?.pointerId) void settleHover(pointerId, waiting.signal);
+			else hovered.delete(pointerId);
 		}
 
 		return () => waiting.abort();
@@ -236,10 +250,12 @@ export function createInteraction(shown: () => readonly Toast[]): ToastInteracti
 		},
 		root,
 		item,
-		swipe(now) {
-			swiping = now;
+		swipe(key, now) {
+			if (now) swiping.add(key);
+			else swiping.delete(key);
 
-			if (now && !document.activeElement?.matches(':focus-visible')) focusHolds = false;
+			if (now && focused === key && !document.activeElement?.matches(':focus-visible'))
+				focusHolds = false;
 		},
 		focusNewest() {
 			const newest = shown().at(-1);

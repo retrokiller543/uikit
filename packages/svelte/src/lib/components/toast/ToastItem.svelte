@@ -38,7 +38,7 @@
 
 	let {
 		toast,
-		hidden,
+		hidden: overLimit,
 		position,
 		duration: defaultDuration,
 		closeButton,
@@ -57,15 +57,17 @@
 	const timer = createPausableTimer(() => close('timeout'));
 	const swipe = swipeAway({
 		position: () => position,
-		onswipe: (swiping) => interaction.swipe(swiping),
+		onswipe: (swiping) => interaction.swipe(key, swiping),
 		ondismiss: () => close('swipe')
 	});
 
 	let element: HTMLLIElement;
-	let wasOpen = false;
+	let lastHidden = true;
 	let lastPlace: ToastPlace = { index: 0, offset: 0, front: 0, expanded: false };
 
 	const open = $derived(toast.state === 'open');
+	/** A toast that closes stays shown or hidden as it was; one that was never open here is hidden. */
+	const hidden = $derived.by(() => (lastHidden = open ? overLimit : lastHidden));
 	/** A toast that closes keeps its last place, so it leaves from where it was. */
 	const place = $derived.by(() => (lastPlace = stack.place(key) ?? lastPlace));
 	const dismissible = $derived(toast.dismissible ?? true);
@@ -118,9 +120,10 @@
 	});
 
 	$effect(() => {
-		if (open) wasOpen = true;
-		else if (wasOpen) void afterExit(element, () => internals.remove(key));
-		else internals.remove(key);
+		if (open) return;
+
+		if (hidden) internals.remove(key);
+		else void afterExit(element, () => internals.remove(key));
 	});
 </script>
 

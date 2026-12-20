@@ -279,3 +279,33 @@ test('a swipe holds every timer and spreads the pile until it ends', async () =>
 
 	expect(toastElements()).toHaveLength(0);
 });
+
+test.each(['lets go', 'is cancelled', 'loses its toast'])(
+	'a swipe goes on holding the timers when the second of two fingers %s',
+	async (how) => {
+		await fakeTimers();
+		const { store } = await renderToaster({ duration: 1000 });
+
+		for (const title of ['One', 'Two', 'Three']) store(title, { id: title });
+
+		await settle();
+		const first = pull('One', { x: -60, y: 0 }, 1);
+		const second = pull('Two', { x: -60, y: 0 }, 2);
+		if (how === 'lets go') second.release();
+		else if (how === 'is cancelled')
+			firePointer(second.element, 'pointercancel', second.end, 'touch', 2);
+		else store.dismiss('Two');
+
+		await pass(5000);
+		expect(first.element).toHaveAttribute('data-swiping');
+		expect(first.element).toHaveAttribute('data-state', 'open');
+		expect(rootElement()).toHaveAttribute('data-expanded');
+
+		store.dismiss('One');
+		await settle();
+		expect(rootElement()).not.toHaveAttribute('data-expanded');
+		await pass(1000);
+
+		expect(toastElements()).toHaveLength(0);
+	}
+);

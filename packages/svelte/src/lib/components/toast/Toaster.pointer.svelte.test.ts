@@ -198,6 +198,35 @@ test.each([true, false])(
 	}
 );
 
+test('a dialog under a toast closes only by a press and a release on its backdrop', async () => {
+	const { screen, store } = await renderRoomy();
+
+	store('Saved with a long title');
+	press(screen, 'Open outer');
+	await settle();
+	const dialog = document.querySelector('dialog')!;
+	const text = centre(toastElement('Saved').querySelector('[data-ui-toast-title]')!);
+	const backdrop = { x: 5, y: 5 };
+	expect(dialog.contains(toastElement('Saved'))).toBe(true);
+	expect(text.y).toBeGreaterThan(dialog.getBoundingClientRect().bottom);
+
+	await drag(text, backdrop);
+	expect(String(getSelection())).not.toBe('');
+	await mouse('Released', backdrop);
+	await settle();
+	expect(dialog.open).toBe(true);
+	getSelection()!.removeAllRanges();
+
+	await drag(backdrop, blank('Saved'));
+	await mouse('Released', blank('Saved'));
+	await settle();
+	expect(dialog.open).toBe(true);
+
+	await click(backdrop);
+	await settle();
+	expect(dialog.open).toBe(false);
+});
+
 /** A red square, as large as given, for an `<img>`. */
 const picture = (attributes = '') =>
 	`<img ${attributes} width="30" height="30" alt="" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30'><rect width='30' height='30' fill='red'/></svg>" />`;
