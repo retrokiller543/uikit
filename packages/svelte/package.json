@@ -208,6 +208,10 @@
 			"types": "./src/lib/components/textarea/index.ts",
 			"svelte": "./src/lib/components/textarea/index.ts"
 		},
+		"./toast": {
+			"types": "./src/lib/components/toast/index.ts",
+			"svelte": "./src/lib/components/toast/index.ts"
+		},
 		"./toggle": {
 			"types": "./src/lib/components/toggle/index.ts",
 			"svelte": "./src/lib/components/toggle/index.ts"
@@ -430,6 +434,10 @@
 			"./textarea": {
 				"types": "./dist/components/textarea/index.d.ts",
 				"svelte": "./dist/components/textarea/index.js"
+			},
+			"./toast": {
+				"types": "./dist/components/toast/index.d.ts",
+				"svelte": "./dist/components/toast/index.js"
 			},
 			"./toggle": {
 				"types": "./dist/components/toggle/index.d.ts",

@@ -1,0 +1,23 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Toast",
+	"root": "data-ui-toast",
+	"parts": {
+		"icon": "data-ui-toast-icon",
+		"content": "data-ui-toast-content",
+		"title": "data-ui-toast-title",
+		"description": "data-ui-toast-description",
+		"actions": "data-ui-toast-actions",
+		"action": "data-ui-toast-action",
+		"cancel": "data-ui-toast-cancel",
+		"close": "data-ui-toast-close"
+	},
+	"state": {
+		"data-state": ["open", "closing"],
+		"data-variant": ["neutral", "info", "success", "warning", "danger"],
+		"data-loading": "boolean",
+		"data-dismissible": "boolean",
+		"data-hidden": "boolean",
+		"data-has-icon": "boolean"
+	}
+}
