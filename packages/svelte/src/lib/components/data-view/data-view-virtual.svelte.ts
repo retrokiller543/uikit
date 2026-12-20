@@ -55,6 +55,7 @@ export class DataViewVirtual {
 	#window = $state.raw<VirtualWindow>();
 	#columns = $state(1);
 	#focusedKey = $state.raw<CollectionKey>();
+	#mounted = $state(false);
 	#list: HTMLElement | undefined;
 	readonly #keys = new WeakMap<Element, CollectionKey>();
 
@@ -88,12 +89,11 @@ export class DataViewVirtual {
 	});
 
 	/**
-	 * Whether the view is virtual. The list is marked as soon as a mounted view passes the threshold,
-	 * so a theme's height for a virtual list applies before the first range is computed.
+	 * Whether the view is virtual. A mounted list is marked before its virtualizer is bound, so a
+	 * theme's height for a virtual list applies before the first range is computed.
 	 */
 	readonly active = $derived.by(
-		() =>
-			this.#virtualizer !== undefined && (this.#window !== undefined || this.#list !== undefined)
+		() => this.#virtualizer !== undefined && (this.#window !== undefined || this.#mounted)
 	);
 
 	/**
@@ -136,6 +136,10 @@ export class DataViewVirtual {
 
 		this.#publishInitialRange();
 
+		$effect(() => {
+			this.#mounted = true;
+		});
+
 		$effect.pre(() => {
 			const rows = this.#rows;
 
@@ -154,14 +158,18 @@ export class DataViewVirtual {
 		});
 	}
 
-	/** Attach to the list element: binds the virtualizer, again for another one or another layout. */
+	/**
+	 * Attach to the list element: binds the virtualizer, again for another one or another layout. It
+	 * binds only once the view is mounted and so marked: an unmarked list without the theme's height is
+	 * as tall as all its items, which would put every one of them in view and have it measured.
+	 */
 	readonly list: Attachment<HTMLElement> = (element) => {
 		const virtualizer = this.#virtualizer;
 		const layout = virtualizer ? this.#layout : undefined;
 
 		this.#list = element;
 
-		if (!virtualizer || !layout) return;
+		if (!virtualizer || !layout || !this.#mounted) return;
 
 		return untrack(() => {
 			this.#readStart(layout, element);
