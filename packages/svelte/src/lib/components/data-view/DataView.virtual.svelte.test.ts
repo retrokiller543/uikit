@@ -12,6 +12,7 @@ import {
 import { expectContract } from '../../test/contract.js';
 import { handleElement, ignore as reorderIgnore, view } from '../../test/data-view-fixtures.js';
 import { expectNoReportedErrors } from '../../test/reported-errors.js';
+import { addStyles } from '../../test/styles.js';
 import {
 	control,
 	expectIds,
@@ -151,6 +152,27 @@ describe('when a view is virtual', () => {
 		expect(idsOf(screen)).toHaveLength(virtual ? Math.min(count, 5) : count);
 		expect(isFree(virtualizer)).toBe(!virtual);
 	});
+
+	test.each(['list', 'grid'] as const)(
+		'a mounting %s is bound at the height a theme gives a virtual list',
+		async (layout) => {
+			const virtualizer = smallVirtualizer();
+			const { bind } = virtualizer;
+			const heights: number[] = [];
+
+			addStyles('[data-ui-data-view-list][data-virtual] { height: 100px }');
+			vi.spyOn(virtualizer, 'bind').mockImplementation((...args) => {
+				heights.push(document.querySelector('[data-ui-data-view-list]')!.clientHeight);
+
+				return bind(...args);
+			});
+
+			const screen = await renderVirtual({ layout, virtualizer, listStyle: '' });
+
+			await expectIds(screen, span(0, layout === 'grid' ? 14 : 4));
+			expect(heights).toEqual([100]);
+		}
+	);
 
 	test('the loaded items count, not the total of the collection', async () => {
 		const query = accountQuery({ pageSize: 20 });
