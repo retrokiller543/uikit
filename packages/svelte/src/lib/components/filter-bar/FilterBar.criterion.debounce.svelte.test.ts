@@ -1,6 +1,6 @@
 import { flushSync } from 'svelte';
-import { afterEach, expect, test } from 'vitest';
-import { render } from 'vitest-browser-svelte';
+import { afterEach, expect, test, vi } from 'vitest';
+import { render, type RenderResult } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import {
 	accountQuery,
@@ -10,45 +10,70 @@ import {
 } from '../../test/collection-fixtures.svelte.js';
 import { press } from '../../test/press.js';
 import { readJson } from '../../test/readJson.js';
+import { typeAtEnd } from '../../test/typeAtEnd.js';
 import FilterBar from './FilterBar.svelte';
 import FilterBarCriterionHost from './FilterBarCriterionHost.svelte';
 
 const debounce = 150;
 
-afterEach(cleanupCollections);
+afterEach(() => {
+	vi.useRealTimers();
+	cleanupCollections();
+});
+
+/**
+ * Opens the panel of the Balance chip and then stops the clock, so only `settle` and the retries
+ * of `expect.element` let the debounce pass.
+ */
+async function openPanel(screen: Pick<RenderResult<any>, 'getByRole'>) {
+	const min = screen.getByRole('spinbutton', { name: 'Min' });
+
+	await screen.getByRole('button', { name: 'Balance: Any' }).click();
+	await expect.element(min).toBeVisible();
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+	return min;
+}
 
 async function openRange(props: { inForm?: boolean } = {}) {
 	const screen = await render(FilterBarCriterionHost, { id: 'balance', debounce, ...props });
-	const criteria = () => readJson(screen, 'criteria');
+	const criteria = () => {
+		flushSync();
 
-	await screen.getByRole('button', { name: 'Balance: Any' }).click();
+		return readJson(screen, 'criteria');
+	};
 
-	return { screen, criteria, min: screen.getByRole('spinbutton', { name: 'Min' }) };
+	return { screen, criteria, min: await openPanel(screen) };
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, debounce * 2));
+const settle = () => vi.advanceTimersByTimeAsync(debounce * 2);
 
 test('a range is written after the debounce, not before', async () => {
 	const { criteria, min } = await openRange();
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
+	await vi.advanceTimersByTimeAsync(debounce - 1);
 	expect(criteria().balance).toEqual({});
-	await expect.poll(() => criteria().balance).toEqual({ min: 5 });
+
+	await vi.advanceTimersByTimeAsync(1);
+	expect(criteria().balance).toEqual({ min: 5 });
 });
 
 // The open panel covers the host buttons, so the tests press them without the pointer.
 test('Min and Max typed within one debounce are both written', async () => {
 	const { screen, criteria, min } = await openRange();
 
-	await min.fill('5');
-	await screen.getByRole('spinbutton', { name: 'Max' }).fill('9');
-	await expect.poll(() => criteria().balance).toEqual({ min: 5, max: 9 });
+	await typeAtEnd(min, '5');
+	await typeAtEnd(screen.getByRole('spinbutton', { name: 'Max' }), '9');
+	await vi.advanceTimersByTimeAsync(debounce);
+
+	expect(criteria().balance).toEqual({ min: 5, max: 9 });
 });
 
 test('typing survives another criterion changing during the debounce', async () => {
 	const { screen, criteria, min } = await openRange();
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	press(screen, 'Change tags');
 	await settle();
 
@@ -59,7 +84,7 @@ test('typing survives another criterion changing during the debounce', async () 
 test('a pending write does not undo a reset that came later', async () => {
 	const { screen, criteria, min } = await openRange();
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	press(screen, 'Reset all');
 	await settle();
 
@@ -70,7 +95,7 @@ test('a pending write does not undo a reset that came later', async () => {
 test('a pending write does not undo an outside change that came later', async () => {
 	const { screen, criteria, min } = await openRange();
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	press(screen, 'Outside balance');
 	await settle();
 
@@ -81,17 +106,17 @@ test('a pending write does not undo an outside change that came later', async ()
 test('a pending write is kept when Escape closes the panel', async () => {
 	const { screen, criteria, min } = await openRange();
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	await userEvent.keyboard('{Escape}');
 
-	await expect.element(screen.getByRole('region')).not.toBeInTheDocument();
 	expect(criteria().balance).toEqual({ min: 5 });
+	await expect.element(screen.getByRole('region')).not.toBeInTheDocument();
 });
 
 test('inside a form, Enter does not submit and a form reset leaves the shown value in step', async () => {
 	const { screen, criteria, min } = await openRange({ inForm: true });
 
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	await userEvent.keyboard('{Enter}');
 	press(screen, 'Reset form');
 	await settle();
@@ -116,17 +141,17 @@ test('typing survives an external page that arrives during the debounce', async 
 		debounce,
 		'aria-label': 'Accounts'
 	});
-	const min = screen.getByRole('spinbutton', { name: 'Min' });
+	const min = await openPanel(screen);
 
-	await screen.getByRole('button', { name: 'Balance: Any' }).click();
 	collection.query.criteria.city = 'Malmo';
 	flushSync();
-	await min.fill('5');
+	await typeAtEnd(min, '5');
 	collection.reconcile(answer);
 	flushSync();
 
 	expect(collection.snapshot().criteria.balance).toEqual({});
 	expect(collection.result.total).toBe(1);
-	await expect.poll(() => collection.snapshot().criteria.balance).toEqual({ min: 5 });
+	await settle();
+	expect(collection.snapshot().criteria.balance).toEqual({ min: 5 });
 	await expect.element(min).toHaveValue(5);
 });

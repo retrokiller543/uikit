@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { addStyles } from '../../test/styles.js';
 import TabsTestHost from './TabsTestHost.svelte';
 
 type Screen = Awaited<ReturnType<typeof render>>;
@@ -150,22 +151,14 @@ test('no indicator is rendered unless asked for', async () => {
 });
 
 test('a closed panel stays hidden under a theme layer that sets display', async () => {
-	const style = document.createElement('style');
+	addStyles(
+		'@layer uikit-structure, theme; @layer theme { [data-ui-tabs-panel] { display: grid; } }'
+	);
 
-	style.textContent =
-		'@layer uikit-structure, theme; @layer theme { [data-ui-tabs-panel] { display: grid; } }';
-	document.head.append(style);
+	await render(TabsTestHost, { panelMount: 'always' });
 
-	try {
-		await render(TabsTestHost, { panelMount: 'always' });
+	const [selected, ...closed] = [...document.querySelectorAll<HTMLElement>('[data-ui-tabs-panel]')];
 
-		const [selected, ...closed] = [
-			...document.querySelectorAll<HTMLElement>('[data-ui-tabs-panel]')
-		];
-
-		expect(getComputedStyle(selected!).display).toBe('grid');
-		for (const panel of closed) expect(getComputedStyle(panel).display).toBe('none');
-	} finally {
-		style.remove();
-	}
+	expect(getComputedStyle(selected!).display).toBe('grid');
+	for (const panel of closed) expect(getComputedStyle(panel).display).toBe('none');
 });

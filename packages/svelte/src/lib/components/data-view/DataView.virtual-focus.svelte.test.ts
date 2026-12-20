@@ -12,10 +12,12 @@ import {
 	rendered,
 	renderVirtual,
 	scrollTo,
+	smallVirtualizer,
 	spacerOf,
 	span,
 	topOf
 } from '../../test/virtual-fixtures.js';
+import DataViewReorderOnMountHost from './DataViewReorderOnMountHost.svelte';
 import DataViewVirtualHost from './DataViewVirtualHost.svelte';
 
 /** Renders a virtual list and focuses the input of one of its first items. */
@@ -49,6 +51,26 @@ describe('the focused item', () => {
 		expect(topOf(screen, 50)).toBe(0);
 		await scrollTo(screen, 2000, span(100, 104));
 		expect(spacerOf(screen, 'between')).toBeUndefined();
+		expect(document.activeElement).toBe(input);
+		expect(input.value).toBe('draft');
+	});
+
+	test('stays mounted when the view turns virtual after its initial range was dropped on mount', async () => {
+		const virtualizer = smallVirtualizer({ initialRect: { width: 330, height: 60 } });
+		const screen = await render(DataViewReorderOnMountHost, {
+			items: items.slice(0, 60),
+			virtualizer
+		});
+
+		await expectIds(screen, span(0, 59));
+
+		const input = control(screen, 'input-40') as HTMLInputElement;
+
+		input.focus();
+		input.value = 'draft';
+		await screen.rerender({ settled: true });
+		await expectIds(screen, [...span(0, 4), ...span(39, 41)]);
+
 		expect(document.activeElement).toBe(input);
 		expect(input.value).toBe('draft');
 	});
