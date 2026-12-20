@@ -28,9 +28,10 @@
 		danger: '×'
 	};
 
-	// Play functions open toasts through the story's own buttons. They give their Toaster
-	// `duration={Infinity}`, so nothing depends on real time, and end by letting the toasts' own
-	// entry animations finish, so the a11y check that follows sees their final colours.
+	// Play functions open toasts through the story's own buttons. A Toaster gets
+	// `duration={Infinity}` where its toasts would time out, so nothing depends on real time, and
+	// end by letting the toasts' own entry animations finish, so the a11y check that follows sees
+	// their final colours.
 	const body = () => within(document.body);
 	const toasts = () => [...document.querySelectorAll<HTMLElement>('[data-ui-toast]')];
 	const shown = () => toasts().filter((toast) => !toast.hasAttribute('data-hidden'));
@@ -239,7 +240,7 @@
 	<div class="frame">
 		<p>A toast with an action stays until it is dismissed. Status: {saved ? 'kept' : 'deleted'}.</p>
 		<button type="button" onclick={deleteItem}>Delete item</button>
-		<Toaster toaster={undoStore} duration={Infinity} hotkey={null} />
+		<Toaster toaster={undoStore} hotkey={null} />
 	</div>
 </Story>
 
@@ -393,7 +394,7 @@
 	<div class="frame">
 		<p>Retry calls <code>preventDefault()</code> and updates the toast instead of closing it.</p>
 		<button type="button" onclick={retry}>Start upload</button>
-		<Toaster toaster={keepStore} duration={Infinity} hotkey={null} />
+		<Toaster toaster={keepStore} hotkey={null} />
 	</div>
 </Story>
 

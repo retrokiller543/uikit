@@ -531,7 +531,7 @@ Every text a `Toaster` shows or announces.
 <div class="frame">
 	<p>A toast with an action stays until it is dismissed. Status: {saved ? 'kept' : 'deleted'}.</p>
 	<button type="button" onclick={deleteItem}>Delete item</button>
-	<Toaster toaster={undoStore} duration={Infinity} hotkey={null} />
+	<Toaster toaster={undoStore} hotkey={null} />
 </div>
 ```
 
@@ -786,6 +786,6 @@ Every text a `Toaster` shows or announces.
 <div class="frame">
 	<p>Retry calls <code>preventDefault()</code> and updates the toast instead of closing it.</p>
 	<button type="button" onclick={retry}>Start upload</button>
-	<Toaster toaster={keepStore} duration={Infinity} hotkey={null} />
+	<Toaster toaster={keepStore} hotkey={null} />
 </div>
 ```
