@@ -279,3 +279,9 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
   in a link.
 - **T3:** when the toast under the mouse closes, the pile stays spread and the timers held until the
   others have taken their places, so several can be closed in a row.
+- **T3, after the review:** a closing toast stays shown or hidden as it was, so one that waited beyond
+  the limit leaves at once, and a newer toast no longer cuts an exit short. Hover is kept per pointer
+  and swipes per toast.
+- **T3, after the review:** `DialogBase` closes on an outside click only when both the press and the
+  release are on the backdrop itself, not on something inside the dialog that lies outside its box,
+  such as a toast. This also goes for Sheet and CommandPalette.
