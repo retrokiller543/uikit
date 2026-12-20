@@ -1,0 +1,24 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "Toaster",
+	"root": "data-ui-toaster",
+	"parts": {
+		"host": "data-ui-toaster-host",
+		"viewport": "data-ui-toaster-viewport",
+		"list": "data-ui-toaster-list",
+		"announcer": "data-ui-toaster-announcer"
+	},
+	"state": {
+		"data-position": [
+			"top-start",
+			"top-center",
+			"top-end",
+			"bottom-start",
+			"bottom-center",
+			"bottom-end"
+		],
+		"data-layout": ["list", "stack"],
+		"data-expanded": "boolean",
+		"data-politeness": ["polite", "assertive"]
+	}
+}
