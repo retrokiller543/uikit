@@ -49,7 +49,6 @@
 	const timer = createPausableTimer(() => close('timeout'));
 
 	let element: HTMLLIElement;
-	/** A toast closed before it was ever shown has no exit to wait for. */
 	let wasOpen = false;
 
 	const open = $derived(toast.state === 'open');
