@@ -219,7 +219,7 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
       resizes or leaves, `limit` in the pile, top and bottom edges, swipe by distance and by speed,
       spring back, right-to-left, controls inside a toast, and `dismissible: false` are tested, and
       `just check test` passes
-- [ ] **T4 — Tidying pass** (GENERAL-17) — tier: standard; depends on: T3; files: those the deferred
+- [x] **T4 — Tidying pass** (GENERAL-17) — tier: standard; depends on: T3; files: those the deferred
       findings name; done when: every finding the gates of T1–T3 deferred as tidying is fixed and
       `just check test` passes
 - [ ] **Review** — `workflow:review` passes on each branch, CodeRabbit has finished on each pull
