@@ -18,8 +18,8 @@ Sizes are percentages of the room the panes share, without the separators. A pan
 first one, and panes without one share the rest equally. `sizes` is bindable, holds the sizes by pane
 id, and wins over the panes' own. It is plain JSON, so an app can store it in `onresizeend` and pass
 it back later; sizes that don't add up to 100 are scaled. Entries for panes that are not there are
-ignored, but a resize keeps them in `sizes` and in the events, so a pane that comes back has its size
-again. Adding, removing or reordering panes keeps the relative sizes of the others.
+ignored, but a resize keeps them in `sizes` and in the events, so a pane that comes back has its stored
+size, scaled with the others. Adding, removing or reordering panes keeps the relative sizes of the others.
 
 `min` and `max` are each a percentage (`20`) or pixels (`'200px'`). A limit that holds a pane back
 does not change `sizes`, so the pane is back at its size once there is room. When limits cannot all
