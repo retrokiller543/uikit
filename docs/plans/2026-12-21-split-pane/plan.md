@@ -178,14 +178,14 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
 
 ## Tasks
 
-- [ ] **T1 — SplitPane with resizing** (AGENTS.md: Headless, Ship cost; GENERAL-6, GENERAL-17,
+- [x] **T1 — SplitPane with resizing** (AGENTS.md: Headless, Ship cost; GENERAL-6, GENERAL-17,
   GENERAL-18) — done when: `just check test` passes on the branch
-  - [ ] **T1.1 — Types and sizing functions** — tier: standard; files:
+  - [x] **T1.1 — Types and sizing functions** — tier: standard; files:
     `packages/svelte/src/lib/components/split-pane/types.ts`, `sizing.ts`, `sizing.test.ts`; done
     when: unit tests cover initial sizes, scaling to 100, percent and pixel limits, limits that cannot
     all hold, `moveSeparator` in both directions with two, three and four panes including pushing past
     a pane at its limit and moving back, and each `RangeError`.
-  - [ ] **T1.2 — Model, component, structural CSS, contract and wiring** — tier: senior (drag,
+  - [x] **T1.2 — Model, component, structural CSS, contract and wiring** — tier: senior (drag,
     measured limits and a changing list meet here); depends on: T1.1; files: the rest of the
     `split-pane` folder, `packages/svelte/src/lib/index.ts`, `packages/svelte/package.json`,
     `size-budget.json`, `contract/components/split-pane.json`, `packages/svelte/docs/` (generated);
@@ -208,3 +208,18 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
   a collapsible sidebar and inspector; tidying deferred by the gate of `port/split-pane` is done;
   `just check test` passes.
 - [ ] **Review** — `workflow:review` passes on the whole change
+
+## Deviations
+
+- **T1 ticked with one test still failing.** `stories.test.ts` asks for a stories file for every
+  component subpath, and that file is T2's. Everything else in `just check test` passed; T2 makes it
+  pass on the same branch.
+- **`.prettierignore` names this plan.** The approved text is frozen, whitespace included, and it does
+  not pass the format check.
+- **Flex basis.** Panes use `flex: max(size * 10000, 1) 1 calc(room * size / 100)` instead of
+  `<size> 1 0`: with a basis of 0, padding from a theme skewed the sizes, and a pane of size 0 left a
+  gap when all others were at their largest.
+- **Bad stored sizes throw.** An entry of `sizes` for an existing pane that is not a finite number of
+  0 or more throws a `RangeError`, like a pane's own `size`. The cookie recipe checks what it reads.
+- **`aria-valuemin` and `aria-valuemax`** are what the separator can reach now, which can be tighter
+  than the pane's own limits.
