@@ -62,7 +62,7 @@ test('an onresizeend that throws after a key press ends it, and the next press w
 	expect(percentages()).toEqual([60, 40]);
 });
 
-test('an onresize that throws on a key press still ends it, and its error is the one thrown', async () => {
+test('an onresize that throws on a key press still ends it, and no error is lost', async () => {
 	const { errors, stop } = catchReportedErrors();
 
 	onTestFinished(stop);
@@ -79,7 +79,7 @@ test('an onresize that throws on a key press still ends it, and its error is the
 
 	await userEvent.keyboard('{ArrowRight}');
 
-	expect(errors).toEqual([new Error('from onresize')]);
+	expect(errors).toEqual([new Error('from onresizeend'), new Error('from onresize')]);
 	expect(onresizeend).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({ sizes: { a: 55, b: 45 }, source: 'keyboard' })
 	);

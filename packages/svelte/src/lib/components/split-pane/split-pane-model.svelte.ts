@@ -310,7 +310,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	/**
 	 * Moves the separator to `delta` percentage points from where the gesture started. When
 	 * `onresize` throws, the gesture still ends with `onresizeend` (unless `onresize` interrupted it,
-	 * which ended it already) and the error of `onresize` goes on, even if `onresizeend` throws too.
+	 * which ended it already) and the error of `onresize` goes on; one from `onresizeend` is reported.
 	 */
 	#move(delta: number, event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
@@ -335,8 +335,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			if (this.#gesture === gesture) {
 				try {
 					this.#end(event);
-				} catch {
-					throw error;
+				} catch (endError) {
+					reportError(endError);
 				}
 			}
 
