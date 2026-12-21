@@ -53,6 +53,55 @@
 		onresizeend={({ sizes }) => save(sizes)}
 	/>
 	```
+
+	To keep the sizes between visits in SvelteKit, write them to a cookie in `onresizeend` and read
+	the cookie on the server, so the first render already has them and nothing shifts. Stored data is
+	not trusted: a size that is not a finite number of 0 or more throws a `RangeError` on render, so
+	check what the cookie holds and fall back to `undefined`, which gives the panes' own sizes.
+
+	```ts
+	// src/routes/+layout.server.ts
+	import type { SplitPaneSizes } from '@tosic/uikit-svelte/split-pane';
+
+	export const load = ({ cookies }) => {
+		let sizes: SplitPaneSizes | undefined;
+
+		try {
+			const stored: unknown = JSON.parse(cookies.get('split-pane') ?? 'null');
+			const entries =
+				typeof stored === 'object' && stored !== null && !Array.isArray(stored)
+					? Object.entries(stored)
+					: [];
+
+			const valid = entries.every(
+				([, size]) => typeof size === 'number' && Number.isFinite(size) && size >= 0
+			);
+
+			if (entries.length > 0 && valid) sizes = Object.fromEntries(entries);
+		} catch {
+			// A broken cookie is the same as no cookie.
+		}
+
+		return { sizes };
+	};
+	```
+
+	Then pass them on from `src/routes/+layout.svelte`:
+
+	```svelte
+	<script lang="ts">
+		let { data } = $props();
+		let sizes = $state(data.sizes);
+	</script>
+
+	<SplitPane
+		bind:sizes
+		{panes}
+		onresizeend={({ sizes }) => {
+			document.cookie = `split-pane=${encodeURIComponent(JSON.stringify(sizes))}; path=/; max-age=31536000; samesite=lax`;
+		}}
+	/>
+	```
 -->
 <script lang="ts" generics="Pane extends SplitPanePane">
 	import { untrack } from 'svelte';

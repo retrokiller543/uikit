@@ -105,6 +105,29 @@ describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 		expect(after).not.toBe(before);
 	});
 
+	// The separator's line is a pseudo-element, which the watched properties of the element miss.
+	const line = (element: Element) => getComputedStyle(element, '::before').backgroundColor;
+
+	test('split pane line changes, unless the split pane is disabled', async () => {
+		setup();
+		const [enabled, disabled] = [...document.querySelectorAll('[data-ui-split-pane-separator]')];
+
+		for (const [separator, changes] of [
+			[enabled, true],
+			[disabled, false]
+		] as const) {
+			await userEvent.unhover(document.body);
+			await settle();
+			const before = line(separator!);
+			await userEvent.hover(separator!);
+			await settle();
+			expect(
+				line(separator!) !== before,
+				separator!.closest('[data-ui-split-pane]')!.outerHTML
+			).toBe(changes);
+		}
+	});
+
 	test('disabled and busy buttons stay put', async () => {
 		setup();
 		for (const selector of [
