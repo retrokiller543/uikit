@@ -193,7 +193,7 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
     drags driven by real input (`packages/svelte/src/lib/test/real-pointer.ts`), one test without a
     theme, one nested, one over an `iframe`, one changing `panes` during a drag, and a
     server-rendering test of the inline sizes.
-- [ ] **T2 — Themes, stories and docs** (AGENTS.md: Storybook, Generated API documentation) — tier:
+- [x] **T2 — Themes, stories and docs** (AGENTS.md: Storybook, Generated API documentation) — tier:
   standard; depends on: T1; files: `apps/svelte-storybook/stories/components/SplitPane.stories.svelte`,
   `apps/svelte-storybook/themes/{minimal,upwell}/split-pane.css`, both `index.css`,
   `packages/svelte/docs/` (generated); done when: stories show two panes, three panes, vertical, pixel
