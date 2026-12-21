@@ -1,4 +1,4 @@
-import type { SplitPaneLimit } from './types.js';
+import type { SplitPaneLimit, SplitPaneSizes } from './types.js';
 
 /** A limit read from a {@link SplitPaneLimit}. */
 export type ParsedLimit = { unit: 'percent' | 'px'; value: number };
@@ -106,34 +106,66 @@ export function scaleTo100(sizes: readonly number[]): number[] {
 	return sizes.map((size) => (size / total) * 100);
 }
 
+/** What the size functions read of a pane. */
+type SizedPane = { id: string; size?: number };
+
+/** The size given for a pane: the one in `stored`, else its own. Throws a `RangeError` for a bad one. */
+function givenSize({ id, size }: SizedPane, stored?: Readonly<SplitPaneSizes>): number | undefined {
+	return validateSize(stored !== undefined && Object.hasOwn(stored, id) ? stored[id] : size, id);
+}
+
 /**
  * The starting sizes: `stored` (by pane id) wins over a pane's own `size`; panes with neither share
- * what is left equally. The result adds up to 100. Entries of `stored` for unknown panes are ignored.
+ * what is left equally, or get an equal share when nothing is left. The result adds up to 100.
+ * Entries of `stored` for unknown panes are ignored.
  */
 export function initialSizes(
-	panes: readonly { id: string; size?: number }[],
-	stored?: Readonly<Record<string, number>>
+	panes: readonly SizedPane[],
+	stored?: Readonly<SplitPaneSizes>
 ): number[] {
-	if (panes.length === 0) return [];
-
-	const given = panes.map(({ id, size }) => {
-		const own = stored !== undefined && Object.hasOwn(stored, id) ? stored[id] : size;
-		return own !== undefined && Number.isFinite(own) && own >= 0 ? own : undefined;
-	});
+	const given = panes.map((pane) => givenSize(pane, stored));
 	const known = given.reduce<number>((sum, size) => sum + (size ?? 0), 0);
 	const unsized = given.filter((size) => size === undefined).length;
-	const rest = known < 100 ? 100 - known : 100 / panes.length;
-	const share = unsized > 0 ? rest / unsized : 0;
+	const share = known < 100 ? (100 - known) / unsized : known / (panes.length - unsized);
 
 	return scaleTo100(given.map((size) => size ?? share));
 }
 
+/**
+ * The sizes after the list of panes changed. Panes in `previous` keep their sizes relative to each
+ * other; a new pane gets the size given for it, else an equal share. The result adds up to 100.
+ */
+export function keepSizes(
+	panes: readonly SizedPane[],
+	previous: Readonly<SplitPaneSizes>,
+	stored?: Readonly<SplitPaneSizes>
+): number[] {
+	const isKept = ({ id }: SizedPane) => Object.hasOwn(previous, id);
+	const kept = scaleTo100(panes.filter(isKept).map(({ id }) => previous[id]));
+
+	if (kept.length === 0) return initialSizes(panes, stored);
+
+	const added = panes.map((pane) =>
+		isKept(pane) ? undefined : (givenSize(pane, stored) ?? 100 / panes.length)
+	);
+	const taken = added.reduce<number>((sum, size) => sum + (size ?? 0), 0);
+	const room = taken < 100 ? 100 - taken : 100;
+	let next = 0;
+
+	return scaleTo100(added.map((size) => size ?? (kept[next++] * room) / 100));
+}
+
 const EPSILON = 1e-9;
+
+/** Whether two lists of sizes are the same but for rounding noise. */
+export function sameSizes(a: readonly number[], b: readonly number[]): boolean {
+	return a.every((size, index) => Math.abs(size - b[index]) < EPSILON);
+}
 
 /**
  * The sizes the browser's flex algorithm shows for `sizes` within `bounds`: panes that break a limit
- * are frozen at it and the others share the rest in proportion. When limits cannot all hold, `min`
- * wins and the total goes above 100, as in CSS.
+ * are frozen at it and the others share the rest in proportion, or equally when all of them are 0.
+ * When limits cannot all hold, `min` wins and the total goes above 100, as in CSS.
  */
 export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 	const result = [...sizes];
@@ -145,10 +177,11 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 		const open = result.flatMap((_, index) => (frozen[index] ? [] : [index]));
 		if (open.length === 0) break;
 
-		const free = 100 - result.reduce((sum, size, i) => sum + (frozen[i] ? size : 0), 0);
+		const held = result.reduce((sum, size, index) => sum + (frozen[index] ? size : 0), 0);
+		const free = Math.max(100 - held, 0);
 		const grow = open.reduce((sum, index) => sum + sizes[index], 0);
 		const tentative = open.map((index) =>
-			grow > 0 ? (sizes[index] / grow) * Math.max(free, 0) : 0
+			grow > 0 ? (sizes[index] / grow) * free : free / open.length
 		);
 		const clamped = open.map((index, at) => clamp(index, tentative[at]));
 		const violation = clamped.reduce((sum, value, at) => sum + value - tentative[at], 0);

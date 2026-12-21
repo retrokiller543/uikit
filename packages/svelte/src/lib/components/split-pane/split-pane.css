@@ -1,0 +1,54 @@
+/*
+ * Structural rules for the split pane: the panes line up along the orientation, share the room the
+ * separators leave by their sizes, keep to their limits and scroll their own overflow. The browser
+ * applies the limits, so the server's markup is already right. The component writes the size and the
+ * limits of every pane, so a nested split pane inherits none of them. A pane grows by its size, times
+ * a factor and at least 1, so that a pane of size 0 still takes room that no other pane may take:
+ * flex factors that add up to less than 1 would leave some of it empty.
+ *
+ * A separator is as thick as `--ui-split-pane-separator-size`, or it could not be grabbed without a
+ * theme. Its line, cursor and focus look belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-split-pane] {
+		display: flex;
+		flex-direction: row;
+	}
+
+	[data-ui-split-pane][data-orientation='vertical'] {
+		flex-direction: column;
+	}
+
+	[data-ui-split-pane-pane] > [data-ui-split-pane] {
+		box-sizing: border-box;
+		block-size: 100%;
+	}
+
+	[data-ui-split-pane-pane] {
+		--ui-split-pane-room: calc(
+			100% - var(--ui-split-pane-separators) * var(--ui-split-pane-separator-size, 8px)
+		);
+
+		box-sizing: border-box;
+		flex: max(var(--ui-split-pane-size) * 10000, 1) 1
+			calc(var(--ui-split-pane-room) * var(--ui-split-pane-size) / 100);
+		overflow: auto;
+	}
+
+	[data-ui-split-pane][data-orientation='horizontal'] > [data-ui-split-pane-pane] {
+		min-inline-size: var(--ui-split-pane-min);
+		max-inline-size: var(--ui-split-pane-max);
+	}
+
+	[data-ui-split-pane][data-orientation='vertical'] > [data-ui-split-pane-pane] {
+		min-block-size: var(--ui-split-pane-min);
+		max-block-size: var(--ui-split-pane-max);
+	}
+
+	[data-ui-split-pane-separator] {
+		box-sizing: border-box;
+		flex: 0 0 var(--ui-split-pane-separator-size, 8px);
+		-webkit-user-select: none;
+		user-select: none;
+	}
+}

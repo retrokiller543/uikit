@@ -1,0 +1,14 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "SplitPane",
+	"root": "data-ui-split-pane",
+	"parts": {
+		"pane": "data-ui-split-pane-pane",
+		"separator": "data-ui-split-pane-separator"
+	},
+	"state": {
+		"data-orientation": ["horizontal", "vertical"],
+		"data-disabled": "boolean",
+		"data-resizing": "boolean"
+	}
+}

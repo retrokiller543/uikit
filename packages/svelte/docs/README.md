@@ -50,6 +50,7 @@ Each page below documents one component or attachment: its signatures, option ta
 - `@tosic/uikit-svelte/sheet`
 - `@tosic/uikit-svelte/skeleton`
 - `@tosic/uikit-svelte/spinner`
+- `@tosic/uikit-svelte/split-pane`
 - `@tosic/uikit-svelte/step-flow`
 - `@tosic/uikit-svelte/steps`
 - `@tosic/uikit-svelte/switch`
@@ -418,6 +419,17 @@ Each page below documents one component or attachment: its signatures, option ta
 | `SortableVisualState`                | type      | `@tosic/uikit-svelte/attachments`        | [attachments/Sortable](attachments/Sortable.md#sortablevisualstateid-extends-sortableid)                                                                                     |
 | `Spinner`                            | component | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinner)                                                                                                                          |
 | `SpinnerProps`                       | type      | `@tosic/uikit-svelte/spinner`            | [components/Spinner](components/Spinner.md#spinnerprops)                                                                                                                     |
+| `SplitPane`                          | component | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpane)                                                                                                                    |
+| `SplitPaneLabels`                    | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanelabelspane-extends-splitpanepane--splitpanepane)                                                                     |
+| `SplitPaneLimit`                     | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanelimit)                                                                                                               |
+| `SplitPaneOrientation`               | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpaneorientation)                                                                                                         |
+| `SplitPanePane`                      | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanepane)                                                                                                                |
+| `SplitPaneProps`                     | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanepropspane-extends-splitpanepane--splitpanepane)                                                                      |
+| `SplitPaneResizeEndEvent`            | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpaneresizeendeventpane-extends-splitpanepane--splitpanepane)                                                             |
+| `SplitPaneResizeEvent`               | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpaneresizeeventpane-extends-splitpanepane--splitpanepane)                                                                |
+| `SplitPaneResizeSource`              | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpaneresizesource)                                                                                                        |
+| `SplitPaneSizes`                     | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanesizes)                                                                                                               |
+| `SplitPaneState`                     | type      | `@tosic/uikit-svelte/split-pane`         | [reference/split-pane](reference/split-pane.md#splitpanestate)                                                                                                               |
 | `StepFlow`                           | component | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflow)                                                                                                                       |
 | `StepFlowChangeEvent`                | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowchangeeventid-extends-string--string)                                                                                   |
 | `StepFlowChangeSource`               | type      | `@tosic/uikit-svelte/step-flow`          | [components/StepFlow](components/StepFlow.md#stepflowchangesource)                                                                                                           |

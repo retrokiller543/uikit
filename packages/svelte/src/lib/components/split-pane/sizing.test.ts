@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	distribute,
 	initialSizes,
+	keepSizes,
 	moveSeparator,
 	parseLimit,
 	readLimits,
@@ -55,11 +56,16 @@ describe('initialSizes', () => {
 		).toEqual([50, 50]);
 	});
 
-	test('a new pane among sizes that fill 100 still gets room', () => {
-		const sizes = initialSizes([{ id: 'a', size: 50 }, { id: 'b', size: 50 }, { id: 'c' }]);
+	test('a pane without a size among sizes that fill 100 gets an equal share', () => {
+		expect(initialSizes([{ id: 'a', size: 20 }, { id: 'b', size: 80 }, { id: 'c' }])).toEqual([
+			expect.closeTo(40 / 3),
+			expect.closeTo(160 / 3),
+			expect.closeTo(100 / 3)
+		]);
+	});
 
-		expect(sizes.reduce((sum, size) => sum + size, 0)).toBeCloseTo(100);
-		expect(sizes[2]).toBeGreaterThan(0);
+	test('a size that is given but bad throws, in stored too', () => {
+		expect(() => initialSizes([{ id: 'a' }], { a: Number.NaN })).toThrow(/^SplitPane: size/);
 	});
 
 	test('an empty list gives no sizes', () => {
@@ -68,6 +74,31 @@ describe('initialSizes', () => {
 
 	test('does not mutate or read inherited members of stored', () => {
 		expect(initialSizes([{ id: 'toString' }, { id: 'b' }], {})).toEqual([50, 50]);
+	});
+});
+
+describe('keepSizes', () => {
+	const previous = { a: 20, b: 30, c: 50 };
+
+	test('panes that stay keep their proportions, in any order', () => {
+		expect(keepSizes([{ id: 'b' }, { id: 'a', size: 90 }], previous)).toEqual([60, 40]);
+	});
+
+	test('a new pane gets the size given for it, else an equal share', () => {
+		const panes = [{ id: 'a' }, { id: 'n', size: 50 }, { id: 'b' }];
+
+		expect(keepSizes(panes, previous)).toEqual([20, 50, 30]);
+		expect(keepSizes(panes, previous, { n: 75 })).toEqual([10, 75, 15]);
+		expect(keepSizes([{ id: 'a' }, { id: 'n' }], previous)).toEqual([50, 50]);
+	});
+
+	test('new panes that ask for everything leave room for the others', () => {
+		expect(keepSizes([{ id: 'a' }, { id: 'n', size: 100 }], previous)).toEqual([50, 50]);
+	});
+
+	test('starts over when no pane stays, and an empty list stays empty', () => {
+		expect(keepSizes([{ id: 'x', size: 30 }, { id: 'y' }], previous)).toEqual([30, 70]);
+		expect(keepSizes([], previous)).toEqual([]);
 	});
 });
 
@@ -193,6 +224,12 @@ describe('distribute', () => {
 
 	test('when max limits cannot fill the room the panes stay at max', () => {
 		expect(distribute([50, 50], bounds([0, 0], [20, 20]))).toEqual([20, 20]);
+	});
+
+	test('a pane of size 0 takes the room that no other pane may take', () => {
+		expect(distribute([0, 100], bounds([0, 0], [100, 40]))).toEqual([60, 40]);
+		expect(distribute([0, 100, 0], bounds([0, 0, 0], [100, 40, 100]))).toEqual([30, 40, 30]);
+		expect(distribute([0, 100], free(2))).toEqual([0, 100]);
 	});
 
 	test('min wins over a lower max', () => {
