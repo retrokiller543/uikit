@@ -557,23 +557,10 @@ Every text a `Toaster` shows or announces.
 ### Promise
 
 ```svelte
-<script module lang="ts">
-	import { Toaster, createToaster } from '@tosic/uikit-svelte/toast';
-
-	function later<Value>(ms: number, run: () => Value): Promise<Value> {
-		return new Promise((resolve, reject) =>
-			setTimeout(() => {
-				try {
-					resolve(run());
-				} catch (error) {
-					reject(error);
-				}
-			}, ms)
-		);
-	}
-</script>
-
 <script lang="ts">
+	import { Toaster, createToaster } from '@tosic/uikit-svelte/toast';
+	import { later } from './Toast.play.js';
+
 	const promiseStore = createToaster();
 	function save(shouldFail: boolean): void {
 		promiseStore

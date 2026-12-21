@@ -1,6 +1,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import { setDirection } from '../../test/direction.js';
 import { addStyles } from '../../test/styles.js';
 import { createToaster, toast } from './store.svelte.js';
 import Toaster from './Toaster.svelte';
@@ -9,7 +10,6 @@ import {
 	dragMarkup,
 	renderToaster,
 	rootElement,
-	setDirection,
 	settle,
 	toastElement,
 	toastElements

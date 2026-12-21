@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Point } from '@tosic/uikit-core/attachments';
 import { expectContract } from '../../test/contract.js';
 import { centre, firePointer } from '../../test/sortable-fixtures.js';
+import { setDirection } from '../../test/direction.js';
 import { addStyles } from '../../test/styles.js';
 import {
 	closingStyles,
@@ -10,7 +11,6 @@ import {
 	pass,
 	renderToaster,
 	rootElement,
-	setDirection,
 	settle,
 	stampEvents,
 	toastElement,

@@ -26,6 +26,16 @@ const leaveCases = [
 	{ leave: 'close', supported: false }
 ] as const;
 
+/** Opens a modal, waits for the host to move into it and focuses the host's button. */
+async function focusInModal(button: HTMLElement): Promise<HTMLDialogElement> {
+	const dialog = openModal();
+
+	await settle();
+	button.focus();
+
+	return dialog;
+}
+
 /** Focuses a new opener, opens a modal from it and moves focus to the host's button. */
 async function openFromFocusedOpener(button: HTMLElement) {
 	const opener = document.createElement('button');
@@ -33,12 +43,7 @@ async function openFromFocusedOpener(button: HTMLElement) {
 	document.body.append(opener);
 	opener.focus();
 
-	const dialog = openModal();
-
-	await settle();
-	button.focus();
-
-	return { opener, dialog };
+	return { opener, dialog: await focusInModal(button) };
 }
 
 test.each(leaveCases)(
@@ -47,9 +52,8 @@ test.each(leaveCases)(
 		if (!options.supported) withoutMoveBefore();
 
 		const { place, host, button } = addHost();
-		const dialog = openModal();
-		await settle();
-		button.focus();
+		const dialog = await focusInModal(button);
+
 		dialog[options.leave]();
 		await settle();
 
@@ -108,9 +112,8 @@ test.each(leaveCases)(
 		if (!options.supported) withoutMoveBefore();
 
 		const { place, host, button } = addHost();
-		const dialog = openModal();
-		await settle();
-		button.focus();
+		const dialog = await focusInModal(button);
+
 		button.blur();
 		await settle();
 		dialog[options.leave]();
@@ -194,8 +197,10 @@ test.each([false, true])('a modal that opens takes focus (autofocus in host: %s)
 	if (auto) addAutofocus(host);
 
 	button.focus();
+
 	const dialog = openModal();
 	const inside = dialog.querySelector('button');
+
 	expect(document.activeElement).toBe(inside);
 	await settle();
 

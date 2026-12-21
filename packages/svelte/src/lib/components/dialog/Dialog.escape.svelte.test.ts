@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'svelte';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -79,19 +80,34 @@ test('leaves Escape to an open popover inside the dialog', async () => {
 	expect(onrequestclose).not.toHaveBeenCalled();
 });
 
-/** Chromium lets a page cancel only so many of these, so none may be left to chance. */
-test('decides Escape itself when focus is in a manual popover, however often it is pressed', async () => {
-	const oncancel = vi.fn();
-	const onrequestclose = vi.fn();
-	const screen = await render(DialogTestHost, { closeOnEscape: false, onrequestclose });
+/**
+ * Opens the dialog, shows its popover as a manual one, focuses it and presses Escape this many
+ * times. Chromium lets a page cancel only so many of these, so none may be left to chance.
+ */
+async function escapeFromManualPopover(
+	props: Partial<ComponentProps<typeof DialogTestHost>>,
+	beforePresses?: (dialog: HTMLDialogElement) => void
+) {
+	const screen = await render(DialogTestHost, props);
 	const popover = screen.getByTestId('inner-popover').element() as HTMLElement;
 
 	await screen.getByRole('button', { name: 'Edit account' }).click();
-	dialogOf(screen).addEventListener('cancel', oncancel);
+	beforePresses?.(dialogOf(screen));
 	popover.popover = 'manual';
 	popover.showPopover();
 	popover.querySelector('button')!.focus();
 	for (let press = 0; press < 4; press += 1) await userEvent.keyboard('{Escape}');
+
+	return { screen, popover };
+}
+
+test('decides Escape itself when focus is in a manual popover, however often it is pressed', async () => {
+	const oncancel = vi.fn();
+	const onrequestclose = vi.fn();
+	const { screen, popover } = await escapeFromManualPopover(
+		{ closeOnEscape: false, onrequestclose },
+		(dialog) => dialog.addEventListener('cancel', oncancel)
+	);
 
 	expect(onrequestclose).toHaveBeenCalledTimes(4);
 	expect(oncancel).not.toHaveBeenCalled();
@@ -101,14 +117,10 @@ test('decides Escape itself when focus is in a manual popover, however often it 
 
 test('keeps a vetoed Escape vetoed when focus is in a manual popover, however often it is pressed', async () => {
 	const onrequestclose = vi.fn();
-	const screen = await render(DialogTestHost, { preventClose: true, onrequestclose });
-	const popover = screen.getByTestId('inner-popover').element() as HTMLElement;
-
-	await screen.getByRole('button', { name: 'Edit account' }).click();
-	popover.popover = 'manual';
-	popover.showPopover();
-	popover.querySelector('button')!.focus();
-	for (let press = 0; press < 4; press += 1) await userEvent.keyboard('{Escape}');
+	const { screen, popover } = await escapeFromManualPopover({
+		preventClose: true,
+		onrequestclose
+	});
 
 	expect(onrequestclose).toHaveBeenCalledTimes(4);
 	expect(dialogOf(screen).open).toBe(true);

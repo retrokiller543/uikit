@@ -1,9 +1,18 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
-	import { expect, waitFor } from 'storybook/test';
 	import { Dialog } from '@tosic/uikit-svelte/dialog';
 	import { Toaster, createToaster, toast } from '@tosic/uikit-svelte/toast';
-	import { body, found, press, settle, shown, toasts } from './Toast.play.js';
+	import {
+		later,
+		playDialog,
+		playKeepOpen,
+		playLimit,
+		playSnippets,
+		playStack,
+		playSwipe,
+		playUndo,
+		playVariants
+	} from './Toast.play.js';
 	import type {
 		ToastItemState,
 		ToastLayout,
@@ -17,7 +26,6 @@
 		tags: ['autodocs']
 	});
 
-	const variants = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 	const positions = [
 		'top-start',
 		'top-center',
@@ -33,18 +41,6 @@
 		warning: '!',
 		danger: '×'
 	};
-
-	function later<Value>(ms: number, run: () => Value): Promise<Value> {
-		return new Promise((resolve, reject) =>
-			setTimeout(() => {
-				try {
-					resolve(run());
-				} catch (error) {
-					reject(error);
-				}
-			}, ms)
-		);
-	}
 </script>
 
 <script lang="ts">
@@ -160,29 +156,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Variants"
-	asChild
-	play={async () => {
-		await press(
-			'Neutral',
-			'Info',
-			'Success',
-			'Warning',
-			'Error (assertive)',
-			'Loading',
-			'Long text'
-		);
-		await waitFor(() => expect(shown()).toHaveLength(7));
-		await expect(new Set(shown().map((toast) => toast.dataset.variant))).toEqual(new Set(variants));
-		await expect(shown().filter((toast) => toast.hasAttribute('data-loading'))).toHaveLength(1);
-		await settle();
-		await expect(
-			shown().find((toast) => toast.textContent?.includes('never/breaks'))
-		).toBeVisible();
-		await settle();
-	}}
->
+<Story name="Variants" asChild play={playVariants}>
 	<div class="frame">
 		<div class="row">
 			<button type="button" onclick={() => variantsStore('Neutral')}>Neutral</button>
@@ -215,16 +189,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Action with Undo"
-	asChild
-	play={async () => {
-		await press('Delete item');
-		await expect(await found('Item deleted')).toBeVisible();
-		await expect(body().getByRole('button', { name: 'Undo' })).toBeVisible();
-		await settle();
-	}}
->
+<Story name="Action with Undo" asChild play={playUndo}>
 	<div class="frame">
 		<p>A toast with an action stays until it is dismissed. Status: {saved ? 'kept' : 'deleted'}.</p>
 		<button type="button" onclick={deleteItem}>Delete item</button>
@@ -267,18 +232,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Stack and list"
-	asChild
-	play={async () => {
-		await press('Add three toasts');
-		await waitFor(() => expect(shown()).toHaveLength(3));
-		await expect(body().getByText('Update ready')).not.toBeVisible();
-		toasts()[0].focus();
-		await waitFor(() => expect(body().getByText('Update ready')).toBeVisible());
-		await settle();
-	}}
->
+<Story name="Stack and list" asChild play={playStack}>
 	<div class="frame">
 		<p>A stack piles the toasts up and spreads them out on hover and focus.</p>
 		<label>
@@ -293,15 +247,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Swipe"
-	asChild
-	play={async () => {
-		await press('Fixed toast', 'Swipeable toast');
-		await expect(await found('Swipe me right or down')).toBeVisible();
-		await settle();
-	}}
->
+<Story name="Swipe" asChild play={playSwipe}>
 	<div class="frame">
 		<p>Drag a toast toward the edges it sits at. <code>dismissible: false</code> holds it.</p>
 		<div class="row">
@@ -316,16 +262,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Limit"
-	asChild
-	play={async () => {
-		await press('Add four toasts');
-		await waitFor(() => expect(toasts()).toHaveLength(4));
-		await expect(shown()).toHaveLength(2);
-		await settle();
-	}}
->
+<Story name="Limit" asChild play={playLimit}>
 	<div class="frame">
 		<p>At most two toasts show. Older ones wait hidden with their timers paused.</p>
 		<div class="row">
@@ -337,17 +274,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Content, item and icon snippets"
-	asChild
-	play={async () => {
-		await press('Item and icon', 'Own icon', 'Custom content');
-		await expect(await found('Synced!')).toBeVisible();
-		await expect(body().getByText('Own icon.')).toBeVisible();
-		await expect(body().getByText('Comes from toast.custom.')).toBeVisible();
-		await settle();
-	}}
->
+<Story name="Content, item and icon snippets" asChild play={playSnippets}>
 	<div class="frame">
 		<p>The Toaster's <code>item</code> and <code>icon</code> snippets apply to every toast.</p>
 		<div class="row">
@@ -381,16 +308,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Over a modal dialog"
-	asChild
-	play={async () => {
-		await press('Open dialog');
-		await press('Show a toast');
-		await expect(await found('From inside the dialog.')).toBeVisible();
-		await settle();
-	}}
->
+<Story name="Over a modal dialog" asChild play={playDialog}>
 	<div class="frame">
 		<p>Toasts stay visible and clickable above an open modal dialog.</p>
 		<button type="button" onclick={() => (dialogOpen = true)}>Open dialog</button>
@@ -416,18 +334,7 @@
 	</div>
 </Story>
 
-<Story
-	name="Action that keeps its toast open"
-	asChild
-	play={async () => {
-		await press('Start upload');
-		await expect(await found('The connection dropped.')).toBeVisible();
-		await press('Retry');
-		await expect(await found('Retried 1 time.')).toBeVisible();
-		await expect(shown()).toHaveLength(1);
-		await settle();
-	}}
->
+<Story name="Action that keeps its toast open" asChild play={playKeepOpen}>
 	<div class="frame">
 		<p>Retry calls <code>preventDefault()</code> and updates the toast instead of closing it.</p>
 		<button type="button" onclick={retry}>Start upload</button>

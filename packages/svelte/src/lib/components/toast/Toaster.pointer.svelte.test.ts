@@ -105,11 +105,13 @@ test.each(['swiped away', 'swiped back', 'closed by code'])(
 	async (how) => {
 		addStyles(closingStyles);
 		const { screen, store } = await renderRoomy();
+		const onclick = recordEvents('click');
 
 		store('Saved');
 		await settle();
-		const onclick = recordEvents('click');
+
 		const from = blank('Saved');
+
 		await drag(from, right(from, 60));
 		const end = right(from, how === 'swiped back' ? 1 : 60);
 		await mouse('Dragged', end);

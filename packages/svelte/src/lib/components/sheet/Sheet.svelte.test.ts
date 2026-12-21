@@ -2,6 +2,8 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import { setDirection } from '../../test/direction.js';
+import { dialogOf } from '../../test/dialog-fixtures.js';
 import { mouseClick, mouseSwipe } from '../../test/real-pointer.js';
 import SheetTestHost from './SheetTestHost.svelte';
 import type { SheetSide } from './types.js';
@@ -53,32 +55,24 @@ test.each(sides)('the %s sheet touches its edge and spans the cross axis', async
 });
 
 test('start and end follow the writing direction', async () => {
-	document.documentElement.dir = 'rtl';
+	setDirection('rtl');
 
-	try {
-		const screen = await render(SheetTestHost, { side: 'start' });
+	const screen = await render(SheetTestHost, { side: 'start' });
 
-		await screen.getByRole('button', { name: 'Open externally' }).click();
+	await screen.getByRole('button', { name: 'Open externally' }).click();
 
-		const rect = rectOf(screen.getByRole('dialog').element());
+	const rect = rectOf(screen.getByRole('dialog').element());
 
-		expect(window.innerWidth - rect.right).toBe(0);
-	} finally {
-		document.documentElement.removeAttribute('dir');
-	}
+	expect(window.innerWidth - rect.right).toBe(0);
 });
 
 test('end follows the writing direction', async () => {
-	document.documentElement.dir = 'rtl';
+	setDirection('rtl');
 
-	try {
-		const screen = await render(SheetTestHost, { side: 'end' });
+	const screen = await render(SheetTestHost, { side: 'end' });
 
-		await screen.getByRole('button', { name: 'Open externally' }).click();
-		expect(rectOf(screen.getByRole('dialog').element()).left).toBe(0);
-	} finally {
-		document.documentElement.removeAttribute('dir');
-	}
+	await screen.getByRole('button', { name: 'Open externally' }).click();
+	expect(rectOf(screen.getByRole('dialog').element()).left).toBe(0);
 });
 
 test('the real side wins over a consumer data-side', async () => {
@@ -159,7 +153,7 @@ test('a real click on the backdrop closes, and not one that began or ended on th
 
 	await screen.getByRole('button', { name: 'Open menu' }).click();
 
-	const sheet = screen.getByRole('dialog').element() as HTMLDialogElement;
+	const sheet = dialogOf(screen);
 	const { left, top } = sheet.getBoundingClientRect();
 	const inside = { x: left + 5, y: top + 5 };
 
