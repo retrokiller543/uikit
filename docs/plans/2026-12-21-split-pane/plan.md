@@ -232,7 +232,8 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
   `gesture.ts`, `keys.ts`, `limits-css.ts`, `measure.ts` and `keep-focus.svelte.ts`.
 - **Events give the sizes to store.** While a pane is collapsed, `sizes` in the events equals the bound
   `sizes`: the collapsed pane keeps the size it comes back to. The snippets and `aria-valuenow` give
-  the sizes shown. This departs from the acceptance criterion on sizes and is asked as Q36.
+  the sizes shown. This departs from the acceptance criterion on sizes (Q36). Answered: the sizes to
+  store, so that an app can save what an event gives it and get the same layout after a reload.
 - **No gap beside a collapsed pane.** Open panes grow past their `max` when they could not fill the room
   otherwise.
 - **The last open pane** cannot be collapsed with Enter. An app may collapse every pane; the separators
@@ -240,4 +241,6 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
 - **Home and End** collapse nothing, and open a collapsed pane that grows. Holding Enter toggles once.
 - **Opening one of several collapsed panes from the app** gives it a share in proportion, which can
   differ from the size it had: 25/50/25 with both sides collapsed opens one side at 33.
+- **Opening gives the room back exactly** when nothing changed since the person collapsed the pane. The
+  model remembers the layout from before; after a reload the nearest pane gives the room first.
 - **The app changing `collapsed` during a drag** ends that drag with one `onresizeend`.

@@ -32,7 +32,9 @@ Moving a separator takes room from the pane on that side, then from the next one
 first is at its smallest. The arrow keys along the orientation move it by `step` percentage points,
 swapped in a right-to-left context; Home and End go as far as the limits allow. `onresize` runs for
 each change and `onresizeend` once per drag or key press that changed something. `disabled` stops
-both. To lock a single pane, give it the same `min` and `max`.
+both. To lock a single pane, give it the same `min` and `max`. A drag decides the sizes until it
+ends: its next move replaces what the app writes to `sizes` meanwhile, and `onresizeend` gives the
+sizes the drag reached.
 
 A pane with `collapsible: true` can collapse; `collapsed` is a bindable list of the ids of collapsed
 panes. Enter on a separator collapses or opens the pane before it, or the one after it when the

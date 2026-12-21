@@ -14,6 +14,7 @@ test('the app opening one of two collapsed panes gives it a share in proportion 
 	const open = { size: 25, collapsible: true };
 	const panes = panesOf(open, { size: 50 }, open);
 	const screen = await renderSplit({ panes, onsizes, oncollapsedchange });
+
 	await press(0, '{Enter}');
 	await press(1, '{Enter}');
 	expect(collapsedPanes()).toEqual(['a', 'c']);

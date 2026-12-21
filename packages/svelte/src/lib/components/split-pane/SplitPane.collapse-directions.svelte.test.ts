@@ -32,8 +32,9 @@ const directions = [
 describe.each(directions)('%s', (_name, props, shrink, toward, away) => {
 	test('a drag collapses the first pane and opens it again in one gesture', async () => {
 		const oncollapsedchange = vi.fn();
-		await renderSplit({ panes: panes(), oncollapsedchange, ...props });
 		const by = (pixels: number) => ({ x: shrink.x * pixels, y: shrink.y * pixels });
+
+		await renderSplit({ panes: panes(), oncollapsedchange, ...props });
 		const [from, held] = path(separators()[0], by(57));
 		const [, past] = path(separators()[0], by(120));
 
