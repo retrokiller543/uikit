@@ -51,7 +51,8 @@ function selectsText(target: Element, { pointerType, clientX, clientY }: Pointer
 /**
  * Stops the click that the press of this pointer ends in. Needed when a swipe is given up before the
  * pointer is released, as when its toast closes: the browser then clicks whatever holds both places.
- * Clicks of other pointers and of the keyboard go through.
+ * A click that names another pointer goes through, as one of the keyboard does in browsers that give
+ * it the pointer id -1. One that names no pointer, as in older browsers, is stopped too.
  */
 function swallowClick(pointerId: number): void {
 	const listeners = new AbortController();
@@ -65,7 +66,7 @@ function swallowClick(pointerId: number): void {
 	window.addEventListener(
 		'click',
 		(event) => {
-			if ((event as PointerEvent).pointerId !== pointerId) return;
+			if (event instanceof PointerEvent && event.pointerId !== pointerId) return;
 
 			event.preventDefault();
 			event.stopImmediatePropagation();

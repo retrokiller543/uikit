@@ -159,6 +159,24 @@ test.each(['the keyboard', 'another pointer'])(
 	}
 );
 
+test('a click without a pointer id, as from an older browser, is swallowed too', async () => {
+	addStyles(closingStyles);
+	const { screen, store } = await renderRoomy();
+
+	store('Saved');
+	await settle();
+	const onclick = recordClicks();
+	const from = blank('Saved');
+	await drag(from, right(from, 60));
+	store.dismiss();
+	await settle();
+	pageField(screen).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+	await mouse('Released', right(from, 60));
+	await settle();
+
+	expect(onclick).not.toHaveBeenCalled();
+});
+
 test('a mouse drag over text selects it and leaves the toast', async () => {
 	const { store } = await renderRoomy();
 
