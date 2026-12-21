@@ -26,16 +26,18 @@ export function keepFocus(
 	let pane: Element | undefined;
 
 	$effect.pre(() => {
-		void closed();
 		const parent = root();
 		const { activeElement } = (parent?.getRootNode() ?? {}) as Partial<Document>;
+
+		void closed();
 
 		pane = [...(parent?.children ?? [])].find((child) => child.contains(activeElement ?? null));
 	});
 
 	$effect(() => {
-		void closed();
 		const separator = pane?.nextElementSibling ?? pane?.previousElementSibling;
+
+		void closed();
 
 		if (pane?.hasAttribute('inert') && separator) focusSeparator(separator as HTMLElement);
 

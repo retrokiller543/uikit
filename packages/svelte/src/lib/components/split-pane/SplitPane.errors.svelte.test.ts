@@ -2,25 +2,20 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { mouse, mouseDrag } from '../../test/real-pointer.js';
-import { catchReportedErrors } from '../../test/reported-errors.js';
+import { catchReportedErrors, failing } from '../../test/reported-errors.js';
 import {
 	panesOf,
 	path,
 	percentages,
+	press,
 	renderSplit,
 	rootElement,
 	separators
 } from '../../test/split-pane-fixtures.js';
 
-/** An `onresizeend` that throws once. */
-const breaking = () =>
-	vi.fn().mockImplementationOnce(() => {
-		throw new Error('broken');
-	});
-
 test('an onresizeend that throws after a drag ends it, and the next drag works', async () => {
 	const { errors, stop } = catchReportedErrors();
-	const onresizeend = breaking();
+	const onresizeend = failing();
 
 	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
@@ -44,13 +39,12 @@ test('an onresizeend that throws after a drag ends it, and the next drag works',
 
 test('an onresizeend that throws after a key press ends it, and the next press works', async () => {
 	const { errors, stop } = catchReportedErrors();
-	const onresizeend = breaking();
+	const onresizeend = failing();
 
 	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
-	separators()[0].focus();
 
-	await userEvent.keyboard('{ArrowRight}');
+	await press(0, '{ArrowRight}');
 
 	expect(errors).toHaveLength(1);
 	expect(rootElement()).not.toHaveAttribute('data-resizing');
@@ -66,18 +60,12 @@ test('an onresize that throws on a key press still ends it, and no error is lost
 	const { errors, stop } = catchReportedErrors();
 
 	onTestFinished(stop);
-	const onresize = vi.fn().mockImplementationOnce(() => {
-		throw new Error('from onresize');
-	});
-
-	const onresizeend = vi.fn().mockImplementationOnce(() => {
-		throw new Error('from onresizeend');
-	});
+	const onresize = failing('from onresize');
+	const onresizeend = failing('from onresizeend');
 
 	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });
-	separators()[0].focus();
 
-	await userEvent.keyboard('{ArrowRight}');
+	await press(0, '{ArrowRight}');
 
 	expect(errors).toEqual([new Error('from onresizeend'), new Error('from onresize')]);
 	expect(onresizeend).toHaveBeenCalledExactlyOnceWith(

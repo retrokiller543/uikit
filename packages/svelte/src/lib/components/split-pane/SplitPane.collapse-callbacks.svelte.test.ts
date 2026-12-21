@@ -3,12 +3,13 @@ import { flushSync } from 'svelte';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { mouse, mouseDrag } from '../../test/real-pointer.js';
-import { catchReportedErrors } from '../../test/reported-errors.js';
+import { catchReportedErrors, failing } from '../../test/reported-errors.js';
 import {
 	collapsedPanes,
 	panesOf,
 	path,
 	percentages,
+	press,
 	renderSplit,
 	rootElement,
 	separators,
@@ -19,10 +20,7 @@ const panes = panesOf({ size: 30, min: 20, collapsible: true }, { size: 40 }, { 
 
 /** Collapses the first pane by a key press or a drag, which goes on for 10px more before it ends. */
 const gestures = {
-	key: async () => {
-		separators()[0].focus();
-		await userEvent.keyboard('{Enter}');
-	},
+	key: () => press(0, '{Enter}'),
 	drag: async () => {
 		const [from, to] = path(separators()[0], { x: -70 });
 		const further = { x: to.x - 40, y: to.y };
@@ -39,9 +37,7 @@ test.each(['key', 'drag'] as const)(
 		const { errors, stop } = catchReportedErrors();
 		const onresize = vi.fn();
 		const onresizeend = vi.fn();
-		const oncollapsedchange = vi.fn().mockImplementationOnce(() => {
-			throw new Error('broken');
-		});
+		const oncollapsedchange = failing();
 
 		onTestFinished(stop);
 		await renderSplit({ panes, oncollapsedchange, onresize, onresizeend });
@@ -62,11 +58,6 @@ test.each(['key', 'drag'] as const)(
 
 test('an onresizeend that throws after a throwing oncollapsedchange hides neither error', async () => {
 	const { errors, stop } = catchReportedErrors();
-	const failing = (message: string) =>
-		vi.fn().mockImplementationOnce(() => {
-			throw new Error(message);
-		});
-
 	const onresizeend = failing('from onresizeend');
 
 	onTestFinished(stop);
@@ -99,7 +90,8 @@ test.each<[string, 'key' | 'drag', Partial<HostProps>, string[], number[]]>([
 
 	await gestures[kind]();
 
-	expect(calls.indexOf('end')).toBe(calls.length - 1);
+	expect(calls.filter((call) => call === 'end')).toHaveLength(1);
+	expect(calls.at(-1)).toBe('end');
 	expect(rootElement()).not.toHaveAttribute('data-resizing');
 	expect(collapsedPanes()).toEqual(ids);
 	expect(percentages()).toEqual(sizes);

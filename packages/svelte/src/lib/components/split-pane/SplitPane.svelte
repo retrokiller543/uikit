@@ -36,7 +36,9 @@
 
 	A collapsed pane has size 0, stays mounted with its state and is `inert`. When focus is inside, it
 	moves to the separator after the pane, or before the last one. The pane across the separator takes
-	the room and gives it back. The pane's entry in `sizes` stays the size it comes back to, and the
+	the room and gives it back: opening a pane the person collapsed puts the room back where it came
+	from as long as nothing changed in between, and otherwise takes it from the nearest pane first.
+	The pane's entry in `sizes` stays the size it comes back to, and the
 	open panes share the whole room in proportion to theirs, so `size` in the snippets, not `sizes`,
 	tells what is shown. When the app changes `collapsed`, `sizes` stays as it is and the open panes
 	share the room in proportion. When the open panes cannot fill it at their `max`, they grow past it

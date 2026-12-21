@@ -107,7 +107,7 @@ export type SplitPaneProps<Pane extends SplitPanePane = SplitPanePane> = Omit<
 	'children' | 'onresize'
 > &
 	DataDrivenAuthoring<SplitPaneSource<Pane>, SplitPaneTemplates<Pane>> & {
-		/** Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes. */
+		/** Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes, collapses or opens a pane. */
 		sizes?: SplitPaneSizes;
 		/** Ids of the collapsed panes; those of panes that are not there or not `collapsible` have no effect. Bindable, and written only when a person collapses or opens a pane. @default [] */
 		collapsed?: readonly string[];

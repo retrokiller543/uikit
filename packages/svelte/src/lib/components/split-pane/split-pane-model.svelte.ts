@@ -9,7 +9,10 @@ import {
 	drag as dragTo,
 	openSizes,
 	reach,
+	remember,
+	sameClosed,
 	storedSizes,
+	type Collapse,
 	type Grip,
 	type Layout
 } from './collapsing.js';
@@ -87,6 +90,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	#room = $state<number>();
 	/** The last sizes asked for and the stored ones they came from. Only `#follow` uses them. */
 	#last: { sizes: SplitPaneSizes; stored?: string } = { sizes: {} };
+	/** The collapses a person made, so that opening one can give the room back. Not state: gestures read it. */
+	#collapses: readonly Collapse[] = [];
 
 	readonly #limits = $derived.by(() => readLimits(this.panes));
 	readonly #inPixels = $derived(
@@ -150,8 +155,16 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		return { sizes, closed, back: backSizes(ids, this.#asked, closed, this.#options.sizes()) };
 	}
 
-	#grip(panes: readonly Pane[], index: number, start: Layout, bounds: Bounds): Grip {
-		return { start, bounds, index, collapsible: collapsibles(panes) };
+	#grip(
+		panes: readonly Pane[],
+		index: number,
+		start: Layout,
+		bounds: Bounds,
+		collapses: readonly Collapse[] = []
+	): Grip {
+		const ids = panes.map(({ id }) => id);
+
+		return { start, bounds, index, collapsible: collapsibles(panes), memory: { ids, collapses } };
 	}
 
 	/**
@@ -166,6 +179,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 		return () => {
 			for (const stop of stops) stop?.();
+
 			this.root = undefined;
 		};
 	}
@@ -256,7 +270,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	checkCollapsed(): void {
 		const closed = this.#gesture?.layout.closed;
 
-		if (closed?.some((shut, at) => shut !== this.closed[at])) this.interrupt();
+		if (closed && !sameClosed(closed, this.closed)) this.interrupt();
 	}
 
 	/** Ends a drag that cannot go on, at the sizes it reached. */
@@ -309,8 +323,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		const gesture = this.#gesture!;
 		const { panes, index, start, layout: previous } = gesture;
 		const bounds = resolveBounds(this.#limits, gesture.room);
-		const layout = change(this.#grip(panes, index, start, bounds));
-		const toggles = layout.closed.some((shut, at) => shut !== previous.closed[at]);
+		const layout = change(this.#grip(panes, index, start, bounds, this.#collapses));
+		const toggles = !sameClosed(layout.closed, previous.closed);
 
 		gesture.event = event;
 
@@ -358,11 +372,17 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 	#end(event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
-		const { panes, startSizes, layout, changed } = gesture;
+		const { panes, start, startSizes, layout, changed } = gesture;
 
 		this.#clear();
 
 		if (!changed) return;
+
+		this.#collapses = remember(
+			{ ids: panes.map(({ id }) => id), collapses: this.#collapses },
+			start,
+			layout
+		);
 
 		untrack(() =>
 			this.#options.onresizeend({

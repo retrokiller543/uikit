@@ -1,5 +1,11 @@
 // Shared by tests of code that calls `reportError`; excluded from the package.
-import { afterEach, beforeEach, expect } from 'vitest';
+import { afterEach, beforeEach, expect, vi } from 'vitest';
+
+/** A mock that throws an error with this message the first time it is called. */
+export const failing = (message = 'broken') =>
+	vi.fn().mockImplementationOnce(() => {
+		throw new Error(message);
+	});
 
 /** Catches the errors reported to the window, so they are asserted and do not fail the run. */
 export function catchReportedErrors(): { errors: unknown[]; stop: () => void } {

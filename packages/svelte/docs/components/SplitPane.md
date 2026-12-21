@@ -44,7 +44,9 @@ and End collapse nothing. A person cannot collapse the last open pane with Enter
 
 A collapsed pane has size 0, stays mounted with its state and is `inert`. When focus is inside, it
 moves to the separator after the pane, or before the last one. The pane across the separator takes
-the room and gives it back. The pane's entry in `sizes` stays the size it comes back to, and the
+the room and gives it back: opening a pane the person collapsed puts the room back where it came
+from as long as nothing changed in between, and otherwise takes it from the nearest pane first.
+The pane's entry in `sizes` stays the size it comes back to, and the
 open panes share the whole room in proportion to theirs, so `size` in the snippets, not `sizes`,
 tells what is shown. When the app changes `collapsed`, `sizes` stays as it is and the open panes
 share the room in proportion. When the open panes cannot fill it at their `max`, they grow past it
@@ -146,20 +148,20 @@ proportion to theirs.
 
 Props of `SplitPane`. `class` and every other attribute go to the root element.
 
-| Member               | Type                                                      | Default        | Description                                                                                                                                                            |
-| -------------------- | --------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `panes`              | `readonly Pane[]`                                         |                | The panes, in order. Each id must be non-empty and unique; SplitPane throws otherwise.                                                                                 |
-| `pane?`              | `Snippet<[pane: Pane, state: SplitPaneState]>`            |                | Renders the content of every pane, in place of the panes' own `content`.                                                                                               |
-| `children?`          | `never`                                                   |                | Not available: the data source owns the structure.                                                                                                                     |
-| `sizes?`             | `SplitPaneSizes`                                          |                | Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes.               |
-| `collapsed?`         | `readonly string[]`                                       | `[]`           | Ids of the collapsed panes; those of panes that are not there or not `collapsible` have no effect. Bindable, and written only when a person collapses or opens a pane. |
-| `orientation?`       | `SplitPaneOrientation`                                    | `'horizontal'` | The axis the panes line up on. A vertical SplitPane needs a height.                                                                                                    |
-| `step?`              | `number`                                                  | `5`            | Percentage points an arrow key moves a separator by.                                                                                                                   |
-| `disabled?`          | `boolean`                                                 | `false`        | Stops resizing and collapsing by pointer and keyboard, also during a drag, and takes the separators out of the tab order.                                              |
-| `labels?`            | `SplitPaneLabels<NoInfer<Pane>>`                          |                | Accessible names, to translate or change them.                                                                                                                         |
-| `oncollapsedchange?` | `(collapsed: string[]) => void`                           |                | Runs when a person collapses or opens a pane, with the new `collapsed`, after it and `sizes` are written.                                                              |
-| `onresize?`          | `(event: SplitPaneResizeEvent<NoInfer<Pane>>) => void`    |                | Runs for each change of sizes a person makes, collapsing included, after `sizes` is written.                                                                           |
-| `onresizeend?`       | `(event: SplitPaneResizeEndEvent<NoInfer<Pane>>) => void` |                | Runs once at the end of a drag or key press that changed something: the place to save `sizes` and `collapsed`.                                                         |
+| Member               | Type                                                      | Default        | Description                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `panes`              | `readonly Pane[]`                                         |                | The panes, in order. Each id must be non-empty and unique; SplitPane throws otherwise.                                                                                              |
+| `pane?`              | `Snippet<[pane: Pane, state: SplitPaneState]>`            |                | Renders the content of every pane, in place of the panes' own `content`.                                                                                                            |
+| `children?`          | `never`                                                   |                | Not available: the data source owns the structure.                                                                                                                                  |
+| `sizes?`             | `SplitPaneSizes`                                          |                | Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes, collapses or opens a pane. |
+| `collapsed?`         | `readonly string[]`                                       | `[]`           | Ids of the collapsed panes; those of panes that are not there or not `collapsible` have no effect. Bindable, and written only when a person collapses or opens a pane.              |
+| `orientation?`       | `SplitPaneOrientation`                                    | `'horizontal'` | The axis the panes line up on. A vertical SplitPane needs a height.                                                                                                                 |
+| `step?`              | `number`                                                  | `5`            | Percentage points an arrow key moves a separator by.                                                                                                                                |
+| `disabled?`          | `boolean`                                                 | `false`        | Stops resizing and collapsing by pointer and keyboard, also during a drag, and takes the separators out of the tab order.                                                           |
+| `labels?`            | `SplitPaneLabels<NoInfer<Pane>>`                          |                | Accessible names, to translate or change them.                                                                                                                                      |
+| `oncollapsedchange?` | `(collapsed: string[]) => void`                           |                | Runs when a person collapses or opens a pane, with the new `collapsed`, after it and `sizes` are written.                                                                           |
+| `onresize?`          | `(event: SplitPaneResizeEvent<NoInfer<Pane>>) => void`    |                | Runs for each change of sizes a person makes, collapsing included, after `sizes` is written.                                                                                        |
+| `onresizeend?`       | `(event: SplitPaneResizeEndEvent<NoInfer<Pane>>) => void` |                | Runs once at the end of a drag or key press that changed something: the place to save `sizes` and `collapsed`.                                                                      |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onresize`.
 

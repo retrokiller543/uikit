@@ -7,8 +7,10 @@ import {
 	nudge,
 	openSizes,
 	reach,
+	remember,
 	storedSizes,
 	toggle,
+	type Collapse,
 	type Grip,
 	type Layout
 } from './collapsing.js';
@@ -129,6 +131,59 @@ describe('toggle', () => {
 	});
 });
 
+describe('opening gives the room back', () => {
+	/** Panes of 25, 30 and 45, of which the middle one is at its largest. */
+	const bounds = { min: [0, 0, 0], max: [100, 30, 100] };
+	const start = layoutOf([25, 30, 45]);
+	const grip = (layout: Layout, collapses: readonly Collapse[], index = 0) =>
+		gripOf(layout, { bounds, index, memory: { ids, collapses } });
+
+	/** Collapses a pane by the separator at `index` and remembers it. */
+	function collapse(layout: Layout, collapses: readonly Collapse[], pane: number, index = 0) {
+		const next = toggle(grip(layout, collapses, index), pane);
+
+		return { layout: next, collapses: remember({ ids, collapses }, layout, next) };
+	}
+
+	test('opening a pane puts the sizes from before back, also with a neighbour at its max', () => {
+		const shut = collapse(start, [], 0);
+
+		expect(rounded(shut.layout.sizes)).toEqual([0, 30, 70]);
+		expect(rounded(toggle(grip(shut.layout, shut.collapses), 0).sizes)).toEqual([25, 30, 45]);
+		expect(rounded(toggle(grip(shut.layout, []), 0).sizes)).toEqual([25, 5, 70]);
+	});
+
+	test('panes collapsed one after the other open in reverse order', () => {
+		const first = collapse(start, [], 0);
+		const second = collapse(first.layout, first.collapses, 2, 1);
+		const reopened = toggle(grip(second.layout, second.collapses, 1), 2);
+		const again = remember({ ids, collapses: second.collapses }, second.layout, reopened);
+
+		expect(rounded(reopened.sizes)).toEqual(rounded(first.layout.sizes));
+		expect(rounded(toggle(grip(reopened, again), 0).sizes)).toEqual([25, 30, 45]);
+	});
+
+	test('sizes that changed in between, or another list of panes, keep the usual order', () => {
+		const shut = collapse(start, [], 0);
+		const moved = { ...shut.layout, sizes: [0, 25, 75] };
+
+		expect(rounded(toggle(grip(moved, shut.collapses), 0).sizes)).toEqual([25, 0, 75]);
+		expect(remember({ ids, collapses: shut.collapses }, shut.layout, moved)).toEqual([]);
+		expect(
+			remember({ ids: ['x', 'y', 'z'], collapses: shut.collapses }, start, shut.layout)
+		).toHaveLength(1);
+	});
+
+	test('what no longer leads to the layout is forgotten', () => {
+		const first = collapse(start, [], 0);
+		const second = collapse(first.layout, first.collapses, 2, 1);
+
+		expect(first.collapses).toHaveLength(1);
+		expect(second.collapses).toHaveLength(2);
+		expect(collapse(start, second.collapses, 1).collapses).toHaveLength(1);
+	});
+});
+
 describe('nudge', () => {
 	test.each([
 		['moves a pane that is above its smallest size', layoutOf([24, 76]), -5, [20, 80]],
@@ -137,6 +192,14 @@ describe('nudge', () => {
 		['leaves a collapsed one', layoutOf([0, 100], 'a', [35, 65]), -5, [0, 100]]
 	])('%s', (_name, start, delta, sizes) => {
 		expect(rounded(nudge(gripOf(start), delta).sizes)).toEqual(sizes);
+	});
+
+	test('collapses the shrinking neighbour when the move changes nothing', () => {
+		const bounds = { min: [20, 10], max: [70, 100] };
+		const layout = nudge(gripOf(layoutOf([70, 30]), { bounds }), 5);
+
+		expect(rounded(layout.sizes)).toEqual([100, 0]);
+		expect(layout.closed).toEqual([false, true]);
 	});
 });
 
@@ -153,6 +216,31 @@ describe('stored sizes', () => {
 
 		layout.closed.forEach((shut, at) => {
 			if (shut) expect(fresh.back[at]).toBeCloseTo(layout.back[at]);
+		});
+	});
+
+	test('sizes that do not add up as stored ones do are scaled, not read as they are', () => {
+		const stored = { a: 50, b: 50, c: 50 };
+		const closed = [true, false, false];
+
+		expect(backSizes(ids, [50, 25, 25], closed, stored)).toEqual([50, 25, 25]);
+	});
+
+	test.each([
+		['one collapsed pane', layoutOf([0, 75, 25], 'a', [25, 0, 0])],
+		['all collapsed', layoutOf([0, 0, 0], 'abc', [30, 30, 40])],
+		['much collapsed', layoutOf([0, 0, 100], 'ab', [60, 70, 0])],
+		['none collapsed', layoutOf([20, 30, 50])]
+	])('what is stored is read back as it is: %s', (_name, layout) => {
+		const written = storedSizes(layout);
+		const stored = JSON.parse(
+			JSON.stringify(Object.fromEntries(ids.map((id, at) => [id, written[at]])))
+		);
+		const back = backSizes(ids, [1, 2, 3], layout.closed, stored);
+
+		layout.closed.forEach((shut, at) => {
+			if (shut) expect(back[at]).toBe(layout.back[at]);
+			else expect(back[at]).toBe(written[at]);
 		});
 	});
 

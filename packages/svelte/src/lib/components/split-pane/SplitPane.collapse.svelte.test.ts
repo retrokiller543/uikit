@@ -1,7 +1,6 @@
 // Collapsing and opening panes by the pointer, the keyboard and the app.
 import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
 import { mouse, mouseDrag, mouseSwipe } from '../../test/real-pointer.js';
 import {
 	collapsedPanes,
@@ -11,6 +10,7 @@ import {
 	path,
 	percentages,
 	pixels,
+	press,
 	renderSplit,
 	ROOM,
 	separators,
@@ -27,12 +27,6 @@ const three = (...collapsible: string[]): HostPanes =>
 			collapsible: collapsible.includes('abc'[at])
 		}))
 	);
-
-/** Presses keys on the separator at this index. */
-async function press(index: number, keys: string) {
-	separators()[index].focus();
-	await userEvent.keyboard(keys);
-}
 
 describe('dragging', () => {
 	test('collapses a pane under half its smallest size and opens it again in one drag', async () => {
@@ -137,6 +131,19 @@ describe('keyboard', () => {
 		}
 	);
 
+	test('an arrow key collapses a neighbour when the pane that grows cannot', async () => {
+		const panes = panesOf(
+			{ size: 70, max: 70, collapsible: true },
+			{ size: 30, min: 10, collapsible: true }
+		);
+		await renderSplit({ panes });
+
+		await press(0, '{ArrowRight}');
+
+		expect(collapsedPanes()).toEqual(['b']);
+		expect(percentages()).toEqual([100, 0]);
+	});
+
 	test('Enter takes the pane before the separator when both can collapse', async () => {
 		await renderSplit({ panes: three('a', 'b') });
 
@@ -146,8 +153,8 @@ describe('keyboard', () => {
 	});
 
 	test('Enter is left alone when neither neighbour can collapse', async () => {
-		await renderSplit({ panes: three('c') });
 		const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+		await renderSplit({ panes: three('c') });
 
 		separators()[0].dispatchEvent(event);
 
@@ -217,6 +224,59 @@ describe('keyboard', () => {
 	});
 });
 
+describe('opening gives the room back', () => {
+	/** Panes of 25, 30 and 45; the middle one is at its largest. */
+	const capped = (...collapsible: string[]): HostPanes =>
+		panesOf(
+			...[25, 30, 45].map((size, at) => ({
+				size,
+				min: at === 0 ? 20 : undefined,
+				max: at === 1 ? 30 : undefined,
+				collapsible: collapsible.includes('abc'[at])
+			}))
+		);
+
+	test('Enter opens a pane at the sizes from before, also beside a pane at its max', async () => {
+		await renderSplit({ panes: capped('a') });
+
+		await press(0, '{Enter}');
+		expect(percentages()).toEqual([0, 30, 70]);
+
+		await press(0, '{Enter}');
+		expect(percentages()).toEqual([25, 30, 45]);
+	});
+
+	test('an arrow key opens it as well, and so does a key after a drag collapsed it', async () => {
+		await renderSplit({ panes: capped('a'), step: 5 });
+		await mouseSwipe(...path(separators()[0], { x: -80 }));
+		expect(percentages()).toEqual([0, 30, 70]);
+
+		await press(0, '{Enter}');
+		expect(percentages()).toEqual([25, 30, 45]);
+
+		await press(0, '{ArrowLeft}');
+		await press(0, '{ArrowLeft}');
+		expect(percentages()).toEqual([0, 30, 70]);
+
+		await press(0, '{ArrowRight}');
+		expect(percentages()).toEqual([20, 30, 50]);
+	});
+
+	test('panes collapsed one after the other open back the same way', async () => {
+		await renderSplit({ panes: capped('a', 'c') });
+
+		await press(0, '{Enter}');
+		await press(1, '{Enter}');
+		expect(percentages()).toEqual([0, 100, 0]);
+
+		await press(1, '{Enter}');
+		expect(percentages()).toEqual([0, 30, 70]);
+
+		await press(0, '{Enter}');
+		expect(percentages()).toEqual([25, 30, 45]);
+	});
+});
+
 describe('collapsed by the app', () => {
 	test('the open panes share the room in proportion, and nothing is written', async () => {
 		const oncollapsedchange = vi.fn();
@@ -267,8 +327,9 @@ describe('collapsed by the app', () => {
 test('a collapsed pane is inert, keeps its state and tells its snippet and separator', async () => {
 	const screen = await renderSplit({ panes: three('a') });
 	const field = screen.getByLabelText('Field a');
-	await field.fill('typed');
 	const [pane] = paneElements();
+
+	await field.fill('typed');
 
 	await press(0, '{Enter}');
 	expect(pane).toHaveAttribute('inert');

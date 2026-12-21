@@ -1,5 +1,6 @@
 // Shared by the SplitPane tests; excluded from the package.
 import type { ComponentProps } from 'svelte';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Point } from '@tosic/uikit-core/attachments';
 import SplitPaneTestHost from '../components/split-pane/SplitPaneTestHost.svelte';
@@ -78,4 +79,10 @@ export function path(separator: HTMLElement, by: Partial<Point>): [from: Point, 
 export async function settle(): Promise<void> {
 	for (let turn = 0; turn < 3; turn++)
 		await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
+/** Presses keys, such as `'{Enter}'`, on the separator at this index. */
+export async function press(index: number, keys: string): Promise<void> {
+	separators()[index].focus();
+	await userEvent.keyboard(keys);
 }
