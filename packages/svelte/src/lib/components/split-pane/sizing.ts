@@ -120,16 +120,23 @@ export function scaleTo100(sizes: readonly number[]): number[] {
 /** What the size functions read of a pane. */
 type SizedPane = { id: string; size?: number };
 
+/** Whether `stored` has an entry of its own for the pane with this id. */
+function hasEntry(stored: Readonly<SplitPaneSizes> | undefined, id: string): boolean {
+	return stored !== undefined && Object.hasOwn(stored, id);
+}
+
 /** The size given for a pane: the one in `stored`, else its own. Throws a `RangeError` for a bad one. */
 function givenSize({ id, size }: SizedPane, stored?: Readonly<SplitPaneSizes>): number | undefined {
-	return validateSize(stored !== undefined && Object.hasOwn(stored, id) ? stored[id] : size, id);
+	return validateSize(hasEntry(stored, id) ? stored![id] : size, id);
 }
 
 /**
  * The starting sizes: `stored` (by pane id) wins over a pane's own `size`; panes with neither share
- * what is left equally, or get an equal share when nothing is left. When the entries of `stored`
- * for these panes already fill 100, they are the kept sizes of {@link keepSizes} and the others get
- * their own size or an equal share. The result adds up to 100. Entries of `stored` for unknown panes are ignored.
+ * what is left equally, or get an equal share when nothing is left. When all the entries of `stored`,
+ * those of panes that are not there included, add up to 100 and some but not all of these panes have
+ * one, those are the kept sizes of {@link keepSizes} and the others get their own size or an equal
+ * share, so that a fresh render shows what a live one does. The result adds up to 100. Entries of
+ * `stored` for panes that are not there are otherwise ignored.
  */
 export function initialSizes(
 	panes: readonly SizedPane[],
@@ -137,11 +144,11 @@ export function initialSizes(
 ): number[] {
 	const given = panes.map((pane) => givenSize(pane, stored));
 	const kept = panes.flatMap(({ id }, at) =>
-		stored !== undefined && Object.hasOwn(stored, id) ? [[id, given[at]!] as const] : []
+		hasEntry(stored, id) ? [[id, given[at]!] as const] : []
 	);
-	const filled = kept.reduce((sum, [, size]) => sum + size, 0) >= 100 - EPSILON;
+	const filled = Object.values(stored ?? {}).reduce((sum, size) => sum + size, 0) >= 100 - EPSILON;
 
-	if (filled && kept.length < panes.length) {
+	if (filled && kept.length > 0 && kept.length < panes.length) {
 		return keepSizes(panes, Object.fromEntries(kept), stored);
 	}
 
@@ -164,7 +171,7 @@ export function keepSizes(
 ): number[] {
 	const isKept = ({ id }: SizedPane) => Object.hasOwn(previous, id);
 	const kept = scaleTo100(panes.filter(isKept).map(({ id }) => previous[id]));
-	const isStored = ({ id }: SizedPane) => stored !== undefined && Object.hasOwn(stored, id);
+	const isStored = ({ id }: SizedPane) => hasEntry(stored, id);
 	const returning =
 		panes.some((pane) => !isKept(pane) && isStored(pane)) && panes.filter(isKept).every(isStored);
 
@@ -230,6 +237,7 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
  * before it). The side that grows takes room pane by pane from the nearest outward, up to each
  * `max`; the other side gives it up the same way, down to each `min`. Moves less when either side
  * runs out. `delta` may be `Infinity` to go as far as the limits allow. Returns new sizes.
+ * Both sides move by the same amount: the least of `delta`, the room to grow and the give.
  */
 export function moveSeparator(
 	sizes: readonly number[],
@@ -250,7 +258,6 @@ export function moveSeparator(
 		order.reduce((sum, at) => sum + capacity(at), 0);
 	const amount = Math.min(Math.abs(delta), total(growing, room), total(shrinking, give));
 
-	/** Moves `amount` over the panes in `order`, each by at most its capacity; `sign` says which way. */
 	const spread = (order: readonly number[], capacity: (at: number) => number, sign: number) => {
 		let left = amount;
 

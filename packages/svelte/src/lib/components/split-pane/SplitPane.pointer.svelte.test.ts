@@ -1,6 +1,7 @@
 // Drags by the browser's own mouse, pen and touch screen.
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { mouse, mouseDrag, mouseSwipe, touch } from '../../test/real-pointer.js';
+import { catchReportedErrors } from '../../test/reported-errors.js';
 import { firePointer } from '../../test/sortable-fixtures.js';
 import {
 	paneElements,
@@ -176,16 +177,16 @@ test('an onresize that throws ends the drag, and the next one works', async () =
 		throw new Error('broken');
 	});
 
-	const reported = vi.fn((event: ErrorEvent) => event.preventDefault());
-	window.addEventListener('error', reported);
-	onTestFinished(() => window.removeEventListener('error', reported));
+	const { errors, stop } = catchReportedErrors();
+
+	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresize });
 	const [separator] = separators();
 	const [from, to] = path(separator, { x: 30 });
 
 	firePointer(separator, 'pointerdown', from);
 	firePointer(separator, 'pointermove', to);
-	expect(reported).toHaveBeenCalledOnce();
+	expect(errors).toHaveLength(1);
 	await expect.poll(() => rootElement().hasAttribute('data-resizing')).toBe(false);
 
 	await mouseSwipe(...path(separator, { x: 30 }));

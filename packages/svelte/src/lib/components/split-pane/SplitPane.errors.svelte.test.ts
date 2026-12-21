@@ -2,6 +2,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { mouse, mouseDrag } from '../../test/real-pointer.js';
+import { catchReportedErrors } from '../../test/reported-errors.js';
 import {
 	panesOf,
 	path,
@@ -11,16 +12,6 @@ import {
 	separators
 } from '../../test/split-pane-fixtures.js';
 
-/** Collects the errors that reach the window, so that a thrown one does not fail the test. */
-function reported() {
-	const handler = vi.fn((event: ErrorEvent) => event.preventDefault());
-
-	window.addEventListener('error', handler);
-	onTestFinished(() => window.removeEventListener('error', handler));
-
-	return handler;
-}
-
 /** An `onresizeend` that throws once. */
 const breaking = () =>
 	vi.fn().mockImplementationOnce(() => {
@@ -28,7 +19,9 @@ const breaking = () =>
 	});
 
 test('an onresizeend that throws after a drag ends it, and the next drag works', async () => {
-	const errors = reported();
+	const { errors, stop } = catchReportedErrors();
+
+	onTestFinished(stop);
 	const onresizeend = breaking();
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
 	const [from, to] = path(separators()[0], { x: 30 });
@@ -36,7 +29,7 @@ test('an onresizeend that throws after a drag ends it, and the next drag works',
 	await mouseDrag(from, to);
 	await mouse('Released', to);
 
-	expect(errors).toHaveBeenCalledOnce();
+	expect(errors).toHaveLength(1);
 	expect(rootElement()).not.toHaveAttribute('data-resizing');
 	expect(percentages()).toEqual([60, 40]);
 
@@ -50,14 +43,16 @@ test('an onresizeend that throws after a drag ends it, and the next drag works',
 });
 
 test('an onresizeend that throws after a key press ends it, and the next press works', async () => {
-	const errors = reported();
+	const { errors, stop } = catchReportedErrors();
+
+	onTestFinished(stop);
 	const onresizeend = breaking();
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
 	separators()[0].focus();
 
 	await userEvent.keyboard('{ArrowRight}');
 
-	expect(errors).toHaveBeenCalledOnce();
+	expect(errors).toHaveLength(1);
 	expect(rootElement()).not.toHaveAttribute('data-resizing');
 	expect(percentages()).toEqual([55, 45]);
 

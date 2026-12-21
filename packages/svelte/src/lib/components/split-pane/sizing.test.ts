@@ -97,6 +97,26 @@ describe('initialSizes', () => {
 
 		expect(initialSizes(panes, stored)).toEqual(keepSizes(panes, stored, stored));
 	});
+
+	test('agrees with keepSizes when stored fills 100 with a pane that is not there', () => {
+		const panes = [{ id: 'a' }, { id: 'b' }, { id: 'd' }];
+		const stored = { a: 20, b: 40, c: 40 };
+
+		expect(initialSizes(panes, stored)).toEqual([
+			expect.closeTo(200 / 9),
+			expect.closeTo(400 / 9),
+			expect.closeTo(100 / 3)
+		]);
+		expect(initialSizes(panes, stored)).toEqual(keepSizes(panes, { a: 20, b: 40 }, stored));
+	});
+
+	test('agrees with keepSizes when no stored pane is there, and a partial record leaves the rest', () => {
+		const stored = { x: 50, y: 50 };
+
+		expect(initialSizes([{ id: 'a' }, { id: 'b' }], stored)).toEqual([50, 50]);
+		expect(keepSizes([{ id: 'a' }, { id: 'b' }], stored, stored)).toEqual([50, 50]);
+		expect(initialSizes([{ id: 'a' }, { id: 'b' }, { id: 'c' }], { a: 30 })).toEqual([30, 35, 35]);
+	});
 });
 
 describe('keepSizes', () => {

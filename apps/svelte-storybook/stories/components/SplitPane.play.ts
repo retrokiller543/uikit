@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 // Play functions check what the unit tests don't: the theme's cursors, the keyboard through the
@@ -62,6 +63,7 @@ export const playDisabled: Play = async ({ canvasElement }) => {
 	await expect(getComputedStyle(separator).cursor).not.toMatch(/resize/);
 	separator.focus();
 	await expect(separator).not.toHaveFocus();
-	fireEvent.keyDown(separator, { key: 'ArrowRight' });
+	await fireEvent.keyDown(separator, { key: 'ArrowRight' });
+	await tick();
 	await expect(now(separator)).toBe(before);
 };

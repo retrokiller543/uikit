@@ -234,7 +234,10 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		};
 	}
 
-	/** Handles a key on the separator after the pane with this id: arrow keys, Home and End. */
+	/**
+	 * Handles a key on the separator after the pane with this id: arrow keys, Home and End. The key
+	 * press ends with `onresizeend` unless `onresize` interrupted the gesture first.
+	 */
 	keydown(id: string, event: KeyboardEvent & { currentTarget: HTMLElement }): void {
 		if (event.altKey || event.ctrlKey || event.metaKey || this.#options.disabled()) return;
 
@@ -256,7 +259,6 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		if (gesture) {
 			this.#move(deltas[event.key], event);
 
-			// `onresize` may have interrupted the gesture already.
 			if (this.#gesture === gesture) this.#end(event);
 		}
 	}

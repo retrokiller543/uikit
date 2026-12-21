@@ -34,6 +34,7 @@ async function hoverChanges(element: Element, read: (element: Element) => string
 	await settle();
 	const after = read(element);
 	await userEvent.unhover(document.body);
+
 	return { before, after };
 }
 
