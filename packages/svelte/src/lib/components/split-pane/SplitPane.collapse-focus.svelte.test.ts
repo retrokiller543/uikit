@@ -1,7 +1,9 @@
 // Where focus goes when the pane that holds it collapses.
+import { flushSync, mount, unmount } from 'svelte';
 import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { mouse } from '../../test/real-pointer.js';
+import SplitPaneTestHost from './SplitPaneTestHost.svelte';
 import {
 	collapsedPanes,
 	panesOf,
@@ -85,4 +87,27 @@ test('focus moves when a drag collapses the pane that holds it', async () => {
 	expect(collapsedPanes()).toEqual(['a']);
 	expect(document.activeElement).toBe(separators()[0]);
 	await mouse('Released', to);
+});
+
+test('focus in a shadow root moves to the separator when the app collapses the pane', async () => {
+	const host = document.body.appendChild(document.createElement('div'));
+	const shadow = host.attachShadow({ mode: 'open' });
+	const collapsible = { collapsible: true };
+	const props = $state<HostProps>({
+		panes: panesOf(collapsible, collapsible, collapsible),
+		width: '324px'
+	});
+	const app = mount(SplitPaneTestHost, { target: shadow, props });
+
+	flushSync();
+	const field = shadow.querySelector<HTMLElement>('input[aria-label="Field a"]')!;
+	const separator = shadow.querySelector<HTMLElement>('[data-ui-split-pane-separator]')!;
+	field.focus({ preventScroll: true });
+	expect(shadow.activeElement).toBe(field);
+
+	props.collapsed = ['a'];
+
+	await expect.poll(() => shadow.activeElement).toBe(separator);
+	await unmount(app);
+	host.remove();
 });
