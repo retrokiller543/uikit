@@ -176,6 +176,8 @@ test('a hidden SplitPane does not measure and recovers when it is shown', async 
 	});
 	await settle();
 
+	expect(values(separators()[0])).toEqual([0, 100, 10]);
+
 	await screen.rerender({ width: lengthFor(2) });
 	await settle();
 

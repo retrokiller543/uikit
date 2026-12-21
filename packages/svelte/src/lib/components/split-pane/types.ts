@@ -45,12 +45,10 @@ export type SplitPanePane = {
 /** Sizes by pane id, as percentages of the room the panes share. Plain JSON, safe to store. */
 export type SplitPaneSizes = Record<string, number>;
 
-/** Passed to `onresize` for each change of sizes. */
-export interface SplitPaneResizeEvent<Pane extends SplitPanePane = SplitPanePane> {
-	/** The sizes after the change. */
+/** What the events of a resize have in common. */
+interface SplitPaneResizeBase<Pane extends SplitPanePane> {
+	/** The sizes after the change, or when the drag or key press ended. */
 	readonly sizes: SplitPaneSizes;
-	/** The sizes before the change. */
-	readonly previousSizes: SplitPaneSizes;
 	/** The pane before the separator that moved. */
 	readonly before: Pane;
 	/** The pane after the separator that moved. */
@@ -61,20 +59,20 @@ export interface SplitPaneResizeEvent<Pane extends SplitPanePane = SplitPanePane
 	readonly event: PointerEvent | KeyboardEvent;
 }
 
+/** Passed to `onresize` for each change of sizes. */
+export interface SplitPaneResizeEvent<
+	Pane extends SplitPanePane = SplitPanePane
+> extends SplitPaneResizeBase<Pane> {
+	/** The sizes before the change. */
+	readonly previousSizes: SplitPaneSizes;
+}
+
 /** Passed to `onresizeend` once per drag or key press that changed something. */
-export interface SplitPaneResizeEndEvent<Pane extends SplitPanePane = SplitPanePane> {
-	/** The sizes when the drag or key press ended. */
-	readonly sizes: SplitPaneSizes;
+export interface SplitPaneResizeEndEvent<
+	Pane extends SplitPanePane = SplitPanePane
+> extends SplitPaneResizeBase<Pane> {
 	/** The sizes when it started. */
 	readonly startSizes: SplitPaneSizes;
-	/** The pane before the separator that moved. */
-	readonly before: Pane;
-	/** The pane after the separator that moved. */
-	readonly after: Pane;
-	/** What moved the separator. */
-	readonly source: SplitPaneResizeSource;
-	/** The pointer or keyboard event that ended it. */
-	readonly event: PointerEvent | KeyboardEvent;
 }
 
 /** Accessible names a SplitPane writes. */

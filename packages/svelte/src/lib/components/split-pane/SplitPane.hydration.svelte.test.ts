@@ -27,6 +27,7 @@ test('server markup has the right sizes before scripts run, and hydrating shifts
 		target.remove();
 		vi.restoreAllMocks();
 	});
+
 	flushSync();
 	expect(pixels()).toEqual(before);
 	await settle();

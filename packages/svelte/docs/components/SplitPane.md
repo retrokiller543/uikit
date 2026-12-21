@@ -17,8 +17,9 @@ be nested. A vertical one needs a height, and so does a horizontal one whose pan
 Sizes are percentages of the room the panes share, without the separators. A pane's `size` is its
 first one, and panes without one share the rest equally. `sizes` is bindable, holds the sizes by pane
 id, and wins over the panes' own. It is plain JSON, so an app can store it in `onresizeend` and pass
-it back later; entries for panes that are gone are ignored, and sizes that don't add up to 100 are
-scaled. Adding, removing or reordering panes keeps the relative sizes of the others.
+it back later; sizes that don't add up to 100 are scaled. Entries for panes that are not there are
+ignored, but a resize keeps them in `sizes` and in the events, so a pane that comes back has its size
+again. Adding, removing or reordering panes keeps the relative sizes of the others.
 
 `min` and `max` are each a percentage (`20`) or pixels (`'200px'`). A limit that holds a pane back
 does not change `sizes`, so the pane is back at its size once there is room. When limits cannot all
@@ -39,7 +40,8 @@ The consumer's `class` and every other attribute go to the root, `[data-ui-split
 draws the line, cursor and focus of `[data-ui-split-pane-separator]`, which has `data-resizing` while
 it is dragged, and sets its thickness with `--ui-split-pane-separator-size` (8px without a theme) on
 the root or above it. Set the thickness with that variable only, and put no `gap` on the root and no
-margin on its parts, since the sizes are worked out from it.
+margin on its parts, since the sizes are worked out from it. Put padding and border on what a pane
+renders and not on the pane itself, since they keep it from getting smaller than they are.
 
 **Example**
 
@@ -216,14 +218,14 @@ Accessible names a SplitPane writes.
 
 Passed to `onresize` for each change of sizes.
 
-| Member          | Type                            | Default | Description                                      |
-| --------------- | ------------------------------- | ------- | ------------------------------------------------ |
-| `sizes`         | `SplitPaneSizes`                |         | The sizes after the change.                      |
-| `previousSizes` | `SplitPaneSizes`                |         | The sizes before the change.                     |
-| `before`        | `Pane`                          |         | The pane before the separator that moved.        |
-| `after`         | `Pane`                          |         | The pane after the separator that moved.         |
-| `source`        | `SplitPaneResizeSource`         |         | What moved the separator.                        |
-| `event`         | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change. |
+| Member          | Type                            | Default | Description                                                      |
+| --------------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
+| `previousSizes` | `SplitPaneSizes`                |         | The sizes before the change.                                     |
+| `sizes`         | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
+| `before`        | `Pane`                          |         | The pane before the separator that moved.                        |
+| `after`         | `Pane`                          |         | The pane after the separator that moved.                         |
+| `source`        | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
+| `event`         | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
 
 ### SplitPaneResizeSource
 
@@ -233,18 +235,30 @@ What moved a separator.
 type SplitPaneResizeSource = 'pointer' | 'keyboard';
 ```
 
+### SplitPaneResizeBase<Pane extends SplitPanePane>
+
+What the events of a resize have in common.
+
+| Member   | Type                            | Default | Description                                                      |
+| -------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
+| `sizes`  | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
+| `before` | `Pane`                          |         | The pane before the separator that moved.                        |
+| `after`  | `Pane`                          |         | The pane after the separator that moved.                         |
+| `source` | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
+| `event`  | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
+
 ### SplitPaneResizeEndEvent<Pane extends SplitPanePane = SplitPanePane>
 
 Passed to `onresizeend` once per drag or key press that changed something.
 
-| Member       | Type                            | Default | Description                                  |
-| ------------ | ------------------------------- | ------- | -------------------------------------------- |
-| `sizes`      | `SplitPaneSizes`                |         | The sizes when the drag or key press ended.  |
-| `startSizes` | `SplitPaneSizes`                |         | The sizes when it started.                   |
-| `before`     | `Pane`                          |         | The pane before the separator that moved.    |
-| `after`      | `Pane`                          |         | The pane after the separator that moved.     |
-| `source`     | `SplitPaneResizeSource`         |         | What moved the separator.                    |
-| `event`      | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event that ended it. |
+| Member       | Type                            | Default | Description                                                      |
+| ------------ | ------------------------------- | ------- | ---------------------------------------------------------------- |
+| `startSizes` | `SplitPaneSizes`                |         | The sizes when it started.                                       |
+| `sizes`      | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
+| `before`     | `Pane`                          |         | The pane before the separator that moved.                        |
+| `after`      | `Pane`                          |         | The pane after the separator that moved.                         |
+| `source`     | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
+| `event`      | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
 
 ## Examples
 
@@ -262,7 +276,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 	<SplitPane
 		class="fill"
 		bind:sizes
-		{pane}
+		pane={summary}
 		aria-label="Files and editor"
 		panes={[
 			{ id: 'files', label: 'Files', size: 30, min: 15 },
@@ -278,7 +292,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 	{#each events as event, index (index)}<li>{event}</li>{/each}
 </ul>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}<div class="pane">
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
 	</div>{/snippet}
@@ -294,7 +308,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 <div class="frame">
 	<SplitPane
 		class="fill"
-		{pane}
+		pane={summary}
 		panes={[
 			{ id: 'files', label: 'Files', size: 20 },
 			{ id: 'editor', label: 'Editor', size: 55 },
@@ -304,7 +318,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 </div>
 <p>A separator that reaches a pane's limit pushes the next pane along.</p>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}<div class="pane">
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
 	</div>{/snippet}
@@ -320,7 +334,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 <div class="frame">
 	<SplitPane
 		class="fill"
-		{pane}
+		pane={summary}
 		orientation="vertical"
 		panes={[
 			{ id: 'editor', label: 'Editor', size: 65 },
@@ -330,7 +344,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 </div>
 <p>A vertical SplitPane needs a height from its parent.</p>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}<div class="pane">
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
 	</div>{/snippet}
@@ -346,7 +360,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 <div class="frame">
 	<SplitPane
 		class="fill"
-		{pane}
+		pane={summary}
 		panes={[
 			{ id: 'files', label: 'Files', size: 30, min: '160px', max: '320px' },
 			{ id: 'editor', label: 'Editor', min: 30 }
@@ -355,7 +369,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 </div>
 <p>Files stays between 160px and 320px at any width; Editor keeps at least 30%.</p>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}<div class="pane">
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
 	</div>{/snippet}
@@ -364,7 +378,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 ### Nested
 
 ```svelte
-<script>
+<script lang="ts">
 	import { SplitPane } from '@tosic/uikit-svelte/split-pane';
 </script>
 
@@ -382,27 +396,23 @@ Passed to `onresizeend` once per drag or key press that changed something.
 				<SplitPane
 					aria-label="Editor and terminal"
 					orientation="vertical"
+					pane={summary}
 					panes={[
 						{ id: 'editor', label: 'Editor', size: 70 },
 						{ id: 'terminal', label: 'Terminal' }
 					]}
-				>
-					{#snippet pane(inner, innerState)}
-						<div class="pane">
-							<strong>{inner.label}</strong>
-							<span>{Math.round(innerState.size)}%</span>
-						</div>
-					{/snippet}
-				</SplitPane>
+				/>
 			{:else}
-				<div class="pane">
-					<strong>{entry.label}</strong>
-					<span>{Math.round(state.size)}%</span>
-				</div>
+				{@render summary(entry, state)}
 			{/if}
 		{/snippet}
 	</SplitPane>
 </div>
+
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
+		<strong>{entry.label}</strong>
+		<span>{Math.round(state.size)}%</span>
+	</div>{/snippet}
 ```
 
 ### Disabled
@@ -415,7 +425,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 <div class="frame">
 	<SplitPane
 		class="fill"
-		{pane}
+		pane={summary}
 		disabled
 		panes={[
 			{ id: 'files', label: 'Files', size: 30 },
@@ -425,7 +435,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 </div>
 <p>The separator is out of the tab order and shows no resize cursor.</p>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}<div class="pane">
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
 	</div>{/snippet}

@@ -20,6 +20,8 @@
 		dir?: 'ltr' | 'rtl';
 		/** Told the bound sizes whenever they change. */
 		onsizes?: (sizes: SplitPaneSizes | undefined) => void;
+		/** Told the bound sizes as they are when `onresize` is called. */
+		onbound?: (sizes: SplitPaneSizes | undefined) => void;
 	};
 
 	let {
@@ -30,6 +32,8 @@
 		height = '200px',
 		dir = 'ltr',
 		onsizes,
+		onbound,
+		onresize,
 		...props
 	}: Props = $props();
 
@@ -66,6 +70,10 @@
 		panes={ownContent ? panes.map((pane) => ({ ...pane, content: own })) : panes}
 		pane={ownContent ? undefined : all}
 		bind:sizes={current}
+		onresize={(event) => {
+			onbound?.(current);
+			onresize?.(event);
+		}}
 		style="height: 100%"
 		data-testid="split"
 	/>

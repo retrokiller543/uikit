@@ -52,8 +52,17 @@ function byId(panes: readonly SplitPanePane[], sizes: readonly number[]): SplitP
 	return Object.fromEntries(panes.map(({ id }, index) => [id, sizes[index]]));
 }
 
+/** What both resize events say about the separator that moved. */
+function moved<Pane extends SplitPanePane>(
+	{ panes, index, source }: Gesture<Pane>,
+	event: PointerEvent | KeyboardEvent
+) {
+	return { before: panes[index], after: panes[index + 1], source, event };
+}
+
 function toCss(limit: ParsedLimit | undefined, none: string): string {
 	if (!limit) return none;
+
 	if (limit.unit === 'px') return `${limit.value}px`;
 
 	return `calc(var(--ui-split-pane-room) * ${limit.value} / 100)`;
@@ -98,6 +107,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 			return validateIds(options.panes(), 'SplitPane pane');
 		});
+
 		this.setup = $derived(
 			JSON.stringify([options.orientation(), options.disabled(), this.panes.map(({ id }) => id)])
 		);
@@ -193,6 +203,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		const finish = ({ originalEvent }: { originalEvent: PointerEvent }) => {
 			if (owns()) this.#end(originalEvent);
 		};
+
 		const drag = createDraggable({
 			activation: distance(0),
 			disabled: this.#options.disabled,
@@ -211,6 +222,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			onEnd: finish,
 			onCancel: finish
 		});
+
 		const detach = drag.target(separator);
 
 		this.#separators.add(separator);
@@ -239,9 +251,13 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 		event.preventDefault();
 
-		if (this.#begin(id, 'keyboard', event)) {
+		const gesture = this.#begin(id, 'keyboard', event);
+
+		if (gesture) {
 			this.#move(deltas[event.key], event);
-			this.#end(event);
+
+			// `onresize` may have interrupted the gesture already.
+			if (this.#gesture === gesture) this.#end(event);
 		}
 	}
 
@@ -262,7 +278,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		event: PointerEvent | KeyboardEvent,
 		release?: () => void
 	): Gesture<Pane> | undefined {
-		const { panes } = this;
+		const panes = [...this.panes];
 		const index = panes.findIndex((pane) => pane.id === id);
 		const room = this.#measure();
 
@@ -286,7 +302,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	/** Moves the separator to `delta` percentage points from where the gesture started. */
 	#move(delta: number, event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
-		const { panes, index, source, start, sizes: previous } = gesture;
+		const { panes, index, start, sizes: previous } = gesture;
 		const bounds = resolveBounds(this.#limits, gesture.room);
 		const sizes = moveSeparator(start, bounds, index, delta);
 
@@ -299,17 +315,19 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 		try {
 			this.#options.onresize({
-				sizes: byId(panes, sizes),
-				previousSizes: byId(panes, previous),
-				before: panes[index],
-				after: panes[index + 1],
-				source,
-				event
+				...moved(gesture, event),
+				sizes: this.#withAbsent(panes, sizes),
+				previousSizes: this.#withAbsent(panes, previous)
 			});
 		} catch (error) {
 			this.#clear();
 			throw error;
 		}
+	}
+
+	/** The sizes of these panes over the stored ones, so that a pane that is gone keeps its size. */
+	#withAbsent(panes: readonly Pane[], sizes: readonly number[]): SplitPaneSizes {
+		return { ...untrack(this.#options.sizes), ...byId(panes, sizes) };
 	}
 
 	#clear(): void {
@@ -318,7 +336,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	}
 
 	#end(event: PointerEvent | KeyboardEvent): void {
-		const { panes, index, source, start, sizes, changed } = this.#gesture!;
+		const gesture = this.#gesture!;
+		const { panes, start, sizes, changed } = gesture;
 
 		this.#clear();
 
@@ -326,12 +345,9 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 		untrack(() =>
 			this.#options.onresizeend({
-				sizes: byId(panes, sizes),
-				startSizes: byId(panes, start),
-				before: panes[index],
-				after: panes[index + 1],
-				source,
-				event
+				...moved(gesture, event),
+				sizes: this.#withAbsent(panes, sizes),
+				startSizes: this.#withAbsent(panes, start)
 			})
 		);
 	}

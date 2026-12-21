@@ -9,6 +9,8 @@ export type PaneLimits = { min?: ParsedLimit; max?: ParsedLimit };
 /** Limits of every pane as percentages of the shared room, by index. */
 export type Bounds = { min: readonly number[]; max: readonly number[] };
 
+const EPSILON = 1e-9;
+
 const PIXELS = /^(\d+\.?\d*|\.\d+)px$/;
 
 function fail(message: string): never {
@@ -27,10 +29,12 @@ export function parseLimit(
 		if (!Number.isFinite(value) || value < 0 || value > 100) {
 			fail(`${name} of pane "${paneId}" must be a percentage from 0 to 100, got ${value}.`);
 		}
+
 		return { unit: 'percent', value };
 	}
 
 	const match = PIXELS.exec(value);
+
 	if (match === null) fail(`${name} of pane "${paneId}" must look like "200px", got "${value}".`);
 
 	return { unit: 'px', value: Number(match[1]) };
@@ -39,6 +43,7 @@ export function parseLimit(
 /** Throws a `RangeError` unless `step` is a finite number above 0. */
 export function validateStep(step: number): number {
 	if (!Number.isFinite(step) || step <= 0) fail(`step must be a number above 0, got ${step}.`);
+
 	return step;
 }
 
@@ -47,6 +52,7 @@ export function validateSize(size: number | undefined, paneId: string): number |
 	if (size !== undefined && (!Number.isFinite(size) || size < 0)) {
 		fail(`size of pane "${paneId}" must be a finite number of 0 or more, got ${size}.`);
 	}
+
 	return size;
 }
 
@@ -70,12 +76,14 @@ export function readLimits(
 				fail(`min (${min}) of pane "${id}" must not be above its max (${max}).`);
 			}
 		}
+
 		if (parsed.min?.unit === 'percent') minimums += parsed.min.value;
 
 		return parsed;
 	});
 
-	if (minimums > 100) fail(`the percentage minimums add up to ${minimums}, more than 100.`);
+	if (minimums > 100 + EPSILON)
+		fail(`the percentage minimums add up to ${minimums}, more than 100.`);
 
 	return limits;
 }
@@ -88,7 +96,9 @@ export function resolveBounds(limits: readonly PaneLimits[], room: number | unde
 	const measured = room !== undefined && room > 0;
 	const toPercent = (limit: ParsedLimit | undefined, fallback: number) => {
 		if (limit === undefined) return fallback;
+
 		if (limit.unit === 'percent') return limit.value;
+
 		return measured ? (limit.value / room) * 100 : fallback;
 	};
 
@@ -103,6 +113,7 @@ export function scaleTo100(sizes: readonly number[]): number[] {
 	const total = sizes.reduce((sum, size) => sum + size, 0);
 
 	if (total <= 0) return sizes.map(() => 100 / sizes.length);
+
 	return sizes.map((size) => (size / total) * 100);
 }
 
@@ -116,14 +127,24 @@ function givenSize({ id, size }: SizedPane, stored?: Readonly<SplitPaneSizes>): 
 
 /**
  * The starting sizes: `stored` (by pane id) wins over a pane's own `size`; panes with neither share
- * what is left equally, or get an equal share when nothing is left. The result adds up to 100.
- * Entries of `stored` for unknown panes are ignored.
+ * what is left equally, or get an equal share when nothing is left. When the entries of `stored`
+ * for these panes already fill 100, they are the kept sizes of {@link keepSizes} and the others get
+ * their own size or an equal share. The result adds up to 100. Entries of `stored` for unknown panes are ignored.
  */
 export function initialSizes(
 	panes: readonly SizedPane[],
 	stored?: Readonly<SplitPaneSizes>
 ): number[] {
 	const given = panes.map((pane) => givenSize(pane, stored));
+	const kept = panes.flatMap(({ id }, at) =>
+		stored !== undefined && Object.hasOwn(stored, id) ? [[id, given[at]!] as const] : []
+	);
+	const filled = kept.reduce((sum, [, size]) => sum + size, 0) >= 100 - EPSILON;
+
+	if (filled && kept.length < panes.length) {
+		return keepSizes(panes, Object.fromEntries(kept), stored);
+	}
+
 	const known = given.reduce<number>((sum, size) => sum + (size ?? 0), 0);
 	const unsized = given.filter((size) => size === undefined).length;
 	const share = known < 100 ? (100 - known) / unsized : known / (panes.length - unsized);
@@ -133,7 +154,8 @@ export function initialSizes(
 
 /**
  * The sizes after the list of panes changed. Panes in `previous` keep their sizes relative to each
- * other; a new pane gets the size given for it, else an equal share. The result adds up to 100.
+ * other; a new pane gets the size given for it, else an equal share. When `stored` has an entry for a
+ * new pane and for every pane that stays, the sizes start over from it, as {@link initialSizes} does. The result adds up to 100.
  */
 export function keepSizes(
 	panes: readonly SizedPane[],
@@ -142,8 +164,11 @@ export function keepSizes(
 ): number[] {
 	const isKept = ({ id }: SizedPane) => Object.hasOwn(previous, id);
 	const kept = scaleTo100(panes.filter(isKept).map(({ id }) => previous[id]));
+	const isStored = ({ id }: SizedPane) => stored !== undefined && Object.hasOwn(stored, id);
+	const returning =
+		panes.some((pane) => !isKept(pane) && isStored(pane)) && panes.filter(isKept).every(isStored);
 
-	if (kept.length === 0) return initialSizes(panes, stored);
+	if (kept.length === 0 || returning) return initialSizes(panes, stored);
 
 	const added = panes.map((pane) =>
 		isKept(pane) ? undefined : (givenSize(pane, stored) ?? 100 / panes.length)
@@ -154,8 +179,6 @@ export function keepSizes(
 
 	return scaleTo100(added.map((size) => size ?? (kept[next++] * room) / 100));
 }
-
-const EPSILON = 1e-9;
 
 /** Whether two lists of sizes are the same but for rounding noise. */
 export function sameSizes(a: readonly number[], b: readonly number[]): boolean {
@@ -175,6 +198,7 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 
 	for (let round = 0; round <= sizes.length; round++) {
 		const open = result.flatMap((_, index) => (frozen[index] ? [] : [index]));
+
 		if (open.length === 0) break;
 
 		const held = result.reduce((sum, size, index) => sum + (frozen[index] ? size : 0), 0);
@@ -188,7 +212,9 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 
 		const freeze = open.filter((_, at) => {
 			if (violation > EPSILON) return clamped[at] - tentative[at] > EPSILON;
+
 			if (violation < -EPSILON) return tentative[at] - clamped[at] > EPSILON;
+
 			return true;
 		});
 
@@ -212,29 +238,32 @@ export function moveSeparator(
 	delta: number
 ): number[] {
 	const result = [...sizes];
+
 	if (delta === 0 || Number.isNaN(delta) || index < 0 || index >= sizes.length - 1) return result;
 
 	const before = Array.from({ length: index + 1 }, (_, at) => index - at);
 	const after = Array.from({ length: sizes.length - index - 1 }, (_, at) => index + 1 + at);
 	const [growing, shrinking] = delta > 0 ? [before, after] : [after, before];
+	const room = (at: number) => Math.max(0, bounds.max[at] - sizes[at]);
+	const give = (at: number) => Math.max(0, sizes[at] - bounds.min[at]);
+	const total = (order: readonly number[], capacity: (at: number) => number) =>
+		order.reduce((sum, at) => sum + capacity(at), 0);
+	const amount = Math.min(Math.abs(delta), total(growing, room), total(shrinking, give));
 
-	const room = growing.reduce((sum, at) => sum + Math.max(0, bounds.max[at] - sizes[at]), 0);
-	const give = shrinking.reduce((sum, at) => sum + Math.max(0, sizes[at] - bounds.min[at]), 0);
-	const amount = Math.min(Math.abs(delta), room, give);
+	/** Moves `amount` over the panes in `order`, each by at most its capacity; `sign` says which way. */
+	const spread = (order: readonly number[], capacity: (at: number) => number, sign: number) => {
+		let left = amount;
 
-	let left = amount;
-	for (const at of growing) {
-		const step = Math.min(left, Math.max(0, bounds.max[at] - sizes[at]));
-		result[at] += step;
-		left -= step;
-	}
+		for (const at of order) {
+			const step = Math.min(left, capacity(at));
 
-	left = amount;
-	for (const at of shrinking) {
-		const step = Math.min(left, Math.max(0, sizes[at] - bounds.min[at]));
-		result[at] -= step;
-		left -= step;
-	}
+			result[at] += sign * step;
+			left -= step;
+		}
+	};
+
+	spread(growing, room, 1);
+	spread(shrinking, give, -1);
 
 	return result;
 }

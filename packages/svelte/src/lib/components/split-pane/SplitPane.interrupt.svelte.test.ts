@@ -46,6 +46,7 @@ test.each<[string, Partial<HostProps>, number[]]>([
 	const { sizes, before, after } = onresizeend.mock.lastCall![0];
 	expect(Object.keys(sizes)).toEqual(['a', 'b', 'c']);
 	for (const [id, size] of Object.entries(abc)) expect(sizes[id]).toBeCloseTo(size);
+
 	expect([before.id, after.id]).toEqual(['a', 'b']);
 	expect(rootElement()).not.toHaveAttribute('data-resizing');
 

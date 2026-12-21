@@ -22,7 +22,7 @@
 	let events = $state<string[]>([]);
 </script>
 
-{#snippet pane(entry: { label: string }, state: { size: number })}
+{#snippet summary(entry: { label: string }, state: { size: number })}
 	<div class="pane">
 		<strong>{entry.label}</strong>
 		<span>{Math.round(state.size)}%</span>
@@ -34,7 +34,7 @@
 		<SplitPane
 			class="fill"
 			bind:sizes
-			{pane}
+			pane={summary}
 			aria-label="Files and editor"
 			panes={[
 				{ id: 'files', label: 'Files', size: 30, min: 15 },
@@ -55,7 +55,7 @@
 	<div class="frame">
 		<SplitPane
 			class="fill"
-			{pane}
+			pane={summary}
 			panes={[
 				{ id: 'files', label: 'Files', size: 20 },
 				{ id: 'editor', label: 'Editor', size: 55 },
@@ -70,7 +70,7 @@
 	<div class="frame">
 		<SplitPane
 			class="fill"
-			{pane}
+			pane={summary}
 			orientation="vertical"
 			panes={[
 				{ id: 'editor', label: 'Editor', size: 65 },
@@ -85,7 +85,7 @@
 	<div class="frame">
 		<SplitPane
 			class="fill"
-			{pane}
+			pane={summary}
 			panes={[
 				{ id: 'files', label: 'Files', size: 30, min: '160px', max: '320px' },
 				{ id: 'editor', label: 'Editor', min: 30 }
@@ -110,23 +110,14 @@
 					<SplitPane
 						aria-label="Editor and terminal"
 						orientation="vertical"
+						pane={summary}
 						panes={[
 							{ id: 'editor', label: 'Editor', size: 70 },
 							{ id: 'terminal', label: 'Terminal' }
 						]}
-					>
-						{#snippet pane(inner, innerState)}
-							<div class="pane">
-								<strong>{inner.label}</strong>
-								<span>{Math.round(innerState.size)}%</span>
-							</div>
-						{/snippet}
-					</SplitPane>
+					/>
 				{:else}
-					<div class="pane">
-						<strong>{entry.label}</strong>
-						<span>{Math.round(state.size)}%</span>
-					</div>
+					{@render summary(entry, state)}
 				{/if}
 			{/snippet}
 		</SplitPane>
@@ -137,7 +128,7 @@
 	<div class="frame">
 		<SplitPane
 			class="fill"
-			{pane}
+			pane={summary}
 			disabled
 			panes={[
 				{ id: 'files', label: 'Files', size: 30 },

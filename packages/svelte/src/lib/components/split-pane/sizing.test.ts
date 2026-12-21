@@ -73,7 +73,29 @@ describe('initialSizes', () => {
 	});
 
 	test('does not mutate or read inherited members of stored', () => {
-		expect(initialSizes([{ id: 'toString' }, { id: 'b' }], {})).toEqual([50, 50]);
+		const stored = {};
+
+		expect(initialSizes([{ id: 'toString' }, { id: 'b' }], stored)).toEqual([50, 50]);
+		expect(stored).toEqual({});
+	});
+
+	test('stored sizes that fill 100 are kept, and the other panes get their own size', () => {
+		const panes = [{ id: 'a' }, { id: 'b' }, { id: 'c', size: 20 }];
+		const stored = { a: 50, b: 50 };
+
+		expect(initialSizes(panes, stored)).toEqual([40, 40, 20]);
+		expect(initialSizes([...panes.slice(0, 2), { id: 'c' }], stored)).toEqual([
+			expect.closeTo(100 / 3),
+			expect.closeTo(100 / 3),
+			expect.closeTo(100 / 3)
+		]);
+	});
+
+	test('agrees with keepSizes for the same panes and stored sizes', () => {
+		const panes = [{ id: 'a' }, { id: 'b' }, { id: 'c', size: 20 }];
+		const stored = { a: 50, b: 50 };
+
+		expect(initialSizes(panes, stored)).toEqual(keepSizes(panes, stored, stored));
 	});
 });
 
@@ -94,6 +116,13 @@ describe('keepSizes', () => {
 
 	test('new panes that ask for everything leave room for the others', () => {
 		expect(keepSizes([{ id: 'a' }, { id: 'n', size: 100 }], previous)).toEqual([50, 50]);
+	});
+
+	test('starts over from stored when it has an entry for a new pane and each pane that stays, as initialSizes does', () => {
+		const panes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+		const stored = { a: 60, b: 40, c: 20 };
+
+		expect(keepSizes(panes, { a: 60, b: 40 }, stored)).toEqual(initialSizes(panes, stored));
 	});
 
 	test('starts over when no pane stays, and an empty list stays empty', () => {
@@ -178,6 +207,18 @@ describe('limits', () => {
 	])('throws a RangeError for %s', (_name, run, message) => {
 		expect(run).toThrow(RangeError);
 		expect(run).toThrow(message);
+	});
+
+	test.each([
+		['six equal minimums', Array<number>(6).fill(100 / 6)],
+		['seven equal minimums', Array<number>(7).fill(100 / 7)],
+		['nine equal minimums', Array<number>(9).fill(100 / 9)],
+		['eleven equal minimums', Array<number>(11).fill(100 / 11)],
+		['28.6, 35.7 and 35.7', [28.6, 35.7, 35.7]]
+	])('accepts %s that add up to 100 but for rounding', (_name, minimums) => {
+		const panes = minimums.map((min, at) => ({ id: String(at), min }));
+
+		expect(() => readLimits(panes)).not.toThrow();
 	});
 
 	test('accepts valid input, mixed units and minimums that add up to exactly 100', () => {

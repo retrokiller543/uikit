@@ -70,8 +70,9 @@ test('each press that changes something reports once, after the sizes are stored
 	const onresize = vi.fn(() => void calls.push('resize'));
 	const onresizeend = vi.fn(() => void calls.push('end'));
 	const onsizes = vi.fn();
+	const bound = vi.fn();
 	const panes = panesOf({ max: 60, note: 'kept' }, 'b');
-	await focused({ panes, step: 10, onresize, onresizeend, onsizes });
+	await focused({ panes, step: 10, onresize, onresizeend, onsizes, onbound: bound });
 
 	await userEvent.keyboard('{ArrowRight}');
 	const shared = {
@@ -88,6 +89,8 @@ test('each press that changes something reports once, after the sizes are stored
 	});
 	expect(onresizeend).toHaveBeenCalledExactlyOnceWith({ ...shared, startSizes: { a: 50, b: 50 } });
 	expect(onsizes).toHaveBeenLastCalledWith({ a: 60, b: 40 });
+	// `sizes` is already the new value inside `onresize`, not only afterwards.
+	expect(bound).toHaveBeenCalledExactlyOnceWith({ a: 60, b: 40 });
 
 	await userEvent.keyboard('{ArrowRight}{End}');
 	expect(calls).toEqual(['resize', 'end']);

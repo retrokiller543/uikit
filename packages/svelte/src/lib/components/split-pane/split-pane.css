@@ -8,6 +8,9 @@
  *
  * A separator is as thick as `--ui-split-pane-separator-size`, or it could not be grabbed without a
  * theme. Its line, cursor and focus look belong to the theme.
+ *
+ * Padding and border belong on a pane's content, not on the pane: they keep it from getting smaller
+ * than they are, which the sizes do not know.
  */
 @layer uikit-structure {
 	[data-ui-split-pane] {

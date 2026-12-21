@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 // Play functions check what the unit tests don't: the theme's cursors, the keyboard through the
 // real markup and the ARIA values the separators tell.
@@ -61,6 +61,7 @@ export const playDisabled: Play = async ({ canvasElement }) => {
 	await expect(separator).toHaveAttribute('aria-disabled', 'true');
 	await expect(getComputedStyle(separator).cursor).not.toMatch(/resize/);
 	separator.focus();
-	await userEvent.keyboard('{ArrowRight}');
+	await expect(separator).not.toHaveFocus();
+	fireEvent.keyDown(separator, { key: 'ArrowRight' });
 	await expect(now(separator)).toBe(before);
 };

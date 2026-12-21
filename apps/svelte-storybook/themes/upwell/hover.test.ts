@@ -21,15 +21,18 @@ const look = (element: Element) => {
 	return watched.map((property) => style[property]).join(' | ');
 };
 
+// The separator's line of a split pane is a pseudo-element, which the watched properties miss.
+const line = (element: Element) => getComputedStyle(element, '::before').backgroundColor;
+
 const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
 
-async function hoverChanges(element: Element) {
+async function hoverChanges(element: Element, read: (element: Element) => string = look) {
 	await userEvent.unhover(document.body);
 	await settle();
-	const before = look(element);
+	const before = read(element);
 	await userEvent.hover(element);
 	await settle();
-	const after = look(element);
+	const after = read(element);
 	await userEvent.unhover(document.body);
 	return { before, after };
 }
@@ -105,9 +108,6 @@ describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 		expect(after).not.toBe(before);
 	});
 
-	// The separator's line is a pseudo-element, which the watched properties of the element miss.
-	const line = (element: Element) => getComputedStyle(element, '::before').backgroundColor;
-
 	test('split pane line changes, unless the split pane is disabled', async () => {
 		setup();
 		const [enabled, disabled] = [...document.querySelectorAll('[data-ui-split-pane-separator]')];
@@ -116,15 +116,9 @@ describe.each(['deepwater-light', 'deepwater-dark'])('hover in %s', (theme) => {
 			[enabled, true],
 			[disabled, false]
 		] as const) {
-			await userEvent.unhover(document.body);
-			await settle();
-			const before = line(separator!);
-			await userEvent.hover(separator!);
-			await settle();
-			expect(
-				line(separator!) !== before,
-				separator!.closest('[data-ui-split-pane]')!.outerHTML
-			).toBe(changes);
+			const { before, after } = await hoverChanges(separator!, line);
+
+			expect(after !== before, separator!.closest('[data-ui-split-pane]')!.outerHTML).toBe(changes);
 		}
 	});
 

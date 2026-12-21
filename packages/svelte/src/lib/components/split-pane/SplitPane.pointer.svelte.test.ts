@@ -91,6 +91,7 @@ test('reports each change and one end; a press without a move reports nothing', 
 	changes.slice(1).forEach((change, index) => {
 		expect(change.previousSizes).toEqual(changes[index].sizes);
 	});
+
 	expect(changes.at(-1)).toMatchObject({ before: panes[1], after: panes[2], source: 'pointer' });
 	expect(onresizeend).toHaveBeenCalledOnce();
 	expect(onresizeend.mock.lastCall![0]).toMatchObject({
@@ -174,6 +175,7 @@ test('an onresize that throws ends the drag, and the next one works', async () =
 	const onresize = vi.fn().mockImplementationOnce(() => {
 		throw new Error('broken');
 	});
+
 	const reported = vi.fn((event: ErrorEvent) => event.preventDefault());
 	window.addEventListener('error', reported);
 	onTestFinished(() => window.removeEventListener('error', reported));
