@@ -61,10 +61,18 @@ and open toasts from anywhere with `toast('Saved')`, `toast.success`, `.info`, `
 `.error`, `.loading`, `.custom` and `.promise`. For a second place on screen, make another store
 with `createToaster()` and pass it as `toaster`.
 
-A toast closes by itself after `duration`. Its timer pauses while a toast is hovered or has
-focus and while the page is hidden. A loading toast, and one with an `action` and no `duration` of
+A toast closes by itself after `duration`. Its timer pauses while a toast is hovered,
+swiped or has focus and while the page is hidden. A loading toast, and one with an `action` and no `duration` of
 its own, stays until it is dismissed. At most `limit` toasts show; older ones wait hidden with
 their time left. `ondismiss` on the toast tells why it closed.
+
+`layout="stack"` piles the toasts up with the newest in front, and spreads them out while one is
+hovered, swiped or has focus. When the toast under the mouse closes, they stay spread if another one
+takes its place there. `layout="list"` shows them one after another. A toast can be swiped
+away toward the edges of its `position`: far or fast enough closes it, else it springs back.
+Dragging with a mouse on text selects the text instead. Buttons, links, inputs, labels and focusable
+elements in a toast keep working. Anything clickable in `item` or `content` must be one of those,
+since a press elsewhere can start a swipe, which takes the click.
 
 A new toast's title and description are announced once, politely or at once by its
 `announcement`, also when it waits hidden; an update is announced when that text changes. Toasts
@@ -75,11 +83,19 @@ closes the focused one, and focus then goes to the next toast, else back to wher
 Every text comes from `labels`.
 
 The consumer's `class` and every other attribute go to the root, `[data-ui-toaster]`, with
-`data-position` and `data-layout`. Structural CSS only: it places the toasts and lets clicks
-beside them through to the page. A theme pads `[data-ui-toaster-viewport]` to keep toasts off the
-edge, sets `--ui-toaster-gap` between them, and styles `[data-ui-toast]` and its parts by
-`data-variant`, `data-loading` and `data-state`. A closing toast has `data-state="closing"` and
-leaves when its own CSS animation or transition ends.
+`data-position`, `data-layout` and, while a stack is spread out, `data-expanded`. Structural CSS
+only: it places the toasts and lets clicks beside them through to the page. A theme pads
+`[data-ui-toaster-viewport]` to keep toasts off the edge, sets `--ui-toaster-gap` between them and
+`--ui-toaster-peek`, how far each piled toast shows behind the one before it, and styles
+`[data-ui-toast]` and its parts by `data-variant`, `data-loading` and `data-state`. Both
+variables are `0px` without a theme, and the content of a piled toast is transparent.
+
+Toasts are placed with `translate`, so a theme can put a transition on it, except under
+`[data-swiping]`, and has `transform`, `scale` and `opacity` to itself. Each toast has
+`--ui-toast-index` (0 for the newest, which also has `data-front`), `--ui-toast-offset` (the height
+of the toasts in front of it), `--ui-toast-front-size`, and `--ui-toast-swipe-x` and `-y`. A closing
+toast has `data-state="closing"`, stays where it was and leaves when its own CSS animation or
+transition ends; one that was swiped away also has `data-swipe-direction`.
 
 **Example**
 
@@ -148,7 +164,7 @@ Options of a toast; every one is optional.
 | `action?`       | `ToastButton`                        |             | Main button. A toast with an action stays open until dismissed, unless it has an explicit `duration`.                                                                                                                                         |
 | `cancel?`       | `ToastButton`                        |             | Secondary button that dismisses the toast with the reason `'cancel'`.                                                                                                                                                                         |
 | `duration?`     | `number`                             |             | Milliseconds before the toast closes; `Infinity` keeps it open. Defaults to the Toaster's `duration`.                                                                                                                                         |
-| `dismissible?`  | `boolean`                            | `true`      | Turns the close button and Escape on or off.                                                                                                                                                                                                  |
+| `dismissible?`  | `boolean`                            | `true`      | Turns the close button, swiping and Escape on or off.                                                                                                                                                                                         |
 | `announcement?` | `ToastAnnouncement`                  | `'polite'`  | How the title and description are announced.                                                                                                                                                                                                  |
 | `data?`         | `unknown`                            |             | Your own data, kept on the toast and passed to the snippets.                                                                                                                                                                                  |
 | `ondismiss?`    | `(event: ToastDismissEvent) => void` |             | Runs once when the toast starts closing.                                                                                                                                                                                                      |
@@ -177,7 +193,7 @@ An open or closing toast as the store lists it.
 | `icon?`         | `Snippet`                            |             | Leading icon. Kept decorative unless it adds information. Wins over the Toaster's `icon` snippet.                                                                     |
 | `action?`       | `ToastButton`                        |             | Main button. A toast with an action stays open until dismissed, unless it has an explicit `duration`.                                                                 |
 | `duration?`     | `number`                             |             | Milliseconds before the toast closes; `Infinity` keeps it open. Defaults to the Toaster's `duration`.                                                                 |
-| `dismissible?`  | `boolean`                            | `true`      | Turns the close button and Escape on or off.                                                                                                                          |
+| `dismissible?`  | `boolean`                            | `true`      | Turns the close button, swiping and Escape on or off.                                                                                                                 |
 | `announcement?` | `ToastAnnouncement`                  | `'polite'`  | How the title and description are announced.                                                                                                                          |
 | `data?`         | `unknown`                            |             | Your own data, kept on the toast and passed to the snippets.                                                                                                          |
 | `ondismiss?`    | `(event: ToastDismissEvent) => void` |             | Runs once when the toast starts closing.                                                                                                                              |
@@ -208,7 +224,7 @@ What `ondismiss` receives.
 Why a toast closed.
 
 ```ts
-type ToastDismissReason = 'timeout' | 'close' | 'action' | 'cancel' | 'escape' | 'api';
+type ToastDismissReason = 'timeout' | 'close' | 'action' | 'cancel' | 'swipe' | 'escape' | 'api';
 ```
 
 ### ToastVariant
@@ -257,7 +273,7 @@ The texts of a promise toast. An outcome without text dismisses the toast; an em
 | `icon?`         | `Snippet`                            |             | Leading icon. Kept decorative unless it adds information. Wins over the Toaster's `icon` snippet.                                                                                                                                             |
 | `action?`       | `ToastButton`                        |             | Main button. A toast with an action stays open until dismissed, unless it has an explicit `duration`.                                                                                                                                         |
 | `duration?`     | `number`                             |             | Milliseconds before the toast closes; `Infinity` keeps it open. Defaults to the Toaster's `duration`.                                                                                                                                         |
-| `dismissible?`  | `boolean`                            | `true`      | Turns the close button and Escape on or off.                                                                                                                                                                                                  |
+| `dismissible?`  | `boolean`                            | `true`      | Turns the close button, swiping and Escape on or off.                                                                                                                                                                                         |
 | `announcement?` | `ToastAnnouncement`                  | `'polite'`  | How the title and description are announced.                                                                                                                                                                                                  |
 | `data?`         | `unknown`                            |             | Your own data, kept on the toast and passed to the snippets.                                                                                                                                                                                  |
 | `ondismiss?`    | `(event: ToastDismissEvent) => void` |             | Runs once when the toast starts closing.                                                                                                                                                                                                      |
@@ -272,6 +288,14 @@ What a toast of a settled `ToasterStore.promise` shows: text, or a function that
 ```ts
 type ToastPromiseMessage<Value> =
 	string | ToastOptions | ((value: Value) => string | ToastOptions | undefined) | undefined;
+```
+
+### ToastLayout
+
+How a `Toaster` arranges its toasts: piled up, or one after another.
+
+```ts
+type ToastLayout = 'stack' | 'list';
 ```
 
 ### ToastPosition
@@ -410,28 +434,20 @@ Props of `Toaster`. Other attributes, `class` included, go to the root element. 
 moves into the topmost open modal dialog and back, so they apply there as well. `data-position` and
 `data-layout` sit on the root.
 
-| Member         | Type                        | Default        | Description                                                                                                       |
-| -------------- | --------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `toaster?`     | `ToasterStore`              | `toast`        | The store to show. Make more with `createToaster()` for a second place on screen.                                 |
-| `position?`    | `ToastPosition`             | `'bottom-end'` | Where the toasts sit.                                                                                             |
-| `layout?`      | `ToastLayout`               | `'list'`       | `'list'` shows them one after another, the newest nearest the edge.                                               |
-| `limit?`       | `number`                    | `3`            | How many toasts show; older ones wait hidden with their timers paused. At least 1.                                |
-| `duration?`    | `number`                    | `4000`         | Milliseconds before a toast closes; `Infinity` keeps it open.                                                     |
-| `hotkey?`      | `string \| null`            | `'F8'`         | Key that focuses the newest toast, also from inputs. `null` turns it off.                                         |
-| `closeButton?` | `boolean`                   | `true`         | Shows a close button in each dismissible toast.                                                                   |
-| `labels?`      | `Partial<ToastLabels>`      |                | Texts to use in place of the English defaults; leave out the ones to keep.                                        |
-| `item?`        | `Snippet<[ToastItemState]>` |                | Renders in place of a toast's title and description; the icon and the buttons stay. A toast's own `content` wins. |
-| `icon?`        | `Snippet<[Toast]>`          |                | Renders the leading icon of toasts that have none of their own. Gets the toast.                                   |
+| Member         | Type                        | Default        | Description                                                                                                                                                                           |
+| -------------- | --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toaster?`     | `ToasterStore`              | `toast`        | The store to show. Make more with `createToaster()` for a second place on screen.                                                                                                     |
+| `position?`    | `ToastPosition`             | `'bottom-end'` | Where the toasts sit.                                                                                                                                                                 |
+| `layout?`      | `ToastLayout`               | `'stack'`      | `'stack'` piles them up with the newest in front, and spreads them out while one is hovered, swiped or has focus. `'list'` shows them one after another, the newest nearest the edge. |
+| `limit?`       | `number`                    | `3`            | How many toasts show; older ones wait hidden with their timers paused. At least 1.                                                                                                    |
+| `duration?`    | `number`                    | `4000`         | Milliseconds before a toast closes; `Infinity` keeps it open.                                                                                                                         |
+| `hotkey?`      | `string \| null`            | `'F8'`         | Key that focuses the newest toast, also from inputs. `null` turns it off.                                                                                                             |
+| `closeButton?` | `boolean`                   | `true`         | Shows a close button in each dismissible toast.                                                                                                                                       |
+| `labels?`      | `Partial<ToastLabels>`      |                | Texts to use in place of the English defaults; leave out the ones to keep.                                                                                                            |
+| `item?`        | `Snippet<[ToastItemState]>` |                | Renders in place of a toast's title and description; the icon and the buttons stay. A toast's own `content` wins.                                                                     |
+| `icon?`        | `Snippet<[Toast]>`          |                | Renders the leading icon of toasts that have none of their own. Gets the toast.                                                                                                       |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`.
-
-### ToastLayout
-
-How a `Toaster` arranges its toasts: one after another.
-
-```ts
-type ToastLayout = 'list';
-```
 
 ### ToastLabels
 
@@ -506,7 +522,7 @@ Every text a `Toaster` shows or announces.
 		</button>
 		<button type="button" onclick={() => variantsStore.dismiss()}>Dismiss all</button>
 	</div>
-	<Toaster toaster={variantsStore} duration={Infinity} limit={10} hotkey={null} />
+	<Toaster toaster={variantsStore} layout="list" duration={Infinity} limit={10} hotkey={null} />
 </div>
 ```
 
@@ -634,6 +650,60 @@ Every text a `Toaster` shows or announces.
 </div>
 ```
 
+### Stack and list
+
+```svelte
+<script lang="ts">
+	import { Toaster, createToaster, type ToastLayout } from '@tosic/uikit-svelte/toast';
+
+	const layoutStore = createToaster();
+	let layout = $state<ToastLayout>('stack');
+	function addThree(): void {
+		layoutStore('Backup finished', {
+			description: 'All 240 files are safe, and 12 of them are new.'
+		});
+		layoutStore.info('Update ready');
+		layoutStore.success('Profile saved', { action: { label: 'View' } });
+	}
+</script>
+
+<div class="frame">
+	<p>A stack piles the toasts up and spreads them out on hover and focus.</p>
+	<label>
+		Layout
+		<select bind:value={layout}>
+			<option value="stack">stack</option>
+			<option value="list">list</option>
+		</select>
+	</label>
+	<button type="button" onclick={addThree}>Add three toasts</button>
+	<Toaster toaster={layoutStore} {layout} duration={Infinity} hotkey={null} />
+</div>
+```
+
+### Swipe
+
+```svelte
+<script lang="ts">
+	import { Toaster, createToaster } from '@tosic/uikit-svelte/toast';
+
+	const swipeStore = createToaster();
+</script>
+
+<div class="frame">
+	<p>Drag a toast toward the edges it sits at. <code>dismissible: false</code> holds it.</p>
+	<div class="row">
+		<button type="button" onclick={() => swipeStore('Not me', { dismissible: false })}>
+			Fixed toast
+		</button>
+		<button type="button" onclick={() => swipeStore.info('Swipe me right or down')}>
+			Swipeable toast
+		</button>
+	</div>
+	<Toaster toaster={swipeStore} duration={Infinity} hotkey={null} />
+</div>
+```
+
 ### Limit
 
 ```svelte
@@ -706,7 +776,7 @@ Every text a `Toaster` shows or announces.
 			Custom content
 		</button>
 	</div>
-	<Toaster toaster={snippetsStore} duration={Infinity} hotkey={null}>
+	<Toaster toaster={snippetsStore} layout="list" duration={Infinity} hotkey={null}>
 		{#snippet icon(entry)}<span aria-hidden="true">
 				{glyphs[entry.variant ?? 'neutral']}
 			</span>{/snippet}

@@ -3,7 +3,12 @@
 	import { expect, userEvent, waitFor, within } from 'storybook/test';
 	import { Dialog } from '@tosic/uikit-svelte/dialog';
 	import { Toaster, createToaster, toast } from '@tosic/uikit-svelte/toast';
-	import type { ToastItemState, ToastPosition, ToastVariant } from '@tosic/uikit-svelte/toast';
+	import type {
+		ToastItemState,
+		ToastLayout,
+		ToastPosition,
+		ToastVariant
+	} from '@tosic/uikit-svelte/toast';
 
 	const { Story } = defineMeta({
 		title: 'Components/Toast',
@@ -41,7 +46,7 @@
 	}
 
 	async function settle(): Promise<void> {
-		const animations = toasts().flatMap((toast) => toast.getAnimations());
+		const animations = toasts().flatMap((toast) => toast.getAnimations({ subtree: true }));
 
 		await Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
 	}
@@ -78,6 +83,8 @@
 	const promiseStore = createToaster();
 	const positionsStore = createToaster();
 	const limitStore = createToaster();
+	const layoutStore = createToaster();
+	const swipeStore = createToaster();
 	const snippetsStore = createToaster();
 	const dialogStore = createToaster();
 	const keepStore = createToaster();
@@ -86,6 +93,7 @@
 	let attempts = $state(0);
 	let dialogOpen = $state(false);
 	let position = $state<ToastPosition>('bottom-end');
+	let layout = $state<ToastLayout>('stack');
 	let counter = 0;
 
 	function undo(): void {
@@ -135,6 +143,14 @@
 				}
 			}
 		});
+	}
+
+	function addThree(): void {
+		layoutStore('Backup finished', {
+			description: 'All 240 files are safe, and 12 of them are new.'
+		});
+		layoutStore.info('Update ready');
+		layoutStore.success('Profile saved', { action: { label: 'View' } });
 	}
 
 	function addMany(): void {
@@ -221,7 +237,7 @@
 			</button>
 			<button type="button" onclick={() => variantsStore.dismiss()}>Dismiss all</button>
 		</div>
-		<Toaster toaster={variantsStore} duration={Infinity} limit={10} hotkey={null} />
+		<Toaster toaster={variantsStore} layout="list" duration={Infinity} limit={10} hotkey={null} />
 	</div>
 </Story>
 
@@ -278,6 +294,55 @@
 </Story>
 
 <Story
+	name="Stack and list"
+	asChild
+	play={async () => {
+		await press('Add three toasts');
+		await waitFor(() => expect(shown()).toHaveLength(3));
+		await expect(body().getByText('Update ready')).not.toBeVisible();
+		toasts()[0].focus();
+		await waitFor(() => expect(body().getByText('Update ready')).toBeVisible());
+		await settle();
+	}}
+>
+	<div class="frame">
+		<p>A stack piles the toasts up and spreads them out on hover and focus.</p>
+		<label>
+			Layout
+			<select bind:value={layout}>
+				<option value="stack">stack</option>
+				<option value="list">list</option>
+			</select>
+		</label>
+		<button type="button" onclick={addThree}>Add three toasts</button>
+		<Toaster toaster={layoutStore} {layout} duration={Infinity} hotkey={null} />
+	</div>
+</Story>
+
+<Story
+	name="Swipe"
+	asChild
+	play={async () => {
+		await press('Fixed toast', 'Swipeable toast');
+		await expect(await found('Swipe me right or down')).toBeVisible();
+		await settle();
+	}}
+>
+	<div class="frame">
+		<p>Drag a toast toward the edges it sits at. <code>dismissible: false</code> holds it.</p>
+		<div class="row">
+			<button type="button" onclick={() => swipeStore('Not me', { dismissible: false })}>
+				Fixed toast
+			</button>
+			<button type="button" onclick={() => swipeStore.info('Swipe me right or down')}>
+				Swipeable toast
+			</button>
+		</div>
+		<Toaster toaster={swipeStore} duration={Infinity} hotkey={null} />
+	</div>
+</Story>
+
+<Story
 	name="Limit"
 	asChild
 	play={async () => {
@@ -330,7 +395,7 @@
 				Custom content
 			</button>
 		</div>
-		<Toaster toaster={snippetsStore} duration={Infinity} hotkey={null}>
+		<Toaster toaster={snippetsStore} layout="list" duration={Infinity} hotkey={null}>
 			{#snippet icon(entry)}<span aria-hidden="true">
 					{glyphs[entry.variant ?? 'neutral']}
 				</span>{/snippet}

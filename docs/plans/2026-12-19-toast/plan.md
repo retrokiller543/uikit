@@ -212,7 +212,7 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
         `packages/svelte/package.json`, `packages/svelte/src/lib/index.ts`, `size-budget.json`,
         `packages/svelte/docs/`; copy: the `./toolbar` entries; done when: `just docs` leaves no
         further change and `just check test` passes
-- [ ] **T3 — Stack layout and swipe** (GENERAL-16, 17, 18; AGENTS.md: structural CSS) — tier: senior
+- [x] **T3 — Stack layout and swipe** (GENERAL-16, 17, 18; AGENTS.md: structural CSS) — tier: senior
       (measured layout with gestures); depends on: T2; files: `stack.svelte.ts`, `swipe.ts`,
       `Toaster.svelte`, `ToastItem.svelte`, `types.ts`, `toast.css`, both contracts, stories, themes,
       docs and budget; done when: pile and spread by hover, focus and hotkey, offsets after a toast
@@ -268,3 +268,20 @@ and writes `--ui-toast-swipe-x` and `-y` into the same `translate`. T2 ships `la
   `promise()` call set, except what was changed since, and its loading phase inherits no variant. Any
   other call that reuses an id merges its options, as before. An action that updates its toast and lets
   it close passes focus on like any other close.
+- **T3:** hidden and closing toasts do not count in the pile, so the others close up at once; a closing
+  toast keeps its last place and leaves from there. The front toast's size is written on each toast, not
+  on the list, for the same reason. Toasts also carry `data-front`, `data-expanded`, `data-swiping` and
+  `data-swipe-direction`.
+- **T3:** the content of a piled toast is transparent in the structural CSS, since without a theme the
+  texts would show through each other. Themes keep `opacity` of the toast itself.
+- **T3:** a mouse drag on text selects it instead of swiping; touch and pen always swipe. A press on a
+  label or another focusable element never starts a swipe. An image swipes, unless it is draggable or
+  in a link.
+- **T3:** when the toast under the mouse closes, the pile stays spread and the timers held until the
+  others have taken their places, so several can be closed in a row.
+- **T3, after the review:** a closing toast stays shown or hidden as it was, so one that waited beyond
+  the limit leaves at once, and a newer toast no longer cuts an exit short. Hover is kept per pointer
+  and swipes per toast.
+- **T3, after the review:** `DialogBase` closes on an outside click only when both the press and the
+  release are on the backdrop itself, not on something inside the dialog that lies outside its box,
+  such as a toast. This also goes for Sheet and CommandPalette.

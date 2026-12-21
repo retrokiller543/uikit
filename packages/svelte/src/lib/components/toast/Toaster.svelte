@@ -5,10 +5,18 @@
 	`.error`, `.loading`, `.custom` and `.promise`. For a second place on screen, make another store
 	with `createToaster()` and pass it as `toaster`.
 
-	A toast closes by itself after `duration`. Its timer pauses while a toast is hovered or has
-	focus and while the page is hidden. A loading toast, and one with an `action` and no `duration` of
+	A toast closes by itself after `duration`. Its timer pauses while a toast is hovered,
+	swiped or has focus and while the page is hidden. A loading toast, and one with an `action` and no `duration` of
 	its own, stays until it is dismissed. At most `limit` toasts show; older ones wait hidden with
 	their time left. `ondismiss` on the toast tells why it closed.
+
+	`layout="stack"` piles the toasts up with the newest in front, and spreads them out while one is
+	hovered, swiped or has focus. When the toast under the mouse closes, they stay spread if another one
+	takes its place there. `layout="list"` shows them one after another. A toast can be swiped
+	away toward the edges of its `position`: far or fast enough closes it, else it springs back.
+	Dragging with a mouse on text selects the text instead. Buttons, links, inputs, labels and focusable
+	elements in a toast keep working. Anything clickable in `item` or `content` must be one of those,
+	since a press elsewhere can start a swipe, which takes the click.
 
 	A new toast's title and description are announced once, politely or at once by its
 	`announcement`, also when it waits hidden; an update is announced when that text changes. Toasts
@@ -19,11 +27,19 @@
 	Every text comes from `labels`.
 
 	The consumer's `class` and every other attribute go to the root, `[data-ui-toaster]`, with
-	`data-position` and `data-layout`. Structural CSS only: it places the toasts and lets clicks
-	beside them through to the page. A theme pads `[data-ui-toaster-viewport]` to keep toasts off the
-	edge, sets `--ui-toaster-gap` between them, and styles `[data-ui-toast]` and its parts by
-	`data-variant`, `data-loading` and `data-state`. A closing toast has `data-state="closing"` and
-	leaves when its own CSS animation or transition ends.
+	`data-position`, `data-layout` and, while a stack is spread out, `data-expanded`. Structural CSS
+	only: it places the toasts and lets clicks beside them through to the page. A theme pads
+	`[data-ui-toaster-viewport]` to keep toasts off the edge, sets `--ui-toaster-gap` between them and
+	`--ui-toaster-peek`, how far each piled toast shows behind the one before it, and styles
+	`[data-ui-toast]` and its parts by `data-variant`, `data-loading` and `data-state`. Both
+	variables are `0px` without a theme, and the content of a piled toast is transparent.
+
+	Toasts are placed with `translate`, so a theme can put a transition on it, except under
+	`[data-swiping]`, and has `transform`, `scale` and `opacity` to itself. Each toast has
+	`--ui-toast-index` (0 for the newest, which also has `data-front`), `--ui-toast-offset` (the height
+	of the toasts in front of it), `--ui-toast-front-size`, and `--ui-toast-swipe-x` and `-y`. A closing
+	toast has `data-state="closing"`, stays where it was and leaves when its own CSS animation or
+	transition ends; one that was swiped away also has `data-swipe-direction`.
 
 	@example
 	```svelte
@@ -44,6 +60,7 @@
 	import { createAnnouncer } from './announce.js';
 	import { createInteraction } from './interaction.svelte.js';
 	import { defaultLabels } from './labels.js';
+	import { createStack } from './stack.svelte.js';
 	import ToastItem from './ToastItem.svelte';
 	import { toast as sharedToaster, toasterInternals } from './store.svelte.js';
 	import type { ToasterProps } from './types.js';
@@ -51,7 +68,7 @@
 	let {
 		toaster = sharedToaster,
 		position = 'bottom-end',
-		layout = 'list',
+		layout = 'stack',
 		limit = 3,
 		duration = 4000,
 		hotkey = 'F8',
@@ -70,6 +87,11 @@
 
 	const announcer = createAnnouncer();
 	const interaction = createInteraction(() => shown);
+	const expanded = $derived(layout === 'stack' && interaction.active);
+	const stack = createStack(
+		() => shown,
+		() => expanded
+	);
 
 	function handleHotkey(event: KeyboardEvent): void {
 		if (interaction.focusNewest()) event.preventDefault();
@@ -93,6 +115,7 @@
 		data-ui-toaster
 		data-position={position}
 		data-layout={layout}
+		data-expanded={expanded ? '' : undefined}
 	>
 		<div role="region" aria-label={texts.viewport} data-ui-toaster-viewport>
 			<!-- svelte-ignore a11y_no_redundant_roles: Safari drops the list role with the list style -->
@@ -101,11 +124,13 @@
 					<ToastItem
 						{toast}
 						hidden={toast.key < oldestShown}
+						{position}
 						{duration}
 						{closeButton}
 						labels={texts}
 						{internals}
 						{interaction}
+						{stack}
 						announce={announcer.announce}
 						{item}
 						{icon}

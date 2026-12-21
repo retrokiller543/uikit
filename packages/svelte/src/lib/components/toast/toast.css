@@ -1,9 +1,10 @@
 /*
  * Structural rules for the toaster: the root covers the viewport, with the browser's popover box
  * reset, and puts its list at the edge or corner `data-position` names, the newest toast nearest the
- * edge. Only the toasts take the pointer, so the page beside them stays usable. A toast beyond the
- * limit stays hidden whatever `display` a theme gives it, and the live regions are read but not
- * shown. The distance to the edge, the surface and motion belong to the theme.
+ * edge. A stack keeps every toast in one grid cell at that edge and moves it from there. Only the
+ * toasts take the pointer, so the page beside them stays usable. A toast beyond the limit stays
+ * hidden whatever `display` a theme gives it, and the live regions are read but not shown. The
+ * distance to the edge, the surface and motion belong to the theme.
  */
 @layer uikit-structure {
 	[data-ui-toaster-place] {
@@ -67,6 +68,77 @@
 		box-sizing: border-box;
 		max-inline-size: 100%;
 		pointer-events: auto;
+		translate: var(--ui-toast-swipe-x, 0px) var(--ui-toast-swipe-y, 0px);
+	}
+
+	[data-ui-toast][data-swiping] {
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	[data-ui-toaster][data-layout='stack'] [data-ui-toaster-list] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+	}
+
+	[data-ui-toaster][data-layout='stack'][data-position^='bottom'] [data-ui-toaster-list] {
+		align-items: end;
+	}
+
+	/* `--_away` is the way from the edge, `--_shift` how far that way the toast goes. */
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast] {
+		--_away: 1;
+		--_shift: 0px;
+		position: relative;
+		grid-area: 1 / 1;
+		translate: var(--ui-toast-swipe-x, 0px)
+			calc(var(--ui-toast-swipe-y, 0px) + var(--_away) * (var(--_shift)));
+	}
+
+	[data-ui-toaster][data-layout='stack'][data-position^='bottom'] [data-ui-toast] {
+		--_away: -1;
+	}
+
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast][data-expanded] {
+		--_shift: var(--ui-toast-offset) + var(--ui-toast-index) * var(--ui-toaster-gap, 0px);
+	}
+
+	/*
+	 * Bridges the gap toward the newer toast, so that a pointer crossing it does not leave the toasts.
+	 * The front toast has none, which leaves the space beyond the toasts to the page.
+	 */
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast][data-expanded]:not([data-front])::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 100%;
+		block-size: var(--ui-toaster-gap, 0px);
+	}
+
+	[data-ui-toaster][data-layout='stack'][data-position^='bottom']
+		[data-ui-toast][data-expanded]:not([data-front])::after {
+		inset-block: 100% auto;
+	}
+
+	/*
+	 * A piled toast shows `--ui-toaster-peek` past the one in front of it, whatever their sizes, so a
+	 * taller one is cut off at the edge of the front toast. Its content is transparent, as a toast
+	 * without a background would show it through.
+	 */
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast]:not([data-front], [data-expanded]) {
+		--_shift: var(--ui-toast-front-size) - 100% + var(--ui-toast-index) *
+			var(--ui-toaster-peek, 0px);
+		clip-path: inset(calc(-1 * (var(--_shift))) -100vmax -100vmax);
+	}
+
+	[data-ui-toaster][data-layout='stack'][data-position^='bottom']
+		[data-ui-toast]:not([data-front], [data-expanded]) {
+		clip-path: inset(-100vmax -100vmax calc(-1 * (var(--_shift))));
+	}
+
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast]:not([data-front], [data-expanded]) > * {
+		opacity: 0;
 	}
 
 	/* `!important` in the lowest layer beats every higher layer, so a theme's `display` cannot reveal it. */

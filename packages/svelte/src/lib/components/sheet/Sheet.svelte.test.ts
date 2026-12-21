@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { expectContract } from '../../test/contract.js';
+import { mouse, mouseClick, mouseDrag } from '../../test/real-pointer.js';
 import SheetTestHost from './SheetTestHost.svelte';
 import type { SheetSide } from './types.js';
 
@@ -150,6 +151,29 @@ test('a backdrop click closes by default and not when closeOnOutside is off', as
 		.element()
 		.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }));
 	await expect.element(off.getByRole('dialog')).toBeVisible();
+});
+
+test('a real click on the backdrop closes, and not one that began or ended on the sheet', async () => {
+	const screen = await render(SheetTestHost, { side: 'bottom' });
+
+	await screen.getByRole('button', { name: 'Open menu' }).click();
+	const sheet = screen.getByRole('dialog').element() as HTMLDialogElement;
+	const backdrop = { x: 5, y: 5 };
+	const { left, top } = sheet.getBoundingClientRect();
+	const inside = { x: left + 5, y: top + 5 };
+	expect(top).toBeGreaterThan(10);
+
+	for (const [from, to] of [
+		[backdrop, inside],
+		[inside, backdrop]
+	]) {
+		await mouseDrag(from, to);
+		await mouse('Released', to);
+		expect(sheet.open).toBe(true);
+	}
+
+	await mouseClick(backdrop);
+	await expect.element(screen.getByTestId('state')).toHaveTextContent('closed');
 });
 
 test('side changes while the sheet is open', async () => {

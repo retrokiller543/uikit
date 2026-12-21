@@ -14,6 +14,17 @@ export type HostProps = ComponentProps<typeof ToasterTestHost>;
 export const closingStyles =
 	'@keyframes t-out { to { opacity: 0 } } [data-ui-toast][data-state=closing] { animation: t-out 60s }';
 
+/** What core's drag attachment adds to a toast; not part of its contract. */
+export const dragMarkup = ['data-ui-draggable', 'data-ui-dragging', 'data-ui-drag-source-active'];
+
+/** Takes `Element.moveBefore` away until the test ends, like a browser without it. */
+export function withoutMoveBefore(): void {
+	const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'moveBefore')!;
+
+	Reflect.deleteProperty(Element.prototype, 'moveBefore');
+	onTestFinished(() => void Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
+}
+
 /** Renders the host with a store of its own. */
 export async function renderToaster(props: HostProps = {}) {
 	const store: ToasterStore = props.toaster ?? createToaster();
@@ -57,6 +68,12 @@ export async function fakeTimers(): Promise<void> {
 	await userEvent.hover(document.documentElement, { position: { x: 1, y: 1 } });
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] });
 	onTestFinished(() => void vi.useRealTimers());
+}
+
+/** Sets the time that events are stamped with, until the test ends. */
+export function stampEvents(at: number): void {
+	vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(at);
+	onTestFinished(() => void vi.restoreAllMocks());
 }
 
 /** Applies what is pending, moves the faked time on and waits for what that closed to leave. */

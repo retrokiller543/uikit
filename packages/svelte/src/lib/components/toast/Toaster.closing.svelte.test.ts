@@ -212,6 +212,52 @@ test('a toast closed while the limit hides it, or before it rendered, leaves at 
 	expect(toastElements()).toEqual([toastElement('New')]);
 });
 
+test.each([
+	['stack', false],
+	['stack', true],
+	['list', false],
+	['list', true]
+] as const)(
+	'in a %s, toasts the limit hides stay hidden and leave at once when all close (shown before: %s)',
+	async (layout, shownBefore) => {
+		addStyles(closingStyles);
+		const { store } = await renderToaster({ layout, limit: 2 });
+
+		for (const title of ['One', 'Two', 'Three', 'Four']) {
+			store(title);
+			if (shownBefore) await settle();
+		}
+
+		await settle();
+		store.dismiss();
+		await settle();
+
+		expect(toastElements()).toEqual([toastElement('Three'), toastElement('Four')]);
+		expect(toastElements().map((element) => element.hasAttribute('data-hidden'))).toEqual([
+			false,
+			false
+		]);
+		expect(document.querySelectorAll('[data-front]')).toHaveLength(1);
+	}
+);
+
+test.each(['stack', 'list'] as const)(
+	'in a %s, a toast keeps its exit when a newer one takes its place under the limit',
+	async (layout) => {
+		addStyles(closingStyles);
+		const { store } = await renderToaster({ layout, limit: 1 });
+
+		store('Old', { id: 'old' });
+		await settle();
+		store.dismiss('old');
+		store('New');
+		await settle();
+
+		expect(toastElement('Old')).not.toHaveAttribute('data-hidden');
+		expect(toastElement('Old').getAnimations()).toHaveLength(1);
+	}
+);
+
 test('ondismiss and onclick may call the store again', async () => {
 	const { screen, store } = await renderToaster();
 	const ondismiss: ToastOptions['ondismiss'] = vi.fn(({ toast }) => {
