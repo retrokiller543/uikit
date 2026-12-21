@@ -49,19 +49,24 @@ function selectsText(target: Element, { pointerType, clientX, clientY }: Pointer
 }
 
 /**
- * Stops the click that a press ends in. Needed when a swipe is given up before the pointer is
- * released, as when its toast closes: the browser then clicks whatever holds both places.
+ * Stops the click that the press of this pointer ends in. Needed when a swipe is given up before the
+ * pointer is released, as when its toast closes: the browser then clicks whatever holds both places.
+ * Clicks of other pointers and of the keyboard go through.
  */
-function swallowClick(): void {
+function swallowClick(pointerId: number): void {
 	const listeners = new AbortController();
 	const options = { capture: true, signal: listeners.signal };
-	const stopAfterClick = () => void setTimeout(() => listeners.abort());
+	const stopAfterClick = (event: PointerEvent) => {
+		if (event.pointerId === pointerId) setTimeout(() => listeners.abort());
+	};
 
 	window.addEventListener('pointerup', stopAfterClick, options);
 	window.addEventListener('pointercancel', stopAfterClick, options);
 	window.addEventListener(
 		'click',
 		(event) => {
+			if ((event as PointerEvent).pointerId !== pointerId) return;
+
 			event.preventDefault();
 			event.stopImmediatePropagation();
 		},
@@ -146,7 +151,7 @@ export function swipeAway({ position, onswipe, ondismiss }: SwipeOptions): Attac
 			onCancel({ originalEvent }) {
 				springBack();
 
-				if (originalEvent.type === 'pointermove') swallowClick();
+				if (originalEvent.type === 'pointermove') swallowClick(originalEvent.pointerId);
 			}
 		});
 

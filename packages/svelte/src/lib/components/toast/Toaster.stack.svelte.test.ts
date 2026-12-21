@@ -136,6 +136,32 @@ test.each(['top-end', 'bottom-end'] as const)(
 	}
 );
 
+test.each([
+	['top-end', ['Three']],
+	['bottom-end', ['Three']],
+	['top-center', ['One', 'Two', 'Three']],
+	['bottom-end', ['One', 'Two', 'Three']]
+] as const)(
+	'at %s, only the gaps between spread toasts %j are theirs, not the space beyond',
+	async (position, titles) => {
+		addStyles('[data-ui-toaster-viewport] { padding: 100px }');
+		await renderPile({ position }, [...titles]);
+		toastElement('Three').focus();
+		await settle();
+		const boxes = titles.map((title) => toastElement(title).getBoundingClientRect());
+		const toasterAt = (x: number, y: number) =>
+			rootElement().contains(document.elementFromPoint(x, y));
+
+		for (const { left, top, bottom } of boxes) {
+			const above = top - gap / 2;
+			const below = bottom + gap / 2;
+
+			expect(toasterAt(left + 50, above)).toBe(boxes.some((box) => box.bottom === top - gap));
+			expect(toasterAt(left + 50, below)).toBe(boxes.some((box) => box.top === bottom + gap));
+		}
+	}
+);
+
 test('without a theme a pile shows the front toast alone and spreads without gaps', async () => {
 	const { store } = await renderToaster();
 

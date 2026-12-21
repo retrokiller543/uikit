@@ -104,13 +104,21 @@
 		--_shift: var(--ui-toast-offset) + var(--ui-toast-index) * var(--ui-toaster-gap, 0px);
 	}
 
-	/* Bridges the gap below a toast, so that a pointer crossing it does not leave the toasts. */
-	[data-ui-toaster][data-layout='stack'] [data-ui-toast][data-expanded]::after {
+	/*
+	 * Bridges the gap toward the newer toast, so that a pointer crossing it does not leave the toasts.
+	 * The front toast has none, which leaves the space beyond the toasts to the page.
+	 */
+	[data-ui-toaster][data-layout='stack'] [data-ui-toast][data-expanded]:not([data-front])::after {
 		content: '';
 		position: absolute;
 		inset-inline: 0;
-		inset-block-start: 100%;
+		inset-block-end: 100%;
 		block-size: var(--ui-toaster-gap, 0px);
+	}
+
+	[data-ui-toaster][data-layout='stack'][data-position^='bottom']
+		[data-ui-toast][data-expanded]:not([data-front])::after {
+		inset-block: 100% auto;
 	}
 
 	/*

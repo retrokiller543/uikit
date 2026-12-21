@@ -1,6 +1,7 @@
 // Swipes and presses by the browser's own mouse and touch screen, for what synthetic events do not do.
 import { createRawSnippet } from 'svelte';
 import { expect, onTestFinished, test, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { press } from '../../test/press.js';
 import { mouse, mouseClick as click, mouseDrag as drag, touch } from '../../test/real-pointer.js';
 import { centre } from '../../test/sortable-fixtures.js';
@@ -117,6 +118,43 @@ test.each(['swiped away', 'swiped back', 'closed by code'])(
 
 		await new Promise((resolve) => setTimeout(resolve));
 		await click(centre(pageField(screen)));
+		expect(onclick).toHaveBeenCalledOnce();
+	}
+);
+
+test.each(['the keyboard', 'another pointer'])(
+	'a toast closed during a swipe lets a click by %s through, and swallows its own',
+	async (by) => {
+		addStyles(closingStyles);
+		const { screen, store } = await renderRoomy();
+
+		store('Saved');
+		await settle();
+		const onclick = recordClicks();
+		const from = blank('Saved');
+		const field = pageField(screen);
+		const opener = screen.getByRole('button', { name: 'Open outer' }).element() as HTMLElement;
+		await drag(from, right(from, 60));
+		store.dismiss();
+		await settle();
+
+		if (by === 'the keyboard') {
+			opener.focus();
+			await userEvent.keyboard('{Enter}');
+		} else {
+			// Dispatched: after a real tap, Chromium sends no click for the mouse at all.
+			for (const type of ['pointerdown', 'pointerup', 'click'])
+				field.dispatchEvent(
+					new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch' })
+				);
+		}
+
+		expect(onclick.mock.calls.map(([event]) => event.target)).toEqual([
+			by === 'the keyboard' ? opener : field
+		]);
+		await mouse('Released', right(from, 60));
+		await settle();
+
 		expect(onclick).toHaveBeenCalledOnce();
 	}
 );
