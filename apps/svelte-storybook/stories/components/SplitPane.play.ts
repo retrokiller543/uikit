@@ -47,6 +47,23 @@ export const playPixels: Play = async ({ canvasElement }) => {
 	await waitFor(() => expect(now(first)).toBe(Number(first.getAttribute('aria-valuemin'))));
 };
 
+/** Enter collapses the sidebar and opens the inspector, and the app's button opens both. */
+export const playCollapsible: Play = async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const [first, last] = separators(canvasElement);
+	const pane = (label: string) => canvas.getByText(label).closest('[data-ui-split-pane-pane]');
+
+	await expect(pane('Inspector')).toHaveAttribute('data-collapsed');
+	first.focus();
+	await userEvent.keyboard('{Enter}');
+	await waitFor(() => expect(pane('Sidebar')?.getBoundingClientRect().width).toBe(0));
+	last.focus();
+	await userEvent.keyboard('{Enter}');
+	await waitFor(() => expect(pane('Inspector')).not.toHaveAttribute('data-collapsed'));
+	await userEvent.click(canvas.getByRole('button', { name: 'Open all' }));
+	await waitFor(() => expect(pane('Sidebar')).not.toHaveAttribute('data-collapsed'));
+};
+
 /** Each level of a nested SplitPane has the cursor of its own orientation. */
 export const playNested: Play = async (context) => {
 	const { canvasElement } = context;

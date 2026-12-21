@@ -3,6 +3,7 @@
 	import { SplitPane } from '@tosic/uikit-svelte/split-pane';
 	import type { SplitPaneSizes } from '@tosic/uikit-svelte/split-pane';
 	import {
+		playCollapsible,
 		playDisabled,
 		playKeyboard,
 		playNested,
@@ -19,6 +20,7 @@
 
 <script lang="ts">
 	let sizes = $state<SplitPaneSizes>();
+	let collapsed = $state<string[]>(['inspector']);
 	let events = $state<string[]>([]);
 </script>
 
@@ -93,6 +95,29 @@
 		/>
 	</div>
 	<p>Files stays between 160px and 320px at any width; Editor keeps at least 30%.</p>
+</Story>
+
+<Story name="Collapsible" asChild play={playCollapsible}>
+	<div class="frame">
+		<SplitPane
+			style="height: 200px"
+			bind:collapsed
+			pane={summary}
+			panes={[
+				{ id: 'sidebar', label: 'Sidebar', size: 25, min: '120px', collapsible: true },
+				{ id: 'editor', label: 'Editor', min: 20 },
+				{ id: 'inspector', label: 'Inspector', size: 25, min: '120px', collapsible: true }
+			]}
+		/>
+	</div>
+	<p>
+		Drag a line past half the smallest size of the pane beside it, or focus the line and press
+		Enter.
+	</p>
+	<p>
+		<button type="button" onclick={() => (collapsed = [])}>Open all</button>
+		collapsed: {JSON.stringify(collapsed)}
+	</p>
 </Story>
 
 <Story name="Nested" asChild play={playNested}>

@@ -40,6 +40,9 @@ function press(
 			orientation: () => 'horizontal',
 			step: () => 5,
 			disabled,
+			collapsed: () => undefined,
+			store: () => {},
+			oncollapsedchange: () => {},
 			onresize: () => onresize(model),
 			onresizeend
 		});

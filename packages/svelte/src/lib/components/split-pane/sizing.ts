@@ -9,7 +9,8 @@ export type PaneLimits = { min?: ParsedLimit; max?: ParsedLimit };
 /** Limits of every pane as percentages of the shared room, by index. */
 export type Bounds = { min: readonly number[]; max: readonly number[] };
 
-const EPSILON = 1e-9;
+/** Differences up to this are rounding noise. */
+export const EPSILON = 1e-9;
 
 /** The least a pane weighs when the free space is shared out: the CSS grow factor is at least 1 for a size times 10000. */
 const MIN_WEIGHT = 1e-4;

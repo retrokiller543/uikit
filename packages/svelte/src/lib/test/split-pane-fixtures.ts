@@ -61,6 +61,12 @@ export function pixels(root = rootElement()): number[] {
 /** The sizes of the panes as rounded percentages of {@link ROOM}. */
 export const percentages = () => pixels().map((size) => Math.round((size / ROOM) * 1000) / 10);
 
+/** The ids of the panes the markup marks as collapsed, by their field's label. */
+export const collapsedPanes = () =>
+	paneElements()
+		.filter((pane) => pane.hasAttribute('data-collapsed'))
+		.map((pane) => pane.querySelector('input')!.getAttribute('aria-label')!.replace('Field ', ''));
+
 /** The centre of a separator, and the point this far from it. */
 export function path(separator: HTMLElement, by: Partial<Point>): [from: Point, to: Point] {
 	const from = centre(separator);

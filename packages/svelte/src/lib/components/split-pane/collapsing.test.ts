@@ -1,0 +1,201 @@
+import { describe, expect, test } from 'vitest';
+import {
+	backSizes,
+	closeBounds,
+	collapsedIds,
+	drag,
+	nudge,
+	openSizes,
+	reach,
+	storedSizes,
+	toggle,
+	type Grip,
+	type Layout
+} from './collapsing.js';
+import { distribute, initialSizes } from './sizing.js';
+
+const ids = ['a', 'b', 'c'];
+
+const sum = (sizes: readonly number[]) => sizes.reduce((total, size) => total + size, 0);
+
+const rounded = (sizes: readonly number[]) => sizes.map((size) => Math.round(size * 1000) / 1000);
+
+/** A layout of panes a, b and c, of which those in `shut` are collapsed. */
+function layoutOf(sizes: number[], shut = '', back = sizes): Layout {
+	return { sizes, closed: ids.slice(0, sizes.length).map((id) => shut.includes(id)), back };
+}
+
+/** The first separator of panes that can all collapse and are at least 20. */
+function gripOf(start: Layout, change: Partial<Grip> = {}): Grip {
+	return {
+		start,
+		index: 0,
+		collapsible: start.sizes.map(() => true),
+		bounds: { min: start.sizes.map(() => 20), max: start.sizes.map(() => 100) },
+		...change
+	};
+}
+
+/** What a fresh render makes of the sizes and the collapsed panes that a layout stores. */
+function reload(layout: Layout): Layout {
+	const stored = Object.fromEntries(ids.map((id, at) => [id, storedSizes(layout)[at]]));
+	const asked = initialSizes(
+		ids.map((id) => ({ id })),
+		stored
+	);
+
+	return {
+		sizes: openSizes(asked, layout.closed),
+		closed: layout.closed,
+		back: backSizes(ids, asked, layout.closed, stored)
+	};
+}
+
+describe('drag', () => {
+	const start = layoutOf([30, 30, 40]);
+
+	test.each([
+		[19, [49, 20, 31], ''],
+		[20, [50, 20, 30], ''],
+		[21, [60, 0, 40], 'b'],
+		[45, [75, 0, 25], 'b'],
+		[-21, [0, 60, 40], 'a'],
+		[0, [30, 30, 40], '']
+	])('by %d gives %j', (delta, sizes, shut) => {
+		const layout = drag(gripOf(start), delta);
+
+		expect(rounded(layout.sizes)).toEqual(sizes);
+		expect(layout.closed).toEqual(layoutOf([1, 1, 1], shut).closed);
+	});
+
+	test.each([
+		[9, [0, 60, 40], 'a'],
+		[10, [20, 40, 40], ''],
+		[35, [35, 25, 40], ''],
+		[-30, [0, 60, 40], 'a']
+	])('a collapsed pane dragged by %d gives %j', (delta, sizes, shut) => {
+		const layout = drag(gripOf(layoutOf([0, 60, 40], 'a', [30, 60, 40])), delta);
+
+		expect(rounded(layout.sizes)).toEqual(sizes);
+		expect(layout.closed).toEqual(layoutOf([1, 1, 1], shut).closed);
+	});
+
+	test('a pane without a smallest size collapses only past 0', () => {
+		const bounds = { min: [0, 0], max: [100, 100] };
+		const grip = gripOf(layoutOf([30, 70]), { bounds });
+
+		expect(drag(grip, -30).closed).toEqual([false, false]);
+		expect(drag(grip, -31).closed).toEqual([true, false]);
+	});
+
+	test('a pane that is not collapsible stops at its smallest size', () => {
+		const layout = drag(gripOf(start, { collapsible: [false, false, false] }), -100);
+
+		expect(rounded(layout.sizes)).toEqual([20, 40, 40]);
+	});
+});
+
+describe('toggle', () => {
+	test('the pane across the separator takes the room and gives it back', () => {
+		const closed = toggle(gripOf(layoutOf([25, 45, 30])), 0);
+
+		expect(rounded(closed.sizes)).toEqual([0, 70, 30]);
+		expect(rounded(toggle(gripOf(closed), 0).sizes)).toEqual([25, 45, 30]);
+	});
+
+	test('other panes give what the one across cannot', () => {
+		const layout = toggle(gripOf(layoutOf([25, 0, 75], 'b', [25, 30, 75])), 1);
+
+		expect(rounded(layout.sizes)).toEqual([20, 30, 50]);
+	});
+
+	test('the last open pane stays open', () => {
+		const start = layoutOf([100, 0, 0], 'bc');
+
+		expect(toggle(gripOf(start), 0)).toBe(start);
+	});
+
+	test('a pane opens when all of them are collapsed', () => {
+		const layout = toggle(gripOf(layoutOf([0, 0, 0], 'abc', [30, 30, 40])), 0);
+
+		expect(rounded(layout.sizes)).toEqual([100, 0, 0]);
+	});
+
+	test('a pane that had no size comes back with an equal share', () => {
+		const bounds = { min: [0, 0], max: [100, 100] };
+		const closed = toggle(gripOf(layoutOf([0, 100]), { bounds }), 0);
+
+		expect(toggle(gripOf(closed, { bounds }), 0).sizes).toEqual([50, 50]);
+	});
+});
+
+describe('nudge', () => {
+	test.each([
+		['moves a pane that is above its smallest size', layoutOf([24, 76]), -5, [20, 80]],
+		['collapses one at its smallest size', layoutOf([20, 80]), -5, [0, 100]],
+		['opens the one it moves away from', layoutOf([0, 100], 'a', [35, 65]), 5, [35, 65]],
+		['leaves a collapsed one', layoutOf([0, 100], 'a', [35, 65]), -5, [0, 100]]
+	])('%s', (_name, start, delta, sizes) => {
+		expect(rounded(nudge(gripOf(start), delta).sizes)).toEqual(sizes);
+	});
+});
+
+describe('stored sizes', () => {
+	test.each([
+		['one collapsed pane', layoutOf([0, 75, 25], 'a', [25, 0, 0]), [25, 56.25, 18.75]],
+		['two collapsed panes', layoutOf([0, 100, 0], 'ac', [25, 0, 25]), [25, 50, 25]],
+		['more than the room', layoutOf([0, 0, 100], 'ab', [40, 80, 0]), [40, 80, 33.333]]
+	])('%s: a fresh render shows the same and opens at the same size', (_name, layout, stored) => {
+		const fresh = reload(layout);
+
+		expect(rounded(storedSizes(layout))).toEqual(stored);
+		expect(rounded(fresh.sizes)).toEqual(rounded(layout.sizes));
+
+		layout.closed.forEach((shut, at) => {
+			if (shut) expect(fresh.back[at]).toBeCloseTo(layout.back[at]);
+		});
+	});
+
+	test('unscaled sizes of the app are scaled before a pane comes back', () => {
+		expect(backSizes(['a', 'b'], [25, 75], [true, false], { a: 200, b: 600 })[0]).toBe(25);
+	});
+
+	test('all panes collapsed give 0 and never NaN', () => {
+		const closed = [true, true];
+
+		expect(openSizes([40, 60], closed)).toEqual([0, 0]);
+		expect(distribute([0, 0], closeBounds({ min: [20, 0], max: [100, 50] }, closed))).toEqual([
+			0, 0
+		]);
+		expect(storedSizes(layoutOf([0, 0], 'ab', [40, 60]))).toEqual([40, 60]);
+	});
+});
+
+test('open panes that cannot fill the room grow past their largest size', () => {
+	const bounds = closeBounds({ min: [0, 0, 0], max: [20, 30, 100] }, [false, false, true]);
+
+	expect(bounds.max).toEqual([70, 80, 0]);
+	expect(sum(distribute([10, 90, 0], bounds))).toBe(100);
+	expect(closeBounds({ min: [0, 0], max: [20, 30] }, [false, false]).max).toEqual([20, 30]);
+});
+
+test('reach goes down to 0 for a collapsible pane and up to where its neighbour is collapsed', () => {
+	expect(reach(gripOf(layoutOf([30, 30, 40])))).toEqual({ min: 0, max: 80 });
+	expect(reach(gripOf(layoutOf([0, 60, 40], 'a')))).toEqual({ min: 0, max: 80 });
+	expect(reach(gripOf(layoutOf([30, 70]), { collapsible: [false, true] }))).toEqual({
+		min: 20,
+		max: 100
+	});
+});
+
+test('the list of collapsed panes keeps the entries that have no effect', () => {
+	const panes = [...ids, 'fixed'].map((id) => ({ id, collapsible: id !== 'fixed' }));
+	const layout = { ...layoutOf([1, 0, 0], 'bc'), closed: [false, true, true, false] };
+
+	expect(collapsedIds(panes, layout, ['gone', 'fixed', 'a', 'c'])).toEqual([
+		'gone',
+		'fixed',
+		'c',
+		'b'
+	]);
+});

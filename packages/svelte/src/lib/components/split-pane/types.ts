@@ -21,6 +21,8 @@ export type SplitPaneState = {
 	count: number;
 	/** The orientation of the SplitPane. */
 	orientation: SplitPaneOrientation;
+	/** Whether the pane is collapsed: it stays mounted with size 0. */
+	collapsed: boolean;
 };
 
 /** One pane of a SplitPane. Extra members are kept and reach the snippets and the events. */
@@ -40,14 +42,20 @@ export type SplitPanePane = {
 	min?: SplitPaneLimit;
 	/** Largest size, a percentage (`80`) or pixels (`'600px'`). @default 100 */
 	max?: SplitPaneLimit;
+	/** Whether the pane can collapse to nothing. @default false */
+	collapsible?: boolean;
 };
 
-/** Sizes by pane id, as percentages of the room the panes share. Plain JSON, safe to store. */
+/**
+ * Sizes by pane id, as percentages of the room the panes share. Plain JSON, safe to store. The entry
+ * of a collapsed pane is the size it comes back to, and the open panes share the whole room in
+ * proportion to theirs.
+ */
 export type SplitPaneSizes = Record<string, number>;
 
 /** What the events of a resize have in common. */
 interface SplitPaneResizeBase<Pane extends SplitPanePane> {
-	/** The sizes after the change, or when the drag or key press ended. */
+	/** The sizes after the change, or when the drag or key press ended, as `sizes` holds them. */
 	readonly sizes: SplitPaneSizes;
 	/** The pane before the separator that moved. */
 	readonly before: Pane;
@@ -101,16 +109,20 @@ export type SplitPaneProps<Pane extends SplitPanePane = SplitPanePane> = Omit<
 	DataDrivenAuthoring<SplitPaneSource<Pane>, SplitPaneTemplates<Pane>> & {
 		/** Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes. */
 		sizes?: SplitPaneSizes;
+		/** Ids of the collapsed panes; those of panes that are not there or not `collapsible` have no effect. Bindable, and written only when a person collapses or opens a pane. @default [] */
+		collapsed?: readonly string[];
 		/** The axis the panes line up on. A vertical SplitPane needs a height. @default 'horizontal' */
 		orientation?: SplitPaneOrientation;
 		/** Percentage points an arrow key moves a separator by. @default 5 */
 		step?: number;
-		/** Stops resizing by pointer and keyboard, also during a drag, and takes the separators out of the tab order. @default false */
+		/** Stops resizing and collapsing by pointer and keyboard, also during a drag, and takes the separators out of the tab order. @default false */
 		disabled?: boolean;
 		/** Accessible names, to translate or change them. */
 		labels?: SplitPaneLabels<NoInfer<Pane>>;
-		/** Runs for each change of sizes a person makes, after `sizes` is written. */
+		/** Runs when a person collapses or opens a pane, with the new `collapsed`, after it and `sizes` are written. */
+		oncollapsedchange?: (collapsed: string[]) => void;
+		/** Runs for each change of sizes a person makes, collapsing included, after `sizes` is written. */
 		onresize?: (event: SplitPaneResizeEvent<NoInfer<Pane>>) => void;
-		/** Runs once at the end of a drag or key press that changed something: the place to save `sizes`. */
+		/** Runs once at the end of a drag or key press that changed something: the place to save `sizes` and `collapsed`. */
 		onresizeend?: (event: SplitPaneResizeEndEvent<NoInfer<Pane>>) => void;
 	};

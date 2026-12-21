@@ -9,17 +9,19 @@ The exports documented here come from `@tosic/uikit-svelte/split-pane`, `@tosic/
 ### SplitPane
 
 Panes side by side or stacked, with a separator between each two that the pointer and the keyboard
-move. `panes` holds `{ id, label, content?, size?, min?, max? }` in order; ids must be non-empty and
-unique. A pane's `content` snippet renders it, or the `pane` snippet renders every pane; both
-receive the pane, extra members included, and `{ size, index, count, orientation }`. SplitPanes can
-be nested. A vertical one needs a height, and so does a horizontal one whose panes should scroll.
+move. `panes` holds `{ id, label, content?, size?, min?, max?, collapsible? }` in order; ids must be
+non-empty and unique. A pane's `content` snippet renders it, or the `pane` snippet renders every
+pane; both receive the pane, extra members included, and
+`{ size, index, count, orientation, collapsed }`. SplitPanes can be nested. A vertical one needs a
+height, and so does a horizontal one whose panes should scroll.
 
 Sizes are percentages of the room the panes share, without the separators. A pane's `size` is its
-first one, and panes without one share the rest equally. `sizes` is bindable, holds the sizes by pane
-id, and wins over the panes' own. It is plain JSON, so an app can store it in `onresizeend` and pass
-it back later; sizes that don't add up to 100 are scaled. Entries for panes that are not there are
-ignored, but a resize keeps them in `sizes` and in the events, so a pane that comes back has its stored
-size, scaled with the others. Adding, removing or reordering panes keeps the relative sizes of the others.
+first one, and panes without one share the rest equally. `sizes` is bindable, holds the sizes by
+pane id, and wins over the panes' own. It is plain JSON, so an app can store it in `onresizeend` and
+pass it back later, with `collapsed`; sizes that don't add up to 100 are scaled. Entries for panes
+that are not there are ignored, but a resize keeps them in `sizes` and in the events, so a pane that
+comes back has its stored size, scaled with the others. Adding, removing or reordering panes keeps
+the relative sizes of the others.
 
 `min` and `max` are each a percentage (`20`) or pixels (`'200px'`). A limit that holds a pane back
 does not change `sizes`, so the pane is back at its size once there is room. When limits cannot all
@@ -32,16 +34,35 @@ swapped in a right-to-left context; Home and End go as far as the limits allow. 
 each change and `onresizeend` once per drag or key press that changed something. `disabled` stops
 both. To lock a single pane, give it the same `min` and `max`.
 
+A pane with `collapsible: true` can collapse; `collapsed` is a bindable list of the ids of collapsed
+panes. Enter on a separator collapses or opens the pane before it, or the one after it when the
+first is not collapsible. Dragging a separator until a collapsible neighbour would be under half its
+smallest size collapses it, and dragging back opens it. An arrow key does so too: toward a neighbour
+at its smallest size it collapses that one, and away from a collapsed one it opens that one. Home
+and End collapse nothing. A person cannot collapse the last open pane with Enter.
+`oncollapsedchange(collapsed)` runs when a person collapses or opens a pane, before `onresize`.
+
+A collapsed pane has size 0, stays mounted with its state and is `inert`. When focus is inside, it
+moves to the separator after the pane, or before the last one. The pane across the separator takes
+the room and gives it back. The pane's entry in `sizes` stays the size it comes back to, and the
+open panes share the whole room in proportion to theirs, so `size` in the snippets, not `sizes`,
+tells what is shown. When the app changes `collapsed`, `sizes` stays as it is and the open panes
+share the room in proportion. When the open panes cannot fill it at their `max`, they grow past it
+and leave no gap. When the app collapses every pane, only the separators are left, which open them
+again.
+
 Each separator is a focusable `role="separator"` that controls the pane before it and tells its size.
 It is named `Resize <label of the pane before>`; `labels.separator(before, after)` changes that.
 
 The consumer's `class` and every other attribute go to the root, `[data-ui-split-pane]`, with
-`data-orientation`, `data-disabled` and, during a drag, `data-resizing`. Structural CSS only: a theme
+`data-orientation`, `data-disabled` and, during a drag, `data-resizing`. A collapsed
+`[data-ui-split-pane-pane]` has `data-collapsed`. Structural CSS only: a theme
 draws the line, cursor and focus of `[data-ui-split-pane-separator]`, which has `data-resizing` while
 it is dragged, and sets its thickness with `--ui-split-pane-separator-size` (8px without a theme) on
 the root or above it. Set the thickness with that variable only, and put no `gap` on the root and no
 margin on its parts, since the sizes are worked out from it. Put padding and border on what a pane
-renders and not on the pane itself, since they keep it from getting smaller than they are.
+renders and not on the pane itself, since they keep it from getting smaller than they are,
+also when it is collapsed.
 
 **Example**
 
@@ -65,35 +86,33 @@ renders and not on the pane itself, since they keep it from getting smaller than
 />
 ```
 
-To keep the sizes between visits in SvelteKit, write them to a cookie in `onresizeend` and read
-the cookie on the server, so the first render already has them and nothing shifts. Stored data is
-not trusted: a size that is not a finite number of 0 or more throws a `RangeError` on render, so
-check what the cookie holds and fall back to `undefined`, which gives the panes' own sizes.
+To keep the layout between visits in SvelteKit, write `sizes` and `collapsed` to a cookie in
+`onresizeend` and read the cookie on the server, so the first render already has them and nothing
+shifts. Stored data is not trusted: a size that is not a finite number of 0 or more throws a
+`RangeError` on render, so check what the cookie holds and fall back to `undefined`, which gives the
+panes' own sizes.
 
 ```ts
 // src/routes/+layout.server.ts
 import type { SplitPaneSizes } from '@tosic/uikit-svelte/split-pane';
 
+const isSize = (size: unknown) => typeof size === 'number' && Number.isFinite(size) && size >= 0;
+
 export const load = ({ cookies }) => {
 	let sizes: SplitPaneSizes | undefined;
+	let collapsed: string[] | undefined;
 
 	try {
-		const stored: unknown = JSON.parse(cookies.get('split-pane') ?? 'null');
-		const entries =
-			typeof stored === 'object' && stored !== null && !Array.isArray(stored)
-				? Object.entries(stored)
-				: [];
+		const stored = JSON.parse(cookies.get('split-pane') ?? '{}');
 
-		const valid = entries.every(
-			([, size]) => typeof size === 'number' && Number.isFinite(size) && size >= 0
-		);
-
-		if (entries.length > 0 && valid) sizes = Object.fromEntries(entries);
+		if (Object.values(stored.sizes).every(isSize) && Array.isArray(stored.collapsed)) {
+			({ sizes, collapsed } = stored);
+		}
 	} catch {
 		// A broken cookie is the same as no cookie.
 	}
 
-	return { sizes };
+	return { sizes, collapsed };
 };
 ```
 
@@ -103,39 +122,44 @@ Then pass them on from `src/routes/+layout.svelte`:
 <script lang="ts">
 	let { data } = $props();
 	let sizes = $state(data.sizes);
+	let collapsed = $state(data.collapsed ?? []);
+
+	function save() {
+		const layout = encodeURIComponent(JSON.stringify({ sizes, collapsed }));
+
+		document.cookie = `split-pane=${layout}; path=/; max-age=31536000; samesite=lax`;
+	}
 </script>
 
-<SplitPane
-	bind:sizes
-	{panes}
-	onresizeend={({ sizes }) => {
-		document.cookie = `split-pane=${encodeURIComponent(JSON.stringify(sizes))}; path=/; max-age=31536000; samesite=lax`;
-	}}
-/>
+<SplitPane bind:sizes bind:collapsed {panes} onresizeend={save} />
 ```
 
 **Props:** `SplitPaneProps`
 
 ### SplitPaneSizes
 
-Sizes by pane id, as percentages of the room the panes share. Plain JSON, safe to store.
+Sizes by pane id, as percentages of the room the panes share. Plain JSON, safe to store. The entry
+of a collapsed pane is the size it comes back to, and the open panes share the whole room in
+proportion to theirs.
 
 ### SplitPaneProps<Pane extends SplitPanePane = SplitPanePane>
 
 Props of `SplitPane`. `class` and every other attribute go to the root element.
 
-| Member         | Type                                                      | Default        | Description                                                                                                                                              |
-| -------------- | --------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `panes`        | `readonly Pane[]`                                         |                | The panes, in order. Each id must be non-empty and unique; SplitPane throws otherwise.                                                                   |
-| `pane?`        | `Snippet<[pane: Pane, state: SplitPaneState]>`            |                | Renders the content of every pane, in place of the panes' own `content`.                                                                                 |
-| `children?`    | `never`                                                   |                | Not available: the data source owns the structure.                                                                                                       |
-| `sizes?`       | `SplitPaneSizes`                                          |                | Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes. |
-| `orientation?` | `SplitPaneOrientation`                                    | `'horizontal'` | The axis the panes line up on. A vertical SplitPane needs a height.                                                                                      |
-| `step?`        | `number`                                                  | `5`            | Percentage points an arrow key moves a separator by.                                                                                                     |
-| `disabled?`    | `boolean`                                                 | `false`        | Stops resizing by pointer and keyboard, also during a drag, and takes the separators out of the tab order.                                               |
-| `labels?`      | `SplitPaneLabels<NoInfer<Pane>>`                          |                | Accessible names, to translate or change them.                                                                                                           |
-| `onresize?`    | `(event: SplitPaneResizeEvent<NoInfer<Pane>>) => void`    |                | Runs for each change of sizes a person makes, after `sizes` is written.                                                                                  |
-| `onresizeend?` | `(event: SplitPaneResizeEndEvent<NoInfer<Pane>>) => void` |                | Runs once at the end of a drag or key press that changed something: the place to save `sizes`.                                                           |
+| Member               | Type                                                      | Default        | Description                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `panes`              | `readonly Pane[]`                                         |                | The panes, in order. Each id must be non-empty and unique; SplitPane throws otherwise.                                                                                 |
+| `pane?`              | `Snippet<[pane: Pane, state: SplitPaneState]>`            |                | Renders the content of every pane, in place of the panes' own `content`.                                                                                               |
+| `children?`          | `never`                                                   |                | Not available: the data source owns the structure.                                                                                                                     |
+| `sizes?`             | `SplitPaneSizes`                                          |                | Sizes by pane id, as percentages; they win over the panes' own `size` and are scaled to add up to 100. Bindable, and written only when a person resizes.               |
+| `collapsed?`         | `readonly string[]`                                       | `[]`           | Ids of the collapsed panes; those of panes that are not there or not `collapsible` have no effect. Bindable, and written only when a person collapses or opens a pane. |
+| `orientation?`       | `SplitPaneOrientation`                                    | `'horizontal'` | The axis the panes line up on. A vertical SplitPane needs a height.                                                                                                    |
+| `step?`              | `number`                                                  | `5`            | Percentage points an arrow key moves a separator by.                                                                                                                   |
+| `disabled?`          | `boolean`                                                 | `false`        | Stops resizing and collapsing by pointer and keyboard, also during a drag, and takes the separators out of the tab order.                                              |
+| `labels?`            | `SplitPaneLabels<NoInfer<Pane>>`                          |                | Accessible names, to translate or change them.                                                                                                                         |
+| `oncollapsedchange?` | `(collapsed: string[]) => void`                           |                | Runs when a person collapses or opens a pane, with the new `collapsed`, after it and `sizes` are written.                                                              |
+| `onresize?`          | `(event: SplitPaneResizeEvent<NoInfer<Pane>>) => void`    |                | Runs for each change of sizes a person makes, collapsing included, after `sizes` is written.                                                                           |
+| `onresizeend?`       | `(event: SplitPaneResizeEndEvent<NoInfer<Pane>>) => void` |                | Runs once at the end of a drag or key press that changed something: the place to save `sizes` and `collapsed`.                                                         |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onresize`.
 
@@ -143,25 +167,27 @@ Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `onr
 
 One pane of a SplitPane. Extra members are kept and reach the snippets and the events.
 
-| Member     | Type                                          | Default | Description                                                                                                                                                                               |
-| ---------- | --------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`       | `string`                                      |         | Identity of the pane: sizes are stored by it. Non-empty and unique.                                                                                                                       |
-| `label`    | `string`                                      |         | Name of the pane. The default separator label uses it.                                                                                                                                    |
-| `content?` | `Snippet<[pane: any, state: SplitPaneState]>` |         | Renders the pane's content, unless a `pane` snippet on the component renders every pane. It receives this pane, extra members included, so the snippet may name the type of its own pane. |
-| `size?`    | `number`                                      |         | Initial size as a percentage of the room the panes share. Panes without one share the rest equally.                                                                                       |
-| `min?`     | `SplitPaneLimit`                              | `0`     | Smallest size, a percentage (`20`) or pixels (`'200px'`).                                                                                                                                 |
-| `max?`     | `SplitPaneLimit`                              | `100`   | Largest size, a percentage (`80`) or pixels (`'600px'`).                                                                                                                                  |
+| Member         | Type                                          | Default | Description                                                                                                                                                                               |
+| -------------- | --------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `string`                                      |         | Identity of the pane: sizes are stored by it. Non-empty and unique.                                                                                                                       |
+| `label`        | `string`                                      |         | Name of the pane. The default separator label uses it.                                                                                                                                    |
+| `content?`     | `Snippet<[pane: any, state: SplitPaneState]>` |         | Renders the pane's content, unless a `pane` snippet on the component renders every pane. It receives this pane, extra members included, so the snippet may name the type of its own pane. |
+| `size?`        | `number`                                      |         | Initial size as a percentage of the room the panes share. Panes without one share the rest equally.                                                                                       |
+| `min?`         | `SplitPaneLimit`                              | `0`     | Smallest size, a percentage (`20`) or pixels (`'200px'`).                                                                                                                                 |
+| `max?`         | `SplitPaneLimit`                              | `100`   | Largest size, a percentage (`80`) or pixels (`'600px'`).                                                                                                                                  |
+| `collapsible?` | `boolean`                                     | `false` | Whether the pane can collapse to nothing.                                                                                                                                                 |
 
 ### SplitPaneState
 
 What a pane's `content` snippet and the `pane` snippet receive about the pane they render.
 
-| Member        | Type                   | Default | Description                                              |
-| ------------- | ---------------------- | ------- | -------------------------------------------------------- |
-| `size`        | `number`               |         | Size shown, as a percentage of the room the panes share. |
-| `index`       | `number`               |         | Position of the pane in the list.                        |
-| `count`       | `number`               |         | Number of panes.                                         |
-| `orientation` | `SplitPaneOrientation` |         | The orientation of the SplitPane.                        |
+| Member        | Type                   | Default | Description                                                  |
+| ------------- | ---------------------- | ------- | ------------------------------------------------------------ |
+| `size`        | `number`               |         | Size shown, as a percentage of the room the panes share.     |
+| `index`       | `number`               |         | Position of the pane in the list.                            |
+| `count`       | `number`               |         | Number of panes.                                             |
+| `orientation` | `SplitPaneOrientation` |         | The orientation of the SplitPane.                            |
+| `collapsed`   | `boolean`              |         | Whether the pane is collapsed: it stays mounted with size 0. |
 
 ### SplitPaneOrientation
 
@@ -218,14 +244,14 @@ Accessible names a SplitPane writes.
 
 Passed to `onresize` for each change of sizes.
 
-| Member          | Type                            | Default | Description                                                      |
-| --------------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
-| `previousSizes` | `SplitPaneSizes`                |         | The sizes before the change.                                     |
-| `sizes`         | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
-| `before`        | `Pane`                          |         | The pane before the separator that moved.                        |
-| `after`         | `Pane`                          |         | The pane after the separator that moved.                         |
-| `source`        | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
-| `event`         | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
+| Member          | Type                            | Default | Description                                                                             |
+| --------------- | ------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `previousSizes` | `SplitPaneSizes`                |         | The sizes before the change.                                                            |
+| `sizes`         | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended, as `sizes` holds them. |
+| `before`        | `Pane`                          |         | The pane before the separator that moved.                                               |
+| `after`         | `Pane`                          |         | The pane after the separator that moved.                                                |
+| `source`        | `SplitPaneResizeSource`         |         | What moved the separator.                                                               |
+| `event`         | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                                        |
 
 ### SplitPaneResizeSource
 
@@ -239,26 +265,26 @@ type SplitPaneResizeSource = 'pointer' | 'keyboard';
 
 What the events of a resize have in common.
 
-| Member   | Type                            | Default | Description                                                      |
-| -------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
-| `sizes`  | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
-| `before` | `Pane`                          |         | The pane before the separator that moved.                        |
-| `after`  | `Pane`                          |         | The pane after the separator that moved.                         |
-| `source` | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
-| `event`  | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
+| Member   | Type                            | Default | Description                                                                             |
+| -------- | ------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `sizes`  | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended, as `sizes` holds them. |
+| `before` | `Pane`                          |         | The pane before the separator that moved.                                               |
+| `after`  | `Pane`                          |         | The pane after the separator that moved.                                                |
+| `source` | `SplitPaneResizeSource`         |         | What moved the separator.                                                               |
+| `event`  | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                                        |
 
 ### SplitPaneResizeEndEvent<Pane extends SplitPanePane = SplitPanePane>
 
 Passed to `onresizeend` once per drag or key press that changed something.
 
-| Member       | Type                            | Default | Description                                                      |
-| ------------ | ------------------------------- | ------- | ---------------------------------------------------------------- |
-| `startSizes` | `SplitPaneSizes`                |         | The sizes when it started.                                       |
-| `sizes`      | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended. |
-| `before`     | `Pane`                          |         | The pane before the separator that moved.                        |
-| `after`      | `Pane`                          |         | The pane after the separator that moved.                         |
-| `source`     | `SplitPaneResizeSource`         |         | What moved the separator.                                        |
-| `event`      | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                 |
+| Member       | Type                            | Default | Description                                                                             |
+| ------------ | ------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| `startSizes` | `SplitPaneSizes`                |         | The sizes when it started.                                                              |
+| `sizes`      | `SplitPaneSizes`                |         | The sizes after the change, or when the drag or key press ended, as `sizes` holds them. |
+| `before`     | `Pane`                          |         | The pane before the separator that moved.                                               |
+| `after`      | `Pane`                          |         | The pane after the separator that moved.                                                |
+| `source`     | `SplitPaneResizeSource`         |         | What moved the separator.                                                               |
+| `event`      | `PointerEvent \| KeyboardEvent` |         | The pointer or keyboard event behind the change.                                        |
 
 ## Examples
 
@@ -368,6 +394,41 @@ Passed to `onresizeend` once per drag or key press that changed something.
 	/>
 </div>
 <p>Files stays between 160px and 320px at any width; Editor keeps at least 30%.</p>
+
+{#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
+		<strong>{entry.label}</strong>
+		<span>{Math.round(state.size)}%</span>
+	</div>{/snippet}
+```
+
+### Collapsible
+
+```svelte
+<script lang="ts">
+	import { SplitPane } from '@tosic/uikit-svelte/split-pane';
+
+	let collapsed = $state<string[]>(['inspector']);
+</script>
+
+<div class="frame">
+	<SplitPane
+		style="height: 200px"
+		bind:collapsed
+		pane={summary}
+		panes={[
+			{ id: 'sidebar', label: 'Sidebar', size: 25, min: '120px', collapsible: true },
+			{ id: 'editor', label: 'Editor', min: 20 },
+			{ id: 'inspector', label: 'Inspector', size: 25, min: '120px', collapsible: true }
+		]}
+	/>
+</div>
+<p>
+	Drag a line past half the smallest size of the pane beside it, or focus the line and press Enter.
+</p>
+<p>
+	<button type="button" onclick={() => (collapsed = [])}>Open all</button>
+	collapsed: {JSON.stringify(collapsed)}
+</p>
 
 {#snippet summary(entry: { label: string }, state: { size: number })}<div class="pane">
 		<strong>{entry.label}</strong>

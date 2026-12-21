@@ -3,14 +3,28 @@ import { untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { validateIds } from '../../utils/ids.js';
 import {
+	backSizes,
+	closeBounds,
+	collapsedIds,
+	drag as dragTo,
+	openSizes,
+	reach,
+	storedSizes,
+	type Grip,
+	type Layout
+} from './collapsing.js';
+import { moved, type Gesture } from './gesture.js';
+import { keyChange } from './keys.js';
+import { limitsCss } from './limits-css.js';
+import { directionSign, measureRoom } from './measure.js';
+import {
 	distribute,
 	keepSizes,
-	moveSeparator,
 	readLimits,
 	resolveBounds,
 	sameSizes,
 	validateStep,
-	type ParsedLimit
+	type Bounds
 } from './sizing.js';
 import type {
 	SplitPaneOrientation,
@@ -28,47 +42,21 @@ type SplitPaneModelOptions<Pane extends SplitPanePane> = {
 	orientation: () => SplitPaneOrientation;
 	step: () => number;
 	disabled: () => boolean;
-	/** Runs for each change; the owner stores the sizes. */
+	collapsed: () => readonly string[] | undefined;
+	/** Runs before the events of a change, so that they find it stored. `collapsed` is only given when it changed. */
+	store: (sizes: SplitPaneSizes, collapsed?: string[]) => void;
+	oncollapsedchange: (collapsed: string[]) => void;
+	/** Runs for each change, one that collapses or opens a pane included. */
 	onresize: (event: SplitPaneResizeEvent<Pane>) => void;
 	onresizeend: (event: SplitPaneResizeEndEvent<Pane>) => void;
-};
-
-/** One drag or key press. Every move is computed from the sizes at its start. */
-type Gesture<Pane extends SplitPanePane> = {
-	readonly panes: readonly Pane[];
-	/** Index of the pane before the separator. */
-	readonly index: number;
-	readonly source: SplitPaneResizeSource;
-	/** Pixels the panes share. */
-	readonly room: number;
-	readonly start: readonly number[];
-	/** The stored sizes at the start, those of absent panes included. */
-	readonly startSizes: SplitPaneSizes;
-	sizes: readonly number[];
-	changed: boolean;
-	event: PointerEvent | KeyboardEvent;
-	/** Lets go of the pointer. */
-	readonly release?: () => void;
 };
 
 function byId(panes: readonly SplitPanePane[], sizes: readonly number[]): SplitPaneSizes {
 	return Object.fromEntries(panes.map(({ id }, index) => [id, sizes[index]]));
 }
 
-/** What both resize events say about the separator that moved. */
-function moved<Pane extends SplitPanePane>(
-	{ panes, index, source }: Gesture<Pane>,
-	event: PointerEvent | KeyboardEvent
-) {
-	return { before: panes[index], after: panes[index + 1], source, event };
-}
-
-function toCss(limit: ParsedLimit | undefined, none: string): string {
-	if (!limit) return none;
-
-	if (limit.unit === 'px') return `${limit.value}px`;
-
-	return `calc(var(--ui-split-pane-room) * ${limit.value} / 100)`;
+function collapsibles(panes: readonly SplitPanePane[]): boolean[] {
+	return panes.map(({ collapsible }) => !!collapsible);
 }
 
 /**
@@ -81,14 +69,17 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	readonly panes: readonly Pane[];
 	/** The ids in order and the props a drag depends on, as one value: a drag ends when it changes. */
 	readonly setup: string;
-	/** Sizes asked for, by index. The CSS gets these. */
+	/** Whether each pane is collapsed, by index. Only a collapsible pane can be. */
+	readonly closed: readonly boolean[];
+	/** Sizes asked for, by index, with 0 for collapsed panes. The CSS gets these. */
 	readonly sizes: readonly number[];
 	/** Sizes within the limits, by index, as the browser shows them. */
 	readonly shown: readonly number[];
+	/** The root, while it is mounted. */
+	root: HTMLElement | undefined;
 
 	readonly #options: SplitPaneModelOptions<Pane>;
 	readonly #separators = new SvelteSet<HTMLElement>();
-	#root: HTMLElement | undefined;
 	#gesture: Gesture<Pane> | undefined;
 	/** Id of the pane before the separator being dragged. */
 	#resizing = $state<string>();
@@ -102,6 +93,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		this.#limits.some(({ min, max }) => min?.unit === 'px' || max?.unit === 'px')
 	);
 	readonly #bounds = $derived.by(() => resolveBounds(this.#limits, this.#room));
+	/** Sizes asked for by index, with the size a collapsed pane had. */
+	readonly #asked: readonly number[];
 
 	constructor(options: SplitPaneModelOptions<Pane>) {
 		this.#options = options;
@@ -114,8 +107,12 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		this.setup = $derived(
 			JSON.stringify([options.orientation(), options.disabled(), this.panes.map(({ id }) => id)])
 		);
-		this.sizes = $derived(this.#follow(this.panes, options.sizes()));
-		this.shown = $derived(distribute(this.sizes, this.#bounds));
+		this.closed = $derived(
+			this.panes.map(({ id, collapsible }) => !!collapsible && !!options.collapsed()?.includes(id))
+		);
+		this.#asked = $derived(this.#follow(this.panes, options.sizes()));
+		this.sizes = $derived(openSizes(this.#asked, this.closed));
+		this.shown = $derived(distribute(this.sizes, closeBounds(this.#bounds, this.closed)));
 	}
 
 	/** Id of the pane before the separator being dragged, if any. */
@@ -138,18 +135,23 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 	/** The limits of a pane as CSS lengths. */
 	limits(index: number): { min: string; max: string } {
-		const { min, max } = this.#limits[index];
-
-		return { min: toCss(min, '0px'), max: toCss(max, 'none') };
+		return limitsCss(this.#limits, this.closed, index);
 	}
 
 	/** The smallest and largest size of a pane that the separator after it can reach now. */
 	reach(index: number): { min: number; max: number } {
-		const [min, max] = [-Infinity, Infinity].map(
-			(delta) => moveSeparator(this.shown, this.#bounds, index, delta)[index]
-		);
+		return reach(this.#grip(this.panes, index, this.#layout(this.shown), this.#bounds));
+	}
 
-		return { min, max };
+	#layout(sizes: readonly number[]): Layout {
+		const { closed } = this;
+		const ids = this.panes.map(({ id }) => id);
+
+		return { sizes, closed, back: backSizes(ids, this.#asked, closed, this.#options.sizes()) };
+	}
+
+	#grip(panes: readonly Pane[], index: number, start: Layout, bounds: Bounds): Grip {
+		return { start, bounds, index, collapsible: collapsibles(panes) };
 	}
 
 	/**
@@ -158,43 +160,21 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	 */
 	observe(root: HTMLElement): () => void {
 		void this.setup;
-		this.#root = root;
+		this.root = root;
 		const follow = observeResize(() => (this.#room = this.#measure()));
 		const stops = this.#inPixels ? [root, ...this.#separators].map((each) => follow(each)) : [];
 
 		return () => {
 			for (const stop of stops) stop?.();
-			this.#root = undefined;
+			this.root = undefined;
 		};
 	}
 
-	/** The pixels the panes share: the root's content box without the separators. */
+	/** The pixels the panes share, or 0 without a root. */
 	#measure(): number {
-		const root = this.#root;
-
-		if (!root) return 0;
-
-		const { paddingLeft, paddingRight, paddingTop, paddingBottom } = getComputedStyle(root);
-		const separators = [...this.#separators];
-		const across = this.#options.orientation() === 'horizontal';
-		const [size, paddings, taken] = across
-			? [root.clientWidth, [paddingLeft, paddingRight], separators.map((each) => each.offsetWidth)]
-			: [
-					root.clientHeight,
-					[paddingTop, paddingBottom],
-					separators.map((each) => each.offsetHeight)
-				];
-
-		return [...paddings.map(parseFloat), ...taken].reduce((left, each) => left - each, size);
-	}
-
-	/** 1, or -1 where the panes run from right to left. */
-	#sign(separator: Element): number {
-		const reversed =
-			this.#options.orientation() === 'horizontal' &&
-			getComputedStyle(separator).direction === 'rtl';
-
-		return reversed ? -1 : 1;
+		return this.root
+			? measureRoom(this.root, [...this.#separators], this.#options.orientation())
+			: 0;
 	}
 
 	/**
@@ -213,7 +193,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			activation: distance(0),
 			disabled: this.#options.disabled,
 			onStart: ({ originalEvent }) => {
-				sign = this.#sign(separator);
+				sign = directionSign(separator, this.#options.orientation());
 				gesture = this.#begin(id(), 'pointer', originalEvent, () => drag.cancel());
 				if (gesture) this.#resizing = id();
 			},
@@ -221,8 +201,9 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 				if (!gesture || !owns()) return;
 
 				const pixels = this.#options.orientation() === 'horizontal' ? movement.x : movement.y;
+				const delta = ((pixels * sign) / gesture.room) * 100;
 
-				this.#move(((pixels * sign) / gesture.room) * 100, originalEvent);
+				this.#move((grip) => dragTo(grip, delta), originalEvent);
 			},
 			onEnd: finish,
 			onCancel: finish
@@ -240,32 +221,42 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	}
 
 	/**
-	 * Handles a key on the separator after the pane with this id: arrow keys, Home and End. The key
-	 * press ends with `onresizeend` unless `onresize` interrupted the gesture first.
+	 * Handles a key on the separator after the pane with this id. Holding Enter toggles once. The key
+	 * press ends with `onresizeend` unless a callback interrupted the gesture first.
 	 */
 	keydown(id: string, event: KeyboardEvent & { currentTarget: HTMLElement }): void {
 		if (event.altKey || event.ctrlKey || event.metaKey || this.#options.disabled()) return;
 
-		const horizontal = this.#options.orientation() === 'horizontal';
-		const step = this.#options.step() * this.#sign(event.currentTarget);
-		const deltas: Record<string, number> = {
-			Home: -Infinity,
-			End: Infinity,
-			[horizontal ? 'ArrowLeft' : 'ArrowUp']: -step,
-			[horizontal ? 'ArrowRight' : 'ArrowDown']: step
-		};
+		const orientation = this.#options.orientation();
+		const index = this.panes.findIndex((pane) => pane.id === id);
+		const change = keyChange(
+			event.key,
+			orientation,
+			this.#options.step() * directionSign(event.currentTarget, orientation),
+			collapsibles(this.panes),
+			index
+		);
 
-		if (!Object.hasOwn(deltas, event.key)) return;
+		if (!change) return;
 
 		event.preventDefault();
+
+		if (event.key === 'Enter' && event.repeat) return;
 
 		const gesture = this.#begin(id, 'keyboard', event);
 
 		if (gesture) {
-			this.#move(deltas[event.key], event);
+			this.#move(change, event);
 
 			if (this.#gesture === gesture) this.#end(event);
 		}
+	}
+
+	/** Ends a drag when `collapsed` was changed by anything but the drag itself. */
+	checkCollapsed(): void {
+		const closed = this.#gesture?.layout.closed;
+
+		if (closed?.some((shut, at) => shut !== this.closed[at])) this.interrupt();
 	}
 
 	/** Ends a drag that cannot go on, at the sizes it reached. */
@@ -291,7 +282,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 		if (this.#gesture || this.#options.disabled() || !panes[index + 1] || room <= 0) return;
 
-		const start = distribute(this.sizes, resolveBounds(this.#limits, room));
+		const bounds = closeBounds(resolveBounds(this.#limits, room), this.closed);
+		const start = this.#layout(distribute(this.sizes, bounds));
 
 		return (this.#gesture = {
 			panes,
@@ -300,7 +292,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			room,
 			start,
 			startSizes: this.#withAbsent(panes, start),
-			sizes: start,
+			layout: start,
 			changed: false,
 			event,
 			release
@@ -308,29 +300,39 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	}
 
 	/**
-	 * Moves the separator to `delta` percentage points from where the gesture started. When
-	 * `onresize` throws, the gesture still ends with `onresizeend` (unless `onresize` interrupted it,
-	 * which ended it already) and the error of `onresize` goes on; one from `onresizeend` is reported.
+	 * Shows and stores what `change` makes of the layout the gesture started with. `onresize` does not
+	 * run when `oncollapsedchange` interrupted the gesture: `onresizeend` has then told the result.
+	 * When either throws, the gesture still ends with `onresizeend`, unless it was interrupted, and the
+	 * error goes on; one from `onresizeend` is reported.
 	 */
-	#move(delta: number, event: PointerEvent | KeyboardEvent): void {
+	#move(change: (grip: Grip) => Layout, event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
-		const { panes, index, start, sizes: previous } = gesture;
+		const { panes, index, start, layout: previous } = gesture;
 		const bounds = resolveBounds(this.#limits, gesture.room);
-		const sizes = moveSeparator(start, bounds, index, delta);
+		const layout = change(this.#grip(panes, index, start, bounds));
+		const toggles = layout.closed.some((shut, at) => shut !== previous.closed[at]);
 
 		gesture.event = event;
 
-		if (sameSizes(sizes, previous)) return;
+		if (!toggles && sameSizes(layout.sizes, previous.sizes)) return;
 
-		gesture.sizes = sizes;
+		const sizes = this.#withAbsent(panes, layout);
+		const previousSizes = this.#withAbsent(panes, previous);
+		const collapsed = toggles
+			? collapsedIds(panes, layout, untrack(this.#options.collapsed) ?? [])
+			: undefined;
+
+		gesture.layout = layout;
 		gesture.changed = true;
 
 		try {
-			this.#options.onresize({
-				...moved(gesture, event),
-				sizes: this.#withAbsent(panes, sizes),
-				previousSizes: this.#withAbsent(panes, previous)
-			});
+			this.#options.store(sizes, collapsed);
+
+			if (collapsed) this.#options.oncollapsedchange(collapsed);
+
+			if (this.#gesture === gesture) {
+				this.#options.onresize({ ...moved(gesture, event), sizes, previousSizes });
+			}
 		} catch (error) {
 			if (this.#gesture === gesture) {
 				try {
@@ -345,8 +347,8 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	}
 
 	/** The sizes of these panes over the stored ones, so that a pane that is gone keeps its size. */
-	#withAbsent(panes: readonly Pane[], sizes: readonly number[]): SplitPaneSizes {
-		return { ...untrack(this.#options.sizes), ...byId(panes, sizes) };
+	#withAbsent(panes: readonly Pane[], layout: Layout): SplitPaneSizes {
+		return { ...untrack(this.#options.sizes), ...byId(panes, storedSizes(layout)) };
 	}
 
 	#clear(): void {
@@ -356,7 +358,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 	#end(event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
-		const { panes, startSizes, sizes, changed } = gesture;
+		const { panes, startSizes, layout, changed } = gesture;
 
 		this.#clear();
 
@@ -365,7 +367,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		untrack(() =>
 			this.#options.onresizeend({
 				...moved(gesture, event),
-				sizes: this.#withAbsent(panes, sizes),
+				sizes: this.#withAbsent(panes, layout),
 				startSizes
 			})
 		);

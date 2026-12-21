@@ -20,9 +20,9 @@ const breaking = () =>
 
 test('an onresizeend that throws after a drag ends it, and the next drag works', async () => {
 	const { errors, stop } = catchReportedErrors();
+	const onresizeend = breaking();
 
 	onTestFinished(stop);
-	const onresizeend = breaking();
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
 	const [from, to] = path(separators()[0], { x: 30 });
 
@@ -44,9 +44,9 @@ test('an onresizeend that throws after a drag ends it, and the next drag works',
 
 test('an onresizeend that throws after a key press ends it, and the next press works', async () => {
 	const { errors, stop } = catchReportedErrors();
+	const onresizeend = breaking();
 
 	onTestFinished(stop);
-	const onresizeend = breaking();
 	await renderSplit({ panes: panesOf('a', 'b'), onresizeend });
 	separators()[0].focus();
 
@@ -94,14 +94,14 @@ test('an onresize that throws on a key press still ends it, and no error is lost
 test('a key on a separator during a drag changes nothing, and the drag goes on', async () => {
 	const onresize = vi.fn();
 	const onresizeend = vi.fn();
-	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });
+	await renderSplit({ panes: panesOf({ collapsible: true }, 'b'), onresize, onresizeend });
 	const [from, to] = path(separators()[0], { x: 30 });
 
 	await mouseDrag(from, to);
 	expect(percentages()).toEqual([60, 40]);
 	onresize.mockClear();
 
-	await userEvent.keyboard('{ArrowRight}{End}');
+	await userEvent.keyboard('{ArrowRight}{End}{Enter}');
 
 	expect(onresize).not.toHaveBeenCalled();
 	expect(onresizeend).not.toHaveBeenCalled();
