@@ -1,4 +1,4 @@
-import { expect, onTestFinished, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Point } from '@tosic/uikit-core/attachments';
 import { expectContract } from '../../test/contract.js';
 import { centre, firePointer } from '../../test/sortable-fixtures.js';
@@ -10,6 +10,7 @@ import {
 	pass,
 	renderToaster,
 	rootElement,
+	setDirection,
 	settle,
 	stampEvents,
 	toastElement,
@@ -65,8 +66,7 @@ test.each([
 	['top-center', 'ltr', ['up']],
 	['bottom-center', 'rtl', ['down']]
 ] as const)('a toast at %s (%s) is swiped away only to the %s', async (position, dir, allowed) => {
-	document.documentElement.dir = dir;
-	onTestFinished(() => document.documentElement.removeAttribute('dir'));
+	setDirection(dir);
 	addStyles(closingStyles);
 	const ondismiss = vi.fn();
 	const { store } = await renderToaster({ position });

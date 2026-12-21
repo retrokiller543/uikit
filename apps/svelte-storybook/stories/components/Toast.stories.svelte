@@ -1,8 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
-	import { expect, userEvent, waitFor, within } from 'storybook/test';
+	import { expect, waitFor } from 'storybook/test';
 	import { Dialog } from '@tosic/uikit-svelte/dialog';
 	import { Toaster, createToaster, toast } from '@tosic/uikit-svelte/toast';
+	import { body, found, press, settle, shown, toasts } from './Toast.play.js';
 	import type {
 		ToastItemState,
 		ToastLayout,
@@ -32,33 +33,6 @@
 		warning: '!',
 		danger: '×'
 	};
-
-	// Play functions open toasts through the story's own buttons. A Toaster gets
-	// `duration={Infinity}` where its toasts would time out, so nothing depends on real time, and
-	// end by letting the toasts' own entry animations finish, so the a11y check that follows sees
-	// their final colours.
-	const body = () => within(document.body);
-	const toasts = () => [...document.querySelectorAll<HTMLElement>('[data-ui-toast]')];
-	const shown = () => toasts().filter((toast) => !toast.hasAttribute('data-hidden'));
-
-	async function press(...names: string[]): Promise<void> {
-		for (const name of names) await userEvent.click(body().getByRole('button', { name }));
-	}
-
-	async function settle(): Promise<void> {
-		const animations = toasts().flatMap((toast) => toast.getAnimations({ subtree: true }));
-
-		await Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
-	}
-
-	/** Finds text in a toast and waits until the toasts have finished entering. */
-	async function found(text: string): Promise<HTMLElement> {
-		const element = await body().findByText(text);
-
-		await settle();
-
-		return element;
-	}
 
 	function later<Value>(ms: number, run: () => Value): Promise<Value> {
 		return new Promise((resolve, reject) =>

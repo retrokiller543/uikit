@@ -9,6 +9,7 @@ import {
 	dragMarkup,
 	renderToaster,
 	rootElement,
+	setDirection,
 	settle,
 	toastElement,
 	toastElements
@@ -44,8 +45,7 @@ function expectAt(box: DOMRect, position: ToastPosition, dir: 'ltr' | 'rtl'): vo
 test.each(cases)(
 	'%s puts the newest toast at that edge without a theme (%s, %s)',
 	async (position, dir, layout) => {
-		document.documentElement.dir = dir;
-		onTestFinished(() => document.documentElement.removeAttribute('dir'));
+		setDirection(dir);
 		const { store } = await renderToaster({ position, layout });
 
 		store('One');

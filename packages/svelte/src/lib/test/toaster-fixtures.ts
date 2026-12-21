@@ -25,6 +25,12 @@ export function withoutMoveBefore(): void {
 	onTestFinished(() => void Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
 }
 
+/** Sets the document's text direction until the test ends. */
+export function setDirection(dir: 'ltr' | 'rtl'): void {
+	document.documentElement.dir = dir;
+	onTestFinished(() => document.documentElement.removeAttribute('dir'));
+}
+
 /** Renders the host with a store of its own. */
 export async function renderToaster(props: HostProps = {}) {
 	const store: ToasterStore = props.toaster ?? createToaster();

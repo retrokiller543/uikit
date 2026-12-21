@@ -49,6 +49,10 @@ function span(title: string): [near: number, far: number] {
 	];
 }
 
+/** How visible the content of a toast is, as the computed opacity. */
+const content = (title: string) =>
+	getComputedStyle(toastElement(title).querySelector('[data-ui-toast-content]')!).opacity;
+
 const spread = { Three: [0, 60], Two: [80, 120], One: [140, 230] };
 
 function expectSpread(): void {
@@ -168,8 +172,6 @@ test('without a theme a pile shows the front toast alone and spreads without gap
 	store('One');
 	store('Two');
 	await settle();
-	const content = (title: string) =>
-		getComputedStyle(toastElement(title).querySelector('[data-ui-toast-content]')!).opacity;
 
 	expect(span('One')[1]).toBe(span('Two')[1]);
 	expect([content('One'), content('Two')]).toEqual(['0', '1']);
@@ -183,6 +185,7 @@ test('without a theme a pile shows the front toast alone and spreads without gap
 	expect([content('One'), content('Two')]).toEqual(['1', '1']);
 });
 
+/** The pointer rests away from both corners, so that no toast is hovered. */
 test.each([
 	['bottom-end', 'top-start'],
 	['top-start', 'bottom-end']
@@ -196,7 +199,6 @@ test.each([
 		expect(position === 'top-start' ? left : clientWidth - right).toBe(0);
 	};
 
-	// Away from both corners, so that no toast is hovered.
 	await mouse('Moved', { x: clientWidth / 2, y: document.documentElement.clientHeight / 2 });
 	await settle();
 	expectPiled();

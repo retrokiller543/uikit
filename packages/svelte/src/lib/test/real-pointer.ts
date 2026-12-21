@@ -59,8 +59,17 @@ export async function mouseDrag(
 		);
 }
 
+/** Drags the mouse or pen from one point to another and lets go there. */
+export async function mouseSwipe(
+	from: Point,
+	to: Point,
+	pointerType?: 'mouse' | 'pen'
+): Promise<void> {
+	await mouseDrag(from, to, pointerType);
+	await mouse('Released', to, pointerType);
+}
+
 /** Presses and releases the mouse there. */
 export async function mouseClick(at: Point): Promise<void> {
-	await mouseDrag(at, at);
-	await mouse('Released', at);
+	await mouseSwipe(at, at);
 }
