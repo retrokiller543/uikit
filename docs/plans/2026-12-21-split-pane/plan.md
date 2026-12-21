@@ -241,6 +241,7 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
 - **Home and End** collapse nothing, and open a collapsed pane that grows. Holding Enter toggles once.
 - **Opening one of several collapsed panes from the app** gives it a share in proportion, which can
   differ from the size it had: 25/50/25 with both sides collapsed opens one side at 33.
-- **Opening gives the room back exactly** when nothing changed since the person collapsed the pane. The
-  model remembers the layout from before; after a reload the nearest pane gives the room first.
+- **Opening with a key gives the room back exactly** when nothing changed since the person collapsed
+  the pane, sizes set by the app included. The model remembers the layout from before. After a reload,
+  and when a drag opens the pane, the nearest pane gives the room first.
 - **The app changing `collapsed` during a drag** ends that drag with one `onresizeend`.
