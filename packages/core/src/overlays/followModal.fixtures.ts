@@ -55,12 +55,17 @@ export function openModal(parent?: Element): HTMLDialogElement {
 	return dialog;
 }
 
+/** Takes a method off a prototype until the test ends, like a browser without it. */
+export function without(prototype: object, name: string): void {
+	const descriptor = Object.getOwnPropertyDescriptor(prototype, name)!;
+
+	Reflect.deleteProperty(prototype, name);
+	cleanups.push(() => Object.defineProperty(prototype, name, descriptor));
+}
+
 /** Makes the module fall back to `insertBefore` for the rest of the test. */
 export function withoutMoveBefore(): void {
-	const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'moveBefore')!;
-
-	Reflect.deleteProperty(Element.prototype, 'moveBefore');
-	cleanups.push(() => Object.defineProperty(Element.prototype, 'moveBefore', descriptor));
+	without(Element.prototype, 'moveBefore');
 }
 
 /** Waits until the mutations made so far have been observed, and then for a frame. */

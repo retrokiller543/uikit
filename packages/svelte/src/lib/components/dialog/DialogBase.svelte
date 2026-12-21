@@ -185,16 +185,16 @@
 		return !(source === 'escape' && !closeOnEscape) && !defaultPrevented;
 	}
 
-	// Chromium makes a second Escape without user activation in between uncancelable on `cancel`,
-	// so Escape is decided on keydown, where a prevented event never becomes a close request.
+	// Escape is decided on keydown, where a prevented event never becomes a close request, because
+	// Chromium makes a second Escape without user activation in between uncancelable on `cancel`.
+	// An open popover inside the dialog takes this Escape through the browser's close-watcher stack,
+	// except a manual one, which has no close watcher.
 	function handleKeydown(event: KeyboardEvent): void {
 		if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
 		if (event.target instanceof Element && event.target.closest('dialog') !== event.currentTarget) {
 			return;
 		}
 
-		// An open popover inside the dialog takes this Escape through the browser's close-watcher stack,
-		// except a manual one, which has no close watcher.
 		if (element?.querySelector(':popover-open:not([popover=manual])')) return;
 
 		if (allowClose('escape', event.currentTarget as HTMLDialogElement)) {

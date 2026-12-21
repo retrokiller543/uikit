@@ -45,14 +45,26 @@ test('content gets the toast and a dismiss function', async () => {
 	expect(toastElements()).toHaveLength(0);
 });
 
-test('Escape closes an open popover inside a toast before the toast', async () => {
+/** Opens a toast with a popover of this kind inside it, and focuses the toast's button. */
+async function openPopover(kind: 'auto' | 'manual') {
 	const { store } = await renderToaster();
 
-	store.custom(markup('<div><button type="button">More</button><p popover="auto">Menu</p></div>'));
+	store.custom(
+		markup(`<div><button type="button">More</button><p popover="${kind}">Menu</p></div>`)
+	);
 	await settle();
+
 	const popover = toastElement('Menu').querySelector('p')!;
+
 	toastElement('Menu').querySelector('button')!.focus();
 	popover.showPopover();
+
+	return popover;
+}
+
+test('Escape closes an open popover inside a toast before the toast', async () => {
+	const popover = await openPopover('auto');
+
 	await userEvent.keyboard('{Escape}');
 	await settle();
 
@@ -66,15 +78,8 @@ test('Escape closes an open popover inside a toast before the toast', async () =
 });
 
 test('an open manual popover inside a toast does not take Escape', async () => {
-	const { store } = await renderToaster();
+	const popover = await openPopover('manual');
 
-	store.custom(
-		markup('<div><button type="button">More</button><p popover="manual">Menu</p></div>')
-	);
-	await settle();
-	const popover = toastElement('Menu').querySelector('p')!;
-	toastElement('Menu').querySelector('button')!.focus();
-	popover.showPopover();
 	expect(popover.matches(':popover-open')).toBe(true);
 	await userEvent.keyboard('{Escape}');
 	await settle();

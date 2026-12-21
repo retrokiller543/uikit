@@ -3,7 +3,13 @@ import { createRawSnippet } from 'svelte';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { press } from '../../test/press.js';
-import { mouse, mouseClick as click, mouseDrag as drag, touch } from '../../test/real-pointer.js';
+import {
+	mouse,
+	mouseClick as click,
+	mouseDrag as drag,
+	mouseSwipe as swipe,
+	touch
+} from '../../test/real-pointer.js';
 import { centre } from '../../test/sortable-fixtures.js';
 import { addStyles } from '../../test/styles.js';
 import { blank, renderRoomy, right } from '../../test/roomy-toaster.js';
@@ -20,14 +26,14 @@ import {
 	withoutMoveBefore
 } from '../../test/toaster-fixtures.js';
 
-/** Records the clicks that reach the document, until the test ends. */
-function recordClicks() {
-	const onclick = vi.fn();
+/** Records the events of this type that reach the document, until the test ends. */
+function recordEvents(type: 'click' | 'dragstart') {
+	const record = vi.fn();
 
-	document.addEventListener('click', onclick);
-	onTestFinished(() => document.removeEventListener('click', onclick));
+	document.addEventListener(type, record);
+	onTestFinished(() => document.removeEventListener(type, record));
 
-	return onclick;
+	return record;
 }
 
 test('a finger and a mouse swipe a toast away', async () => {
@@ -99,11 +105,13 @@ test.each(['swiped away', 'swiped back', 'closed by code'])(
 	async (how) => {
 		addStyles(closingStyles);
 		const { screen, store } = await renderRoomy();
+		const onclick = recordEvents('click');
 
 		store('Saved');
 		await settle();
-		const onclick = recordClicks();
+
 		const from = blank('Saved');
+
 		await drag(from, right(from, 60));
 		const end = right(from, how === 'swiped back' ? 1 : 60);
 		await mouse('Dragged', end);
@@ -127,13 +135,15 @@ test.each(['the keyboard', 'another pointer'])(
 	async (by) => {
 		addStyles(closingStyles);
 		const { screen, store } = await renderRoomy();
+		const onclick = recordEvents('click');
 
 		store('Saved');
 		await settle();
-		const onclick = recordClicks();
+
 		const from = blank('Saved');
 		const field = pageField(screen);
 		const opener = screen.getByRole('button', { name: 'Open outer' }).element() as HTMLElement;
+
 		await drag(from, right(from, 60));
 		store.dismiss();
 		await settle();
@@ -162,11 +172,13 @@ test.each(['the keyboard', 'another pointer'])(
 test('a click without a pointer id, as from an older browser, is swallowed too', async () => {
 	addStyles(closingStyles);
 	const { screen, store } = await renderRoomy();
+	const onclick = recordEvents('click');
 
 	store('Saved');
 	await settle();
-	const onclick = recordClicks();
+
 	const from = blank('Saved');
+
 	await drag(from, right(from, 60));
 	store.dismiss();
 	await settle();
@@ -285,8 +297,7 @@ test.each([true, false])(
 		expect(toastElement('Saved')).not.toHaveAttribute('data-swiping');
 		expect(ondismiss).not.toHaveBeenCalled();
 
-		await drag(from, right(from, 80));
-		await mouse('Released', right(from, 80));
+		await swipe(from, right(from, 80));
 		await settle();
 
 		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: 'swipe' }));
@@ -296,13 +307,15 @@ test.each([true, false])(
 
 test('a dialog under a toast closes only by a press and a release on its backdrop', async () => {
 	const { screen, store } = await renderRoomy();
+	const backdrop = { x: 5, y: 5 };
 
 	store('Saved with a long title');
 	press(screen, 'Open outer');
 	await settle();
+
 	const dialog = document.querySelector('dialog')!;
 	const text = centre(toastElement('Saved').querySelector('[data-ui-toast-title]')!);
-	const backdrop = { x: 5, y: 5 };
+
 	expect(dialog.contains(toastElement('Saved'))).toBe(true);
 	expect(text.y).toBeGreaterThan(dialog.getBoundingClientRect().bottom);
 
@@ -313,8 +326,7 @@ test('a dialog under a toast closes only by a press and a release on its backdro
 	expect(dialog.open).toBe(true);
 	getSelection()!.removeAllRanges();
 
-	await drag(backdrop, blank('Saved'));
-	await mouse('Released', blank('Saved'));
+	await swipe(backdrop, blank('Saved'));
 	await settle();
 	expect(dialog.open).toBe(true);
 
@@ -333,12 +345,10 @@ test.each([
 	['an image in a draggable element', `<div draggable="true">${picture()}</div>`, false],
 	['an image in a link', `<a href="#x">${picture()}</a>`, false]
 ])('a mouse drag from %s swipes or drags it', async (_, html, swipes) => {
-	const dragged = vi.fn();
+	const dragged = recordEvents('dragstart');
 	const ondismiss = vi.fn();
 	const { store } = await renderRoomy();
 
-	document.addEventListener('dragstart', dragged);
-	onTestFinished(() => document.removeEventListener('dragstart', dragged));
 	store.custom(
 		createRawSnippet(() => ({ render: () => `<div>${html}</div>` })),
 		{

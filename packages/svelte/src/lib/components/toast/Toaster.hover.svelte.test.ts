@@ -1,7 +1,7 @@
 // What stays hovered when the toast under the browser's own mouse or finger closes.
 import { expect, onTestFinished, test, vi } from 'vitest';
 import type { Point } from '@tosic/uikit-core/attachments';
-import { mouse, mouseClick, mouseDrag, touch } from '../../test/real-pointer.js';
+import { mouse, mouseClick, mouseSwipe, touch } from '../../test/real-pointer.js';
 import { blank, renderRoomy, right } from '../../test/roomy-toaster.js';
 import { centre } from '../../test/sortable-fixtures.js';
 import { addStyles } from '../../test/styles.js';
@@ -15,18 +15,24 @@ import {
 	toastElements,
 	type HostProps
 } from '../../test/toaster-fixtures.js';
+import type { ToasterStore } from './types.js';
 
 /** A theme whose toasts take a while to leave, and longer to close up. */
 const motion = `@keyframes t-out { to { opacity: 0 } }
 	[data-ui-toast][data-state=closing] { animation: t-out 80ms }
 	[data-ui-toast] { transition: translate 160ms linear }`;
 
+/** Opens the toasts One, Two and Three. */
+function openThree(store: ToasterStore): void {
+	for (const title of ['One', 'Two', 'Three']) store(title);
+}
+
 /** Opens three toasts whose timers run for a second, with the mouse on the one with this title. */
 async function renderHovered(title: string, props: HostProps = {}) {
 	await fakeTimers();
 	const rendered = await renderRoomy({ duration: 1000, ...props });
 
-	for (const each of ['One', 'Two', 'Three']) rendered.store(each);
+	openThree(rendered.store);
 
 	await settle();
 	await mouse('Moved', blank('Three'));
@@ -167,8 +173,7 @@ test('the pile stays spread after a toast is swiped away with the mouse', async 
 	await renderHovered('Three');
 	const from = blank('Three');
 
-	await mouseDrag(from, right(from, 60));
-	await mouse('Released', right(from, 60));
+	await mouseSwipe(from, right(from, 60));
 	await animationsEnd();
 
 	expect(titles()).toEqual(['One', 'Two']);
@@ -179,13 +184,14 @@ test('a toast closed by code while the others still move does not fold the pile'
 	addStyles(motion);
 	const { store } = await renderHovered('Three');
 	const at = centre(closeButton('Three'));
+	const folded = vi.fn();
+	const changes = new MutationObserver(folded);
 
 	swallowHover();
 	await mouseClick(at);
 	await settle();
 	expect(toastElement('One').getAnimations()).toHaveLength(1);
-	const folded = vi.fn();
-	const changes = new MutationObserver(folded);
+
 	changes.observe(rootElement(), { attributeFilter: ['data-expanded'] });
 	store.dismiss(store.toasts.find((toast) => toast.title === 'Two')!.id);
 	await animationsEnd();
@@ -204,7 +210,7 @@ test('a toast that appeared under a mouse that stands still counts as well', asy
 	await screen.unmount();
 	store.dismiss();
 	await renderRoomy({ toaster: store, duration: 1000 });
-	for (const title of ['One', 'Two', 'Three']) store(title);
+	openThree(store);
 
 	await animationsEnd();
 	expect(spread()).toBe(true);
@@ -223,7 +229,7 @@ test.each(['tapped', 'swiped'])(
 		await fakeTimers();
 		const { store } = await renderRoomy({ duration: 1000 });
 
-		for (const title of ['One', 'Two', 'Three']) store(title);
+		openThree(store);
 
 		await settle();
 		const from = how === 'tapped' ? centre(closeButton('Three')) : blank('Three');
@@ -245,6 +251,7 @@ test.each(['tapped', 'swiped'])(
 const withoutFocus = (title: string) =>
 	toastElement(title).addEventListener('mousedown', (event) => event.preventDefault());
 
+/** The protocol behind `touch` cannot lift one of two fingers, so a second one is only faked. */
 test('a finger holds the timers until it lifts, also when a second one came and went', async () => {
 	await fakeTimers();
 	const { store } = await renderRoomy({ duration: 1000, layout: 'list' });
@@ -255,7 +262,6 @@ test('a finger holds the timers until it lifts, also when a second one came and 
 	withoutFocus('One');
 	await touch('Start', blank('One'));
 
-	// The protocol behind `touch` cannot lift one of two fingers.
 	for (const type of ['pointerenter', 'pointerleave'])
 		toastElement('Two').dispatchEvent(
 			new PointerEvent(type, { pointerId: 99, pointerType: 'touch' })

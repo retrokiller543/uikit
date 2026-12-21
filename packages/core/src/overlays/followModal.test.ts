@@ -8,7 +8,8 @@ import {
 	expectOnTop,
 	follow,
 	openModal,
-	settle
+	settle,
+	without
 } from './followModal.fixtures.js';
 import { followModal } from './followModal.js';
 
@@ -25,8 +26,9 @@ test('moves a host mounted after a modal opened into it, above it', () => {
 test('moves a mounted host into a modal that opens later and back when it closes', async () => {
 	const { place, host } = addHost();
 	const sibling = document.createElement('p');
-	place.append(sibling);
 	const dialog = openModal();
+
+	place.append(sibling);
 	await settle();
 
 	expect(host.parentNode).toBe(dialog);
@@ -79,6 +81,7 @@ test('follows the modal opened last, whatever the document order', async () => {
 test('ignores a dialog that is open but not modal', async () => {
 	const { place, host } = addHost();
 	const dialog = addDialog();
+
 	dialog.show();
 	await settle();
 
@@ -231,8 +234,9 @@ test('shares one observer and disconnects it with the last host', async () => {
 
 test('shows a host that is connected after it was attached', async () => {
 	const { place, host } = addPlace();
-	place.remove();
 	const dialog = openModal();
+
+	place.remove();
 	follow(host);
 	expect(host.parentNode).toBe(place);
 
@@ -244,15 +248,10 @@ test('shows a host that is connected after it was attached', async () => {
 });
 
 test('leaves the host untouched without the Popover API', async () => {
-	const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')!;
 	const { place, host } = addPlace();
-	Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
 
-	try {
-		expect(followModal(host)).toBeUndefined();
-	} finally {
-		Object.defineProperty(HTMLElement.prototype, 'showPopover', descriptor);
-	}
+	without(HTMLElement.prototype, 'showPopover');
+	expect(followModal(host)).toBeUndefined();
 
 	openModal();
 	await settle();

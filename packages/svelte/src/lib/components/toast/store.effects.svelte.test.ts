@@ -65,9 +65,12 @@ test('an effect that dismisses a toast runs once', () => {
 
 test('an effect that attaches and detaches a Toaster runs once', () => {
 	const store = createToaster();
+
 	store('One');
+
 	const run = runEffect(() => {
 		const detach = toasterInternals(store).attach();
+
 		return detach;
 	});
 
@@ -99,6 +102,7 @@ test('the source function of promise keeps its own tracking', () => {
 		void store.promise(
 			() => {
 				calls++;
+
 				return Promise.resolve(count);
 			},
 			{ loading: 'Wait' }
