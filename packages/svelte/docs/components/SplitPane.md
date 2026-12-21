@@ -333,7 +333,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 
 <div class="frame">
 	<SplitPane
-		class="fill"
+		style="height: 200px"
 		pane={summary}
 		orientation="vertical"
 		panes={[
@@ -384,7 +384,7 @@ Passed to `onresizeend` once per drag or key press that changed something.
 
 <div class="frame">
 	<SplitPane
-		class="fill"
+		style="height: 200px"
 		aria-label="Workspace"
 		panes={[
 			{ id: 'files', label: 'Files', size: 25 },

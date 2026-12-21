@@ -11,6 +11,9 @@ export type Bounds = { min: readonly number[]; max: readonly number[] };
 
 const EPSILON = 1e-9;
 
+/** The least a pane weighs when the free space is shared out: the CSS grow factor is at least 1 for a size times 10000. */
+const MIN_WEIGHT = 1e-4;
+
 const PIXELS = /^(\d+\.?\d*|\.\d+)px$/;
 
 function fail(message: string): never {
@@ -194,8 +197,10 @@ export function sameSizes(a: readonly number[], b: readonly number[]): boolean {
 
 /**
  * The sizes the browser's flex algorithm shows for `sizes` within `bounds`: panes that break a limit
- * are frozen at it and the others share the rest in proportion, or equally when all of them are 0.
- * When limits cannot all hold, `min` wins and the total goes above 100, as in CSS.
+ * are frozen at it and the others keep their size and share what is left over (or give up what is
+ * missing) as flexbox does: by weight, which is at least `MIN_WEIGHT` so that panes of size 0 still
+ * share equally, or by size when shrinking. When limits cannot all hold, `min` wins and the total
+ * goes above 100, as in CSS.
  */
 export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 	const result = [...sizes];
@@ -209,11 +214,11 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 		if (open.length === 0) break;
 
 		const held = result.reduce((sum, size, index) => sum + (frozen[index] ? size : 0), 0);
-		const free = Math.max(100 - held, 0);
-		const grow = open.reduce((sum, index) => sum + sizes[index], 0);
-		const tentative = open.map((index) =>
-			grow > 0 ? (sizes[index] / grow) * free : free / open.length
-		);
+		const spare = Math.max(100 - held, 0) - open.reduce((sum, index) => sum + sizes[index], 0);
+		const weigh = (index: number) =>
+			spare < 0 ? sizes[index] : Math.max(sizes[index], MIN_WEIGHT);
+		const weights = open.reduce((sum, index) => sum + weigh(index), 0);
+		const tentative = open.map((index) => sizes[index] + (spare * weigh(index)) / weights);
 		const clamped = open.map((index, at) => clamp(index, tentative[at]));
 		const violation = clamped.reduce((sum, value, at) => sum + value - tentative[at], 0);
 

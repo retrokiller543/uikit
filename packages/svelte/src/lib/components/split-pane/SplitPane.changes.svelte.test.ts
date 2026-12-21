@@ -15,7 +15,8 @@ import type { SplitPanePane, SplitPaneSizes } from './types.js';
 function press(
 	panes: SplitPanePane[],
 	onresize: (model: SplitPaneModel<SplitPanePane>) => void,
-	disabled = () => false
+	disabled = () => false,
+	sizes: () => SplitPaneSizes | undefined = () => undefined
 ) {
 	const onresizeend = vi.fn();
 	const root = document.createElement('div');
@@ -35,7 +36,7 @@ function press(
 	const cleanup = $effect.root(() => {
 		const model: SplitPaneModel<SplitPanePane> = new SplitPaneModel({
 			panes: () => panes,
-			sizes: () => undefined,
+			sizes,
 			orientation: () => 'horizontal',
 			step: () => 5,
 			disabled,
@@ -60,6 +61,21 @@ test('a pane list changed in place during a key press does not change what the e
 	expect(onresizeend).toHaveBeenCalledOnce();
 	expect(Object.keys(onresizeend.mock.lastCall![0].sizes)).toEqual(['a', 'b', 'c']);
 	expect(onresizeend.mock.lastCall![0].before.id).toBe('a');
+});
+
+test('startSizes keeps an absent pane as it was, sizes shows what onresize changed', () => {
+	const panes = [...panesOf('a', 'b')];
+	let stored = $state<SplitPaneSizes>({ a: 40, b: 40, c: 20 });
+	const onresizeend = press(
+		panes,
+		() => (stored = { ...stored, c: 10 }),
+		() => false,
+		() => stored
+	);
+	const event = onresizeend.mock.lastCall![0];
+
+	expect(event.startSizes.c).toBe(20);
+	expect(event.sizes.c).toBe(10);
 });
 
 test('a key press that is interrupted by its own onresize ends once without throwing', () => {

@@ -69,7 +69,7 @@
 <Story name="Vertical" asChild play={playVertical}>
 	<div class="frame">
 		<SplitPane
-			class="fill"
+			style="height: 200px"
 			pane={summary}
 			orientation="vertical"
 			panes={[
@@ -98,7 +98,7 @@
 <Story name="Nested" asChild play={playNested}>
 	<div class="frame">
 		<SplitPane
-			class="fill"
+			style="height: 200px"
 			aria-label="Workspace"
 			panes={[
 				{ id: 'files', label: 'Files', size: 25 },

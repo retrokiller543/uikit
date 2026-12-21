@@ -172,22 +172,29 @@ test('a second finger on another separator does not disturb the drag', async () 
 	await expect.poll(percentages).toEqual([30, 30, 40]);
 });
 
-test('an onresize that throws ends the drag, and the next one works', async () => {
+test('an onresize that throws ends the drag with onresizeend once, and the next one works', async () => {
 	const onresize = vi.fn().mockImplementationOnce(() => {
 		throw new Error('broken');
 	});
+	const onresizeend = vi.fn();
 
 	const { errors, stop } = catchReportedErrors();
 
 	onTestFinished(stop);
-	await renderSplit({ panes: panesOf('a', 'b'), onresize });
+	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });
 	const [separator] = separators();
 	const [from, to] = path(separator, { x: 30 });
 
 	firePointer(separator, 'pointerdown', from);
 	firePointer(separator, 'pointermove', to);
-	expect(errors).toHaveLength(1);
+	expect(errors).toEqual([new Error('broken')]);
+	expect(onresizeend).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ sizes: { a: 60, b: 40 }, startSizes: { a: 50, b: 50 } })
+	);
 	await expect.poll(() => rootElement().hasAttribute('data-resizing')).toBe(false);
+
+	firePointer(separator, 'pointerup', to);
+	expect(onresizeend).toHaveBeenCalledOnce();
 
 	await mouseSwipe(...path(separator, { x: 30 }));
 	expect(percentages()).toEqual([70, 30]);

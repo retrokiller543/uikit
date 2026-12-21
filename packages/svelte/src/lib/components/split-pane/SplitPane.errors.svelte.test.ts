@@ -62,6 +62,35 @@ test('an onresizeend that throws after a key press ends it, and the next press w
 	expect(percentages()).toEqual([60, 40]);
 });
 
+test('an onresize that throws on a key press still ends it, and its error is the one thrown', async () => {
+	const { errors, stop } = catchReportedErrors();
+
+	onTestFinished(stop);
+	const onresize = vi.fn().mockImplementationOnce(() => {
+		throw new Error('from onresize');
+	});
+
+	const onresizeend = vi.fn().mockImplementationOnce(() => {
+		throw new Error('from onresizeend');
+	});
+
+	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });
+	separators()[0].focus();
+
+	await userEvent.keyboard('{ArrowRight}');
+
+	expect(errors).toEqual([new Error('from onresize')]);
+	expect(onresizeend).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ sizes: { a: 55, b: 45 }, source: 'keyboard' })
+	);
+	expect(rootElement()).not.toHaveAttribute('data-resizing');
+
+	await userEvent.keyboard('{ArrowRight}');
+
+	expect(onresizeend).toHaveBeenCalledTimes(2);
+	expect(percentages()).toEqual([60, 40]);
+});
+
 test('a key on a separator during a drag changes nothing, and the drag goes on', async () => {
 	const onresize = vi.fn();
 	const onresizeend = vi.fn();

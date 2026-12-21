@@ -293,6 +293,19 @@ describe('distribute', () => {
 		expect(distribute([0, 100], free(2))).toEqual([0, 100]);
 	});
 
+	test('sizes below the smallest weight share what is left equally, as the CSS does', () => {
+		const result = distribute([0, 0.0001, 99.9999], bounds([0, 0, 0], [100, 100, 50]));
+
+		expect(result[0]).toBeCloseTo(25);
+		expect(result[1]).toBeCloseTo(25);
+		expect(result[2]).toBe(50);
+	});
+
+	test('sizes that fit their limits stay as they are, a pane of 0 included', () => {
+		expect(distribute([0, 0.00005, 99.99995], free(3))).toEqual([0, 0.00005, 99.99995]);
+		expect(distribute([0, 100], bounds([0, 0], [100, 100]))).toEqual([0, 100]);
+	});
+
 	test('min wins over a lower max', () => {
 		expect(distribute([50, 50], bounds([60, 0], [30, 100]))).toEqual([60, 40]);
 	});

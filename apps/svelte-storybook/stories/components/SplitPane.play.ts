@@ -4,7 +4,10 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 // Play functions check what the unit tests don't: the theme's cursors, the keyboard through the
 // real markup and the ARIA values the separators tell.
 
-type Play = (context: { canvasElement: HTMLElement }) => Promise<void>;
+type Play = (context: { canvasElement: HTMLElement; globals: { theme?: string } }) => Promise<void>;
+
+/** Cursors come from a theme's stylesheet, so they are only checked with a theme (not `none`). */
+const themed = ({ globals }: { globals: { theme?: string } }) => globals.theme !== 'none';
 
 /** The separators of the story, in document order. */
 const separators = (root: HTMLElement) => within(root).getAllByRole('separator') as HTMLElement[];
@@ -26,11 +29,12 @@ export const playKeyboard: Play = async ({ canvasElement }) => {
 };
 
 /** A vertical SplitPane has horizontal separators and the row cursor. */
-export const playVertical: Play = async ({ canvasElement }) => {
+export const playVertical: Play = async (context) => {
+	const { canvasElement } = context;
 	const [separator] = separators(canvasElement);
 
 	await expect(separator).toHaveAttribute('aria-orientation', 'horizontal');
-	await expect(getComputedStyle(separator).cursor).toBe('row-resize');
+	if (themed(context)) await expect(getComputedStyle(separator).cursor).toBe('row-resize');
 };
 
 /** A pixel limit shows in what the separators can reach once the panes are measured. */
@@ -44,23 +48,30 @@ export const playPixels: Play = async ({ canvasElement }) => {
 };
 
 /** Each level of a nested SplitPane has the cursor of its own orientation. */
-export const playNested: Play = async ({ canvasElement }) => {
+export const playNested: Play = async (context) => {
+	const { canvasElement } = context;
 	const [outer, inner] = separators(canvasElement);
 
 	await expect(outer).toHaveAttribute('aria-orientation', 'vertical');
 	await expect(inner).toHaveAttribute('aria-orientation', 'horizontal');
-	await expect(getComputedStyle(outer).cursor).toBe('col-resize');
-	await expect(getComputedStyle(inner).cursor).toBe('row-resize');
+
+	if (themed(context)) {
+		await expect(getComputedStyle(outer).cursor).toBe('col-resize');
+		await expect(getComputedStyle(inner).cursor).toBe('row-resize');
+	}
 };
 
 /** A disabled SplitPane leaves the tab order, shows no resize cursor and ignores keys. */
-export const playDisabled: Play = async ({ canvasElement }) => {
+export const playDisabled: Play = async (context) => {
+	const { canvasElement } = context;
 	const [separator] = separators(canvasElement);
 	const before = now(separator);
 
 	await expect(separator).not.toHaveAttribute('tabindex');
 	await expect(separator).toHaveAttribute('aria-disabled', 'true');
-	await expect(getComputedStyle(separator).cursor).not.toMatch(/resize/);
+
+	if (themed(context)) await expect(getComputedStyle(separator).cursor).not.toMatch(/resize/);
+
 	separator.focus();
 	await expect(separator).not.toHaveFocus();
 	await fireEvent.keyDown(separator, { key: 'ArrowRight' });

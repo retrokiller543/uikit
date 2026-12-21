@@ -11,6 +11,8 @@ import {
 	renderSplit,
 	ROOM,
 	rootElement,
+	separators,
+	settle,
 	type HostPanes
 } from '../../test/split-pane-fixtures.js';
 import { distribute, initialSizes, readLimits, resolveBounds } from './sizing.js';
@@ -41,6 +43,10 @@ const cases: [name: string, panes: HostPanes][] = [
 	[
 		'two panes of size 0 beside one at its max',
 		panesOf({ size: 0 }, { size: 0, max: 10 }, { size: 100, max: 50 })
+	],
+	[
+		'sizes below the smallest weight beside one at its max',
+		panesOf({ size: 0 }, { size: 0.0001 }, { size: 99.9999, max: 50 })
 	],
 	['a tiny pane beside one at its max', panesOf({ size: 0.001 }, { size: 99.999, max: 50 })]
 ];
@@ -107,4 +113,15 @@ test('a nested SplitPane fills its pane and inherits neither sizes nor limits', 
 	expect(inner.getBoundingClientRect().height).toBe(200);
 	expect(pixels(inner)).toEqual([144, 48]);
 	expect(paneElements(inner)[0].getBoundingClientRect().width).toBe(180);
+});
+
+test('a separator that gets thicker alone changes the room the pixel limits are read against', async () => {
+	await renderSplit({ panes: panesOf({ size: 50, max: '100px' }, 'b') });
+	const [separator] = separators();
+	await settle();
+	expect(separator.getAttribute('aria-valuemax')).toBe('33');
+
+	rootElement().style.setProperty('--ui-split-pane-separator-size', '28px');
+
+	await expect.poll(() => separator.getAttribute('aria-valuemax')).toBe('36');
 });

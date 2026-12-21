@@ -1,5 +1,6 @@
 import { createDraggable, distance, observeResize } from '@tosic/uikit-core/attachments';
 import { untrack } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import { validateIds } from '../../utils/ids.js';
 import {
 	distribute,
@@ -41,6 +42,8 @@ type Gesture<Pane extends SplitPanePane> = {
 	/** Pixels the panes share. */
 	readonly room: number;
 	readonly start: readonly number[];
+	/** The stored sizes at the start, those of absent panes included. */
+	readonly startSizes: SplitPaneSizes;
 	sizes: readonly number[];
 	changed: boolean;
 	event: PointerEvent | KeyboardEvent;
@@ -84,7 +87,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 	readonly shown: readonly number[];
 
 	readonly #options: SplitPaneModelOptions<Pane>;
-	readonly #separators = new Set<HTMLElement>();
+	readonly #separators = new SvelteSet<HTMLElement>();
 	#root: HTMLElement | undefined;
 	#gesture: Gesture<Pane> | undefined;
 	/** Id of the pane before the separator being dragged. */
@@ -149,16 +152,18 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		return { min, max };
 	}
 
-	/** Registers the root, and follows its size while a limit is in pixels. Returns the cleanup. */
+	/**
+	 * Registers the root, and follows the size of the root and of the separators while a limit is in
+	 * pixels: a separator may change its thickness alone. Returns the cleanup.
+	 */
 	observe(root: HTMLElement): () => void {
 		void this.setup;
 		this.#root = root;
-		const stop = this.#inPixels
-			? observeResize(() => (this.#room = this.#measure()))(root)
-			: undefined;
+		const follow = observeResize(() => (this.#room = this.#measure()));
+		const stops = this.#inPixels ? [root, ...this.#separators].map((each) => follow(each)) : [];
 
 		return () => {
-			stop?.();
+			for (const stop of stops) stop?.();
 			this.#root = undefined;
 		};
 	}
@@ -294,6 +299,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			source,
 			room,
 			start,
+			startSizes: this.#withAbsent(panes, start),
 			sizes: start,
 			changed: false,
 			event,
@@ -301,7 +307,11 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 		});
 	}
 
-	/** Moves the separator to `delta` percentage points from where the gesture started. */
+	/**
+	 * Moves the separator to `delta` percentage points from where the gesture started. When
+	 * `onresize` throws, the gesture still ends with `onresizeend` (unless `onresize` interrupted it,
+	 * which ended it already) and the error of `onresize` goes on, even if `onresizeend` throws too.
+	 */
 	#move(delta: number, event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
 		const { panes, index, start, sizes: previous } = gesture;
@@ -322,7 +332,14 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 				previousSizes: this.#withAbsent(panes, previous)
 			});
 		} catch (error) {
-			this.#clear();
+			if (this.#gesture === gesture) {
+				try {
+					this.#end(event);
+				} catch {
+					throw error;
+				}
+			}
+
 			throw error;
 		}
 	}
@@ -339,7 +356,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 
 	#end(event: PointerEvent | KeyboardEvent): void {
 		const gesture = this.#gesture!;
-		const { panes, start, sizes, changed } = gesture;
+		const { panes, startSizes, sizes, changed } = gesture;
 
 		this.#clear();
 
@@ -349,7 +366,7 @@ export class SplitPaneModel<Pane extends SplitPanePane> {
 			this.#options.onresizeend({
 				...moved(gesture, event),
 				sizes: this.#withAbsent(panes, sizes),
-				startSizes: this.#withAbsent(panes, start)
+				startSizes
 			})
 		);
 	}
