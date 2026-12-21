@@ -152,6 +152,7 @@ test.each([
 		await renderPile({ position }, [...titles]);
 		toastElement('Three').focus();
 		await settle();
+
 		const boxes = titles.map((title) => toastElement(title).getBoundingClientRect());
 		const toasterAt = (x: number, y: number) =>
 			rootElement().contains(document.elementFromPoint(x, y));

@@ -135,13 +135,15 @@ test.each(['the keyboard', 'another pointer'])(
 	async (by) => {
 		addStyles(closingStyles);
 		const { screen, store } = await renderRoomy();
+		const onclick = recordEvents('click');
 
 		store('Saved');
 		await settle();
-		const onclick = recordClicks();
+
 		const from = blank('Saved');
 		const field = pageField(screen);
 		const opener = screen.getByRole('button', { name: 'Open outer' }).element() as HTMLElement;
+
 		await drag(from, right(from, 60));
 		store.dismiss();
 		await settle();
@@ -170,11 +172,13 @@ test.each(['the keyboard', 'another pointer'])(
 test('a click without a pointer id, as from an older browser, is swallowed too', async () => {
 	addStyles(closingStyles);
 	const { screen, store } = await renderRoomy();
+	const onclick = recordEvents('click');
 
 	store('Saved');
 	await settle();
-	const onclick = recordClicks();
+
 	const from = blank('Saved');
+
 	await drag(from, right(from, 60));
 	store.dismiss();
 	await settle();
