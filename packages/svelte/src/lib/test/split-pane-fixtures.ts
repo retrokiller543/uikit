@@ -86,3 +86,13 @@ export async function press(index: number, keys: string): Promise<void> {
 	separators()[index].focus();
 	await userEvent.keyboard(keys);
 }
+
+/** Three panes of 30, 40 and 30 percent that are at least 20; those named can collapse. */
+export const three = (...collapsible: string[]): HostPanes =>
+	panesOf(
+		...[30, 40, 30].map((size, at) => ({
+			size,
+			min: 20,
+			collapsible: collapsible.includes('abc'[at])
+		}))
+	);

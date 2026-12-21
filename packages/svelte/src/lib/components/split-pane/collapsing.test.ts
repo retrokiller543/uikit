@@ -169,9 +169,31 @@ describe('opening gives the room back', () => {
 
 		expect(rounded(toggle(grip(moved, shut.collapses), 0).sizes)).toEqual([25, 0, 75]);
 		expect(remember({ ids, collapses: shut.collapses }, shut.layout, moved)).toEqual([]);
-		expect(
-			remember({ ids: ['x', 'y', 'z'], collapses: shut.collapses }, start, shut.layout)
-		).toHaveLength(1);
+	});
+
+	test('another list of panes keeps the usual order', () => {
+		const shut = collapse(start, [], 0);
+		const other = { ids: ['x', 'y', 'z'], collapses: shut.collapses };
+
+		expect(rounded(toggle(gripOf(shut.layout, { bounds, memory: other }), 0).sizes)).toEqual([
+			25, 5, 70
+		]);
+		expect(remember(other, start, shut.layout)).toHaveLength(1);
+		expect(remember(other, start, shut.layout)[0].ids).toEqual(other.ids);
+	});
+
+	test('a size the app wrote for the pane wins over what was remembered', () => {
+		const two = { min: [0, 0], max: [100, 100] };
+		const begin = layoutOf([40, 60]);
+		const pair = ['a', 'b'];
+		const shut = toggle(gripOf(begin, { bounds: two }), 0);
+		const memory = { ids: pair, collapses: remember({ ids: pair, collapses: [] }, begin, shut) };
+		const opened = (back: number[]) =>
+			toggle(gripOf({ ...shut, back }, { bounds: two, memory }), 0).sizes;
+
+		expect(rounded(shut.sizes)).toEqual([0, 100]);
+		expect(rounded(opened([20, 80]))).toEqual([20, 80]);
+		expect(rounded(opened([40, 60]))).toEqual([40, 60]);
 	});
 
 	test('what no longer leads to the layout is forgotten', () => {
@@ -242,6 +264,23 @@ describe('stored sizes', () => {
 			if (shut) expect(back[at]).toBe(layout.back[at]);
 			else expect(back[at]).toBe(written[at]);
 		});
+	});
+
+	test('collapsed panes without stored sizes come back at their own sizes', () => {
+		const closed = [true, true];
+
+		expect(backSizes(['a', 'b'], [20, 80], closed)).toEqual([20, 80]);
+		expect(backSizes(['a', 'b'], [25, 75], closed, { a: 1, b: 3 })).toEqual([25, 75]);
+	});
+
+	test('what a person left, and the app then collapsed entirely, is stored sizes', () => {
+		const first = layoutOf([25, 30, 45], '', [25, 30, 45]);
+		const next = toggle(gripOf(first), 0);
+		const written = storedSizes({ ...next, closed: [true, true, true] });
+		const stored = Object.fromEntries(ids.map((id, at) => [id, written[at]]));
+
+		expect(sum(written)).toBeGreaterThanOrEqual(100);
+		expect(backSizes(ids, [1, 1, 1], [true, true, true], stored)).toEqual([...written]);
 	});
 
 	test('unscaled sizes of the app are scaled before a pane comes back', () => {

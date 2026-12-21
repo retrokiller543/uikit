@@ -58,11 +58,10 @@ test('an onresizeend that throws after a key press ends it, and the next press w
 
 test('an onresize that throws on a key press still ends it, and no error is lost', async () => {
 	const { errors, stop } = catchReportedErrors();
-
-	onTestFinished(stop);
 	const onresize = failing('from onresize');
 	const onresizeend = failing('from onresizeend');
 
+	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });
 
 	await press(0, '{ArrowRight}');

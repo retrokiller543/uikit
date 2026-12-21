@@ -49,6 +49,8 @@ export function sameClosed(a: readonly boolean[], b: readonly boolean[]): boolea
 const sameShown = (a: Shown, b: Shown) =>
 	sameClosed(a.closed, b.closed) && sameSizes(a.sizes, b.sizes);
 
+const sameIds = (made: Collapse, ids: readonly string[]) => made.ids.join() === ids.join();
+
 const lastAt = (collapses: readonly Collapse[], test: (made: Collapse) => boolean) =>
 	collapses.map(test).lastIndexOf(true);
 
@@ -58,7 +60,7 @@ const lastAt = (collapses: readonly Collapse[], test: (made: Collapse) => boolea
  * as a resize, drops all, since opening could no longer give back what was there.
  */
 export function remember({ ids, collapses }: Memory, start: Layout, layout: Layout): Collapse[] {
-	const mine = collapses.filter((made) => made.ids.join() === ids.join());
+	const mine = collapses.filter((made) => sameIds(made, ids));
 	const shut = layout.closed.some((now, at) => now && !start.closed[at]);
 	const opened = start.closed.some((was, at) => was && !layout.closed[at]);
 
@@ -125,7 +127,8 @@ function openTotal(collapsed: number, open: number, count: number): number {
 /**
  * The size each pane comes back to when it is opened, from the sizes asked for. Sizes written by
  * {@link storedSizes} are taken as they are, since every collapsed pane keeps the size it had and
- * they can add up to more than 100. Others, such as sizes of the app, are scaled.
+ * they can add up to more than 100. Others, such as sizes of the app, are scaled. With every pane
+ * collapsed, stored sizes add up to at least 100 and none is above it.
  */
 export function backSizes(
 	ids: readonly string[],
@@ -137,7 +140,9 @@ export function backSizes(
 	const open = entries.filter((_, at) => !closed[at]);
 	const shut = total(entries.filter((_, at) => closed[at]));
 	const written =
-		open.length === 0 || Math.abs(total(open) - openTotal(shut, open.length, ids.length)) < EPSILON;
+		open.length === 0
+			? total(entries) >= 100 - EPSILON && entries.every((size) => size <= 100)
+			: Math.abs(total(open) - openTotal(shut, open.length, ids.length)) < EPSILON;
 
 	return (written ? entries : asked).map((size) => backSize(size, ids.length));
 }
@@ -219,7 +224,8 @@ function close(grip: Grip, pane: number): Layout {
 /**
  * Opens a collapsed pane beside the separator at the size it comes back to, within its limits. The
  * pane across the separator gives the room, and the others give what that one cannot. When the
- * layout is still the one that collapsing it left, the sizes from before come back instead.
+ * layout and the size it comes back to are still those that collapsing it left, the sizes from
+ * before come back instead.
  */
 function open(grip: Grip, pane: number): Layout {
 	const { start, bounds, index } = grip;
@@ -229,9 +235,10 @@ function open(grip: Grip, pane: number): Layout {
 	const at = lastAt(
 		collapses,
 		(made) =>
-			made.ids.join() === ids.join() &&
+			sameIds(made, ids) &&
 			sameShown(made.after, start) &&
-			sameClosed(made.before.closed, closed)
+			sameClosed(made.before.closed, closed) &&
+			Math.abs(backSize(made.before.sizes[pane], closed.length) - start.back[pane]) < EPSILON
 	);
 	const undone = collapses[at];
 
@@ -249,7 +256,7 @@ function open(grip: Grip, pane: number): Layout {
 /**
  * Moves the separator by an arrow key: opens the neighbour that would grow if it is collapsed,
  * collapses the one that would shrink if it can and is at its smallest or the move would change
- * nothing, and else moves by `delta`.
+ * nothing, as when the pane that grows is at its largest, and else moves by `delta`.
  */
 export function nudge(grip: Grip, delta: number): Layout {
 	const { start, bounds, collapsible, index } = grip;
@@ -257,17 +264,11 @@ export function nudge(grip: Grip, delta: number): Layout {
 
 	if (start.closed[grows]) return open(grip, grows);
 
-	const smallest = start.sizes[shrinks] <= bounds.min[shrinks] + EPSILON;
-
-	if (collapsible[shrinks] && !start.closed[shrinks] && smallest) return close(grip, shrinks);
-
 	const moved = shift(grip, start.closed, delta);
+	const stuck =
+		start.sizes[shrinks] <= bounds.min[shrinks] + EPSILON || sameSizes(moved.sizes, start.sizes);
 
-	if (collapsible[shrinks] && !start.closed[shrinks] && sameSizes(moved.sizes, start.sizes)) {
-		return close(grip, shrinks);
-	}
-
-	return moved;
+	return collapsible[shrinks] && !start.closed[shrinks] && stuck ? close(grip, shrinks) : moved;
 }
 
 /** Index of the pane that Enter collapses or opens: the one before the separator if it can, else the one after. */

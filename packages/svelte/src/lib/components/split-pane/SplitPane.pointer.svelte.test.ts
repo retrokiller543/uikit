@@ -173,10 +173,9 @@ test('a second finger on another separator does not disturb the drag', async () 
 });
 
 test('an onresize that throws ends the drag with onresizeend once, and the next one works', async () => {
+	const { errors, stop } = catchReportedErrors();
 	const onresize = failing();
 	const onresizeend = vi.fn();
-
-	const { errors, stop } = catchReportedErrors();
 
 	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });

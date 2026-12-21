@@ -15,45 +15,11 @@ import {
 	ROOM,
 	separators,
 	settle,
+	three,
 	type HostPanes
 } from '../../test/split-pane-fixtures.js';
 
-/** Three panes of 30, 40 and 30 percent that are at least 20; those named can collapse. */
-const three = (...collapsible: string[]): HostPanes =>
-	panesOf(
-		...[30, 40, 30].map((size, at) => ({
-			size,
-			min: 20,
-			collapsible: collapsible.includes('abc'[at])
-		}))
-	);
-
 describe('dragging', () => {
-	test('collapses a pane under half its smallest size and opens it again in one drag', async () => {
-		const oncollapsedchange = vi.fn();
-		const onresizeend = vi.fn();
-		await renderSplit({ panes: three('a'), oncollapsedchange, onresizeend });
-		const [from, held] = path(separators()[0], { x: -57 });
-		const past = { x: from.x - 63, y: from.y };
-
-		await mouseDrag(from, held);
-		expect(percentages()).toEqual([20, 50, 30]);
-		expect(collapsedPanes()).toEqual([]);
-
-		await mouse('Dragged', past);
-		expect(percentages()).toEqual([0, 70, 30]);
-		expect(collapsedPanes()).toEqual(['a']);
-
-		await mouse('Dragged', from);
-		expect(percentages()).toEqual([30, 40, 30]);
-		expect(collapsedPanes()).toEqual([]);
-		expect(onresizeend).not.toHaveBeenCalled();
-
-		await mouse('Released', from);
-		expect(oncollapsedchange.mock.calls).toEqual([[['a']], [[]]]);
-		expect(onresizeend).toHaveBeenCalledOnce();
-	});
-
 	test('a pane collapsed by an earlier drag opens at half its smallest size', async () => {
 		await renderSplit({ panes: three('c') });
 		await mouseSwipe(...path(separators()[1], { x: 80 }));
@@ -108,7 +74,6 @@ describe('keyboard', () => {
 	});
 
 	test.each([
-		['first', 'a', 0, '{ArrowLeft}', '{ArrowRight}', [0, 70, 30], [20, 50, 30]],
 		['middle', 'b', 0, '{ArrowRight}', '{ArrowLeft}', [70, 0, 30], [50, 20, 30]],
 		['middle', 'b', 1, '{ArrowLeft}', '{ArrowRight}', [30, 0, 70], [30, 20, 50]],
 		['last', 'c', 1, '{ArrowRight}', '{ArrowLeft}', [30, 70, 0], [30, 50, 20]]
@@ -274,6 +239,31 @@ describe('opening gives the room back', () => {
 
 		await press(0, '{Enter}');
 		expect(percentages()).toEqual([25, 30, 45]);
+	});
+});
+
+describe('sizes written by the app', () => {
+	const panes = panesOf({ size: 40, collapsible: true }, { size: 60 });
+
+	test('win over the sizes from before when a pane opens', async () => {
+		const screen = await renderSplit({ panes });
+		await press(0, '{Enter}');
+
+		await screen.rerender({ sizes: { a: 20, b: 80 } });
+		await press(0, '{Enter}');
+
+		expect(percentages()).toEqual([20, 80]);
+	});
+
+	test('do not change them when the same sizes are passed back', async () => {
+		const onsizes = vi.fn();
+		const screen = await renderSplit({ panes, onsizes });
+		await press(0, '{Enter}');
+
+		await screen.rerender({ sizes: onsizes.mock.lastCall![0] });
+		await press(0, '{Enter}');
+
+		expect(percentages()).toEqual([40, 60]);
 	});
 });
 

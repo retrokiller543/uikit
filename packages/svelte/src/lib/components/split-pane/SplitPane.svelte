@@ -32,16 +32,17 @@
 	panes. Enter on a separator collapses or opens the pane before it, or the one after it when the
 	first is not collapsible. Dragging a separator until a collapsible neighbour would be under half its
 	smallest size collapses it, and dragging back opens it. An arrow key does so too: toward a neighbour
-	at its smallest size it collapses that one, and away from a collapsed one it opens that one. Home
+	at its smallest size, or when the move could change nothing, such as when the pane that grows is at
+	its max, it collapses that one, and away from a collapsed one it opens that one. Home
 	and End collapse nothing. A person cannot collapse the last open pane with Enter.
 	`oncollapsedchange(collapsed)` runs when a person collapses or opens a pane, before `onresize`.
 
 	A collapsed pane has size 0, stays mounted with its state and is `inert`. When focus is inside, it
 	moves to the separator after the pane, or before the last one. The pane across the separator takes
-	the room and gives it back: opening a pane the person collapsed puts the room back where it came
-	from as long as nothing changed in between, and otherwise takes it from the nearest pane first.
-	The pane's entry in `sizes` stays the size it comes back to, and the
-	open panes share the whole room in proportion to theirs, so `size` in the snippets, not `sizes`,
+	the room and gives it back: opening a pane by a key puts the room back exactly where it came from
+	as long as nothing changed in between, a change of `sizes` by the app included, and otherwise takes
+	it from the nearest pane first, as opening by a drag does, which follows the pointer. The pane's
+	entry in `sizes` stays the size it comes back to, and the open panes share the whole room in proportion to theirs, so `size` in the snippets, not `sizes`,
 	tells what is shown. When the app changes `collapsed`, `sizes` stays as it is and the open panes
 	share the room in proportion. When the open panes cannot fill it at their `max`, they grow past it
 	and leave no gap. When the app collapses every pane, only the separators are left, which open them
