@@ -1,4 +1,4 @@
-import { getContext, type Component } from 'svelte';
+import { getContext, untrack, type Component } from 'svelte';
 import AppShellArea from './AppShellArea.svelte';
 import AppShellRegion from './AppShellRegion.svelte';
 import AppShellRoot from './AppShellRoot.svelte';
@@ -285,7 +285,7 @@ export function defineAppShell<const Definition extends AppShellDefinition>(
 			isOpen: (region) => model.isOpen(region),
 			open: (region) => model.setOpen(region, true, 'controller'),
 			close: (region) => model.setOpen(region, false, 'controller'),
-			toggle: (region) => model.setOpen(region, !model.isOpen(region), 'controller'),
+			toggle: (region) => model.setOpen(region, !untrack(() => model.isOpen(region)), 'controller'),
 			move: (region, edge, index) => model.move(region, edge, index),
 			setPresentation: (region, presentation) => model.setPresentation(region, presentation)
 		};

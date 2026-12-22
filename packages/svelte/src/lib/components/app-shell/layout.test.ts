@@ -217,9 +217,8 @@ describe('presentRegion', () => {
 		]);
 	});
 
-	test('refuses a region that is not docked, an unknown presentation and a drawer that cannot open', () => {
+	test('refuses a region that is not docked, a drawer that cannot open and an unknown presentation, as stored or untyped values may name', () => {
 		expect(presentRegion(definition, [header], 'nav', 'stack')).toBeUndefined();
-		// A stored or untyped value may name no presentation.
 		expect(presentRegion(definition, [nav], 'nav', 'floating' as never)).toBeUndefined();
 		expect(presentRegion(definition, [header], 'header', 'drawer')).toBeUndefined();
 	});

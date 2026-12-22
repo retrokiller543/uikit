@@ -11,7 +11,7 @@
 		type AppShellBinding,
 		type ModelOptions
 	} from './app-shell-model.svelte.js';
-	import '../sheet/sheet.css';
+	import '../dialog/edge-panel.css';
 	import './app-shell.css';
 	import { keepThroughMove } from './moves.js';
 	import type { AppShellDefinition, AppShellLayout, AppShellRootProps } from './types.js';

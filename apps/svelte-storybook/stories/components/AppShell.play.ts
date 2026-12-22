@@ -114,14 +114,14 @@ export const playDrawer: Play = async ({ canvasElement }) => {
 
 /**
  * The tools move to the end as the same element, then to the top, where they turn into a bar, and
- * the theme names them for the view transition.
+ * the theme names each by its element id for the view transition.
  */
 export const playMoves: Play = async ({ canvasElement }) => {
 	const canvas = within(canvasElement);
 	const tools = region(canvasElement, 'tools');
 	const themed = document.querySelector('style[data-storybook-theme]');
 
-	if (themed) await expect(getComputedStyle(tools).viewTransitionName).toBe('tools');
+	if (themed) await expect(getComputedStyle(tools).viewTransitionName).toBe(tools.id);
 
 	await userEvent.click(canvas.getByRole('button', { name: 'Move to end' }));
 	await waitFor(() => expect(tools).toHaveAttribute('data-edge', 'end'));

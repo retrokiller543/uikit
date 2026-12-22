@@ -2,15 +2,8 @@ import { untrack, type Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
 import { AppShellError } from './errors.js';
-import {
-	cleanLayout,
-	dockGrid,
-	moveRegion,
-	presentRegion,
-	sameLayout,
-	visualOrder
-} from './layout.js';
-import { runLayoutChange, swapsComponent } from './moves.js';
+import { cleanLayout, dockGrid, moveRegion, presentRegion, visualOrder } from './layout.js';
+import { changeLayout, type LayoutTarget } from './moves.js';
 import type {
 	AppShellDefinition,
 	AppShellDock,
@@ -99,6 +92,13 @@ export class AppShellModel {
 	readonly #regions = new SvelteMap<string, RegionRegistration>();
 	readonly #openers = new SvelteMap<string, HTMLElement>();
 	readonly #areas: string[] = [];
+	readonly #target: LayoutTarget = {
+		mode: () => this.mode,
+		layout: (mode) => this.#layout(mode),
+		regions: () => this.#regions.values(),
+		write: (mode, layout) => this.#options.setLayout(mode, layout),
+		transition: () => this.#options.transition()
+	};
 	#open = $state<Record<string, boolean>>({});
 	#matched = $state<string>();
 
@@ -195,12 +195,14 @@ export class AppShellModel {
 			throw new AppShellError('not-openable', `AppShell: region "${region}" is not openable.`);
 		}
 
-		if (this.#open[region] === open) return;
+		untrack(() => {
+			if (this.#open[region] === open) return;
 
-		this.#open[region] = open;
-		if (!open) this.#openers.delete(region);
+			this.#open[region] = open;
+			if (!open) this.#openers.delete(region);
 
-		this.#options.onopenchange({ region, open, source });
+			this.#options.onopenchange({ region, open, source });
+		});
 	}
 
 	/**
@@ -226,7 +228,7 @@ export class AppShellModel {
 			},
 			openRegion: () => set(true),
 			closeRegion: () => set(false),
-			toggle: () => set(!isOpen())
+			toggle: () => set(!untrack(isOpen))
 		};
 	}
 
@@ -289,26 +291,29 @@ export class AppShellModel {
 
 	/** Docks `region` on `edge` in the current mode's layout; a move the definition does not allow does nothing. */
 	move(region: string, edge: AppShellEdge, index?: number): void {
-		this.#change((layout) => moveRegion(this.definition, layout, region, edge, index));
+		changeLayout(this.#target, (layout) =>
+			moveRegion(this.definition, layout, region, edge, index)
+		);
 	}
 
 	/** Shows a docked region in `presentation`; does nothing where that is not allowed. */
 	setPresentation(region: string, presentation: AppShellPresentation): void {
-		this.#change((layout) => presentRegion(this.definition, layout, region, presentation));
+		changeLayout(this.#target, (layout) =>
+			presentRegion(this.definition, layout, region, presentation)
+		);
 	}
 
 	/** Follows the definition's media queries; returns the function that stops. */
 	followQueries(): (() => void) | undefined {
 		const queries = this.definition.responsive?.queries;
-
-		if (!queries) return undefined;
-
-		const lists = Object.entries(queries).map(
+		const lists = Object.entries(queries ?? {}).map(
 			([mode, query]) => [mode, matchMedia(query)] as const
 		);
 		const update = () => {
 			this.#matched = lists.find(([, list]) => list.matches)?.[0];
 		};
+
+		if (!queries) return undefined;
 
 		update();
 		for (const [, list] of lists) list.addEventListener('change', update);
@@ -332,27 +337,6 @@ export class AppShellModel {
 	/** The layout of a mode, the current one by default, without the docks the definition does not allow. */
 	#layout(mode = this.mode): AppShellDock[] {
 		return cleanLayout(this.definition, this.#options.layouts()?.[mode] ?? []);
-	}
-
-	/**
-	 * Writes the current mode's layout as `next` makes it, unless that is none or the same. A swap of
-	 * components runs as Root's `transition` says; the write calls `next` again, as it may run later.
-	 */
-	#change(next: (layout: AppShellDock[]) => AppShellDock[] | undefined): void {
-		const mode = this.mode;
-		const layout = this.#layout();
-		const changed = next(layout);
-
-		if (!changed || sameLayout(layout, changed)) return;
-
-		const swaps = swapsComponent(this.#regions.values(), layout, changed);
-		const write = () => {
-			const written = next(this.#layout(mode));
-
-			if (written) this.#options.setLayout(mode, written);
-		};
-
-		runLayoutChange(write, swaps, untrack(this.#options.transition));
 	}
 
 	#place() {

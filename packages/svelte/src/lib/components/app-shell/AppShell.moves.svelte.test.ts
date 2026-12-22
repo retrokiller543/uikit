@@ -1,4 +1,5 @@
 // Moving regions with the controller: layout writes, view transitions, mounting, focus and scroll.
+import { flushSync } from 'svelte';
 import { onTestFinished, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -171,6 +172,51 @@ test('a move the definition does not allow does nothing', async () => {
 	expect(spy).not.toHaveBeenCalled();
 	expect(regionOrder()).toEqual(['header', 'tools', 'content', 'panel']);
 });
+
+/** Runs `command` in an effect until the test ends; returns how often the effect ran. */
+function inEffect(command: () => void): () => number {
+	let runs = 0;
+
+	const stop = $effect.root(() => {
+		$effect(() => {
+			runs += 1;
+			command();
+		});
+	});
+
+	onTestFinished(stop);
+	flushSync();
+
+	return () => runs;
+}
+
+test('a move made by an effect runs once, so a later move holds', async () => {
+	const { controller } = await renderMoves({ transition: false });
+	const runs = inEffect(() => controller.move('tools', 'top'));
+
+	controller.move('tools', 'end');
+	flushSync();
+
+	expect(runs()).toBe(1);
+	expect(regionElement('tools')).toHaveAttribute('data-edge', 'end');
+});
+
+test.each(['open', 'toggle'] as const)(
+	'a region closed again stays closed after an effect called %s',
+	async (command) => {
+		const { controller } = await renderMoves();
+
+		controller.close('panel');
+
+		const runs = inEffect(() => controller[command]('panel'));
+
+		controller.close('panel');
+		flushSync();
+
+		expect(runs()).toBe(1);
+		expect(controller.isOpen('panel')).toBe(false);
+	}
+);
 
 test('a move keeps the size along the same orientation and drops it across', async () => {
 	withoutViewTransitions();

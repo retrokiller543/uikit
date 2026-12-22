@@ -39,7 +39,7 @@
 	```
 -->
 <script lang="ts">
-	import './sheet.css';
+	import '../dialog/edge-panel.css';
 	import DialogBase from '../dialog/DialogBase.svelte';
 	import type { SheetProps } from './types.js';
 

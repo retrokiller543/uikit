@@ -108,11 +108,12 @@
 }
 
 /*
- * Moves: each region carries its id as its view transition name, so a region that changes its
- * component in a move morphs from its old place and look into the new ones.
+ * Moves: each region's element id, unique across the shells of a page, is its view transition name,
+ * so a region that changes its component in a move morphs from its old place and look into the new
+ * ones.
  */
 [data-ui-app-shell-region] {
-	view-transition-name: attr(data-region type(<custom-ident>), none);
+	view-transition-name: attr(id type(<custom-ident>), none);
 	view-transition-class: app-shell-region;
 }
 

@@ -4,7 +4,7 @@
  * shrinks with its track. A region laid over the main region (`stack`, or `custom` with an `overlay`
  * layout) sits in the main region's cell on its own edge, above the main region. A region or area
  * with `scroll` owns its scrolling. A drawer is a modal dialog pinned to its edge as a Sheet is, by
- * sheet.css; dialog.css lays out its body. Colour, spacing, borders and motion belong to the theme.
+ * dialog/edge-panel.css; dialog.css lays out its body. Colour, spacing, borders and motion belong to the theme.
  */
 @layer uikit-structure {
 	[data-ui-app-shell] {

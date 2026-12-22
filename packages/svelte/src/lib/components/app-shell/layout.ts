@@ -167,12 +167,12 @@ export function moveRegion<Region extends string>(
 	edge: AppShellEdge,
 	index?: number
 ): AppShellDock<Region>[] | undefined {
+	const before = layout.find((dock) => dock.region === region);
+	const keepsSize = before && orientationOf(before.edge) === orientationOf(edge);
+
 	if (region === definition.main || !Object.hasOwn(definition.regions, region)) return undefined;
 
 	if (!definition.regions[region].edges?.includes(edge)) return undefined;
-
-	const before = layout.find((dock) => dock.region === region);
-	const keepsSize = before && orientationOf(before.edge) === orientationOf(edge);
 
 	return moveDock(layout, region, edge, index).map((dock) => {
 		if (dock.region !== region || keepsSize || dock.size === undefined) return dock;

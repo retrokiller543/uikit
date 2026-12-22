@@ -7,7 +7,12 @@
 	import { setContext, untrack } from 'svelte';
 	import DialogBase from '../dialog/DialogBase.svelte';
 	import type { DialogOpenChangeEvent } from '../dialog/types.js';
-	import type { AppShellBinding, AppShellModel, Placement } from './app-shell-model.svelte.js';
+	import type {
+		AppShellBinding,
+		AppShellModel,
+		Placement,
+		RegionRegistration
+	} from './app-shell-model.svelte.js';
 	import { AppShellError } from './errors.js';
 	import { orientationOf } from './layout.js';
 	import { elementSizes } from './length.js';
@@ -20,6 +25,7 @@
 	let { model, binding, placement }: Props = $props();
 
 	const id = untrack(() => placement.region);
+	const registration = $derived<RegionRegistration>(model.region(id) ?? { id });
 	const {
 		id: _id,
 		as = 'div',
@@ -35,7 +41,7 @@
 		label,
 		closeOnNavigate = true,
 		...attributes
-	} = $derived(model.region(id) ?? { id });
+	} = $derived(registration);
 
 	const edge = $derived(placement.edge);
 	const orientation = $derived(edge && orientationOf(edge));
@@ -51,7 +57,7 @@
 				}
 			: { mode: model.mode }) as AppShellRegionState
 	);
-	const content = $derived(contentOf(model.region(id) ?? { id }, edge));
+	const content = $derived(contentOf(registration, edge));
 	/** A string after the consumer's `style`, since a `style:` directive would drop theirs when unset. */
 	const floatingSize = $derived.by(() => {
 		if (!(placement.overlay || drawer) || !placement.size) return '';

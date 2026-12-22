@@ -1,6 +1,6 @@
-import { flushSync } from 'svelte';
+import { flushSync, untrack } from 'svelte';
 import type { RegionRegistration } from './app-shell-model.svelte.js';
-import { OPPOSITE } from './layout.js';
+import { OPPOSITE, sameLayout } from './layout.js';
 import type { AppShellDock, AppShellEdge, AppShellLayout, AppShellTransition } from './types.js';
 
 /**
@@ -54,18 +54,57 @@ export function runLayoutChange(
 	swaps: boolean,
 	transition: AppShellTransition
 ): void {
-	if (!swaps || transition === false) return write();
-
 	const update = () => {
 		write();
 		flushSync();
 	};
+
+	if (!swaps || transition === false) return write();
 
 	if (typeof transition === 'function') return transition(update);
 
 	if (typeof document.startViewTransition !== 'function') return write();
 
 	document.startViewTransition(update).ready.catch(() => {});
+}
+
+/** What a layout change reads and writes of one Root. */
+export type LayoutTarget = {
+	/** The current mode. */
+	mode: () => string;
+	/** The cleaned layout of a mode. */
+	layout: (mode: string) => AppShellDock[];
+	/** The registered regions. */
+	regions: () => Iterable<RegionRegistration>;
+	write: (mode: string, layout: AppShellDock[]) => void;
+	/** Root's `transition`. */
+	transition: () => AppShellTransition;
+};
+
+/**
+ * Writes the current mode's layout as `next` makes it, unless that is none or the same. A swap of
+ * components runs as `transition` says; the write calls `next` again, as it may run later. All of
+ * it is untracked, so an effect that moves a region does not run again on later layout changes and
+ * undo them.
+ */
+export function changeLayout(
+	target: LayoutTarget,
+	next: (layout: AppShellDock[]) => AppShellDock[] | undefined
+): void {
+	untrack(() => {
+		const mode = target.mode();
+		const layout = target.layout(mode);
+		const changed = next(layout);
+		const write = () => {
+			const written = next(target.layout(mode));
+
+			if (written) target.write(mode, written);
+		};
+
+		if (!changed || sameLayout(layout, changed)) return;
+
+		runLayoutChange(write, swapsComponent(target.regions(), layout, changed), target.transition());
+	});
 }
 
 /**
@@ -82,11 +121,11 @@ export function keepThroughMove(root: HTMLElement): () => void {
 		.map((element) => [element, element.scrollTop, element.scrollLeft] as const);
 
 	return () => {
+		const dropped = !document.activeElement || document.activeElement === document.body;
+
 		for (const [element, top, left] of scrolled) {
 			if (element.isConnected) element.scrollTo({ top, left, behavior: 'instant' });
 		}
-
-		const dropped = !document.activeElement || document.activeElement === document.body;
 
 		if (focused?.isConnected && dropped) focused.focus({ preventScroll: true });
 	};

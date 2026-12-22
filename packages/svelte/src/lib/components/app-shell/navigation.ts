@@ -25,8 +25,9 @@ function followsLink(event: MouseEvent, container: Element): boolean {
 
 /**
  * Calls `close` when a link inside `container` is followed, on `popstate`, and on the Navigation
- * API's `navigate` event where the browser has it, except one that downloads. Returns the function
- * that stops.
+ * API's `navigate` event where the browser has it, except one that downloads: a `download`
+ * attribute without a value makes `downloadRequest` `""`, which is still a download. Returns the
+ * function that stops.
  *
  * Links are judged on `window` once the click has reached every other listener, so a click that a
  * handler prevents does not count. A client-side router prevents the click too and then navigates,
@@ -38,7 +39,6 @@ export function closeOnNavigation(container: Element, close: () => void): () => 
 	const click = (event: MouseEvent) => {
 		if (followsLink(event, container)) close();
 	};
-	// A `download` attribute without a value makes this `""`, which is still a download.
 	const navigate = (event: Event) => {
 		if ((event as NavigateEvent).downloadRequest == null) close();
 	};

@@ -4,14 +4,19 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { AppShellEdge, AppShellPresentation } from '@tosic/uikit-svelte/app-shell';
+	import type { AppShellController, AppShellEdge } from '@tosic/uikit-svelte/app-shell';
 
-	type Controller = {
-		move(region: 'tools', edge: AppShellEdge): void;
-		setPresentation(region: 'tools', presentation: AppShellPresentation): void;
+	/** The part of the story's definition the commands rely on: `tools` docks on any edge. */
+	type ToolsShell = {
+		main: 'content';
+		regions: { content: object; tools: { edges: readonly AppShellEdge[] } };
 	};
 
-	let { use }: { use: () => Controller } = $props();
+	type Props = {
+		use: () => Pick<AppShellController<ToolsShell>, 'move' | 'setPresentation'>;
+	};
+
+	let { use }: Props = $props();
 
 	const shell = untrack(() => use());
 	const edges: AppShellEdge[] = ['top', 'start', 'end', 'bottom'];

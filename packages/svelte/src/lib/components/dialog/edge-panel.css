@@ -1,5 +1,5 @@
 /*
- * Structural geometry of a sheet and of an app shell's drawer: the panel is pinned to its side (a
+ * Structural geometry of the panels pinned to an edge, a sheet and an app shell's drawer: the panel is pinned to its side (a
  * sheet's `data-side`, a drawer's `data-edge`) and fills the cross axis. It overrides the native
  * modal's centring, margins and viewport caps; the shared layout and body scroll come from
  * dialog.css. Logical properties make `start` and `end` follow the writing direction. Panel sizes,
