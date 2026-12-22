@@ -9,6 +9,7 @@
 	import type { DialogOpenChangeEvent } from '../dialog/types.js';
 	import type { AppShellBinding, AppShellModel, Placement } from './app-shell-model.svelte.js';
 	import { AppShellError } from './errors.js';
+	import { orientationOf } from './layout.js';
 	import { elementSizes } from './length.js';
 	import { contentOf } from './moves.js';
 	import { closeOnNavigation } from './navigation.js';
@@ -37,9 +38,7 @@
 	} = $derived(model.region(id) ?? { id });
 
 	const edge = $derived(placement.edge);
-	const orientation = $derived(
-		edge === 'top' || edge === 'bottom' ? 'horizontal' : edge ? 'vertical' : undefined
-	);
+	const orientation = $derived(edge && orientationOf(edge));
 	const drawer = $derived(placement.presentation === 'drawer');
 	const regionState = $derived(
 		(edge
@@ -53,7 +52,7 @@
 			: { mode: model.mode }) as AppShellRegionState
 	);
 	const content = $derived(contentOf(model.region(id) ?? { id }, edge));
-	// A string after the consumer's `style`, since a `style:` directive would drop theirs when unset.
+	/** A string after the consumer's `style`, since a `style:` directive would drop theirs when unset. */
 	const floatingSize = $derived.by(() => {
 		if (!(placement.overlay || drawer) || !placement.size) return '';
 

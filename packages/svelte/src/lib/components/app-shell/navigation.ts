@@ -38,8 +38,8 @@ export function closeOnNavigation(container: Element, close: () => void): () => 
 	const click = (event: MouseEvent) => {
 		if (followsLink(event, container)) close();
 	};
+	// A `download` attribute without a value makes this `""`, which is still a download.
 	const navigate = (event: Event) => {
-		// A `download` attribute without a value makes this `""`, which is still a download.
 		if ((event as NavigateEvent).downloadRequest == null) close();
 	};
 

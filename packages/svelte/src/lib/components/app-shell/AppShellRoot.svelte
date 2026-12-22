@@ -11,6 +11,7 @@
 		type AppShellBinding,
 		type ModelOptions
 	} from './app-shell-model.svelte.js';
+	import '../sheet/sheet.css';
 	import './app-shell.css';
 	import { keepThroughMove } from './moves.js';
 	import type { AppShellDefinition, AppShellLayout, AppShellRootProps } from './types.js';
@@ -49,7 +50,8 @@
 
 	/**
 	 * The placed regions, for the keyed `{#each}`. Svelte reads them right before it reorders the
-	 * regions' elements, which drops their focus and scrolling, so a new order notes both first.
+	 * regions' elements, which drops their focus and scrolling, so a new order notes both first; the
+	 * effect below gives them back once the regions are in their new order.
 	 */
 	function inOrder() {
 		const { regions } = model.placed;
@@ -57,12 +59,12 @@
 		const shellElement = untrack(() => element);
 
 		if (shellElement && order !== rendered) restore = keepThroughMove(shellElement);
+
 		rendered = order;
 
 		return regions;
 	}
 
-	// Once the regions are in their new order, gives back what the move dropped.
 	$effect(() => {
 		void model.placed.regions;
 		restore?.();

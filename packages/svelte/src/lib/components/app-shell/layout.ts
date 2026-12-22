@@ -151,7 +151,7 @@ export function moveDock<Region extends string>(
 }
 
 /** The direction content runs on an edge. */
-const orientationOf = (edge: AppShellEdge) =>
+export const orientationOf = (edge: AppShellEdge) =>
 	edge === 'top' || edge === 'bottom' ? 'horizontal' : 'vertical';
 
 /**

@@ -45,7 +45,9 @@ export function swapsComponent(
 /**
  * Runs `write`, a change of the layout. When it swaps a region's component, it runs inside
  * `document.startViewTransition()` where the browser has it, flushing the DOM inside the callback,
- * unless `transition` is `false`; a function `transition` gets that update and runs it itself.
+ * unless `transition` is `false`; a function `transition` gets that update and runs it itself. The
+ * browser skips a transition it cannot run, such as one with a duplicate name, and then rejects
+ * `ready`; that is ignored, since the update runs all the same.
  */
 export function runLayoutChange(
 	write: () => void,
@@ -63,8 +65,6 @@ export function runLayoutChange(
 
 	if (typeof document.startViewTransition !== 'function') return write();
 
-	// The browser skips a transition it cannot run, such as one with a duplicate name, and then
-	// rejects `ready`; the update runs all the same.
 	document.startViewTransition(update).ready.catch(() => {});
 }
 

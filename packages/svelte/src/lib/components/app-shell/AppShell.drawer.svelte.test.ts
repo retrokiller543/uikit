@@ -14,16 +14,18 @@ const drawer = () => page.getByRole('dialog', { name: 'Navigation' });
 const drawerElement = () =>
 	document.querySelector<HTMLDialogElement>('[data-ui-app-shell-drawer]')!;
 const link = (name: string) => page.getByRole('link', { name });
+const opener = () => page.getByRole('button', { name: 'Open navigation' });
 
-/** Renders the host and opens the drawer with its Trigger; returns `onopenchange`. */
+/** Renders the host and opens the drawer with its Trigger; returns `onopenchange` and the host. */
 async function openDrawer(props: HostProps = {}) {
 	const onopenchange = vi.fn();
 
-	await render(AppShellDrawerTestHost, { onopenchange, ...props });
+	const screen = await render(AppShellDrawerTestHost, { onopenchange, ...props });
+
 	await trigger().click();
 	await expect.element(drawer()).toBeVisible();
 
-	return onopenchange;
+	return { onopenchange, screen };
 }
 
 /**
@@ -37,10 +39,8 @@ function keepPage(): void {
 	onTestFinished(() => window.removeEventListener('click', prevent));
 }
 
-/** Replaces the Navigation API with an event target the test dispatches on, until the test ends. */
-function stubNavigation(): EventTarget {
-	const navigation = new EventTarget();
-
+/** Replaces the Navigation API with `navigation` until the test ends, and returns it. */
+function stubNavigation<T>(navigation: T): T {
 	vi.stubGlobal('navigation', navigation);
 	onTestFinished(() => {
 		vi.unstubAllGlobals();
@@ -56,15 +56,15 @@ const changes = (onopenchange: ReturnType<typeof vi.fn>) =>
 test('the Trigger opens a named drawer that keeps to its contract and takes no room', async () => {
 	await render(AppShellDrawerTestHost);
 
+	const element = drawerElement();
+	const region = element.querySelector('[data-ui-app-shell-region]')!;
+
 	expect(trigger()).toHaveAttribute('aria-haspopup', 'dialog');
 	expect(trigger()).toHaveAttribute('aria-expanded', 'false');
-	expect(trigger()).toHaveAttribute('aria-controls', drawerElement().id);
+	expect(trigger()).toHaveAttribute('aria-controls', element.id);
 	expect(drawer().query()).toBeNull();
 
 	await trigger().click();
-
-	const element = drawerElement();
-	const region = element.querySelector('[data-ui-app-shell-region]')!;
 
 	await expect.element(drawer()).toBeVisible();
 	expect(trigger()).toHaveAttribute('aria-expanded', 'true');
@@ -97,23 +97,21 @@ test('a drawer on the bottom edge spans the width and takes the dock size as its
 });
 
 test('the controller opens the drawer, and Escape closes it and returns focus', async () => {
-	const onopenchange = vi.fn();
+	const { onopenchange } = await openDrawer();
 
-	await render(AppShellDrawerTestHost, { onopenchange });
-	await trigger().click();
 	await userEvent.keyboard('{Escape}');
 
 	await expect.element(drawer()).not.toBeInTheDocument();
 	await expect.element(trigger()).toHaveFocus();
 	expect(trigger()).toHaveAttribute('aria-expanded', 'false');
 
-	await page.getByRole('button', { name: 'Open navigation' }).click();
+	await opener().click();
 
 	await expect.element(drawer()).toBeVisible();
 
 	await userEvent.keyboard('{Escape}');
 
-	await expect.element(page.getByRole('button', { name: 'Open navigation' })).toHaveFocus();
+	await expect.element(opener()).toHaveFocus();
 	expect(changes(onopenchange)).toEqual([
 		'open by trigger',
 		'closed by escape',
@@ -122,10 +120,10 @@ test('the controller opens the drawer, and Escape closes it and returns focus', 
 	]);
 });
 
+// Unlike a real click in this browser, `click()` leaves the focus on the body.
 test('focus returns to the Trigger when its click did not focus it, as in Safari', async () => {
 	await render(AppShellDrawerTestHost);
 
-	// Unlike a real click in this browser, `click()` leaves the focus on the body.
 	(trigger().element() as HTMLElement).click();
 
 	await expect.element(drawer()).toBeVisible();
@@ -137,7 +135,7 @@ test('focus returns to the Trigger when its click did not focus it, as in Safari
 });
 
 test('a real click outside the drawer closes it', async () => {
-	const onopenchange = await openDrawer();
+	const { onopenchange } = await openDrawer();
 
 	await mouseClick({ x: innerWidth - 5, y: 5 });
 
@@ -146,7 +144,7 @@ test('a real click outside the drawer closes it', async () => {
 });
 
 test('following a link inside the drawer closes it', async () => {
-	const onopenchange = await openDrawer();
+	const { onopenchange } = await openDrawer();
 
 	keepPage();
 	await link('Plain').click();
@@ -161,7 +159,7 @@ test.each<[string, () => Promise<void>]>([
 	['downloads', () => link('Download').click()],
 	['is prevented', () => link('Prevented').click()]
 ])('a link that %s leaves the drawer open', async (_, click) => {
-	const onopenchange = await openDrawer();
+	const { onopenchange } = await openDrawer();
 
 	keepPage();
 	await click();
@@ -171,12 +169,9 @@ test.each<[string, () => Promise<void>]>([
 });
 
 test('popstate closes the drawer, also without the Navigation API', async () => {
-	vi.stubGlobal('navigation', undefined);
-	onTestFinished(() => {
-		vi.unstubAllGlobals();
-	});
+	stubNavigation(undefined);
 
-	const onopenchange = await openDrawer();
+	const { onopenchange } = await openDrawer();
 
 	window.dispatchEvent(new PopStateEvent('popstate'));
 
@@ -185,9 +180,9 @@ test('popstate closes the drawer, also without the Navigation API', async () => 
 });
 
 test("the Navigation API's navigate closes the drawer, but not a download", async () => {
-	const navigation = stubNavigation();
+	const navigation = stubNavigation(new EventTarget());
 	const download = Object.assign(new Event('navigate'), { downloadRequest: '' });
-	const onopenchange = await openDrawer();
+	const { onopenchange } = await openDrawer();
 
 	navigation.dispatchEvent(download);
 
@@ -200,8 +195,8 @@ test("the Navigation API's navigate closes the drawer, but not a download", asyn
 });
 
 test('closeOnNavigate: false keeps the drawer open on every navigation', async () => {
-	const navigation = stubNavigation();
-	const onopenchange = await openDrawer({ closeOnNavigate: false });
+	const navigation = stubNavigation(new EventTarget());
+	const { onopenchange } = await openDrawer({ closeOnNavigate: false });
 
 	keepPage();
 	await link('Plain').click();
@@ -213,10 +208,8 @@ test('closeOnNavigate: false keeps the drawer open on every navigation', async (
 });
 
 test('visible: false closes the dialog without changing the open state', async () => {
-	const onopenchange = vi.fn();
-	const screen = await render(AppShellDrawerTestHost, { onopenchange });
+	const { onopenchange, screen } = await openDrawer();
 
-	await trigger().click();
 	await screen.rerender({ visible: false });
 
 	await expect.element(drawer()).not.toBeInTheDocument();

@@ -199,6 +199,7 @@ export class AppShellModel {
 
 		this.#open[region] = open;
 		if (!open) this.#openers.delete(region);
+
 		this.#options.onopenchange({ region, open, source });
 	}
 
@@ -334,9 +335,8 @@ export class AppShellModel {
 	}
 
 	/**
-	 * Writes the current mode's layout as `next` makes it from the current one, unless `next` gives
-	 * none or the same. It runs as Root's `transition` says when a region's component changes; the
-	 * layout is made again when the write runs, since a view transition runs it later.
+	 * Writes the current mode's layout as `next` makes it, unless that is none or the same. A swap of
+	 * components runs as Root's `transition` says; the write calls `next` again, as it may run later.
 	 */
 	#change(next: (layout: AppShellDock[]) => AppShellDock[] | undefined): void {
 		const mode = this.mode;

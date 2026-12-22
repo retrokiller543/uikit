@@ -13,21 +13,21 @@ const [header, tools, panel] = movesLayouts.default;
 const rail = () => document.querySelector<HTMLElement>('[data-testid="rail"]');
 const bar = () => document.querySelector<HTMLElement>('[data-testid="bar"]');
 
-/** Renders the move host; returns its controller and a spy told the bound layouts. */
+/** Renders the move host; returns it, its controller and a spy told the bound layouts. */
 async function renderMoves(
 	props: { layouts?: MovesLayouts; transition?: AppShellTransition } = {}
 ) {
 	const onlayouts = vi.fn<(layouts: MovesLayouts) => void>();
 	let controller!: Controller;
 
-	await render(AppShellMovesTestHost, {
+	const screen = await render(AppShellMovesTestHost, {
 		...props,
 		onlayouts,
 		oncontroller: (given) => (controller = given)
 	});
 	onlayouts.mockClear();
 
-	return { controller, onlayouts };
+	return { controller, onlayouts, screen };
 }
 
 /** Spies on `document.startViewTransition`, which runs the update and tells what it saw after. */
@@ -264,7 +264,7 @@ test('setPresentation ignores what is not allowed', async () => {
 });
 
 test('a new layout from the app reorders the regions and keeps the focus and scrolling', async () => {
-	const screen = await render(AppShellMovesTestHost, { oncontroller: () => {} });
+	const { screen } = await renderMoves();
 	const element = regionElement('tools')!;
 
 	await userEvent.click(page.getByRole('textbox', { name: 'Rail field' }));

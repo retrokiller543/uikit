@@ -122,6 +122,7 @@ export const playMoves: Play = async ({ canvasElement }) => {
 	const themed = document.querySelector('style[data-storybook-theme]');
 
 	if (themed) await expect(getComputedStyle(tools).viewTransitionName).toBe('tools');
+
 	await userEvent.click(canvas.getByRole('button', { name: 'Move to end' }));
 	await waitFor(() => expect(tools).toHaveAttribute('data-edge', 'end'));
 	await expect(region(canvasElement, 'tools')).toBe(tools);
