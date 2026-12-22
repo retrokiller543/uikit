@@ -277,6 +277,9 @@ export type AppShellRegionProps<Definition extends AppShellDefinition> =
 /** How an area is shown: `inline`, `hidden`, or by its `custom` snippet. */
 export type AppShellAreaPresentation = 'inline' | 'hidden' | 'custom';
 
+/** Elements an Area can render. */
+export type AppShellAreaElement = 'div' | 'section' | 'header' | 'footer' | 'nav';
+
 /** Props of the Area of one area. */
 export type AppShellAreaPropsFor<
 	Definition extends AppShellDefinition,
@@ -290,7 +293,7 @@ export type AppShellAreaPropsFor<
 	/** The area's content. */
 	children: Snippet;
 	/** The element the area renders. @default 'div' */
-	as?: 'div' | 'section' | 'header' | 'footer' | 'nav';
+	as?: AppShellAreaElement;
 	/** Makes the area the scroll owner of its content. @default false */
 	scroll?: boolean;
 	/** How the area is shown, in every mode or by mode; a mode left out is `inline`. @default 'inline' */
@@ -311,7 +314,8 @@ export type AppShellAreaProps<Definition extends AppShellDefinition> = {
 export type AppShellTriggerContext = AppShellOpenControls & {
 	/**
 	 * Attach to the one real button that opens and closes the region with `{@attach attachment}`. It
-	 * sets `aria-controls` and `aria-expanded` and toggles the region on click.
+	 * toggles the region on click, and sets `aria-controls` and `aria-expanded` while the region is
+	 * docked as `collapsible`.
 	 */
 	attachment: Attachment<HTMLElement>;
 };

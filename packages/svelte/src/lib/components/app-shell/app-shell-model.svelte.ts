@@ -1,6 +1,7 @@
 import { untrack, type Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
+import { AppShellError } from './errors.js';
 import { cleanLayout, dockGrid, visualOrder } from './layout.js';
 import type {
 	AppShellDefinition,
@@ -96,7 +97,8 @@ export class AppShellModel {
 		);
 
 		if (definition.modes && !definition.responsive && untrack(options.mode) === undefined) {
-			throw new Error(
+			throw new AppShellError(
+				'missing-mode',
 				'AppShell: Root needs a mode when the definition has modes and no responsive.'
 			);
 		}
@@ -126,6 +128,13 @@ export class AppShellModel {
 		return this.#regions.get(id);
 	}
 
+	/** Whether the region is placed and its presentation shows it only while it is open. */
+	followsOpen(region: string): boolean {
+		return this.placed.regions.some(
+			(placement) => placement.region === region && FOLLOWS_OPEN.includes(placement.presentation)
+		);
+	}
+
 	regionElementId(region: string): string {
 		return `${this.id}-${region}`;
 	}
@@ -141,7 +150,7 @@ export class AppShellModel {
 	/** Opens or closes an openable region and tells `onopenchange` when that changed it. */
 	setOpen(region: string, open: boolean, source: AppShellOpenChangeSource): void {
 		if (!this.definition.regions[region]?.openable) {
-			throw new Error(`AppShell: region "${region}" is not openable.`);
+			throw new AppShellError('not-openable', `AppShell: region "${region}" is not openable.`);
 		}
 		if (this.#open[region] === open) return;
 
@@ -154,9 +163,11 @@ export class AppShellModel {
 		const { id } = props;
 
 		if (!Object.hasOwn(this.definition.regions, id)) {
-			throw new Error(`AppShell: unknown region "${id}".`);
+			throw new AppShellError('unknown-region', `AppShell: unknown region "${id}".`);
 		}
-		if (this.#regions.has(id)) throw new Error(`AppShell: region "${id}" is rendered twice.`);
+		if (this.#regions.has(id)) {
+			throw new AppShellError('duplicate-region', `AppShell: region "${id}" is rendered twice.`);
+		}
 
 		// A Region registers while Root's children render, before Root reads the regions.
 		untrack(() => this.#regions.set(id, props));
@@ -177,15 +188,23 @@ export class AppShellModel {
 		};
 	}
 
-	/** Throws when a required region or area is not rendered. */
+	/**
+	 * Throws when a required region is not rendered, or a required area of a region the current layout
+	 * places. Areas register only when their region is rendered.
+	 */
 	validate(): void {
 		for (const [id, region] of Object.entries(this.definition.regions)) {
 			if (region.required && !this.#regions.has(id)) {
-				throw new Error(`AppShell: required region "${id}" is missing.`);
+				throw new AppShellError('missing-region', `AppShell: required region "${id}" is missing.`);
 			}
-			for (const area of region.requiredAreas ?? []) {
+			const placed = this.placed.regions.some((placement) => placement.region === id);
+
+			for (const area of placed ? (region.requiredAreas ?? []) : []) {
 				if (!this.#areas.includes(`${id}\n${area}`)) {
-					throw new Error(`AppShell: required area "${area}" of region "${id}" is missing.`);
+					throw new AppShellError(
+						'missing-area',
+						`AppShell: required area "${area}" of region "${id}" is missing.`
+					);
 				}
 			}
 		}

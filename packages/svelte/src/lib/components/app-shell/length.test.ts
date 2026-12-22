@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isTrackLength } from './length.js';
+import { elementSizes, isTrackLength } from './length.js';
 
 test.each([
 	'16rem',
@@ -46,4 +46,15 @@ test.each<unknown>([
 	'minmax(1rem, 2rem); x'
 ])('rejects %j', (value) => {
 	expect(isTrackLength(value)).toBe(false);
+});
+
+test.each<[string, ReturnType<typeof elementSizes>]>([
+	['16rem', { size: '16rem' }],
+	['clamp(1rem, 50%, 9rem)', { size: 'clamp(1rem, 50%, 9rem)' }],
+	['minmax(min(10rem, 50%), 20rem)', { min: 'min(10rem, 50%)', max: '20rem' }],
+	['fit-content(20rem)', { max: '20rem' }],
+	['1fr', {}],
+	['minmax(10rem, 1fr)', {}]
+])('%s gives an element those sizes', (track, sizes) => {
+	expect(elementSizes(track)).toEqual(sizes);
 });

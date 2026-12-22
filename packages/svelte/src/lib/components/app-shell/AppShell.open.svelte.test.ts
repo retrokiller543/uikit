@@ -1,6 +1,8 @@
 // Opening and closing regions through Trigger and the controller.
 import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import AppShellControlsTestHost from './AppShellControlsTestHost.svelte';
 import { expectContract } from '../../test/contract.js';
 import { box, layoutsOf, regionElement, renderShell, wide } from '../../test/app-shell-fixtures.js';
 
@@ -93,4 +95,69 @@ test('visible: false hides a region and its room without changing its open state
 
 	expect(regionElement('sidebar')).toBeVisible();
 	expect(box('content')).toEqual([100, 40, 300, 260]);
+});
+
+test.each([
+	['docked inline', layoutsOf()],
+	['left out of the layout', layoutsOf(wide, [header])]
+])('Trigger claims no expanded state for a region %s', async (_, layouts) => {
+	await renderShell({ layouts });
+
+	expect(trigger()).not.toHaveAttribute('aria-expanded');
+	expect(trigger()).not.toHaveAttribute('aria-controls');
+});
+
+test('Trigger claims the expanded state only while its region follows the open state', async () => {
+	const screen = await renderShell({ layouts: collapsible });
+
+	expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+
+	await screen.rerender({ layouts: layoutsOf() });
+
+	expect(trigger()).not.toHaveAttribute('aria-expanded');
+	expect(trigger()).not.toHaveAttribute('aria-controls');
+});
+
+test('a button attached again shows the current expanded state', async () => {
+	const screen = await render(AppShellControlsTestHost, { presentation: 'collapsible' });
+
+	await trigger().click();
+	await screen.rerender({ button: false });
+	await screen.rerender({ button: true });
+
+	expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+	expect(trigger()).toHaveAttribute('aria-controls', regionElement('panel')!.id);
+
+	await trigger().click();
+
+	expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('the Region custom controls of a region that is not openable do nothing', async () => {
+	const onopenchange = vi.fn();
+
+	await render(AppShellControlsTestHost, { onopenchange });
+	await page.getByRole('button', { name: 'Header controls' }).click();
+
+	expect(page.getByTestId('header-state')).toHaveTextContent('open after 1');
+	expect(onopenchange).not.toHaveBeenCalled();
+});
+
+test("an Area's custom controls open, close and toggle its region", async () => {
+	const onopenchange = vi.fn();
+	const state = () => page.getByTestId('panel-state');
+
+	await render(AppShellControlsTestHost, { onopenchange });
+	await page.getByRole('button', { name: 'Close panel' }).click();
+
+	expect(state()).toHaveTextContent('closed');
+
+	await page.getByRole('button', { name: 'Open panel' }).click();
+
+	expect(state()).toHaveTextContent('open');
+
+	await page.getByRole('button', { name: 'Toggle panel' }).click();
+
+	expect(state()).toHaveTextContent('closed');
+	expect(onopenchange.mock.calls.map(([change]) => change.open)).toEqual([false, true, false]);
 });

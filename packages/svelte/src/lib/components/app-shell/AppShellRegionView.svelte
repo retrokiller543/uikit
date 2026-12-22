@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { setContext, untrack } from 'svelte';
 	import type { AppShellBinding, AppShellModel, Placement } from './app-shell-model.svelte.js';
+	import { elementSizes } from './length.js';
 	import type { AppShellEdge, AppShellRegionState } from './types.js';
 
 	type Props = { model: AppShellModel; binding: AppShellBinding; placement: Placement };
@@ -48,6 +49,18 @@
 	const content = $derived(
 		children ?? (edge && (snippets[edge] ?? snippets[OPPOSITE[edge as AppShellEdge]]))
 	);
+	// A string after the consumer's `style`, since a `style:` directive would drop theirs when unset.
+	const overlaySize = $derived.by(() => {
+		if (!placement.overlay || !placement.size) return '';
+
+		const axis = orientation === 'vertical' ? 'inline-size' : 'block-size';
+		const { size, min, max } = elementSizes(placement.size);
+
+		return Object.entries({ [axis]: size, [`min-${axis}`]: min, [`max-${axis}`]: max })
+			.filter(([, value]) => value)
+			.map(([property, value]) => `${property}: ${value}`)
+			.join('; ');
+	});
 	const controls = {
 		get open() {
 			return model.isOpen(id);
@@ -71,8 +84,7 @@
 	id={model.regionElementId(id)}
 	hidden={!placement.shown}
 	style:grid-area={placement.area}
-	style:inline-size={placement.overlay && orientation === 'vertical' ? placement.size : undefined}
-	style:block-size={placement.overlay && orientation === 'horizontal' ? placement.size : undefined}
+	style={[attributes.style, overlaySize].filter(Boolean).join('; ') || undefined}
 	data-ui-app-shell-region
 	data-region={id}
 	data-main={edge ? undefined : ''}

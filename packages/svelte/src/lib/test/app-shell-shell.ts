@@ -52,3 +52,13 @@ export const strictLayouts: AppShellLayouts<typeof Strict.definition> = {
 		{ region: 'sidebar', edge: 'start', presentation: 'collapsible' }
 	]
 };
+
+/** A shell with a region that does not open and one that does, with an area, for the open controls. */
+export const Controls = defineAppShell({
+	main: 'content',
+	regions: {
+		content: {},
+		header: { edges: ['top'] },
+		panel: { edges: ['start'], areas: ['tools'], openable: true, defaultOpen: true }
+	}
+});

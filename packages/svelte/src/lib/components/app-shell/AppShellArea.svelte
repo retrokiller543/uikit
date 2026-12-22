@@ -1,24 +1,25 @@
 <!--
 	@component
 	One area of a region of an app shell from `defineAppShell`, rendered where it is written inside its
-	Region's content. `presentation` is `inline`, `hidden` or `custom`, for every mode or by mode; the
-	`custom` snippet receives the area's element as `content` to render once, with the open controls
-	of its region. The consumer's `class` and other attributes go to the area's element, which carries
-	`data-ui-app-shell-area`, `data-region`, `data-area`, `data-presentation` and, when it owns its
-	scrolling, `data-scroll`.
+	Region's content. See `defineAppShell`.
 -->
 <script lang="ts">
 	import { getContext, onDestroy, untrack, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { AppShellBinding, AppShellModel } from './app-shell-model.svelte.js';
-	import type { AppShellAreaCustomContext, AppShellAreaPresentation } from './types.js';
+	import { AppShellError } from './errors.js';
+	import type {
+		AppShellAreaCustomContext,
+		AppShellAreaElement,
+		AppShellAreaPresentation
+	} from './types.js';
 
 	type Props = Omit<HTMLAttributes<HTMLElement>, 'children' | 'id' | 'hidden'> & {
 		__shell: AppShellBinding;
 		region: string;
 		id: string;
 		children: Snippet;
-		as?: string;
+		as?: AppShellAreaElement;
 		scroll?: boolean;
 		presentation?: AppShellAreaPresentation | Record<string, AppShellAreaPresentation | undefined>;
 		custom?: Snippet<[AppShellAreaCustomContext]>;
@@ -43,10 +44,16 @@
 	const parent = getContext<string | undefined>(shell.region);
 
 	if (!model || parent !== regionId) {
-		throw new Error(`AppShell: Area "${areaId}" must be inside the Region "${regionId}".`);
+		throw new AppShellError(
+			'outside-region',
+			`AppShell: Area "${areaId}" must be inside the Region "${regionId}".`
+		);
 	}
 	if (!shell.definition.regions[regionId]?.areas?.includes(areaId)) {
-		throw new Error(`AppShell: region "${regionId}" declares no area "${areaId}".`);
+		throw new AppShellError(
+			'undeclared-area',
+			`AppShell: region "${regionId}" declares no area "${areaId}".`
+		);
 	}
 
 	onDestroy(model.registerArea(regionId, areaId));

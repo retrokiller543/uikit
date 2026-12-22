@@ -61,3 +61,19 @@ export function isTrackLength(value: unknown): value is string {
 		parts.every(isTrackLength)
 	);
 }
+
+/**
+ * The `size`, `min` and `max` an element takes for a track length outside a grid track, where
+ * `minmax`, `fit-content` and `fr` are not sizes. A value with `fr` in it gives none.
+ */
+export function elementSizes(track: string): { size?: string; min?: string; max?: string } {
+	const trimmed = track.trim();
+	const [, name = '', list = ''] = FUNCTION.exec(trimmed) ?? [];
+	const [first, second] = splitArguments(list)?.map((part) => part.trim()) ?? [];
+
+	if (/[\d.]fr(?![a-z])/i.test(trimmed)) return {};
+	if (name.toLowerCase() === 'minmax') return { min: first, max: second };
+	if (name.toLowerCase() === 'fit-content') return { max: first };
+
+	return { size: trimmed };
+}

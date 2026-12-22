@@ -209,43 +209,7 @@ compact mode the links fold into a disclosure and the account is hidden.
 <!--
 Where a region sits is layout state, one layout per mode: the same region is a top bar in one and a
 side rail in the other, rendering the snippet of the edge it is on.
-
-**Keeping the person's layout.** Persistence is the app's. With SvelteKit, write `layouts` to a
-cookie when it changes and read it in `+layout.server.ts`, so the server renders the stored layout.
-In `+layout.svelte`, start from the loaded layouts and pass them to Root with `bind:layouts`:
-
-```ts
-import { untrack } from 'svelte';
-
-let { data, children } = $props();
-let layouts = $state(untrack(() => data.layouts));
-
-$effect(() => {
-	const value = encodeURIComponent(JSON.stringify(layouts));
-
-	document.cookie = `layouts=${value}; path=/; max-age=31536000; samesite=lax`;
-});
-```
-
-In `+layout.server.ts`, fall back to your `defaultLayouts`, one per mode, for a missing or broken
-cookie:
-
-```ts
-export const load = ({ cookies }) => {
-	let stored;
-
-	try {
-		stored = JSON.parse(cookies.get('layouts') ?? '{}');
-	} catch {
-		stored = {};
-	}
-
-	return { layouts: { ...defaultLayouts, ...stored } };
-};
-```
-
-Root ignores docks the definition does not allow, so a stored layout that names a removed region is
-harmless.
+`defineAppShell` shows how to keep the person's layout in a cookie.
 -->
 <Story name="Top bar to side rail" asChild play={playSideRail}>
 	<button type="button" onclick={() => (barMode = barMode === 'narrow' ? 'wide' : 'narrow')}>

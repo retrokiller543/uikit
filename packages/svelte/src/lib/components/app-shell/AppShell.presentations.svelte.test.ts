@@ -76,6 +76,30 @@ test('stack on the top edge takes the dock size as its height', async () => {
 	expect(box('sidebar')).toEqual([0, 40, 400, 30]);
 });
 
+test.each<[string, number]>([
+	['minmax(250px, 300px)', 250],
+	['minmax(20px, 50px)', 50],
+	['fit-content(40px)', 40]
+])('a stacked dock of size %s keeps the region within it', async (size, width) => {
+	await renderShell({
+		layouts: layoutsOf(wide, [header, { ...sidebar, size, presentation: 'stack' }])
+	});
+
+	expect(box('sidebar')[2]).toBe(width);
+});
+
+test.each(['1fr', 'minmax(10px, 1fr)'])(
+	'a stacked dock of size %s takes the size of its content',
+	async (size) => {
+		await renderShell({
+			layouts: layoutsOf(wide, [header, { ...sidebar, size, presentation: 'stack' }])
+		});
+
+		expect(regionElement('sidebar')!.style.inlineSize).toBe('');
+		expect(regionElement('sidebar')!.style.maxInlineSize).toBe('');
+	}
+);
+
 test.each<AppShellPresentation>(['hidden', 'drawer'])(
 	'%s keeps the region mounted and hidden, taking no room',
 	async (presentation) => {

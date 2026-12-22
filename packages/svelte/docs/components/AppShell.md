@@ -12,8 +12,108 @@ Creates the components of one app shell, typed by the ids in its definition: `Ro
 `Area` and `Trigger`, and `use()` for the controller. The definition names the regions with the
 edges each may be docked on, its areas and whether it opens and closes, the `main` region that fills
 what the docked ones leave, and the modes. Root's `layouts` says where the regions are in each mode.
-Throws an `AppShell:` error for a definition that does not hold: an unknown `main`, a region
-other than `main` without edges, a responsive mode that is not declared, or an area declared twice.
+
+**Root** is a CSS grid. Write the shell's Regions in its `children`; each renders nothing where it is
+written, and Root renders the regions inside its element in reading order: the top docks, the start
+docks, the main region, the end docks and the bottom docks. The server's markup is already placed.
+A region the current layout leaves out is not shown.
+
+**Region.** A docked region renders the snippet of the edge it is on, `top`, `bottom`, `start` or
+`end`, or else the one of the opposite edge, which runs the same way (`top` with `bottom`, `start`
+with `end`); each receives `{ edge, orientation, presentation, mode, open }`. A `children` snippet
+replaces them on every edge, and the main region takes only `children`. Every edge the definition
+declares for a region needs a snippet. In the `custom` presentation, the `custom` snippet renders
+inside the region's element and receives the content to render once, the open controls and `layout`.
+
+**Area** renders where it is written inside its Region's content. Its `presentation` is `inline`,
+`hidden` or `custom`, for every mode or by mode. The `custom` snippet receives the area's element as
+`content` to render once, with `region`, `area`, `mode` and the open controls of its region: `open`,
+`openRegion`, `closeRegion` and `toggle`.
+
+**Trigger** renders a control of your own for an openable region: apply `{@attach attachment}` from
+its snippet to a real button, which toggles the region on click. While the region is docked as
+`collapsible` in the current layout, the button also carries `aria-controls` and `aria-expanded`;
+otherwise it has neither. `modes` limits the modes the trigger renders in.
+
+**Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
+
+- Root: `data-ui-app-shell` and `data-mode`.
+- Region: `data-ui-app-shell-region`, `data-region`, `data-edge` (`top`, `bottom`, `start` or `end`),
+  `data-orientation` (`horizontal` or `vertical`), `data-presentation`, `data-main` on the main
+  region (which has no edge or orientation), `data-open` while an openable region is open,
+  `data-overlay` while it lies over the main region and `data-scroll` when it owns its scrolling.
+- Area: `data-ui-app-shell-area`, `data-region`, `data-area`, `data-presentation` and `data-scroll`.
+- Trigger: `data-ui-app-shell-trigger`.
+
+**Errors.** Everything throws an `AppShellError`, whose `message` starts with `AppShell:` and whose
+`code` says why.
+
+- From `defineAppShell`: `unknown-main`, `invalid-modes` (empty or repeated), `undeclared-mode` (in
+  `responsive`), `no-edges` (a region other than `main`), `duplicate-area`, `undeclared-area` (in
+  `requiredAreas`) and `invalid-default-open` (`defaultOpen` without `openable`).
+- While rendering: `missing-mode` (modes without `responsive` or a Root `mode`), `outside-root` (a
+  Region, Trigger or `use()`), `outside-region` (an Area), `unknown-region`, `duplicate-region`,
+  `undeclared-area` and `missing-edge` (no snippet for a declared edge).
+- Once Root mounts: `missing-region` (a `required` region) and `missing-area` (a `requiredAreas`
+  entry of a region the current layout places).
+- When a Trigger or the controller opens or closes a region that is not openable: `not-openable`.
+
+**Keeping the person's layout.** Persistence is the app's. With SvelteKit, write `layouts` to a
+cookie when it changes and read it in `+layout.server.ts`, so the server renders the stored layout.
+Keep the default layouts, one per mode, with a version that you change whenever they do, so that a
+stored layout does not hide a region you added later:
+
+```ts
+// src/lib/layouts.ts
+export const layoutsVersion = 1;
+export const defaultLayouts = { default: [{ region: 'sidebar', edge: 'start' }] };
+```
+
+In `+layout.server.ts`, use the stored layout of a mode only when the version is yours and it is a
+list:
+
+```ts
+import { defaultLayouts, layoutsVersion } from '$lib/layouts';
+
+export const load = ({ cookies }) => {
+	let stored;
+
+	try {
+		stored = JSON.parse(cookies.get('layouts') ?? 'null');
+	} catch {
+		stored = null;
+	}
+
+	const saved = stored?.version === layoutsVersion ? stored.layouts : undefined;
+	const layouts = Object.fromEntries(
+		Object.entries(defaultLayouts).map(([mode, fallback]) => [
+			mode,
+			Array.isArray(saved?.[mode]) ? saved[mode] : fallback
+		])
+	);
+
+	return { layouts };
+};
+```
+
+In `+layout.svelte`, start from the loaded layouts and pass them to Root with `bind:layouts`:
+
+```ts
+import { untrack } from 'svelte';
+import { layoutsVersion } from '$lib/layouts';
+
+let { data, children } = $props();
+let layouts = $state(untrack(() => data.layouts));
+
+$effect(() => {
+	const value = encodeURIComponent(JSON.stringify({ version: layoutsVersion, layouts }));
+
+	document.cookie = `layouts=${value}; path=/; max-age=31536000; samesite=lax`;
+});
+```
+
+Root ignores docks the definition does not allow, so a stored layout that names a removed region is
+harmless.
 
 ```ts
 function defineAppShell<const Definition extends AppShellDefinition>(
@@ -366,7 +466,7 @@ Props of the Area of one area.
 | `region`        | `Region`                                                                                          |            | The region the area is in; the Area must be inside that Region.               |
 | `id`            | `Area`                                                                                            |            | The area's id.                                                                |
 | `children`      | `Snippet`                                                                                         |            | The area's content.                                                           |
-| `as?`           | `'div' \| 'section' \| 'header' \| 'footer' \| 'nav'`                                             | `'div'`    | The element the area renders.                                                 |
+| `as?`           | `AppShellAreaElement`                                                                             | `'div'`    | The element the area renders.                                                 |
 | `scroll?`       | `boolean`                                                                                         | `false`    | Makes the area the scroll owner of its content.                               |
 | `presentation?` | `AppShellAreaPresentation \| { [Mode in AppShellModeId<Definition>]?: AppShellAreaPresentation }` | `'inline'` | How the area is shown, in every mode or by mode; a mode left out is `inline`. |
 | `custom?`       | `Snippet<[AppShellAreaCustomContext<AppShellModeId<Definition>, Region, Area>]>`                  |            | Renders the area in the `custom` presentation.                                |
@@ -387,6 +487,14 @@ What an Area's `custom` snippet receives.
 | `region`      | `Region`     |         | The region the area is in.                                                 |
 | `area`        | `Area`       |         | The area.                                                                  |
 | `mode`        | `Mode`       |         | The current mode.                                                          |
+
+### AppShellAreaElement
+
+Elements an Area can render.
+
+```ts
+type AppShellAreaElement = 'div' | 'section' | 'header' | 'footer' | 'nav';
+```
 
 ### AppShellAreaPresentation
 
@@ -410,13 +518,13 @@ Props of Trigger.
 
 What Trigger's snippet receives.
 
-| Member        | Type                      | Default | Description                                                                                                                                                              |
-| ------------- | ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `open`        | `boolean`                 |         | Whether the region is open. Always true for a region that is not openable.                                                                                               |
-| `openRegion`  | `() => void`              |         | Opens the region. Does nothing for a region that is not openable.                                                                                                        |
-| `closeRegion` | `() => void`              |         | Closes the region. Does nothing for a region that is not openable.                                                                                                       |
-| `toggle`      | `() => void`              |         | Opens the region when it is closed and closes it when it is open.                                                                                                        |
-| `attachment`  | `Attachment<HTMLElement>` |         | Attach to the one real button that opens and closes the region with `{@attach attachment}`. It sets `aria-controls` and `aria-expanded` and toggles the region on click. |
+| Member        | Type                      | Default | Description                                                                                                                                                                                                           |
+| ------------- | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`                 |         | Whether the region is open. Always true for a region that is not openable.                                                                                                                                            |
+| `openRegion`  | `() => void`              |         | Opens the region. Does nothing for a region that is not openable.                                                                                                                                                     |
+| `closeRegion` | `() => void`              |         | Closes the region. Does nothing for a region that is not openable.                                                                                                                                                    |
+| `toggle`      | `() => void`              |         | Opens the region when it is closed and closes it when it is open.                                                                                                                                                     |
+| `attachment`  | `Attachment<HTMLElement>` |         | Attach to the one real button that opens and closes the region with `{@attach attachment}`. It toggles the region on click, and sets `aria-controls` and `aria-expanded` while the region is docked as `collapsible`. |
 
 ### AppShellController<Definition extends AppShellDefinition>
 
@@ -648,43 +756,7 @@ compact mode the links fold into a disclosure and the account is hidden.
 
 Where a region sits is layout state, one layout per mode: the same region is a top bar in one and a
 side rail in the other, rendering the snippet of the edge it is on.
-
-**Keeping the person's layout.** Persistence is the app's. With SvelteKit, write `layouts` to a
-cookie when it changes and read it in `+layout.server.ts`, so the server renders the stored layout.
-In `+layout.svelte`, start from the loaded layouts and pass them to Root with `bind:layouts`:
-
-```ts
-import { untrack } from 'svelte';
-
-let { data, children } = $props();
-let layouts = $state(untrack(() => data.layouts));
-
-$effect(() => {
-	const value = encodeURIComponent(JSON.stringify(layouts));
-
-	document.cookie = `layouts=${value}; path=/; max-age=31536000; samesite=lax`;
-});
-```
-
-In `+layout.server.ts`, fall back to your `defaultLayouts`, one per mode, for a missing or broken
-cookie:
-
-```ts
-export const load = ({ cookies }) => {
-	let stored;
-
-	try {
-		stored = JSON.parse(cookies.get('layouts') ?? '{}');
-	} catch {
-		stored = {};
-	}
-
-	return { layouts: { ...defaultLayouts, ...stored } };
-};
-```
-
-Root ignores docks the definition does not allow, so a stored layout that names a removed region is
-harmless.
+`defineAppShell` shows how to keep the person's layout in a cookie.
 
 ```svelte
 <script module lang="ts">
