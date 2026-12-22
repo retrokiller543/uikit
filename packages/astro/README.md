@@ -19,7 +19,8 @@ import { Badge } from '@tosic/uikit-astro/badge';
 Copy `src/components/badge/`. A component `<name>` (kebab-case, as in `contract/components/`) needs:
 
 1. `src/components/<name>/`
-   - `<Name>.astro`: an `@component` comment, the props, the content and the markup.
+   - `<Name>.astro`: a comment, the props, the content and the markup. The comment starts with the
+     description, which Storybook shows, followed by the `@component` and `@example` tags.
    - `types.ts`: the props, from `HTMLAttributes` and the shared types in `@tosic/uikit-core/markup`.
    - `index.ts`: exports the component and its public types.
    - `<Name>.test.ts`: renders it with `renderRoot`, or `render` when the root is not enough, and
@@ -29,6 +30,7 @@ Copy `src/components/badge/`. A component `<name>` (kebab-case, as in `contract/
      Rules shared with Svelte live in core as `./structure/<name>.css` and are imported the same way.
 2. An entry in `exports` of `package.json`.
 3. A page `src/pages/<name>.astro` in `apps/astro-playground`, and a use on its `index.astro`.
+4. Stories in `apps/astro-storybook/stories/components/<Name>.stories.ts`; its README says how.
 
 The helpers in `src/internal/` cover what every component shares:
 

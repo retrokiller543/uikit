@@ -1,0 +1,20 @@
+---
+import { Separator } from '@tosic/uikit-astro/separator';
+---
+
+<div class="row">
+	<span>Updated 2 minutes ago</span>
+	<Separator orientation="vertical" />
+	<span>3 accounts</span>
+	<Separator orientation="vertical" />
+	<span>USD</span>
+</div>
+
+<style>
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin: 0;
+	}
+</style>

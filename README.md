@@ -18,7 +18,9 @@ crates/
   uikit-theme/       tosic-uikit-theme      design system -> Rust theme, for build.rs
   uikit-gpui/        tosic-uikit-gpui       gpui components + theme glue
 apps/
-  storybook/         Svelte stories and local test themes
+  svelte-storybook/  Svelte stories
+  astro-storybook/   Astro stories
+  storybook-themes/  test themes and toolbar both Storybooks use
   astro-playground/
   gpui-gallery/
 ```

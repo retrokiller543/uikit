@@ -1,5 +1,5 @@
-import minimal from '../themes/minimal/index.css?inline';
-import upwell from '../themes/upwell/index.css?inline';
+import minimal from './minimal/index.css?inline';
+import upwell from './upwell/index.css?inline';
 
 export const themeNames = ['minimal', 'upwell', 'none'] as const;
 export const schemes = ['light', 'dark'] as const;

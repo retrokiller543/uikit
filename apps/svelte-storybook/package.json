@@ -19,6 +19,7 @@
 		"@tanstack/svelte-virtual": "catalog:",
 		"@tosic/uikit-svelte": "workspace:*",
 		"@types/node": "catalog:",
+		"@uikit-apps/storybook-themes": "workspace:*",
 		"@vitest/browser-playwright": "catalog:",
 		"playwright": "catalog:",
 		"prettier": "catalog:",

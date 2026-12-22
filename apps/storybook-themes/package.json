@@ -1,0 +1,23 @@
+{
+	"name": "@uikit-apps/storybook-themes",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./themes.ts",
+		"./toolbar": "./toolbar.ts",
+		"./preview.css": "./preview.css",
+		"./minimal/index.css": "./minimal/index.css",
+		"./upwell/index.css": "./upwell/index.css"
+	},
+	"scripts": {
+		"check": "tsc -p .",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@vitest/browser-playwright": "catalog:",
+		"playwright": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

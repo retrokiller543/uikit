@@ -31,6 +31,11 @@ size-update:
 storybook:
     pnpm --filter @uikit-apps/svelte-storybook dev
 
+# The Astro Storybook on http://localhost:6007. Start it before `just storybook`,
+# which then shows it in its sidebar.
+storybook-astro:
+    pnpm --filter @uikit-apps/astro-storybook dev
+
 # Regenerate the Svelte package's API docs in packages/svelte/docs.
 docs:
     pnpm --filter @uikit-apps/svelte-storybook run docs
