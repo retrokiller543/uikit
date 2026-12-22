@@ -88,3 +88,21 @@
 	background: var(--accent-surface);
 	color: var(--accent);
 }
+
+/* Drawer: a modal panel squared against its edge over the scrim; the region inside draws the rest. */
+[data-ui-app-shell-drawer] {
+	padding: 0;
+	border: 0;
+	background: var(--surface-raised);
+	color: var(--text);
+	box-shadow: var(--shadow-popover);
+}
+
+[data-ui-app-shell-drawer]::backdrop {
+	background: var(--scrim);
+}
+
+[data-ui-app-shell-drawer] [data-ui-app-shell-region] {
+	min-block-size: 100%;
+	border: 0;
+}

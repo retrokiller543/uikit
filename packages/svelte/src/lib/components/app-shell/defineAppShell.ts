@@ -93,8 +93,25 @@ function bind<Props extends Record<string, unknown>>(
  *
  * **Trigger** renders a control of your own for an openable region: apply `{@attach attachment}` from
  * its snippet to a real button, which toggles the region on click. While the region is docked as
- * `collapsible` in the current layout, the button also carries `aria-controls` and `aria-expanded`;
- * otherwise it has neither. `modes` limits the modes the trigger renders in.
+ * `collapsible` or `drawer` in the current layout, the button also carries `aria-controls` and
+ * `aria-expanded`, and for a drawer `aria-haspopup="dialog"`; otherwise it has none of them. `modes`
+ * limits the modes the trigger renders in.
+ *
+ * **Drawers.** A dock with `presentation: 'drawer'` shows its region in a modal `<dialog>` pinned to
+ * the dock's edge and spanning the other axis, with the dock's `size` across it; it takes no room in
+ * the grid. Only an openable region can be a drawer: Root ignores a drawer dock of any other. The
+ * dialog follows the region's open state, so the Trigger and the controller open it. It closes on
+ * Escape and on a click outside it, returns focus to where it was, and tells `onopenchange` the
+ * `source`: `escape`, `outside`, or `native` for a `<form method="dialog">`. Give the Region a
+ * `label`, which names the dialog. The drawer also closes, with the source `navigation`,
+ * when a link inside it is followed (a plain click that no handler prevented, on a link that opens
+ * in the same window and downloads nothing), on `popstate`, and on the Navigation API's `navigate`
+ * event where the browser has one; set `closeOnNavigate={false}` on the Region to keep it open. A
+ * client-side router that handles link clicks itself closes it through `navigate`; in a browser
+ * without the Navigation API, close it from the router's navigation hook with the controller.
+ * `visible: false` closes the dialog and keeps the open state. The region's open state is the same
+ * in every mode, so a region that is inline in one mode and a drawer in another opens as a drawer
+ * when it is open as the mode changes; start it closed (`defaultOpen: false`) for that.
  *
  * **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
  *
@@ -105,6 +122,9 @@ function bind<Props extends Record<string, unknown>>(
  *   `data-overlay` while it lies over the main region and `data-scroll` when it owns its scrolling.
  * - Area: `data-ui-app-shell-area`, `data-region`, `data-area`, `data-presentation` and `data-scroll`.
  * - Trigger: `data-ui-app-shell-trigger`.
+ * - Drawer: the `<dialog>` carries `data-ui-app-shell-drawer`, `data-region`, `data-edge` and
+ *   `data-orientation`, and holds `data-ui-app-shell-drawer-body`, the scrolling part, around the
+ *   region's element, whose `data-presentation` is `drawer`.
  *
  * **Errors.** Everything throws an `AppShellError`, whose `message` starts with `AppShell:` and whose
  * `code` says why.
@@ -114,7 +134,8 @@ function bind<Props extends Record<string, unknown>>(
  *   `requiredAreas`) and `invalid-default-open` (`defaultOpen` without `openable`).
  * - While rendering: `missing-mode` (modes without `responsive` or a Root `mode`), `outside-root` (a
  *   Region, Trigger or `use()`), `outside-region` (an Area), `unknown-region`, `duplicate-region`,
- *   `undeclared-area` and `missing-edge` (no snippet for a declared edge).
+ *   `undeclared-area`, `missing-edge` (no snippet for a declared edge) and `missing-label` (a drawer
+ *   whose Region has no `label`).
  * - Once Root mounts: `missing-region` (a `required` region) and `missing-area` (a `requiredAreas`
  *   entry of a region the current layout places).
  * - When a Trigger or the controller opens or closes a region that is not openable: `not-openable`.
@@ -186,6 +207,26 @@ function bind<Props extends Record<string, unknown>>(
  * 		sidebar: { edges: ['start', 'top'], openable: true, defaultOpen: true }
  * 	}
  * });
+ * ```
+ *
+ * @example
+ * A navigation drawer on narrow screens, for a definition with the modes `wide` and `narrow` and an
+ * openable `nav` region:
+ *
+ * ```svelte
+ * <Shell.Root
+ * 	layouts={{
+ * 		wide: [{ region: 'nav', edge: 'start', size: '16rem' }],
+ * 		narrow: [{ region: 'nav', edge: 'start', size: '18rem', presentation: 'drawer' }]
+ * 	}}
+ * >
+ * 	<Shell.Region id="nav" as="nav" label="Navigation">
+ * 		{#snippet start()}<a href="/inbox">Inbox</a>{/snippet}
+ * 	</Shell.Region>
+ * 	<Shell.Trigger for="nav" modes={['narrow']}>
+ * 		{#snippet children({ attachment })}<button {@attach attachment}>Menu</button>{/snippet}
+ * 	</Shell.Trigger>
+ * </Shell.Root>
  * ```
  */
 export function defineAppShell<const Definition extends AppShellDefinition>(

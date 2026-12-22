@@ -107,8 +107,13 @@ export type AppShellLayouts<Definition extends AppShellDefinition> = {
 /** The direction a region's content runs on its edge: `horizontal` on `top` and `bottom`. */
 export type AppShellOrientation = 'horizontal' | 'vertical';
 
-/** What opened or closed a region. */
-export type AppShellOpenChangeSource = 'trigger' | 'controller';
+/**
+ * What opened or closed a region: a Trigger, the controller or a Region's or Area's `custom` controls,
+ * or for a drawer Escape, a click outside it, a close the browser started (such as a
+ * `<form method="dialog">`) or a navigation.
+ */
+export type AppShellOpenChangeSource =
+	'trigger' | 'controller' | 'escape' | 'outside' | 'native' | 'navigation';
 
 /** Payload of Root's `onopenchange`. */
 export type AppShellOpenChange<Definition extends AppShellDefinition> = {
@@ -245,6 +250,10 @@ export type AppShellMainRegionProps<Definition extends AppShellDefinition> =
 		custom?: never;
 		/** The main region is always inline. */
 		customLayout?: never;
+		/** The main region is never a drawer. */
+		label?: never;
+		/** The main region is never a drawer. */
+		closeOnNavigate?: never;
 	};
 
 /** Props of the Region of a docked region. */
@@ -268,6 +277,13 @@ export type AppShellDockedRegionProps<
 	custom?: Snippet<[AppShellRegionCustomContext<AppShellModeId<Definition>, Region>]>;
 	/** Whether the `custom` presentation takes room beside the main region or lies over it like `stack`. @default 'inline' */
 	customLayout?: AppShellCustomLayout;
+	/** Names the region's dialog in the `drawer` presentation, which needs it. */
+	label?: string;
+	/**
+	 * Closes the region's drawer when a link inside it is followed, on `popstate` and on the Navigation
+	 * API's `navigate` event. @default true
+	 */
+	closeOnNavigate?: boolean;
 };
 
 /** Props of Region: those of the main region, or of one docked region, picked by `id`. */
@@ -318,7 +334,7 @@ export type AppShellTriggerContext = AppShellOpenControls & {
 	/**
 	 * Attach to the one real button that opens and closes the region with `{@attach attachment}`. It
 	 * toggles the region on click, and sets `aria-controls` and `aria-expanded` while the region is
-	 * docked as `collapsible`.
+	 * docked as `collapsible` or `drawer`, and `aria-haspopup="dialog"` while it is a `drawer`.
 	 */
 	attachment: Attachment<HTMLElement>;
 };

@@ -42,6 +42,8 @@ export type RegionRegistration = Omit<HTMLAttributes<HTMLElement>, 'children' | 
 	children?: RegionSnippet;
 	custom?: Snippet<[AppShellRegionCustomContext]>;
 	customLayout?: AppShellCustomLayout;
+	label?: string;
+	closeOnNavigate?: boolean;
 };
 
 /** Where and how Root renders one registered region. */
@@ -73,9 +75,9 @@ export type ModelOptions = {
 };
 
 /** Presentations that follow the open state of an openable region. */
-const FOLLOWS_OPEN: AppShellPresentation[] = ['collapsible'];
+const FOLLOWS_OPEN: AppShellPresentation[] = ['collapsible', 'drawer'];
 
-/** Presentations that never show the region in the grid until a later layer renders them. */
+/** Presentations that never show the region in the grid; a drawer shows it in its dialog. */
 const NOT_SHOWN: AppShellPresentation[] = ['hidden', 'drawer'];
 
 /** The state of one Root: the registered regions and areas, the mode, the open state and the placement. */
@@ -130,18 +132,30 @@ export class AppShellModel {
 		return this.#regions.get(id);
 	}
 
+	/** The presentation of a region the current layout places, else undefined. */
+	presentationOf(region: string): AppShellPresentation | undefined {
+		return this.placed.regions.find((placement) => placement.region === region)?.presentation;
+	}
+
 	/**
 	 * Whether a region that is shown only while open is expanded: open and not hidden by `visible`.
 	 * Undefined for a region that does not follow its open state or is not placed.
 	 */
 	expanded(region: string): boolean | undefined {
-		return this.placed.regions.find(
+		const placement = this.placed.regions.find(
 			(placement) => placement.region === region && FOLLOWS_OPEN.includes(placement.presentation)
-		)?.shown;
+		);
+
+		return placement && placement.open && this.#regions.get(region)?.visible !== false;
 	}
 
 	regionElementId(region: string): string {
 		return this.#elementId('region', region);
+	}
+
+	/** The id of the dialog of a region in the `drawer` presentation. */
+	drawerElementId(region: string): string {
+		return this.#elementId('drawer', region);
 	}
 
 	areaElementId(region: string, area: string): string {
@@ -270,7 +284,7 @@ export class AppShellModel {
 	}
 
 	/** An element id of the shell. The names are escaped, so no `-` in one can be read as a separator. */
-	#elementId(kind: 'region' | 'area', ...names: string[]): string {
+	#elementId(kind: 'region' | 'area' | 'drawer', ...names: string[]): string {
 		const escaped = names.map((name) =>
 			name.replace(/[^a-z0-9]/gi, (char) => `_${char.charCodeAt(0).toString(16)}_`)
 		);

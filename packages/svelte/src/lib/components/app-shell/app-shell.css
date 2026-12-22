@@ -3,7 +3,9 @@
  * place of each region Root writes inline, so server-rendered markup is already placed. A region
  * shrinks with its track. A region laid over the main region (`stack`, or `custom` with an `overlay`
  * layout) sits in the main region's cell on its own edge, above the main region. A region or area
- * with `scroll` owns its scrolling. Colour, spacing, borders and motion belong to the theme.
+ * with `scroll` owns its scrolling. A drawer is a modal dialog pinned to its edge and spanning the
+ * other axis, as a Sheet is; dialog.css lays out its body. Colour, spacing, borders and motion belong
+ * to the theme.
  */
 @layer uikit-structure {
 	[data-ui-app-shell] {
@@ -35,6 +37,40 @@
 
 		&[data-edge='end'] {
 			justify-self: end;
+		}
+	}
+
+	[data-ui-app-shell-drawer] {
+		margin: 0;
+
+		&[data-edge='start'],
+		&[data-edge='end'] {
+			inset-block: 0;
+			block-size: 100%;
+			max-block-size: none;
+		}
+
+		&[data-edge='start'] {
+			inset-inline: 0 auto;
+		}
+
+		&[data-edge='end'] {
+			inset-inline: auto 0;
+		}
+
+		&[data-edge='top'],
+		&[data-edge='bottom'] {
+			inset-inline: 0;
+			inline-size: 100%;
+			max-inline-size: none;
+		}
+
+		&[data-edge='top'] {
+			inset-block: 0 auto;
+		}
+
+		&[data-edge='bottom'] {
+			inset-block: auto 0;
 		}
 	}
 

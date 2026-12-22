@@ -72,3 +72,12 @@ export const Controls = defineAppShell({
 		panel: { edges: ['start'], areas: ['tools'], openable: true, defaultOpen: true }
 	}
 });
+
+/** A shell whose navigation opens and may be docked on any edge, for the drawer tests. */
+export const Drawers = defineAppShell({
+	main: 'content',
+	regions: {
+		content: {},
+		nav: { edges: ['start', 'end', 'top', 'bottom'], openable: true }
+	}
+});

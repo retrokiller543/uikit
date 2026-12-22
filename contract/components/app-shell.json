@@ -5,7 +5,9 @@
 	"parts": {
 		"region": "data-ui-app-shell-region",
 		"area": "data-ui-app-shell-area",
-		"trigger": "data-ui-app-shell-trigger"
+		"trigger": "data-ui-app-shell-trigger",
+		"drawer": "data-ui-app-shell-drawer",
+		"drawerBody": "data-ui-app-shell-drawer-body"
 	},
 	"state": {
 		"data-mode": "string",

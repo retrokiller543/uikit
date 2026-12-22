@@ -15,6 +15,7 @@ export type AppShellErrorCode =
 	| 'missing-region'
 	| 'missing-area'
 	| 'missing-edge'
+	| 'missing-label'
 	| 'not-openable';
 
 /** The error every part of an AppShell throws. It carries a stable code. */

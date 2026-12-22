@@ -5,7 +5,13 @@
  * and motion belong to the theme.
  */
 @layer uikit-structure {
-	:is([data-ui-dialog], [data-ui-confirm-dialog], [data-ui-sheet], [data-ui-command-palette]) {
+	:is(
+		[data-ui-dialog],
+		[data-ui-confirm-dialog],
+		[data-ui-sheet],
+		[data-ui-command-palette],
+		[data-ui-app-shell-drawer]
+	) {
 		box-sizing: border-box;
 
 		&[open] {
@@ -27,7 +33,12 @@
 		flex: none;
 	}
 
-	:is([data-ui-dialog-body], [data-ui-confirm-dialog-body], [data-ui-sheet-body]) {
+	:is(
+		[data-ui-dialog-body],
+		[data-ui-confirm-dialog-body],
+		[data-ui-sheet-body],
+		[data-ui-app-shell-drawer-body]
+	) {
 		flex: 1 1 auto;
 		min-block-size: 0;
 		overflow: auto;

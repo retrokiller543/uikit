@@ -61,9 +61,12 @@
 		const expanded = model.expanded(region);
 
 		if (node && expanded !== undefined) {
+			const drawer = model.presentationOf(region) === 'drawer';
+
 			return claimAttributes(node, {
-				'aria-controls': model.regionElementId(region),
-				'aria-expanded': String(expanded)
+				'aria-controls': drawer ? model.drawerElementId(region) : model.regionElementId(region),
+				'aria-expanded': String(expanded),
+				'aria-haspopup': drawer ? 'dialog' : undefined
 			});
 		}
 	});
