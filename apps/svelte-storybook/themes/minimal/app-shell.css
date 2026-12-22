@@ -1,0 +1,98 @@
+/*
+ * AppShell: a docked region is separated from what it docks against by a line on its inner edge,
+ * and lays its content out along its edge. A region laid over the main one is raised.
+ */
+[data-ui-app-shell] {
+	background: var(--surface);
+}
+
+[data-ui-app-shell-region] {
+	padding: var(--gap);
+}
+
+[data-ui-app-shell-region][data-main] {
+	padding: calc(var(--gap) * 2);
+}
+
+[data-ui-app-shell-region][data-edge='top'] {
+	border-block-end: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='bottom'] {
+	border-block-start: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='start'] {
+	border-inline-end: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='end'] {
+	border-inline-start: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-orientation] {
+	display: flex;
+	gap: var(--gap);
+}
+
+[data-ui-app-shell-region][data-orientation='horizontal'] {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+[data-ui-app-shell-region][data-orientation='vertical'] {
+	flex-direction: column;
+}
+
+[data-ui-app-shell-region][data-presentation='collapsible'][data-open] {
+	background: var(--hover);
+}
+
+[data-ui-app-shell-region][data-presentation='stack'],
+[data-ui-app-shell-region][data-overlay] {
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+[data-ui-app-shell-region] p {
+	margin-block: 0;
+}
+
+[data-ui-app-shell-region][data-main] > * + * {
+	margin-block-start: var(--gap);
+}
+
+/* Plain links; zero specificity, so a component's own link styles win. */
+:where([data-ui-app-shell-region] a) {
+	color: var(--accent);
+}
+
+/* Areas: stacked along the region, the later ones set off by a line. */
+[data-ui-app-shell-region][data-orientation='vertical'] > * + [data-ui-app-shell-area] {
+	border-block-start: 1px solid var(--border);
+	padding-block-start: var(--gap);
+}
+
+[data-ui-app-shell-region][data-orientation='horizontal'] > * + [data-ui-app-shell-area] {
+	border-inline-start: 1px solid var(--border);
+	padding-inline-start: var(--gap);
+}
+
+[data-ui-app-shell-trigger] {
+	padding: 0.25rem 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+[data-ui-app-shell-trigger]:hover {
+	background: var(--hover);
+}
+
+[data-ui-app-shell-trigger][aria-expanded='true'] {
+	border-color: var(--accent);
+	background: var(--selected);
+}

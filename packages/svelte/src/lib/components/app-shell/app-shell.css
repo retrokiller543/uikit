@@ -1,0 +1,50 @@
+/*
+ * Structural rules for the app shell. Root is a grid as tall as the viewport, whose tracks and the
+ * place of each region Root writes inline, so server-rendered markup is already placed. A region
+ * shrinks with its track. A region laid over the main region (`stack`, or `custom` with an `overlay`
+ * layout) sits in the main region's cell on its own edge, above the main region. A region or area
+ * with `scroll` owns its scrolling. Colour, spacing, borders and motion belong to the theme.
+ */
+@layer uikit-structure {
+	[data-ui-app-shell] {
+		box-sizing: border-box;
+		display: grid;
+		block-size: 100dvh;
+	}
+
+	[data-ui-app-shell-region] {
+		box-sizing: border-box;
+		min-inline-size: 0;
+		min-block-size: 0;
+	}
+
+	[data-ui-app-shell-region][data-overlay] {
+		z-index: 1;
+
+		&[data-edge='top'] {
+			align-self: start;
+		}
+
+		&[data-edge='bottom'] {
+			align-self: end;
+		}
+
+		&[data-edge='start'] {
+			justify-self: start;
+		}
+
+		&[data-edge='end'] {
+			justify-self: end;
+		}
+	}
+
+	:is([data-ui-app-shell-region], [data-ui-app-shell-area])[data-scroll] {
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	/* `!important` in the lowest layer beats every higher layer, so a theme's `display` cannot reveal it. */
+	:is([data-ui-app-shell-region], [data-ui-app-shell-area])[hidden] {
+		display: none !important;
+	}
+}

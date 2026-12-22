@@ -4,4 +4,4 @@ dist/
 contract/fixtures/
 apps/svelte-storybook/themes/upwell/tokens.css
 .tasks/
-docs/plans/2026-12-21-split-pane/plan.md
+docs/plans/*/plan.md
