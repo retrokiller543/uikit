@@ -256,3 +256,11 @@ empty root entry `src/index.ts` is gone. Playwright stays at 1.65.2.
 
 **Review of the first branch.** Content counts as given by what a slot renders, not by whether the slot
 was written, so an empty or forwarded empty slot is treated like an empty string.
+
+**T3.** Stories are `.stories.ts` files, which cannot hold Astro markup: a story that `args` can
+express uses `args`, and any other is an example `.astro` file whose source Docs shows. The framework
+leaves stories out of the static build when their component comes from a package entry;
+`.storybook/indexer.ts` works around it and a test checks that every story was rendered. The Svelte
+Storybook lists the Astro one only when that is already running as it starts. The comment of a
+component starts with its description, with `@component` below it, or Docs shows no description.
+Storybook stays at 11.0.3.
