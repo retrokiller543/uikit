@@ -186,7 +186,7 @@ changes.
   and areas has a test, with one test without a theme, a server-rendering test of the grid and
   placement, a hydration test with `responsive`, and type tests for the literal ids; `just check test`
   passes.
-- [ ] **T3 — Themes, stories and docs** (AGENTS.md: Storybook, Generated API documentation) — tier:
+- [x] **T3 — Themes, stories and docs** (AGENTS.md: Storybook, Generated API documentation) — tier:
   standard; depends on: T2; files: `apps/svelte-storybook/stories/components/AppShell.stories.svelte`,
   its `.play.ts`, `apps/svelte-storybook/themes/{minimal,upwell}/app-shell.css`, both `index.css`,
   `packages/svelte/docs/` (generated); done when: stories show a static app (header, sidebar, main),
