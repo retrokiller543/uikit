@@ -27,8 +27,6 @@ export function enhance<T extends Element>(selector: string, attachment: Attachm
 	const selectors = ((document as EnhancedDocument).uikitEnhanced ??= new Set());
 	const cleanups = new Map<T, void | (() => void)>();
 
-	if (selectors.has(selector)) return;
-
 	const attach = (element: T) => {
 		if (cleanups.has(element) || !element.isConnected) return;
 
@@ -40,6 +38,7 @@ export function enhance<T extends Element>(selector: string, attachment: Attachm
 			if (element.isConnected) continue;
 
 			cleanups.delete(element);
+
 			if (cleanup) reportErrors(cleanup);
 		}
 	};
@@ -50,13 +49,16 @@ export function enhance<T extends Element>(selector: string, attachment: Attachm
 			if (!(node instanceof Element)) continue;
 
 			if (node.matches(selector)) attach(node as T);
+
 			node.querySelectorAll<T>(selector).forEach(attach);
 		}
 	});
 
+	if (selectors.has(selector)) return;
+
 	selectors.add(selector);
-	document.querySelectorAll<T>(selector).forEach(attach);
 	observer.observe(document, { childList: true, subtree: true });
+	document.querySelectorAll<T>(selector).forEach(attach);
 }
 
 function reportErrors(run: () => void): void {

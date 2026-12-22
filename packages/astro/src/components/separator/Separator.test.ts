@@ -1,10 +1,10 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
-import { render } from '../../test/render.js';
+import { renderRoot } from '../../test/render.js';
 import { Separator } from './index.js';
 
 test('renders a native horizontal rule that keeps to its contract', async () => {
-	const separator = (await render(Separator)).firstElementChild!;
+	const separator = await renderRoot(Separator);
 
 	expect(separator.localName).toBe('hr');
 	expect(separator.getAttribute('data-orientation')).toBe('horizontal');
@@ -14,7 +14,7 @@ test('renders a native horizontal rule that keeps to its contract', async () => 
 
 test('sets aria-orientation when vertical', async () => {
 	const props = { orientation: 'vertical' };
-	const separator = (await render(Separator, { props })).firstElementChild!;
+	const separator = await renderRoot(Separator, { props });
 
 	expect(separator.getAttribute('aria-orientation')).toBe('vertical');
 	expect(separator.getAttribute('data-orientation')).toBe('vertical');
@@ -23,7 +23,7 @@ test('sets aria-orientation when vertical', async () => {
 
 test('forwards class and attributes to the rule', async () => {
 	const props = { class: 'custom-separator', 'aria-label': 'Section boundary' };
-	const separator = (await render(Separator, { props })).firstElementChild!;
+	const separator = await renderRoot(Separator, { props });
 
 	expect(separator.className).toBe('custom-separator');
 	expect(separator.getAttribute('aria-label')).toBe('Section boundary');

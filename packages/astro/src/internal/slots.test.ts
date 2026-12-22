@@ -1,28 +1,74 @@
 import { expect, test } from 'vitest';
+import EmptyBadge from '../test/fixtures/EmptyBadge.astro';
+import Forwarding from '../test/fixtures/Forwarding.astro';
+import FunctionChildren from '../test/fixtures/FunctionChildren.astro';
 import Slotted from '../test/fixtures/Slotted.astro';
-import { render } from '../test/render.js';
+import SlottedIds from '../test/fixtures/SlottedIds.astro';
+import { render, renderRoot } from '../test/render.js';
+import { uid } from './ids.js';
+
+const title = '<b>Draft</b>';
 
 test('renders content from the prop, escaped, and leaves out what was not given', async () => {
-	const body = await render(Slotted, { props: { title: '<b>Draft</b>' } });
+	const root = await renderRoot(Slotted, { props: { title } });
 
-	expect(body.querySelector('h2')?.textContent).toBe('<b>Draft</b>');
-	expect(body.querySelector('footer')).toBeNull();
+	expect(root.querySelector('h2')?.textContent).toBe(title);
+	expect(root.querySelector('footer')).toBeNull();
 });
 
-test('renders content from slots', async () => {
-	const slots = { title: '<b>Draft</b>', actions: '<a href="/new">New</a>' };
-	const body = await render(Slotted, { slots });
+test.each([
+	['directly', Slotted],
+	['through a wrapper', Forwarding]
+])('renders content from slots given %s', async (_, component) => {
+	const slots = { title, actions: '<a href="/new">New</a>' };
+	const root = await renderRoot(component, { slots });
 
-	expect(body.querySelector('h2 > b')?.textContent).toBe('Draft');
-	expect(body.querySelector('footer > a')?.textContent).toBe('New');
+	expect(root.querySelector('h2 > b')?.textContent).toBe('Draft');
+	expect(root.querySelector('footer > a')?.textContent).toBe('New');
 });
 
 test('throws when a prop and a slot give the same content', async () => {
-	const both = render(Slotted, { props: { title: 'Draft' }, slots: { title: 'Draft' } });
+	const both = render(Slotted, { props: { title }, slots: { title } });
 
 	await expect(both).rejects.toThrow('Slotted: pass "title" as a prop or as a slot, not both.');
 });
 
-test.each([{}, { title: '' }])('throws when required content is missing: %o', async (props) => {
-	await expect(render(Slotted, { props })).rejects.toThrow('Slotted: "title" is required.');
+test.each([
+	{},
+	{ props: { title: '' } },
+	{ props: { title: ' ' } },
+	{ slots: { title: '' } },
+	{ slots: { title: '\n<!-- none -->\n' } }
+])('throws when required content is missing or blank: %j', async (options) => {
+	await expect(render(Slotted, options)).rejects.toThrow('Slotted: "title" is required.');
+});
+
+test('content that renders nothing counts as missing', async () => {
+	await expect(render(EmptyBadge)).rejects.toThrow('Badge: content is required');
+});
+
+test('slots a wrapper forwards without content count as not given', async () => {
+	const root = await renderRoot(Forwarding, { props: { title: 'Draft' } });
+
+	expect(root.querySelector('h2')?.textContent).toBe('Draft');
+	expect(root.querySelector('footer')).toBeNull();
+	await expect(render(Forwarding)).rejects.toThrow('Slotted: "title" is required.');
+});
+
+test('renders a slot once, so components in it take their ids once', async () => {
+	const request = new Request('https://example.com/');
+	const body = await render(SlottedIds, { request });
+	const ids = [...body.querySelectorAll('[id]')].map((element) => element.id);
+
+	expect(ids).toEqual(['ui-field-1', 'ui-field-2', 'ui-list-1']);
+	expect(uid(request, 'field')).toBe('ui-field-3');
+});
+
+test('calls a function given as content with the arguments, and checks what it renders', async () => {
+	const root = await renderRoot(FunctionChildren);
+
+	expect(root.querySelector('input')?.id).toBe('email');
+	await expect(render(FunctionChildren, { props: { empty: true } })).rejects.toThrow(
+		'Wired: content is required between its tags.'
+	);
 });

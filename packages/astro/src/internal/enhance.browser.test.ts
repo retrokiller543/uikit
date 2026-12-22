@@ -48,6 +48,23 @@ test('attaches to elements added later, alone or inside other markup', async () 
 	expect(attachment.mock.calls).toEqual([[alone], [nested]]);
 });
 
+test('attaches to an element that an attachment inserts during the first pass', async () => {
+	const { selector, attachment, create } = setup();
+	const first = create();
+	const inserted = create();
+
+	document.body.append(first);
+	attachment.mockImplementationOnce(() => {
+		document.body.append(inserted);
+
+		return () => {};
+	});
+	enhance(selector, attachment);
+	await observed();
+
+	expect(attachment.mock.calls).toEqual([[first], [inserted]]);
+});
+
 test('runs the cleanup when an element or its ancestor leaves, and attaches again on return', async () => {
 	const { selector, attachment, cleanup, create } = setup();
 	const element = create();

@@ -3,8 +3,8 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { contracts } from '@tosic/uikit-contract/testing';
 import { Window } from 'happy-dom';
+import { owners, styledBy } from './stylesheets.js';
 
 const run = promisify(execFile);
 const root = join(import.meta.dirname, '..');
@@ -68,16 +68,6 @@ async function readPage(outDir: string, file: string): Promise<Page> {
 	return {
 		html,
 		components: owners(markers),
-		styled: owners([...css.matchAll(/\[(data-ui-[a-z-]+)/g)].map((match) => match[1]))
+		styled: styledBy(css)
 	};
-}
-
-/** The components whose contract declares one of `attributes` as its root or a part. */
-function owners(attributes: string[]): Set<string> {
-	const present = new Set(attributes);
-	const owning = Object.entries(contracts).filter(([, { root, parts }]) =>
-		[root, ...Object.values(parts)].some((marker) => present.has(marker))
-	);
-
-	return new Set(owning.map(([name]) => name));
 }

@@ -23,3 +23,15 @@ export async function render(
 
 	return document.body as unknown as HTMLElement;
 }
+
+/** Like {@link render}, but returns the component's root element, and throws when there is none. */
+export async function renderRoot(
+	component: Component,
+	options?: ContainerRenderOptions
+): Promise<Element> {
+	const root = (await render(component, options)).firstElementChild;
+
+	if (!root) throw new Error('renderRoot: the component rendered no element.');
+
+	return root;
+}

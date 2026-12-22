@@ -8,7 +8,7 @@
  * the component as a prop, and it only says where the parent puts the component.
  *
  * @example
- * <span {...attributes(rest, { 'data-ui-badge': '', 'data-variant': variant })}><slot /></span>
+ * <hr {...attributes(rest, { 'data-ui-separator': '', 'data-orientation': orientation })} />
  */
 export function attributes(rest: object, own: Record<string, unknown>): Record<string, unknown> {
 	return { ...rest, ...own, slot: undefined };

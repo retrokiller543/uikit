@@ -1,43 +1,89 @@
 import type { AstroGlobal } from 'astro';
 
-/** The part of `Astro.slots` the content checks need. */
-type Slots = Pick<AstroGlobal['slots'], 'has'>;
+/** The part of `Astro.slots` that reading content needs. */
+type Slots = Pick<AstroGlobal['slots'], 'has' | 'render'>;
+
+/** Content of a component: HTML a slot rendered, or text from a prop. Show it with `Content.astro`. */
+export type Content = { html: string } | { text: string };
+
+/** Options of {@link findContent} and {@link requireContent}. */
+export type ContentOptions = {
+	/** Value of the prop that gives the same content as text. */
+	prop?: string;
+	/**
+	 * Arguments for a slot whose content is a function, as in `{(control) => <input {...control} />}`.
+	 * Always give them for such a slot: without them Astro calls the function with none.
+	 */
+	args?: unknown[];
+};
+
+const COMMENTS = /<!--[\s\S]*?-->/g;
 
 /**
- * Whether optional content was given, as the slot `name` or as the prop of the same name whose
- * value is `prop`. An empty string counts as not given. Throws when both are given.
+ * Optional content, given as the slot `name` or as a prop; `undefined` when it was not given.
+ * Throws when both give it.
  *
- * Render the content as a slot whose fallback is the prop, so Astro escapes the prop.
+ * What the slot renders decides, because `Astro.slots.has` is also true for a slot that is written
+ * but empty, such as one a wrapper forwards. Only whitespace and HTML comments count as not given,
+ * in a slot and in a prop.
+ *
+ * This renders the slot, so call it once per slot and show the result with `Content.astro`, never
+ * with `<slot />` as well: a second rendering would repeat the work and take new ids.
+ *
+ * Scripts and styles of components in the slot are kept. One limit comes from Astro: when the first
+ * use of a component with a script is in such a slot inside a `<template>`, Astro can leave the
+ * script out of the rest of the page.
  *
  * @example
- * const hasTitle = hasContent('Banner', Astro.slots, 'title', title);
+ * const heading = await findContent('Banner', Astro.slots, 'title', { prop: title });
  *
- * {hasTitle && <strong><slot name="title">{title}</slot></strong>}
+ * {heading && <strong><Content of={heading} /></strong>}
  */
-export function hasContent(component: string, slots: Slots, name: string, prop?: string): boolean {
-	const fromSlot = slots.has(name);
-	const fromProp = prop !== undefined && prop !== '';
+export async function findContent(
+	component: string,
+	slots: Slots,
+	name: string,
+	{ prop = '', args = [] }: ContentOptions = {}
+): Promise<Content | undefined> {
+	const html = slots.has(name) ? await slots.render(name, args) : '';
+	const fromSlot = !isBlank(html);
+	const fromProp = !isBlank(prop);
 
 	if (fromSlot && fromProp) {
 		throw new Error(`${component}: pass "${name}" as a prop or as a slot, not both.`);
 	}
 
-	return fromSlot || fromProp;
+	if (fromSlot) return { html };
+
+	return fromProp ? { text: prop } : undefined;
 }
 
 /**
- * Throws unless required content was given; see {@link hasContent}. Leave `prop` out for content
- * that is only a slot. TypeScript cannot check slots, so this is what reports a missing one.
+ * Required content: like {@link findContent}, but throws when it was not given. TypeScript cannot
+ * check slots, so this is what reports a missing one.
  *
  * @example
- * requireContent('Badge', Astro.slots, 'default');
+ * const content = await requireContent('Badge', Astro.slots, 'default');
+ *
+ * <span><Content of={content} /></span>
  */
-export function requireContent(component: string, slots: Slots, name: string, prop?: string): void {
-	if (hasContent(component, slots, name, prop)) return;
+export async function requireContent(
+	component: string,
+	slots: Slots,
+	name: string,
+	options?: ContentOptions
+): Promise<Content> {
+	const content = await findContent(component, slots, name, options);
+
+	if (content) return content;
 
 	throw new Error(
 		name === 'default'
 			? `${component}: content is required between its tags.`
 			: `${component}: "${name}" is required.`
 	);
+}
+
+function isBlank(content: string): boolean {
+	return content.replace(COMMENTS, '').trim() === '';
 }

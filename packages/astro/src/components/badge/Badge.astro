@@ -14,16 +14,16 @@
  * <Badge variant="danger">Overdue</Badge>
  */
 import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
 import { requireContent } from '../../internal/slots.js';
 import type { BadgeProps } from './types.js';
 
 type Props = BadgeProps;
 
 const { variant = 'neutral', ...rest } = Astro.props;
-
-requireContent('Badge', Astro.slots, 'default');
+const content = await requireContent('Badge', Astro.slots, 'default');
 ---
 
 <span {...attributes(rest, { 'data-ui-badge': '', 'data-variant': variant })}>
-	<slot />
+	<Content of={content} />
 </span>
