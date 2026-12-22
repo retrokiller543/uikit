@@ -234,13 +234,15 @@ export class AppShellModel {
 		};
 	}
 
-	/** An element id of the shell. The names are escaped, so no `-` in one can be read as a separator. */
+	/**
+	 * An element id of the shell. The shell's id and the names are escaped, so no `-` in one can be read
+	 * as a separator.
+	 */
 	#elementId(kind: 'region' | 'area', ...names: string[]): string {
-		const escaped = names.map((name) =>
-			name.replace(/[^a-z0-9]/gi, (char) => `_${char.charCodeAt(0).toString(16)}_`)
-		);
+		const escape = (name: string) =>
+			name.replace(/[^a-z0-9]/gi, (char) => `_${char.charCodeAt(0).toString(16)}_`);
 
-		return [this.id, kind, ...escaped].join('-');
+		return [escape(this.id), kind, ...names.map(escape)].join('-');
 	}
 
 	#place() {

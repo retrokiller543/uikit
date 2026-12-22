@@ -4,7 +4,7 @@
 const NUMBER = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
 
 const UNIT =
-	'%|px|r?em|ex|ch|cap|ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pt|pc';
+	'%|px|r?(?:em|ex|cap|ch|ic|lh)|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pt|pc';
 
 const LENGTH = new RegExp(`^(?:0|${NUMBER}(?:${UNIT}))$`, 'i');
 
