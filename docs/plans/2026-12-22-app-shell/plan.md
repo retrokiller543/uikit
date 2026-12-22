@@ -234,3 +234,26 @@ changes.
   otherwise become 16rem tall. `move` keeps `size` only when the orientation stays.
 - **Plans are left out of prettier**: `.prettierignore` holds `docs/plans/*/plan.md`, since prettier
   rewraps the indented task lines that the workflow reads.
+- **T2, `customLayout`**: Region takes `customLayout?: 'inline' | 'overlay'` (default `inline`), the
+  `layout` its `custom` snippet receives; a dock has no field for it. A region's custom snippet
+  renders inside the region element, which stays the grid item; an Area's wraps its element, as in
+  uikit-old.
+- **T2, rendering**: `defineAppShell` keeps uikit-old's `Proxy`, which adds one hidden `__shell` prop,
+  with context keys per shell so nested shells don't mix. Anything in Root's `children` that is not a
+  Region (a Trigger written there) renders before the shell element. An internal
+  `AppShellRegionView.svelte` renders each region in Root's keyed `{#each}`.
+- **T2, grid**: only mounted regions that take room get a track. `stack` and `custom` with `overlay`
+  sit in main's area; `hidden`, `drawer` (until T4), a closed `collapsible` and `visible: false` stay
+  mounted with `hidden`. Root is `100dvh` tall without clipping, so an unthemed shell still scrolls.
+- **T2, extra state attributes**: `data-main`, `data-overlay`, `data-scroll`, `data-region` and
+  `data-area`, all in the contract.
+- **T2, Trigger**: toggles on click like the dialog trigger, and passes `openRegion`, `closeRegion`
+  and `toggle` as uikit-old did. A Trigger for a region that is not openable throws when clicked.
+- **T2, modes and layouts**: Root's `mode`, else the first matching query in key order, else
+  `initial`, else `'default'`. `layouts` needs every mode; `mode` is required in the types when there
+  are modes and no `responsive`, and a missing one throws. An Area's mode left out of its map is
+  `inline`. Setting edge or `custom` snippets on the main region is a type error.
+- **T2, stored sizes**: `isTrackLength` in `length.ts` checks a dock's `size`; `calc()` and `var()`
+  are not allowed, as the list above leaves them out.
+- **T2, stories file early**: `stories.test.ts` needs a stories file for every subpath, so T2 added a
+  minimal "Static app" story that T3 extends; the docs page is `components/AppShell.md`.
