@@ -1,7 +1,7 @@
 // Drags by the browser's own mouse, pen and touch screen.
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { mouse, mouseDrag, mouseSwipe, touch } from '../../test/real-pointer.js';
-import { catchReportedErrors } from '../../test/reported-errors.js';
+import { catchReportedErrors, failing } from '../../test/reported-errors.js';
 import { firePointer } from '../../test/sortable-fixtures.js';
 import {
 	paneElements,
@@ -173,12 +173,9 @@ test('a second finger on another separator does not disturb the drag', async () 
 });
 
 test('an onresize that throws ends the drag with onresizeend once, and the next one works', async () => {
-	const onresize = vi.fn().mockImplementationOnce(() => {
-		throw new Error('broken');
-	});
-	const onresizeend = vi.fn();
-
 	const { errors, stop } = catchReportedErrors();
+	const onresize = failing();
+	const onresizeend = vi.fn();
 
 	onTestFinished(stop);
 	await renderSplit({ panes: panesOf('a', 'b'), onresize, onresizeend });

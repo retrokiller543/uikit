@@ -39,6 +39,25 @@
 	cursor: row-resize;
 }
 
+/* A thicker line beside a collapsed pane shows that there is something to open. */
+[data-ui-split-pane][data-orientation='horizontal']
+	> :is(
+		[data-ui-split-pane-pane][data-collapsed] + [data-ui-split-pane-separator],
+		[data-ui-split-pane-separator]:has(+ [data-ui-split-pane-pane][data-collapsed])
+	)::before {
+	inset-inline-start: calc(50% - 1.5px);
+	inline-size: 3px;
+}
+
+[data-ui-split-pane][data-orientation='vertical']
+	> :is(
+		[data-ui-split-pane-pane][data-collapsed] + [data-ui-split-pane-separator],
+		[data-ui-split-pane-separator]:has(+ [data-ui-split-pane-pane][data-collapsed])
+	)::before {
+	inset-block-start: calc(50% - 1.5px);
+	block-size: 3px;
+}
+
 [data-ui-split-pane]:not([data-disabled]) > [data-ui-split-pane-separator]:hover::before,
 [data-ui-split-pane] > [data-ui-split-pane-separator]:focus-visible::before,
 [data-ui-split-pane] > [data-ui-split-pane-separator][data-resizing]::before {

@@ -9,6 +9,7 @@
 	"state": {
 		"data-orientation": ["horizontal", "vertical"],
 		"data-disabled": "boolean",
-		"data-resizing": "boolean"
+		"data-resizing": "boolean",
+		"data-collapsed": "boolean"
 	}
 }

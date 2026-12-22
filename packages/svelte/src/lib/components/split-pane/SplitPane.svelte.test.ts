@@ -22,7 +22,8 @@ describe('markup', () => {
 		'keeps to the contract, %s',
 		async (orientation) => {
 			await renderSplit({
-				panes: panesOf('a', 'b', 'c'),
+				panes: panesOf('a', 'b', { collapsible: true }),
+				collapsed: ['c'],
 				orientation,
 				disabled: true,
 				class: 'mine'

@@ -9,7 +9,8 @@ export type PaneLimits = { min?: ParsedLimit; max?: ParsedLimit };
 /** Limits of every pane as percentages of the shared room, by index. */
 export type Bounds = { min: readonly number[]; max: readonly number[] };
 
-const EPSILON = 1e-9;
+/** Differences up to this are rounding noise. */
+export const EPSILON = 1e-9;
 
 /** The least a pane weighs when the free space is shared out: the CSS grow factor is at least 1 for a size times 10000. */
 const MIN_WEIGHT = 1e-4;
@@ -111,13 +112,18 @@ export function resolveBounds(limits: readonly PaneLimits[], room: number | unde
 	};
 }
 
+/** The sum of sizes. */
+export function total(sizes: readonly number[]): number {
+	return sizes.reduce((sum, size) => sum + size, 0);
+}
+
 /** Scales sizes so that they add up to 100. Sizes that add up to 0 become equal shares. */
 export function scaleTo100(sizes: readonly number[]): number[] {
-	const total = sizes.reduce((sum, size) => sum + size, 0);
+	const sum = total(sizes);
 
-	if (total <= 0) return sizes.map(() => 100 / sizes.length);
+	if (sum <= 0) return sizes.map(() => 100 / sizes.length);
 
-	return sizes.map((size) => (size / total) * 100);
+	return sizes.map((size) => (size / sum) * 100);
 }
 
 /** What the size functions read of a pane. */
@@ -149,13 +155,13 @@ export function initialSizes(
 	const kept = panes.flatMap(({ id }, at) =>
 		hasEntry(stored, id) ? [[id, given[at]!] as const] : []
 	);
-	const filled = Object.values(stored ?? {}).reduce((sum, size) => sum + size, 0) >= 100 - EPSILON;
+	const filled = total(Object.values(stored ?? {})) >= 100 - EPSILON;
 
 	if (filled && kept.length > 0 && kept.length < panes.length) {
 		return keepSizes(panes, Object.fromEntries(kept), stored);
 	}
 
-	const known = given.reduce<number>((sum, size) => sum + (size ?? 0), 0);
+	const known = total(given.map((size) => size ?? 0));
 	const unsized = given.filter((size) => size === undefined).length;
 	const share = known < 100 ? (100 - known) / unsized : known / (panes.length - unsized);
 
@@ -183,7 +189,7 @@ export function keepSizes(
 	const added = panes.map((pane) =>
 		isKept(pane) ? undefined : (givenSize(pane, stored) ?? 100 / panes.length)
 	);
-	const taken = added.reduce<number>((sum, size) => sum + (size ?? 0), 0);
+	const taken = total(added.map((size) => size ?? 0));
 	const room = taken < 100 ? 100 - taken : 100;
 	let next = 0;
 
@@ -213,8 +219,8 @@ export function distribute(sizes: readonly number[], bounds: Bounds): number[] {
 
 		if (open.length === 0) break;
 
-		const held = result.reduce((sum, size, index) => sum + (frozen[index] ? size : 0), 0);
-		const spare = Math.max(100 - held, 0) - open.reduce((sum, index) => sum + sizes[index], 0);
+		const held = total(result.filter((_, index) => frozen[index]));
+		const spare = Math.max(100 - held, 0) - total(open.map((index) => sizes[index]));
 		const weigh = (index: number) =>
 			spare < 0 ? sizes[index] : Math.max(sizes[index], MIN_WEIGHT);
 		const weights = open.reduce((sum, index) => sum + weigh(index), 0);
@@ -259,9 +265,9 @@ export function moveSeparator(
 	const [growing, shrinking] = delta > 0 ? [before, after] : [after, before];
 	const room = (at: number) => Math.max(0, bounds.max[at] - sizes[at]);
 	const give = (at: number) => Math.max(0, sizes[at] - bounds.min[at]);
-	const total = (order: readonly number[], capacity: (at: number) => number) =>
+	const available = (order: readonly number[], capacity: (at: number) => number) =>
 		order.reduce((sum, at) => sum + capacity(at), 0);
-	const amount = Math.min(Math.abs(delta), total(growing, room), total(shrinking, give));
+	const amount = Math.min(Math.abs(delta), available(growing, room), available(shrinking, give));
 
 	const spread = (order: readonly number[], capacity: (at: number) => number, sign: number) => {
 		let left = amount;

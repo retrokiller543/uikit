@@ -1,5 +1,6 @@
 // Shared by the SplitPane tests; excluded from the package.
 import type { ComponentProps } from 'svelte';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Point } from '@tosic/uikit-core/attachments';
 import SplitPaneTestHost from '../components/split-pane/SplitPaneTestHost.svelte';
@@ -61,6 +62,12 @@ export function pixels(root = rootElement()): number[] {
 /** The sizes of the panes as rounded percentages of {@link ROOM}. */
 export const percentages = () => pixels().map((size) => Math.round((size / ROOM) * 1000) / 10);
 
+/** The ids of the panes the markup marks as collapsed, by their field's label. */
+export const collapsedPanes = () =>
+	paneElements()
+		.filter((pane) => pane.hasAttribute('data-collapsed'))
+		.map((pane) => pane.querySelector('input')!.getAttribute('aria-label')!.replace('Field ', ''));
+
 /** The centre of a separator, and the point this far from it. */
 export function path(separator: HTMLElement, by: Partial<Point>): [from: Point, to: Point] {
 	const from = centre(separator);
@@ -73,3 +80,19 @@ export async function settle(): Promise<void> {
 	for (let turn = 0; turn < 3; turn++)
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 }
+
+/** Presses keys, such as `'{Enter}'`, on the separator at this index. */
+export async function press(index: number, keys: string): Promise<void> {
+	separators()[index].focus();
+	await userEvent.keyboard(keys);
+}
+
+/** Three panes of 30, 40 and 30 percent that are at least 20; those named can collapse. */
+export const three = (...collapsible: string[]): HostPanes =>
+	panesOf(
+		...[30, 40, 30].map((size, at) => ({
+			size,
+			min: 20,
+			collapsible: collapsible.includes('abc'[at])
+		}))
+	);
