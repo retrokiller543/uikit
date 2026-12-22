@@ -193,7 +193,7 @@ changes.
   responsive modes, a collapsible sidebar with a Trigger, a stacked region, areas and a top bar that
   becomes a side rail in another mode's layout; both themes style the regions; the docs hold the cookie
   recipe; `just check test` passes.
-- [ ] **T4 — Drawers** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (the dialog base,
+- [x] **T4 — Drawers** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (the dialog base,
   open state and navigation meet here); depends on: T3; files: the `app-shell` folder,
   `packages/svelte/src/lib/components/dialog/DialogBase.svelte`, `internal.ts`, `dialog.css`,
   `contract/components/app-shell.json`, `size-budget.json`, the AppShell stories, both themes'
