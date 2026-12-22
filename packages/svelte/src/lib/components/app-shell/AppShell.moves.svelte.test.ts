@@ -83,6 +83,21 @@ test('a move whose component stays re-places the region and keeps it mounted, sc
 	});
 });
 
+test('a move that keeps the DOM order re-places the region and leaves its popover open', async () => {
+	const { controller } = await renderMoves();
+	const popover = document.createElement('div');
+
+	popover.popover = 'auto';
+	rail()!.append(popover);
+	popover.showPopover();
+
+	controller.move('tools', 'start', 0);
+
+	await expect.poll(() => box('tools')).toEqual([0, 0, 100, 300]);
+	expect(regionOrder()).toEqual(['header', 'tools', 'content', 'panel']);
+	expect(popover.matches(':popover-open')).toBe(true);
+});
+
 test('a move that swaps the component runs inside a view transition and flushes in its callback', async () => {
 	const { spy, seen } = spyTransitions();
 	const { controller, onlayouts } = await renderMoves();
