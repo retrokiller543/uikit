@@ -301,3 +301,8 @@ changes.
   because `use()` reads context below Root.
 - **T5, budget**: `defineAppShell` rises to 9670 (9201 B measured) for the move commands, the
   transition runner and the focus and scroll keeping.
+- **PR #129 review**: drawer regions render in a second keyed `{#each}` after the other regions, so
+  a reorder never moves an open drawer's `<dialog>` out of the top layer; a drawer's place in the
+  markup does not affect reading order. Commands keep a pending layout per mode, so they apply in
+  call order when a `transition` function defers the write. The generated docs show the source of a
+  local component an example imports.
