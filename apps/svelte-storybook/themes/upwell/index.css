@@ -56,3 +56,4 @@
 @import './command-palette.css' layer(upwell);
 @import './action-bar.css' layer(upwell);
 @import './toast.css' layer(upwell);
+@import './split-pane.css' layer(upwell);

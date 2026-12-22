@@ -1,0 +1,46 @@
+/*
+ * SplitPane: a 1px line centred in a wider grab area. The thickness comes only from the variable,
+ * and the child combinators keep a nested SplitPane to its own orientation's look.
+ */
+[data-ui-split-pane] {
+	--ui-split-pane-separator-size: 9px;
+}
+
+[data-ui-split-pane] > [data-ui-split-pane-separator] {
+	position: relative;
+	outline-offset: -2px;
+}
+
+[data-ui-split-pane] > [data-ui-split-pane-separator]::before {
+	content: '';
+	position: absolute;
+	background: var(--border-strong);
+}
+
+[data-ui-split-pane][data-orientation='horizontal'] > [data-ui-split-pane-separator]::before {
+	inset-block: 0;
+	inset-inline-start: calc(50% - 0.5px);
+	inline-size: 1px;
+}
+
+[data-ui-split-pane][data-orientation='vertical'] > [data-ui-split-pane-separator]::before {
+	inset-inline: 0;
+	inset-block-start: calc(50% - 0.5px);
+	block-size: 1px;
+}
+
+[data-ui-split-pane][data-orientation='horizontal']:not([data-disabled])
+	> [data-ui-split-pane-separator] {
+	cursor: col-resize;
+}
+
+[data-ui-split-pane][data-orientation='vertical']:not([data-disabled])
+	> [data-ui-split-pane-separator] {
+	cursor: row-resize;
+}
+
+[data-ui-split-pane]:not([data-disabled]) > [data-ui-split-pane-separator]:hover::before,
+[data-ui-split-pane] > [data-ui-split-pane-separator]:focus-visible::before,
+[data-ui-split-pane] > [data-ui-split-pane-separator][data-resizing]::before {
+	background: var(--accent);
+}

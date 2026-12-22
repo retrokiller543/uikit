@@ -9,6 +9,7 @@
 	import { Nav } from '@tosic/uikit-svelte/nav';
 	import { Pagination } from '@tosic/uikit-svelte/pagination';
 	import { Table } from '@tosic/uikit-svelte/table';
+	import { SplitPane } from '@tosic/uikit-svelte/split-pane';
 	import { Tabs } from '@tosic/uikit-svelte/tabs';
 
 	const filters = createCollection({
@@ -96,3 +97,16 @@
 	{#snippet label()}Accept{/snippet}
 </Checkbox>
 <FilterBar collection={filters} aria-label="Filters" />
+
+{#each [false, true] as disabled (disabled)}
+	<div style="width: 240px; height: 80px">
+		<SplitPane
+			style="height: 100%"
+			{disabled}
+			panes={[
+				{ id: 'one', label: 'One' },
+				{ id: 'two', label: 'Two' }
+			]}
+		/>
+	</div>
+{/each}
