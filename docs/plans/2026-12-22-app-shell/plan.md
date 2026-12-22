@@ -280,3 +280,23 @@ changes.
   the Trigger's `aria-expanded`, drawers included; `drawerElementId` uses the escaped id encoding.
 - **T4, tidying pass**: F12–F30, F32–F34 and F37 of the `port/app-shell` gate are fixed here in their
   own commit; F2 was fixed on `port/app-shell` after CodeRabbit raised it.
+- **PR #126 review, later round**: `#elementId` escapes the Root id too, and the length grammar
+  accepts `rex`, `rcap`, `rch` and `ric`; the `defineAppShell` budget on `port/app-shell` rises to
+  5810. The fix is merged into `port/app-shell-drawers` and `port/app-shell-moves`.
+- **T5, order snapshot**: Svelte 5 runs the keyed `{#each}` reorder before `$effect.pre`, so Root
+  reads the regions through `inOrder()`, which notes focus and scroll offsets when the order changes;
+  a `$effect` restores them afterwards (focus only when the browser dropped it).
+- **T5, open popovers**: a move that changes the DOM order closes an open popover inside a moved
+  region, because Svelte moves nodes with `insertBefore`; focus and scroll survive. Documented in
+  `defineAppShell`; the person decides in Q46 whether that stands.
+- **T5, written layout**: `move` and `setPresentation` write the cleaned layout of the mode captured
+  at call time, worked out again when the write runs, so two quick moves inside view transitions do
+  not overwrite each other.
+- **T5, transitions only on swaps**: the view transition (or the `transition` function) runs only
+  when a region's component changes; a move that keeps it re-places it without one.
+- **T5, area types**: the area types move from `types.ts` to `area-types.ts`, re-exported, to keep
+  `types.ts` under ~400 lines.
+- **T5, story helper**: the "Moving regions" story's buttons live in `AppShellMoveCommands.svelte`,
+  because `use()` reads context below Root.
+- **T5, budget**: `defineAppShell` rises to 9670 (9201 B measured) for the move commands, the
+  transition runner and the focus and scroll keeping.
