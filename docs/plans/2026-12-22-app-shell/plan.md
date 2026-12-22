@@ -202,7 +202,7 @@ changes.
   `popstate`, a stubbed Navigation API, Escape, an outside click and focus return; Dialog, Sheet,
   ConfirmDialog and CommandPalette tests still pass; a story shows a navigation drawer on a narrow
   mode; tidying deferred by the gate of `port/app-shell` is done; `just check test` passes.
-- [ ] **T5 — Moving regions and view transitions** (AGENTS.md: Headless, Storybook; GENERAL-18) —
+- [x] **T5 — Moving regions and view transitions** (AGENTS.md: Headless, Storybook; GENERAL-18) —
   tier: senior (layout writes, transitions, keyed moves and focus meet here); depends on: T4; files:
   the `app-shell` folder, `contract/components/app-shell.json`, `size-budget.json`, the AppShell
   stories, both themes' `app-shell.css`, `packages/svelte/docs/` (generated); done when: each
