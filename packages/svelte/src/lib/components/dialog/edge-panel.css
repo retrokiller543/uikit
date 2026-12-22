@@ -1,0 +1,46 @@
+/*
+ * Structural geometry of the panels pinned to an edge, a sheet and an app shell's drawer: the panel is pinned to its side (a
+ * sheet's `data-side`, a drawer's `data-edge`) and fills the cross axis. It overrides the native
+ * modal's centring, margins and viewport caps; the shared layout and body scroll come from
+ * dialog.css. Logical properties make `start` and `end` follow the writing direction. Panel sizes,
+ * surface and motion belong to the theme.
+ */
+@layer uikit-structure {
+	:is([data-ui-sheet], [data-ui-app-shell-drawer]) {
+		margin: 0;
+	}
+
+	:is(
+		[data-ui-sheet]:is([data-side='start'], [data-side='end']),
+		[data-ui-app-shell-drawer]:is([data-edge='start'], [data-edge='end'])
+	) {
+		inset-block: 0;
+		block-size: 100%;
+		max-block-size: none;
+	}
+
+	:is([data-ui-sheet][data-side='start'], [data-ui-app-shell-drawer][data-edge='start']) {
+		inset-inline: 0 auto;
+	}
+
+	:is([data-ui-sheet][data-side='end'], [data-ui-app-shell-drawer][data-edge='end']) {
+		inset-inline: auto 0;
+	}
+
+	:is(
+		[data-ui-sheet]:is([data-side='top'], [data-side='bottom']),
+		[data-ui-app-shell-drawer]:is([data-edge='top'], [data-edge='bottom'])
+	) {
+		inset-inline: 0;
+		inline-size: 100%;
+		max-inline-size: none;
+	}
+
+	:is([data-ui-sheet][data-side='top'], [data-ui-app-shell-drawer][data-edge='top']) {
+		inset-block: 0 auto;
+	}
+
+	:is([data-ui-sheet][data-side='bottom'], [data-ui-app-shell-drawer][data-edge='bottom']) {
+		inset-block: auto 0;
+	}
+}

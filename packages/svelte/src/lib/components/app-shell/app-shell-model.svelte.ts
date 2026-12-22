@@ -2,7 +2,8 @@ import { untrack, type Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
 import { AppShellError } from './errors.js';
-import { cleanLayout, dockGrid, visualOrder } from './layout.js';
+import { cleanLayout, dockGrid, moveRegion, presentRegion, visualOrder } from './layout.js';
+import { changeLayout, type LayoutTarget } from './moves.js';
 import type {
 	AppShellDefinition,
 	AppShellDock,
@@ -14,7 +15,8 @@ import type {
 	AppShellPresentation,
 	AppShellRegionCustomContext,
 	AppShellRegionElement,
-	AppShellRegionState
+	AppShellRegionState,
+	AppShellTransition
 } from './types.js';
 
 /** What `defineAppShell` hands its components: the definition and the context keys of one shell. */
@@ -67,6 +69,9 @@ export type ModelOptions = {
 	id: () => string;
 	mode: () => string | undefined;
 	layouts: () => Record<string, AppShellLayout> | undefined;
+	/** Writes the layout of one mode to Root's `layouts`. */
+	setLayout: (mode: string, layout: AppShellLayout) => void;
+	transition: () => AppShellTransition;
 	onopenchange: (change: {
 		region: string;
 		open: boolean;
@@ -87,6 +92,14 @@ export class AppShellModel {
 	readonly #regions = new SvelteMap<string, RegionRegistration>();
 	readonly #openers = new SvelteMap<string, HTMLElement>();
 	readonly #areas: string[] = [];
+	readonly #target: LayoutTarget = {
+		mode: () => this.mode,
+		layout: (mode) => this.#layout(mode),
+		regions: () => this.#regions.values(),
+		write: (mode, layout) => this.#options.setLayout(mode, layout),
+		transition: () => this.#options.transition(),
+		pending: new Map()
+	};
 	#open = $state<Record<string, boolean>>({});
 	#matched = $state<string>();
 
@@ -183,11 +196,14 @@ export class AppShellModel {
 			throw new AppShellError('not-openable', `AppShell: region "${region}" is not openable.`);
 		}
 
-		if (this.#open[region] === open) return;
+		untrack(() => {
+			if (this.#open[region] === open) return;
 
-		this.#open[region] = open;
-		if (!open) this.#openers.delete(region);
-		this.#options.onopenchange({ region, open, source });
+			this.#open[region] = open;
+			if (!open) this.#openers.delete(region);
+
+			this.#options.onopenchange({ region, open, source });
+		});
 	}
 
 	/**
@@ -213,7 +229,7 @@ export class AppShellModel {
 			},
 			openRegion: () => set(true),
 			closeRegion: () => set(false),
-			toggle: () => set(!isOpen())
+			toggle: () => set(!untrack(isOpen))
 		};
 	}
 
@@ -274,18 +290,31 @@ export class AppShellModel {
 		}
 	}
 
+	/** Docks `region` on `edge` in the current mode's layout; a move the definition does not allow does nothing. */
+	move(region: string, edge: AppShellEdge, index?: number): void {
+		changeLayout(this.#target, (layout) =>
+			moveRegion(this.definition, layout, region, edge, index)
+		);
+	}
+
+	/** Shows a docked region in `presentation`; does nothing where that is not allowed. */
+	setPresentation(region: string, presentation: AppShellPresentation): void {
+		changeLayout(this.#target, (layout) =>
+			presentRegion(this.definition, layout, region, presentation)
+		);
+	}
+
 	/** Follows the definition's media queries; returns the function that stops. */
 	followQueries(): (() => void) | undefined {
 		const queries = this.definition.responsive?.queries;
-
-		if (!queries) return undefined;
-
-		const lists = Object.entries(queries).map(
+		const lists = Object.entries(queries ?? {}).map(
 			([mode, query]) => [mode, matchMedia(query)] as const
 		);
 		const update = () => {
 			this.#matched = lists.find(([, list]) => list.matches)?.[0];
 		};
+
+		if (!queries) return undefined;
 
 		update();
 		for (const [, list] of lists) list.addEventListener('change', update);
@@ -306,12 +335,15 @@ export class AppShellModel {
 		return [escape(this.id), kind, ...names.map(escape)].join('-');
 	}
 
+	/** The layout of a mode, the current one by default, without the docks the definition does not allow. */
+	#layout(mode = this.mode): AppShellDock[] {
+		return cleanLayout(this.definition, this.#options.layouts()?.[mode] ?? []);
+	}
+
 	#place() {
 		const { main } = this.definition;
 		const mainRegion = this.#regions.get(main);
-		const docks = cleanLayout(this.definition, this.#options.layouts()?.[this.mode] ?? []).filter(
-			({ region }) => this.#regions.has(region)
-		);
+		const docks = this.#layout().filter(({ region }) => this.#regions.has(region));
 		const order = visualOrder(docks, main).filter((region) => this.#regions.has(region));
 		const placements = new Map<string, Placement>(
 			docks.map((dock) => [dock.region, this.#placement(dock)])

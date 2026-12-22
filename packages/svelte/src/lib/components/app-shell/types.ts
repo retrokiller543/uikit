@@ -1,6 +1,9 @@
 import type { Component, Snippet } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import type { HTMLAttributes } from 'svelte/elements';
+import type { AppShellAreaProps } from './area-types.js';
+
+export type * from './area-types.js';
 
 /** A side of the shell a region can be docked on. `start` and `end` follow the writing direction. */
 export type AppShellEdge = 'top' | 'bottom' | 'start' | 'end';
@@ -73,6 +76,14 @@ export type AppShellOpenableRegionId<Definition extends AppShellDefinition> = {
 		? Region
 		: never;
 }[AppShellRegionId<Definition>];
+
+/** The edges a region of a definition may be docked on. */
+export type AppShellRegionEdge<
+	Definition extends AppShellDefinition,
+	Region extends AppShellRegionId<Definition>
+> = Definition['regions'][Region] extends { edges: readonly (infer Edge extends AppShellEdge)[] }
+	? Edge
+	: never;
 
 /** One docked region of a layout. It takes the whole length of its edge that is still free. */
 export type AppShellDock<Region extends string = string> = {
@@ -175,21 +186,12 @@ export type AppShellRegionCustomContext<
 	layout: AppShellCustomLayout;
 };
 
-/** What an Area's `custom` snippet receives. */
-export type AppShellAreaCustomContext<
-	Mode extends string = string,
-	Region extends string = string,
-	Area extends string = string
-> = AppShellOpenControls & {
-	/** The area's element with its content. Render it once. */
-	content: Snippet;
-	/** The region the area is in. */
-	region: Region;
-	/** The area. */
-	area: Area;
-	/** The current mode. */
-	mode: Mode;
-};
+/**
+ * How Root runs a move that changes the component a region renders: `true` inside
+ * `document.startViewTransition()` where the browser has it, `false` directly, or a function that
+ * receives the update, which writes the layout and flushes the DOM, and runs it itself.
+ */
+export type AppShellTransition = boolean | ((update: () => void) => void);
 
 /** Props of Root. Every other attribute and `class` go to the root element. */
 export type AppShellRootProps<Definition extends AppShellDefinition> = Omit<
@@ -202,6 +204,8 @@ export type AppShellRootProps<Definition extends AppShellDefinition> = Omit<
 	layouts: AppShellLayouts<Definition>;
 	/** Called after a region opened or closed. */
 	onopenchange?: (change: AppShellOpenChange<Definition>) => void;
+	/** How a move that changes a region's component runs. @default true */
+	transition?: AppShellTransition;
 } & (Definition extends { responsive: object }
 		? {
 				/** The mode. Without it the definition's media queries pick it after mount. */
@@ -293,42 +297,6 @@ export type AppShellRegionProps<Definition extends AppShellDefinition> =
 			[Region in AppShellDockedRegionId<Definition>]: AppShellDockedRegionProps<Definition, Region>;
 	  }[AppShellDockedRegionId<Definition>];
 
-/** How an area is shown: `inline`, `hidden`, or by its `custom` snippet. */
-export type AppShellAreaPresentation = 'inline' | 'hidden' | 'custom';
-
-/** Elements an Area can render. */
-export type AppShellAreaElement = 'div' | 'section' | 'header' | 'footer' | 'nav';
-
-/** Props of the Area of one area. */
-export type AppShellAreaPropsFor<
-	Definition extends AppShellDefinition,
-	Region extends AppShellRegionId<Definition>,
-	Area extends AppShellAreaId<Definition, Region>
-> = Omit<HTMLAttributes<HTMLElement>, 'children' | 'id' | 'hidden'> & {
-	/** The region the area is in; the Area must be inside that Region. */
-	region: Region;
-	/** The area's id. */
-	id: Area;
-	/** The area's content. */
-	children: Snippet;
-	/** The element the area renders. @default 'div' */
-	as?: AppShellAreaElement;
-	/** Makes the area the scroll owner of its content. @default false */
-	scroll?: boolean;
-	/** How the area is shown, in every mode or by mode; a mode left out is `inline`. @default 'inline' */
-	presentation?:
-		AppShellAreaPresentation | { [Mode in AppShellModeId<Definition>]?: AppShellAreaPresentation };
-	/** Renders the area in the `custom` presentation. */
-	custom?: Snippet<[AppShellAreaCustomContext<AppShellModeId<Definition>, Region, Area>]>;
-};
-
-/** Props of Area: those of one area of one region, picked by `region` and `id`. */
-export type AppShellAreaProps<Definition extends AppShellDefinition> = {
-	[Region in AppShellRegionId<Definition>]: {
-		[Area in AppShellAreaId<Definition, Region>]: AppShellAreaPropsFor<Definition, Region, Area>;
-	}[AppShellAreaId<Definition, Region>];
-}[AppShellRegionId<Definition>];
-
 /** What Trigger's snippet receives. */
 export type AppShellTriggerContext = AppShellOpenControls & {
 	/**
@@ -349,7 +317,7 @@ export type AppShellTriggerProps<Definition extends AppShellDefinition> = {
 	modes?: readonly AppShellModeId<Definition>[];
 };
 
-/** What `use()` returns: the shell's mode and the open state of its regions. */
+/** What `use()` returns: the shell's mode, the open state of its regions and the commands that move them. */
 export type AppShellController<Definition extends AppShellDefinition> = {
 	/** The current mode. */
 	readonly mode: AppShellModeId<Definition>;
@@ -361,6 +329,26 @@ export type AppShellController<Definition extends AppShellDefinition> = {
 	close(region: AppShellOpenableRegionId<Definition>): void;
 	/** Opens an openable region when it is closed and closes it when it is open. */
 	toggle(region: AppShellOpenableRegionId<Definition>): void;
+	/**
+	 * Docks `region` on `edge` in the current mode's layout and writes it to Root's `layouts`. `index`
+	 * is its place in the layout's list, counted without it; without one a docked region keeps its
+	 * place and another goes last. The size stays only when the orientation does. A move the
+	 * definition does not allow does nothing.
+	 */
+	move<Region extends AppShellDockedRegionId<Definition>>(
+		region: Region,
+		edge: AppShellRegionEdge<Definition, Region>,
+		index?: number
+	): void;
+	/**
+	 * Shows a region the current mode's layout docks in `presentation` and writes the layout to Root's
+	 * `layouts`. Does nothing for a region that is not docked, or for `drawer` on one that is not
+	 * openable.
+	 */
+	setPresentation(
+		region: AppShellDockedRegionId<Definition>,
+		presentation: AppShellPresentation
+	): void;
 };
 
 /** What `defineAppShell` returns: the components and controller of one definition. */

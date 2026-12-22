@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { cleanLayout, dockGrid, moveDock, visualOrder } from './layout.js';
+import {
+	cleanLayout,
+	dockGrid,
+	moveDock,
+	moveRegion,
+	presentRegion,
+	sameLayout,
+	visualOrder
+} from './layout.js';
 import type { AppShellDefinition, AppShellDock } from './types.js';
 
 const definition = {
@@ -179,4 +187,46 @@ describe('moveDock', () => {
 
 		expect(layout).toEqual(before);
 	});
+});
+
+describe('moveRegion', () => {
+	test('refuses an unknown region, the main region and an edge the region does not allow', () => {
+		expect(moveRegion(definition, [nav], 'missing', 'top')).toBeUndefined();
+		expect(moveRegion(definition, [nav], 'content', 'top')).toBeUndefined();
+		expect(moveRegion(definition, [nav], 'nav', 'end')).toBeUndefined();
+	});
+
+	test('keeps the size along the same orientation and drops it across', () => {
+		const sized: AppShellDock = { ...aside, size: '10rem' };
+
+		expect(moveRegion(definition, [sized], 'aside', 'start')).toEqual([
+			{ ...sized, edge: 'start' }
+		]);
+		expect(moveRegion(definition, [header, nav], 'nav', 'top', 0)).toEqual([
+			{ region: 'nav', edge: 'top' },
+			header
+		]);
+	});
+});
+
+describe('presentRegion', () => {
+	test('changes the presentation of a docked region', () => {
+		expect(presentRegion(definition, [header, nav], 'nav', 'drawer')).toEqual([
+			header,
+			{ ...nav, presentation: 'drawer' }
+		]);
+	});
+
+	test('refuses a region that is not docked, a drawer that cannot open and an unknown presentation, as stored or untyped values may name', () => {
+		expect(presentRegion(definition, [header], 'nav', 'stack')).toBeUndefined();
+		expect(presentRegion(definition, [nav], 'nav', 'floating' as never)).toBeUndefined();
+		expect(presentRegion(definition, [header], 'header', 'drawer')).toBeUndefined();
+	});
+});
+
+test('sameLayout compares the docks in order, with inline as the default presentation', () => {
+	expect(sameLayout([header, nav], [header, { ...nav, presentation: 'inline' }])).toBe(true);
+	expect(sameLayout([header, nav], [nav, header])).toBe(false);
+	expect(sameLayout([header, nav], [header, { ...nav, size: '10rem' }])).toBe(false);
+	expect(sameLayout([header], [header, nav])).toBe(false);
 });

@@ -1,5 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { createIndexer } from '@storybook/svelte/internal/svelte-csf/indexer';
 import { sanitize } from 'storybook/internal/csf';
 import { parse } from 'svelte/compiler';
@@ -10,6 +10,8 @@ import ts from 'typescript';
 
 export type StoryFile = {
 	title: string;
+	/** The stories file's path. */
+	file: string;
 	id: string;
 	/** Page path inside docs/, such as `attachments/Tooltip.md`. */
 	page: string;
@@ -73,6 +75,7 @@ export async function listStories(root: string): Promise<StoryFile[]> {
 
 			return {
 				title,
+				file,
 				id: sanitize(title),
 				page: `${section}/${segments[segments.length - 1]}.md`,
 				imports: parseStoryImports(await readFile(file, 'utf8'))
@@ -154,6 +157,26 @@ export function restoreTypeImports(markdown: string, types: ImportedName[]): str
 		}
 
 		return `\`\`\`svelte\n${result}\`\`\``;
+	});
+}
+
+/**
+ * An example that imports a component of its own from beside the stories file, such as a helper that
+ * must sit below a Root, cannot be followed from the page alone. Adds the source of each such
+ * component, which `read` gets from its import path, after every example that imports it.
+ */
+export function appendLocalComponents(
+	markdown: string,
+	read: (specifier: string) => string
+): string {
+	return markdown.replace(/^```svelte\n([\s\S]*?)^```$/gm, (block, code: string) => {
+		const locals = [...code.matchAll(/^\s*import \w+ from '(\.{1,2}\/[^']+\.svelte)';$/gm)];
+		const sources = locals.map(
+			([, specifier]) =>
+				`\`${basename(specifier)}\`:\n\n\`\`\`svelte\n${read(specifier).trimEnd()}\n\`\`\``
+		);
+
+		return [block, ...sources].join('\n\n');
 	});
 }
 

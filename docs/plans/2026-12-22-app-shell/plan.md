@@ -202,7 +202,7 @@ changes.
   `popstate`, a stubbed Navigation API, Escape, an outside click and focus return; Dialog, Sheet,
   ConfirmDialog and CommandPalette tests still pass; a story shows a navigation drawer on a narrow
   mode; tidying deferred by the gate of `port/app-shell` is done; `just check test` passes.
-- [ ] **T5 — Moving regions and view transitions** (AGENTS.md: Headless, Storybook; GENERAL-18) —
+- [x] **T5 — Moving regions and view transitions** (AGENTS.md: Headless, Storybook; GENERAL-18) —
   tier: senior (layout writes, transitions, keyed moves and focus meet here); depends on: T4; files:
   the `app-shell` folder, `contract/components/app-shell.json`, `size-budget.json`, the AppShell
   stories, both themes' `app-shell.css`, `packages/svelte/docs/` (generated); done when: each
@@ -280,3 +280,29 @@ changes.
   the Trigger's `aria-expanded`, drawers included; `drawerElementId` uses the escaped id encoding.
 - **T4, tidying pass**: F12–F30, F32–F34 and F37 of the `port/app-shell` gate are fixed here in their
   own commit; F2 was fixed on `port/app-shell` after CodeRabbit raised it.
+- **PR #126 review, later round**: `#elementId` escapes the Root id too, and the length grammar
+  accepts `rex`, `rcap`, `rch` and `ric`; the `defineAppShell` budget on `port/app-shell` rises to
+  5810. The fix is merged into `port/app-shell-drawers` and `port/app-shell-moves`.
+- **T5, order snapshot**: Svelte 5 runs the keyed `{#each}` reorder before `$effect.pre`, so Root
+  reads the regions through `inOrder()`, which notes focus and scroll offsets when the order changes;
+  a `$effect` restores them afterwards (focus only when the browser dropped it).
+- **T5, open popovers**: a move that changes the DOM order closes an open popover inside a moved
+  region, because Svelte moves nodes with `insertBefore`; focus and scroll survive. Documented in
+  `defineAppShell`. Q46 answered: accepted as documented; using `Element.moveBefore()` once Svelte or
+  browsers make it practical goes to the follow-up issue.
+- **T5, written layout**: `move` and `setPresentation` write the cleaned layout of the mode captured
+  at call time, worked out again when the write runs, so two quick moves inside view transitions do
+  not overwrite each other.
+- **T5, transitions only on swaps**: the view transition (or the `transition` function) runs only
+  when a region's component changes; a move that keeps it re-places it without one.
+- **T5, area types**: the area types move from `types.ts` to `area-types.ts`, re-exported, to keep
+  `types.ts` under ~400 lines.
+- **T5, story helper**: the "Moving regions" story's buttons live in `AppShellMoveCommands.svelte`,
+  because `use()` reads context below Root.
+- **T5, budget**: `defineAppShell` rises to 9670 (9201 B measured) for the move commands, the
+  transition runner and the focus and scroll keeping.
+- **PR #129 review**: drawer regions render in a second keyed `{#each}` after the other regions, so
+  a reorder never moves an open drawer's `<dialog>` out of the top layer; a drawer's place in the
+  markup does not affect reading order. Commands keep a pending layout per mode, so they apply in
+  call order when a `transition` function defers the write. The generated docs show the source of a
+  local component an example imports.

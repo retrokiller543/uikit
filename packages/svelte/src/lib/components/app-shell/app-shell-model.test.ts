@@ -19,6 +19,8 @@ function createModel(options: Partial<ModelOptions> = {}): AppShellModel {
 			id: () => 'shell',
 			mode: () => undefined,
 			layouts: () => undefined,
+			setLayout: () => {},
+			transition: () => true,
 			onopenchange: () => {},
 			...options
 		}

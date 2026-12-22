@@ -1,4 +1,4 @@
-import { getContext, type Component } from 'svelte';
+import { getContext, untrack, type Component } from 'svelte';
 import AppShellArea from './AppShellArea.svelte';
 import AppShellRegion from './AppShellRegion.svelte';
 import AppShellRoot from './AppShellRoot.svelte';
@@ -76,7 +76,8 @@ function bind<Props extends Record<string, unknown>>(
  *
  * **Root** is a CSS grid. Write the shell's Regions in its `children`; each renders nothing where it is
  * written, and Root renders the regions inside its element in reading order: the top docks, the start
- * docks, the main region, the end docks and the bottom docks. The server's markup is already placed.
+ * docks, the main region, the end docks and the bottom docks, then the drawers in the definition's
+ * order, since a drawer shows in the top layer. The server's markup is already placed.
  * A region the current layout leaves out is not shown.
  *
  * **Region.** A docked region renders the snippet of the edge it is on, `top`, `bottom`, `start` or
@@ -112,6 +113,24 @@ function bind<Props extends Record<string, unknown>>(
  * `visible: false` closes the dialog and keeps the open state. The region's open state is the same
  * in every mode, so a region that is inline in one mode and a drawer in another opens as a drawer
  * when it is open as the mode changes; start it closed (`defaultOpen: false`) for that.
+ *
+ * **Moving regions.** The controller's `move(region, edge, index?)` docks a region on another edge,
+ * or at another place in the list, and `setPresentation(region, presentation)` changes how a docked
+ * region is shown. Both change the current mode's layout and write it to `layouts`, so bind it to
+ * keep the change; a move the definition does not allow does nothing. A region whose component stays
+ * (its snippet serves both edges, or `children` serves all) is only re-placed: it stays mounted, and
+ * Root keeps the focus and the scroll offsets inside the shell when the regions change places in the
+ * markup. When the component changes (another edge's snippet, or into or out of a drawer, `custom` or
+ * the layout), the change runs inside `document.startViewTransition()` where the browser has it, so
+ * shared elements can morph; give them a `view-transition-name` in your styles, since the shell sets
+ * none. Root's `transition` turns that off with `false`, or takes a function that receives the update
+ * and runs it, for instance inside a transition of your own; commands apply in the order they are
+ * called, even while such an update waits. After any layout change, the regions' markup follows the
+ * reading order above, and a focused element that stays mounted keeps the focus; one that a swap of
+ * components removes takes it along, so the focus falls to the body, and the app moves it if needed.
+ * An open drawer stays open and modal as the regions move, since Root never moves its element in
+ * the markup. An open popover inside a region that changes places closes, since the browser closes
+ * a popover that leaves the document.
  *
  * **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
  *
@@ -228,6 +247,23 @@ function bind<Props extends Record<string, unknown>>(
  * 	</Shell.Trigger>
  * </Shell.Root>
  * ```
+ *
+ * @example
+ * "Move to …" commands for the `sidebar` of the first example. `use()` reads the shell from the
+ * context, so put the commands in a component of their own and render it inside Root:
+ *
+ * ```svelte
+ * <script lang="ts">
+ * 	import { Shell } from '$lib/shell';
+ *
+ * 	const shell = Shell.use();
+ * </script>
+ *
+ * <button type="button" onclick={() => shell.move('sidebar', 'top', 0)}>Move to the top</button>
+ * <button type="button" onclick={() => shell.setPresentation('sidebar', 'collapsible')}>
+ * 	Make it collapsible
+ * </button>
+ * ```
  */
 export function defineAppShell<const Definition extends AppShellDefinition>(
 	definition: Definition
@@ -254,7 +290,9 @@ export function defineAppShell<const Definition extends AppShellDefinition>(
 			isOpen: (region) => model.isOpen(region),
 			open: (region) => model.setOpen(region, true, 'controller'),
 			close: (region) => model.setOpen(region, false, 'controller'),
-			toggle: (region) => model.setOpen(region, !model.isOpen(region), 'controller')
+			toggle: (region) => model.setOpen(region, !untrack(() => model.isOpen(region)), 'controller'),
+			move: (region, edge, index) => model.move(region, edge, index),
+			setPresentation: (region, presentation) => model.setPresentation(region, presentation)
 		};
 	}
 

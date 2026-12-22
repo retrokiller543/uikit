@@ -35,12 +35,13 @@
 	const toggle = () => controls.toggle();
 	let node = $state<HTMLElement>();
 
+	/** Safari doesn't focus a clicked button, so the drawer is told where to return the focus. */
 	const attachment: Attachment<HTMLElement> = (element) => {
 		const release = claimAttributes(element, { 'data-ui-app-shell-trigger': '' });
 
-		// Safari doesn't focus a clicked button, so the drawer is told where to return the focus.
 		const click = () => {
 			if (!controls.open) model.setOpener(region, element);
+
 			toggle();
 		};
 

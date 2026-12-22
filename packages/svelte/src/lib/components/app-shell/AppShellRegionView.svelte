@@ -7,40 +7,44 @@
 	import { setContext, untrack } from 'svelte';
 	import DialogBase from '../dialog/DialogBase.svelte';
 	import type { DialogOpenChangeEvent } from '../dialog/types.js';
-	import type { AppShellBinding, AppShellModel, Placement } from './app-shell-model.svelte.js';
+	import type {
+		AppShellBinding,
+		AppShellModel,
+		Placement,
+		RegionRegistration
+	} from './app-shell-model.svelte.js';
 	import { AppShellError } from './errors.js';
-	import { OPPOSITE } from './layout.js';
+	import { orientationOf } from './layout.js';
 	import { elementSizes } from './length.js';
+	import { contentOf } from './moves.js';
 	import { closeOnNavigation } from './navigation.js';
-	import type { AppShellEdge, AppShellRegionState } from './types.js';
+	import type { AppShellRegionState } from './types.js';
 
 	type Props = { model: AppShellModel; binding: AppShellBinding; placement: Placement };
 
 	let { model, binding, placement }: Props = $props();
 
 	const id = untrack(() => placement.region);
+	const registration = $derived<RegionRegistration>(model.region(id) ?? { id });
 	const {
 		id: _id,
 		as = 'div',
 		scroll = false,
 		visible,
-		top,
-		bottom,
-		start,
-		end,
-		children,
+		top: _top,
+		bottom: _bottom,
+		start: _start,
+		end: _end,
+		children: _children,
 		custom,
 		customLayout: _customLayout,
 		label,
 		closeOnNavigate = true,
 		...attributes
-	} = $derived(model.region(id) ?? { id });
+	} = $derived(registration);
 
-	const snippets = $derived({ top, bottom, start, end });
 	const edge = $derived(placement.edge);
-	const orientation = $derived(
-		edge === 'top' || edge === 'bottom' ? 'horizontal' : edge ? 'vertical' : undefined
-	);
+	const orientation = $derived(edge && orientationOf(edge));
 	const drawer = $derived(placement.presentation === 'drawer');
 	const regionState = $derived(
 		(edge
@@ -53,10 +57,8 @@
 				}
 			: { mode: model.mode }) as AppShellRegionState
 	);
-	const content = $derived(
-		children ?? (edge && (snippets[edge] ?? snippets[OPPOSITE[edge as AppShellEdge]]))
-	);
-	// A string after the consumer's `style`, since a `style:` directive would drop theirs when unset.
+	const content = $derived(contentOf(registration, edge));
+	/** A string after the consumer's `style`, since a `style:` directive would drop theirs when unset. */
 	const floatingSize = $derived.by(() => {
 		if (!(placement.overlay || drawer) || !placement.size) return '';
 

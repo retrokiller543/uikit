@@ -111,3 +111,30 @@ export const playDrawer: Play = async ({ canvasElement }) => {
 	await expect(canvas.queryByRole('button', { name: 'Menu' })).toBeNull();
 	await userEvent.click(canvas.getByRole('button', { name: 'Switch to narrow' }));
 };
+
+/**
+ * The tools move to the end as the same element, then to the top, where they turn into a bar, and
+ * the theme names each by its element id for the view transition.
+ */
+export const playMoves: Play = async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const tools = region(canvasElement, 'tools');
+	const themed = document.querySelector('style[data-storybook-theme]');
+
+	if (themed) await expect(getComputedStyle(tools).viewTransitionName).toBe(tools.id);
+
+	await userEvent.click(canvas.getByRole('button', { name: 'Move to end' }));
+	await waitFor(() => expect(tools).toHaveAttribute('data-edge', 'end'));
+	await expect(region(canvasElement, 'tools')).toBe(tools);
+	await expect(tools.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+		box(canvasElement, 'content').right
+	);
+	await userEvent.click(canvas.getByRole('button', { name: 'Move to top' }));
+	await waitFor(() => expect(tools).toHaveAttribute('data-orientation', 'horizontal'));
+	await expect(canvas.getByText('The tools are docked on top.')).toBeVisible();
+	await userEvent.click(canvas.getByRole('button', { name: 'Lay over the content' }));
+	await waitFor(() => expect(tools).toHaveAttribute('data-overlay'));
+	await userEvent.click(canvas.getByRole('button', { name: 'Beside the content' }));
+	await userEvent.click(canvas.getByRole('button', { name: 'Move to start' }));
+	await waitFor(() => expect(tools).toHaveAttribute('data-edge', 'start'));
+};
