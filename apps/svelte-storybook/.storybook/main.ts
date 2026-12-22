@@ -3,14 +3,29 @@ import type { StorybookConfig } from '@storybook/svelte-vite';
 const astroStorybook = { title: 'Astro', url: 'http://localhost:6007' };
 
 /**
- * Whether a Storybook answers at `url` within three seconds. An error response counts too: the
- * sidebar then shows that Storybook with its error instead of leaving it out.
+ * Whether a Storybook answers at `url` within three seconds. One that answers with an error counts
+ * too. Its error, or that it did not answer in time, is printed here, because the sidebar only says
+ * that there are no stories.
  */
-const isRunning = (url: string): Promise<boolean> =>
-	fetch(`${url}/index.json`, { signal: AbortSignal.timeout(3_000) }).then(
-		() => true,
-		() => false
-	);
+async function isRunning(url: string): Promise<boolean> {
+	const index = `${url}/index.json`;
+
+	try {
+		const response = await fetch(index, { signal: AbortSignal.timeout(3_000) });
+
+		if (!response.ok) {
+			console.warn(`${index} answered ${response.status}: ${await response.text()}`);
+		}
+
+		return true;
+	} catch (error) {
+		if (error instanceof Error && error.name === 'TimeoutError') {
+			console.warn(`${index} did not answer within three seconds, so it is left out.`);
+		}
+
+		return false;
+	}
+}
 
 const config: StorybookConfig = {
 	stories: ['../stories/**/*.stories.svelte'],
