@@ -172,7 +172,7 @@ changes.
 
 ## Tasks
 
-- [ ] **T1 — Types and layout functions** (GENERAL-6, GENERAL-18) — tier: standard; files:
+- [x] **T1 — Types and layout functions** (GENERAL-6, GENERAL-18) — tier: standard; files:
   `packages/svelte/src/lib/components/app-shell/types.ts`, `layout.ts`, `layout.test.ts`; done when:
   unit tests cover `cleanLayout` dropping each kind of bad dock, `dockGrid` for no docks, one per edge,
   two on one edge, and corner ownership by order (a header before or after the sidebars),
