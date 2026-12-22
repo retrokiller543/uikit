@@ -163,14 +163,14 @@ None
 
 ## Tasks
 
-- [ ] **T1 — Shared code in core and contract** (GENERAL-17) — tier: standard;
+- [x] **T1 — Shared code in core and contract** (GENERAL-17) — tier: standard;
   files: `packages/core/src/markup/`, `packages/core/package.json`, `packages/contract/`,
   `packages/svelte/src/lib/`, `size-budget.json`;
   move the pieces named under "Shared code" except themes and CSS, with `git mv` where a whole file
   moves; the Svelte files become re-exports; core unit tests for each function; run
   `just size-update` and `just docs`;
   done when: `just check` and `pnpm -r --if-present test` pass, and no Svelte test changed
-- [ ] **T2 — Astro package toolchain with Badge and Separator** (GENERAL-1, GENERAL-7) — tier: senior
+- [x] **T2 — Astro package toolchain with Badge and Separator** (GENERAL-1, GENERAL-7) — tier: senior
   (sets the pattern every later component copies); depends on: T1;
   files: `packages/astro/`, `pnpm-workspace.yaml`, `.prettierrc.json`, `.gitignore`,
   `apps/astro-playground/`;
