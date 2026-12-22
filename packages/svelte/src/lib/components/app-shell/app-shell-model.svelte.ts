@@ -2,7 +2,15 @@ import { untrack, type Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import { SvelteMap } from 'svelte/reactivity';
 import { AppShellError } from './errors.js';
-import { cleanLayout, dockGrid, visualOrder } from './layout.js';
+import {
+	cleanLayout,
+	dockGrid,
+	moveRegion,
+	presentRegion,
+	sameLayout,
+	visualOrder
+} from './layout.js';
+import { runLayoutChange, swapsComponent } from './moves.js';
 import type {
 	AppShellDefinition,
 	AppShellDock,
@@ -14,7 +22,8 @@ import type {
 	AppShellPresentation,
 	AppShellRegionCustomContext,
 	AppShellRegionElement,
-	AppShellRegionState
+	AppShellRegionState,
+	AppShellTransition
 } from './types.js';
 
 /** What `defineAppShell` hands its components: the definition and the context keys of one shell. */
@@ -67,6 +76,9 @@ export type ModelOptions = {
 	id: () => string;
 	mode: () => string | undefined;
 	layouts: () => Record<string, AppShellLayout> | undefined;
+	/** Writes the layout of one mode to Root's `layouts`. */
+	setLayout: (mode: string, layout: AppShellLayout) => void;
+	transition: () => AppShellTransition;
 	onopenchange: (change: {
 		region: string;
 		open: boolean;
@@ -274,6 +286,16 @@ export class AppShellModel {
 		}
 	}
 
+	/** Docks `region` on `edge` in the current mode's layout; a move the definition does not allow does nothing. */
+	move(region: string, edge: AppShellEdge, index?: number): void {
+		this.#change((layout) => moveRegion(this.definition, layout, region, edge, index));
+	}
+
+	/** Shows a docked region in `presentation`; does nothing where that is not allowed. */
+	setPresentation(region: string, presentation: AppShellPresentation): void {
+		this.#change((layout) => presentRegion(this.definition, layout, region, presentation));
+	}
+
 	/** Follows the definition's media queries; returns the function that stops. */
 	followQueries(): (() => void) | undefined {
 		const queries = this.definition.responsive?.queries;
@@ -304,12 +326,37 @@ export class AppShellModel {
 		return [this.id, kind, ...escaped].join('-');
 	}
 
+	/** The layout of a mode, the current one by default, without the docks the definition does not allow. */
+	#layout(mode = this.mode): AppShellDock[] {
+		return cleanLayout(this.definition, this.#options.layouts()?.[mode] ?? []);
+	}
+
+	/**
+	 * Writes the current mode's layout as `next` makes it from the current one, unless `next` gives
+	 * none or the same. It runs as Root's `transition` says when a region's component changes; the
+	 * layout is made again when the write runs, since a view transition runs it later.
+	 */
+	#change(next: (layout: AppShellDock[]) => AppShellDock[] | undefined): void {
+		const mode = this.mode;
+		const layout = this.#layout();
+		const changed = next(layout);
+
+		if (!changed || sameLayout(layout, changed)) return;
+
+		const swaps = swapsComponent(this.#regions.values(), layout, changed);
+		const write = () => {
+			const written = next(this.#layout(mode));
+
+			if (written) this.#options.setLayout(mode, written);
+		};
+
+		runLayoutChange(write, swaps, untrack(this.#options.transition));
+	}
+
 	#place() {
 		const { main } = this.definition;
 		const mainRegion = this.#regions.get(main);
-		const docks = cleanLayout(this.definition, this.#options.layouts()?.[this.mode] ?? []).filter(
-			({ region }) => this.#regions.has(region)
-		);
+		const docks = this.#layout().filter(({ region }) => this.#regions.has(region));
 		const order = visualOrder(docks, main).filter((region) => this.#regions.has(region));
 		const placements = new Map<string, Placement>(
 			docks.map((dock) => [dock.region, this.#placement(dock)])

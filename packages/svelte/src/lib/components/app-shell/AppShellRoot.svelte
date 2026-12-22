@@ -12,6 +12,7 @@
 		type ModelOptions
 	} from './app-shell-model.svelte.js';
 	import './app-shell.css';
+	import { keepThroughMove } from './moves.js';
 	import type { AppShellDefinition, AppShellLayout, AppShellRootProps } from './types.js';
 
 	type Props = Omit<AppShellRootProps<AppShellDefinition>, 'mode' | 'layouts' | 'onopenchange'> & {
@@ -27,6 +28,7 @@
 		layouts = $bindable(),
 		mode,
 		onopenchange,
+		transition = true,
 		id,
 		...rest
 	}: Props = $props();
@@ -37,7 +39,34 @@
 		id: () => id ?? `ui-app-shell-${uid}`,
 		mode: () => mode,
 		layouts: () => layouts,
+		setLayout: (mode, layout) => (layouts = { ...layouts, [mode]: layout }),
+		transition: () => transition,
 		onopenchange: (change) => onopenchange?.(change)
+	});
+	let element = $state<HTMLElement>();
+	let rendered = '';
+	let restore: (() => void) | undefined;
+
+	/**
+	 * The placed regions, for the keyed `{#each}`. Svelte reads them right before it reorders the
+	 * regions' elements, which drops their focus and scrolling, so a new order notes both first.
+	 */
+	function inOrder() {
+		const { regions } = model.placed;
+		const order = regions.map(({ region }) => region).join('\n');
+		const shellElement = untrack(() => element);
+
+		if (shellElement && order !== rendered) restore = keepThroughMove(shellElement);
+		rendered = order;
+
+		return regions;
+	}
+
+	// Once the regions are in their new order, gives back what the move dropped.
+	$effect(() => {
+		void model.placed.regions;
+		restore?.();
+		restore = undefined;
 	});
 
 	setContext(shell.root, model);
@@ -52,13 +81,14 @@
 {@render children()}
 <div
 	{...rest}
+	bind:this={element}
 	id={model.id}
 	style:grid-template-columns={model.placed.grid.columns}
 	style:grid-template-rows={model.placed.grid.rows}
 	data-ui-app-shell
 	data-mode={model.mode}
 >
-	{#each model.placed.regions as placement (placement.region)}
+	{#each inOrder() as placement (placement.region)}
 		<AppShellRegionView {model} binding={shell} {placement} />
 	{/each}
 </div>

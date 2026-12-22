@@ -1,10 +1,12 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { defineAppShell, type AppShellLayouts } from '@tosic/uikit-svelte/app-shell';
+	import AppShellMoveCommands from './AppShellMoveCommands.svelte';
 	import {
 		playAreas,
 		playCollapsible,
 		playDrawer,
+		playMoves,
 		playResponsive,
 		playSideRail,
 		playStacked,
@@ -62,7 +64,17 @@
 		modes: ['narrow', 'wide']
 	});
 
+	const Dockable = defineAppShell({
+		main: 'content',
+		regions: {
+			content: {},
+			header: { edges: ['top'] },
+			tools: { edges: ['top', 'bottom', 'start', 'end'] }
+		}
+	});
+
 	const sections = ['Overview', 'Accounts', 'Reports'];
+	const tools = ['Select', 'Draw', 'Measure'];
 
 	const { Story } = defineMeta({
 		title: 'Components/AppShell',
@@ -82,6 +94,12 @@
 	let areaMode = $state<'full' | 'compact'>('full');
 	let barMode = $state<'narrow' | 'wide'>('narrow');
 	let drawerMode = $state<'narrow' | 'wide'>('narrow');
+	let dockLayouts = $state<AppShellLayouts<typeof Dockable.definition>>({
+		default: [
+			{ region: 'header', edge: 'top' },
+			{ region: 'tools', edge: 'start', size: '10rem' }
+		]
+	});
 	let barLayouts = $state<AppShellLayouts<typeof Movable.definition>>({
 		narrow: [{ region: 'bar', edge: 'top' }],
 		wide: [{ region: 'bar', edge: 'start', size: '12rem' }]
@@ -279,4 +297,44 @@ same region is an inline sidebar and the Trigger is not rendered.
 			<p>The shell is in {drawerMode} mode.</p>
 		</Drawer.Region>
 	</Drawer.Root>
+</Story>
+
+<!--
+The controller from `use()` moves regions: `move` docks one on another edge and `setPresentation`
+changes how it is shown, and both write the layout to `bind:layouts`. The tools render one snippet on
+`start` and `end`, so that move only re-places them. On `top` and `bottom` they render their bar
+instead, and that change runs in a view transition, which the themes animate by naming each region.
+The buttons are a small component inside Root, since `use()` reads the shell from the context: it
+calls `Dockable.use()` and then `move('tools', edge)` or `setPresentation('tools', 'stack')`, as the
+`defineAppShell` example shows.
+-->
+<Story name="Moving regions" asChild play={playMoves}>
+	<Dockable.Root bind:layouts={dockLayouts} style="block-size: 20rem">
+		<Dockable.Region id="header" as="header">
+			{#snippet top()}<strong>Ledger</strong>{/snippet}
+		</Dockable.Region>
+		<Dockable.Region id="tools" as="aside" aria-label="Tools">
+			{#snippet start({ edge })}
+				<strong>Tools</strong>
+				<small>Docked on {edge}</small>
+				{#each tools as tool (tool)}
+					<button type="button">{tool}</button>
+				{/each}
+			{/snippet}
+			{#snippet top({ edge })}
+				<strong>Tools</strong>
+				{#each tools as tool (tool)}
+					<button type="button">{tool}</button>
+				{/each}
+				<small>Docked on {edge}</small>
+			{/snippet}
+		</Dockable.Region>
+		<Dockable.Region id="content" as="main">
+			<AppShellMoveCommands use={Dockable.use} />
+			<p>
+				The tools are docked on {dockLayouts.default.find(({ region }) => region === 'tools')
+					?.edge}.
+			</p>
+		</Dockable.Region>
+	</Dockable.Root>
 </Story>

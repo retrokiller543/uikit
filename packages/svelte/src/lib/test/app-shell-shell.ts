@@ -81,3 +81,26 @@ export const Drawers = defineAppShell({
 		nav: { edges: ['start', 'end', 'top', 'bottom'], openable: true }
 	}
 });
+
+/** A shell whose tools may go on any edge and whose panel opens, for the move tests. */
+export const Moves = defineAppShell({
+	main: 'content',
+	regions: {
+		content: {},
+		header: { edges: ['top'] },
+		tools: { edges: ['start', 'end', 'top', 'bottom'] },
+		panel: { edges: ['end', 'start'], openable: true, defaultOpen: true }
+	}
+});
+
+/** The layouts of the move host's shell. */
+export type MovesLayouts = AppShellLayouts<typeof Moves.definition>;
+
+/** The header 40px tall, the tools 100px wide at the start and the panel 80px wide at the end. */
+export const movesLayouts: MovesLayouts = {
+	default: [
+		{ region: 'header', edge: 'top', size: '40px' },
+		{ region: 'tools', edge: 'start', size: '100px' },
+		{ region: 'panel', edge: 'end', size: '80px' }
+	]
+};

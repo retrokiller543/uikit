@@ -106,3 +106,22 @@
 	min-block-size: 100%;
 	border: 0;
 }
+
+/*
+ * Moves: each region carries its id as its view transition name, so a region that changes its
+ * component in a move morphs from its old place and look into the new ones.
+ */
+[data-ui-app-shell-region] {
+	view-transition-name: attr(data-region type(<custom-ident>), none);
+	view-transition-class: app-shell-region;
+}
+
+::view-transition-group(*.app-shell-region) {
+	animation-duration: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*.app-shell-region) {
+		animation: none;
+	}
+}

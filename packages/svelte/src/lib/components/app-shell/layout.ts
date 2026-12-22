@@ -149,3 +149,70 @@ export function moveDock<Region extends string>(
 
 	return rest;
 }
+
+/** The direction content runs on an edge. */
+const orientationOf = (edge: AppShellEdge) =>
+	edge === 'top' || edge === 'bottom' ? 'horizontal' : 'vertical';
+
+/**
+ * The cleaned `layout` after docking `region` on `edge` at `index`, as {@link moveDock} places it, or
+ * undefined when the definition does not allow the move: an unknown region, the main region, or an
+ * edge the region does not declare. A move to an edge of the other orientation drops the dock's size,
+ * since a width is no height.
+ */
+export function moveRegion<Region extends string>(
+	definition: AppShellDefinition,
+	layout: AppShellLayout<Region>,
+	region: Region,
+	edge: AppShellEdge,
+	index?: number
+): AppShellDock<Region>[] | undefined {
+	if (region === definition.main || !Object.hasOwn(definition.regions, region)) return undefined;
+
+	if (!definition.regions[region].edges?.includes(edge)) return undefined;
+
+	const before = layout.find((dock) => dock.region === region);
+	const keepsSize = before && orientationOf(before.edge) === orientationOf(edge);
+
+	return moveDock(layout, region, edge, index).map((dock) => {
+		if (dock.region !== region || keepsSize || dock.size === undefined) return dock;
+
+		const { size: _size, ...rest } = dock;
+
+		return rest;
+	});
+}
+
+/**
+ * The cleaned `layout` with `region` shown in `presentation`, or undefined when that is not allowed:
+ * the region is not docked, the presentation is not a known one, or it is `drawer` for a region that
+ * is not openable.
+ */
+export function presentRegion<Region extends string>(
+	definition: AppShellDefinition,
+	layout: AppShellLayout<Region>,
+	region: Region,
+	presentation: AppShellPresentation
+): AppShellDock<Region>[] | undefined {
+	const docked = layout.some((dock) => dock.region === region);
+
+	if (!docked || !PRESENTATIONS.includes(presentation)) return undefined;
+
+	if (presentation === 'drawer' && !definition.regions[region]?.openable) return undefined;
+
+	return layout.map((dock) => (dock.region === region ? { ...dock, presentation } : dock));
+}
+
+/** Whether two cleaned layouts dock the same regions in the same order, places, sizes and presentations. */
+export function sameLayout(a: AppShellLayout, b: AppShellLayout): boolean {
+	return (
+		a.length === b.length &&
+		a.every(
+			(dock, index) =>
+				dock.region === b[index].region &&
+				dock.edge === b[index].edge &&
+				dock.size === b[index].size &&
+				(dock.presentation ?? 'inline') === (b[index].presentation ?? 'inline')
+		)
+	);
+}

@@ -52,6 +52,20 @@ without the Navigation API, close it from the router's navigation hook with the 
 in every mode, so a region that is inline in one mode and a drawer in another opens as a drawer
 when it is open as the mode changes; start it closed (`defaultOpen: false`) for that.
 
+**Moving regions.** The controller's `move(region, edge, index?)` docks a region on another edge,
+or at another place in the list, and `setPresentation(region, presentation)` changes how a docked
+region is shown. Both change the current mode's layout and write it to `layouts`, so bind it to
+keep the change; a move the definition does not allow does nothing. A region whose component stays
+(its snippet serves both edges, or `children` serves all) is only re-placed: it stays mounted, and
+Root keeps the focus and the scroll offsets inside the shell when the regions change places in the
+markup. When the component changes (another edge's snippet, or into or out of a drawer, `custom` or
+the layout), the change runs inside `document.startViewTransition()` where the browser has it, so
+shared elements can morph; give them a `view-transition-name` in your styles, since the shell sets
+none. Root's `transition` turns that off with `false`, or takes a function that receives the update
+and runs it, for instance inside a transition of your own. After any layout change, the regions'
+markup follows the reading order above, and the focus stays where it was. An open popover inside
+a region that changes places closes, since the browser closes a popover that leaves the document.
+
 **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
 
 - Root: `data-ui-app-shell` and `data-mode`.
@@ -176,6 +190,24 @@ openable `nav` region:
 </Shell.Root>
 ```
 
+**Example**
+
+"Move to …" commands for the `sidebar` of the first example. `use()` reads the shell from the
+context, so put the commands in a component of their own and render it inside Root:
+
+```svelte
+<script lang="ts">
+	import { Shell } from '$lib/shell';
+
+	const shell = Shell.use();
+</script>
+
+<button type="button" onclick={() => shell.move('sidebar', 'top', 0)}>Move to the top</button>
+<button type="button" onclick={() => shell.setPresentation('sidebar', 'collapsible')}>
+	Make it collapsible
+</button>
+```
+
 ### AppShellDefinition
 
 The schema of an AppShell: its regions and modes. Where the regions are is the layout's business.
@@ -233,6 +265,7 @@ type AppShellRootProps<Definition extends AppShellDefinition> = Omit<
 	children: Snippet;
 	layouts: AppShellLayouts<Definition>;
 	onopenchange?: (change: AppShellOpenChange<Definition>) => void;
+	transition?: AppShellTransition;
 } & (Definition extends {
 		responsive: object;
 	}
@@ -347,6 +380,16 @@ or for a drawer Escape, a click outside it, a close the browser started (such as
 ```ts
 type AppShellOpenChangeSource =
 	'trigger' | 'controller' | 'escape' | 'outside' | 'native' | 'navigation';
+```
+
+### AppShellTransition
+
+How Root runs a move that changes the component a region renders: `true` inside
+`document.startViewTransition()` where the browser has it, `false` directly, or a function that
+receives the update, which writes the layout and flushes the DOM, and runs it itself.
+
+```ts
+type AppShellTransition = boolean | ((update: () => void) => void);
 ```
 
 ### AppShellRegionProps<Definition extends AppShellDefinition>
@@ -585,15 +628,32 @@ What Trigger's snippet receives.
 
 ### AppShellController<Definition extends AppShellDefinition>
 
-What `use()` returns: the shell's mode and the open state of its regions.
+What `use()` returns: the shell's mode, the open state of its regions and the commands that move them.
 
-| Member   | Type                                                        | Default | Description                                                               |
-| -------- | ----------------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| `mode`   | `AppShellModeId<Definition>`                                |         | The current mode.                                                         |
-| `isOpen` | `(region: AppShellOpenableRegionId<Definition>) => boolean` |         | Whether an openable region is open.                                       |
-| `open`   | `(region: AppShellOpenableRegionId<Definition>) => void`    |         | Opens an openable region.                                                 |
-| `close`  | `(region: AppShellOpenableRegionId<Definition>) => void`    |         | Closes an openable region.                                                |
-| `toggle` | `(region: AppShellOpenableRegionId<Definition>) => void`    |         | Opens an openable region when it is closed and closes it when it is open. |
+| Member            | Type                                                                                                                                        | Default | Description                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`            | `AppShellModeId<Definition>`                                                                                                                |         | The current mode.                                                                                                                                                                                                                                                                                                            |
+| `isOpen`          | `(region: AppShellOpenableRegionId<Definition>) => boolean`                                                                                 |         | Whether an openable region is open.                                                                                                                                                                                                                                                                                          |
+| `open`            | `(region: AppShellOpenableRegionId<Definition>) => void`                                                                                    |         | Opens an openable region.                                                                                                                                                                                                                                                                                                    |
+| `close`           | `(region: AppShellOpenableRegionId<Definition>) => void`                                                                                    |         | Closes an openable region.                                                                                                                                                                                                                                                                                                   |
+| `toggle`          | `(region: AppShellOpenableRegionId<Definition>) => void`                                                                                    |         | Opens an openable region when it is closed and closes it when it is open.                                                                                                                                                                                                                                                    |
+| `move`            | `<Region extends AppShellDockedRegionId<Definition>>(region: Region, edge: AppShellRegionEdge<Definition, Region>, index?: number) => void` |         | Docks `region` on `edge` in the current mode's layout and writes it to Root's `layouts`. `index` is its place in the layout's list, counted without it; without one a docked region keeps its place and another goes last. The size stays only when the orientation does. A move the definition does not allow does nothing. |
+| `setPresentation` | `(region: AppShellDockedRegionId<Definition>, presentation: AppShellPresentation) => void`                                                  |         | Shows a region the current mode's layout docks in `presentation` and writes the layout to Root's `layouts`. Does nothing for a region that is not docked, or for `drawer` on one that is not openable.                                                                                                                       |
+
+### AppShellRegionEdge<Definition extends AppShellDefinition, Region extends AppShellRegionId<Definition>>
+
+The edges a region of a definition may be docked on.
+
+```ts
+type AppShellRegionEdge<
+	Definition extends AppShellDefinition,
+	Region extends AppShellRegionId<Definition>
+> = Definition['regions'][Region] extends {
+	edges: readonly (infer Edge extends AppShellEdge)[];
+}
+	? Edge
+	: never;
+```
 
 ## Examples
 
@@ -910,4 +970,68 @@ same region is an inline sidebar and the Trigger is not rendered.
 		<p>The shell is in {drawerMode} mode.</p>
 	</Drawer.Region>
 </Drawer.Root>
+```
+
+### Moving regions
+
+The controller from `use()` moves regions: `move` docks one on another edge and `setPresentation`
+changes how it is shown, and both write the layout to `bind:layouts`. The tools render one snippet on
+`start` and `end`, so that move only re-places them. On `top` and `bottom` they render their bar
+instead, and that change runs in a view transition, which the themes animate by naming each region.
+The buttons are a small component inside Root, since `use()` reads the shell from the context: it
+calls `Dockable.use()` and then `move('tools', edge)` or `setPresentation('tools', 'stack')`, as the
+`defineAppShell` example shows.
+
+```svelte
+<script module lang="ts">
+	import { defineAppShell, type AppShellLayouts } from '@tosic/uikit-svelte/app-shell';
+	import AppShellMoveCommands from './AppShellMoveCommands.svelte';
+
+	const Dockable = defineAppShell({
+		main: 'content',
+		regions: {
+			content: {},
+			header: { edges: ['top'] },
+			tools: { edges: ['top', 'bottom', 'start', 'end'] }
+		}
+	});
+	const tools = ['Select', 'Draw', 'Measure'];
+</script>
+
+<script lang="ts">
+	let dockLayouts = $state<AppShellLayouts<typeof Dockable.definition>>({
+		default: [
+			{ region: 'header', edge: 'top' },
+			{ region: 'tools', edge: 'start', size: '10rem' }
+		]
+	});
+</script>
+
+<Dockable.Root bind:layouts={dockLayouts} style="block-size: 20rem">
+	<Dockable.Region id="header" as="header">
+		{#snippet top()}<strong>Ledger</strong>{/snippet}
+	</Dockable.Region>
+	<Dockable.Region id="tools" as="aside" aria-label="Tools">
+		{#snippet start({ edge })}
+			<strong>Tools</strong>
+			<small>Docked on {edge}</small>
+			{#each tools as tool (tool)}
+				<button type="button">{tool}</button>
+			{/each}
+		{/snippet}
+		{#snippet top({ edge })}
+			<strong>Tools</strong>
+			{#each tools as tool (tool)}
+				<button type="button">{tool}</button>
+			{/each}
+			<small>Docked on {edge}</small>
+		{/snippet}
+	</Dockable.Region>
+	<Dockable.Region id="content" as="main">
+		<AppShellMoveCommands use={Dockable.use} />
+		<p>
+			The tools are docked on {dockLayouts.default.find(({ region }) => region === 'tools')?.edge}.
+		</p>
+	</Dockable.Region>
+</Dockable.Root>
 ```
