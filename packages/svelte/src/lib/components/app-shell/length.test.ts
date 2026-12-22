@@ -26,7 +26,11 @@ test.each([
 	'10dvmin',
 	'2cqi',
 	'12Q',
-	'1rlh'
+	'1rlh',
+	'16rch',
+	'2rex',
+	'2rcap',
+	'2ric'
 ])('accepts %j', (value) => {
 	expect(isTrackLength(value)).toBe(true);
 });
@@ -56,6 +60,8 @@ test.each<unknown>([
 	'min(1rem,)',
 	'minmax(1rem, 2rem); x',
 	'1s',
+	'1rs',
+	'1rvw',
 	'10abc',
 	'1.px',
 	'minmax(1fr, 20rem)',
