@@ -240,3 +240,19 @@ None
   theming native state, scripts and events, and the differences from Svelte;
   done when: every README example is a playground page that builds, and `just check test` passes
 - [ ] **Review** — `workflow:review` passes on the whole change
+
+## Deviations
+
+**T1.** Svelte had two functions named `validateIds` with different messages. The one for steps is
+`validateStepIds` in core, and Svelte's `steps/validate.ts` still exports it as `validateIds`. The
+core root also re-exports `./markup`. `just size-update` rewrote unrelated budgets, so only the new
+keys were added by hand.
+
+**T2.** A component's own attributes and the consumer's are merged into one spread by
+`attributes(rest, own)`, because Astro writes a spread next to a written attribute as two attributes
+and browsers keep the first. `enhance` runs once per selector per document and keeps that on
+`document`, because Astro can inline a copy of the same script in a page and in a server island. The
+empty root entry `src/index.ts` is gone. Playwright stays at 1.65.2.
+
+**Review of the first branch.** Content counts as given by what a slot renders, not by whether the slot
+was written, so an empty or forwarded empty slot is treated like an empty string.
