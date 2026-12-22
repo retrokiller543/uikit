@@ -199,7 +199,7 @@ unknown panes are ignored, since stored layouts outlive the panes they name.
   `packages/svelte/docs/` (generated); done when: stories show two panes, three panes, vertical, pixel
   limits, nesting and disabled; both themes show the separator's line, cursor, hover, focus and
   dragging looks; the docs hold the cookie recipe; `just check test` passes.
-- [ ] **T3 — Collapsible panes** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (pointer,
+- [x] **T3 — Collapsible panes** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (pointer,
   keyboard, focus and saved sizes meet here); depends on: T2; files: the `split-pane` folder,
   `contract/components/split-pane.json`, `size-budget.json`, the SplitPane stories file, both themes'
   `split-pane.css`, `packages/svelte/docs/` (generated); done when: each acceptance criterion on
