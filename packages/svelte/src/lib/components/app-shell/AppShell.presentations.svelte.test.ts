@@ -54,12 +54,11 @@ test('stack lies over the main region along its edge, above it', async () => {
 	await renderSidebar('stack');
 
 	const element = regionElement('sidebar')!;
+	const { left, top } = element.getBoundingClientRect();
 
 	expect(element).toHaveAttribute('data-overlay');
 	expect(box('content')).toEqual([0, 40, 320, 230]);
 	expect(box('sidebar')).toEqual([0, 40, 100, 230]);
-
-	const { left, top } = element.getBoundingClientRect();
 
 	expect(element.contains(document.elementFromPoint(left + 50, top + 100))).toBe(true);
 });
@@ -100,16 +99,13 @@ test.each(['1fr', 'minmax(10px, 1fr)'])(
 	}
 );
 
-test.each<AppShellPresentation>(['hidden', 'drawer'])(
-	'%s keeps the region mounted and hidden, taking no room',
-	async (presentation) => {
-		await renderSidebar(presentation);
+test('hidden keeps the region mounted and hidden, taking no room', async () => {
+	await renderSidebar('hidden');
 
-		expect(regionElement('sidebar')).toHaveAttribute('hidden');
-		expect(regionElement('sidebar')).not.toBeVisible();
-		expect(box('content')).toEqual([0, 40, 320, 230]);
-	}
-);
+	expect(regionElement('sidebar')).toHaveAttribute('hidden');
+	expect(regionElement('sidebar')).not.toBeVisible();
+	expect(box('content')).toEqual([0, 40, 320, 230]);
+});
 
 test('custom renders the custom snippet with the content and the open controls, inline', async () => {
 	await renderSidebar('custom');

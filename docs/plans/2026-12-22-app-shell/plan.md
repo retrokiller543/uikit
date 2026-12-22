@@ -193,7 +193,7 @@ changes.
   responsive modes, a collapsible sidebar with a Trigger, a stacked region, areas and a top bar that
   becomes a side rail in another mode's layout; both themes style the regions; the docs hold the cookie
   recipe; `just check test` passes.
-- [ ] **T4 — Drawers** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (the dialog base,
+- [x] **T4 — Drawers** (AGENTS.md: Headless, Storybook; GENERAL-18) — tier: senior (the dialog base,
   open state and navigation meet here); depends on: T3; files: the `app-shell` folder,
   `packages/svelte/src/lib/components/dialog/DialogBase.svelte`, `internal.ts`, `dialog.css`,
   `contract/components/app-shell.json`, `size-budget.json`, the AppShell stories, both themes'
@@ -265,3 +265,18 @@ changes.
 - **T3, modes in stories**: "Areas" and "Top bar to side rail" switch modes with a button so they
   look the same at any width; "Responsive modes" uses media queries. `stack` does not follow the open
   state, so its story toggles `visible`.
+- **T4, drawer as DialogBase**: a `drawer` dock renders its region inside `DialogBase`
+  (`kind="app-shell-drawer"`), which gains an optional `title` and a `label` for `aria-label`; the
+  edge positioning is copied from `sheet.css` into `app-shell.css`. The `defineAppShell` budget rises
+  to 8480 because the drawer imports the dialog.
+- **T4, open-change sources**: `AppShellOpenChangeSource` gains `escape`, `outside`, `native` and
+  `navigation`, so `onopenchange` tells why a drawer closed.
+- **T4, links judged on `window`**: Svelte delegates `onclick`, so a listener on the dialog would run
+  before a consumer's `preventDefault`. A client router that prevents the click closes the drawer
+  through the Navigation API's `navigate` instead; without that API the app closes it from its router.
+- **T4, label and openable**: a drawer whose Region has no `label` throws `AppShellError`
+  `missing-label`; `cleanLayout` drops drawer docks of regions that are not openable.
+- **T4, expansion**: after PR #126's review fixes, `expanded()` (open and visible) is the one rule for
+  the Trigger's `aria-expanded`, drawers included; `drawerElementId` uses the escaped id encoding.
+- **T4, tidying pass**: F12–F30, F32–F34 and F37 of the `port/app-shell` gate are fixed here in their
+  own commit; F2 was fixed on `port/app-shell` after CodeRabbit raised it.

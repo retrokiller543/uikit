@@ -1,10 +1,7 @@
 <script lang="ts">
-	import { Strict, strictLayouts } from '../../test/app-shell-shell.js';
-	import { defineAppShell } from './defineAppShell.js';
+	import { Moded, Strict, strictLayouts } from '../../test/app-shell-shell.js';
 	import type { AppShellLayouts } from './types.js';
 
-	/** Modes without `responsive`: Root needs a `mode`, which the types make the host pass. */
-	const Moded = defineAppShell({ main: 'content', regions: { content: {} }, modes: ['a', 'b'] });
 	const noMode = {} as { mode: 'a' };
 
 	type Props = {

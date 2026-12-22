@@ -1,6 +1,6 @@
 <!--
 	@component
-	The modal behind Dialog, ConfirmDialog, Sheet and CommandPalette. Not exported: it takes the `kind` that names
+	The modal behind Dialog, ConfirmDialog, Sheet, CommandPalette and the AppShell drawer. Not exported: it takes the `kind` that names
 	its markup and the `dialogRole` the wrappers set, and leaves everything else to Dialog's public
 	props.
 -->
@@ -25,6 +25,7 @@
 		dialogRole = 'dialog',
 		trigger,
 		title,
+		label,
 		description,
 		body,
 		footer,
@@ -32,6 +33,7 @@
 		closeOnEscape = true,
 		closeOnOutside = false,
 		restoreFocus = true,
+		returnFocusTo,
 		preventScroll = true,
 		size,
 		onopenchange,
@@ -117,11 +119,9 @@
 
 			// Safari doesn't focus a clicked button, so the opener is the trigger, not the active element.
 			returnFocus =
-				source === 'trigger' && triggerElement
-					? triggerElement
-					: active instanceof HTMLElement && active !== node.ownerDocument.body
-						? active
-						: undefined;
+				(source === 'trigger' ? triggerElement : undefined) ??
+				returnFocusTo ??
+				(active instanceof HTMLElement && active !== node.ownerDocument.body ? active : undefined);
 			node.returnValue = '';
 			try {
 				node.showModal();
@@ -319,7 +319,8 @@
 	{...rest}
 	{id}
 	role={dialogRole === 'dialog' ? undefined : dialogRole}
-	aria-labelledby={titleId}
+	aria-labelledby={title ? titleId : undefined}
+	aria-label={title ? undefined : label}
 	aria-describedby={description ? descriptionId : undefined}
 	data-size={size}
 	{...mark()}
@@ -330,16 +331,18 @@
 	onpointerdown={handlePointerdown}
 	onclick={handleClick}
 >
-	<header {...mark('header')}>
-		<h2 id={titleId} {...mark('title')}>
-			{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
-		</h2>
-		{#if description}
-			<p id={descriptionId} {...mark('description')}>
-				{#if typeof description === 'string'}{description}{:else}{@render description()}{/if}
-			</p>
-		{/if}
-	</header>
+	{#if title}
+		<header {...mark('header')}>
+			<h2 id={titleId} {...mark('title')}>
+				{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
+			</h2>
+			{#if description}
+				<p id={descriptionId} {...mark('description')}>
+					{#if typeof description === 'string'}{description}{:else}{@render description()}{/if}
+				</p>
+			{/if}
+		</header>
+	{/if}
 
 	{#if body}
 		<div {...mark('body')}>

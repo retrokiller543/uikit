@@ -12,12 +12,11 @@
 		RegionRegistration
 	} from './app-shell-model.svelte.js';
 	import { AppShellError } from './errors.js';
+	import { OPPOSITE } from './layout.js';
 
 	type Props = RegionRegistration & { __shell: AppShellBinding };
 
 	let { __shell, ...props }: Props = $props();
-
-	const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
 
 	const shell = untrack(() => __shell);
 	const id = untrack(() => props.id);

@@ -4,6 +4,7 @@
 	import {
 		playAreas,
 		playCollapsible,
+		playDrawer,
 		playResponsive,
 		playSideRail,
 		playStacked,
@@ -55,6 +56,12 @@
 		modes: ['narrow', 'wide']
 	});
 
+	const Drawer = defineAppShell({
+		main: 'content',
+		regions: { content: {}, nav: { edges: ['start'], openable: true } },
+		modes: ['narrow', 'wide']
+	});
+
 	const sections = ['Overview', 'Accounts', 'Reports'];
 
 	const { Story } = defineMeta({
@@ -74,6 +81,7 @@
 	let detailsShown = $state(true);
 	let areaMode = $state<'full' | 'compact'>('full');
 	let barMode = $state<'narrow' | 'wide'>('narrow');
+	let drawerMode = $state<'narrow' | 'wide'>('narrow');
 	let barLayouts = $state<AppShellLayouts<typeof Movable.definition>>({
 		narrow: [{ region: 'bar', edge: 'top' }],
 		wide: [{ region: 'bar', edge: 'start', size: '12rem' }]
@@ -235,4 +243,40 @@ side rail in the other, rendering the snippet of the edge it is on.
 			<p>The shell is in {barMode} mode.</p>
 		</Movable.Region>
 	</Movable.Root>
+</Story>
+
+<!--
+In the narrow mode the navigation is a drawer: a modal dialog on its edge that the Trigger opens. It
+closes on Escape, on a click outside it and when one of its links is followed. In the wide mode the
+same region is an inline sidebar and the Trigger is not rendered.
+-->
+<Story name="Navigation drawer" asChild play={playDrawer}>
+	<button type="button" onclick={() => (drawerMode = drawerMode === 'narrow' ? 'wide' : 'narrow')}>
+		Switch to {drawerMode === 'narrow' ? 'wide' : 'narrow'}
+	</button>
+	<Drawer.Root
+		mode={drawerMode}
+		style="block-size: 20rem"
+		layouts={{
+			narrow: [{ region: 'nav', edge: 'start', size: '16rem', presentation: 'drawer' }],
+			wide: [{ region: 'nav', edge: 'start', size: '12rem' }]
+		}}
+	>
+		<Drawer.Region id="nav" as="nav" label="Navigation">
+			{#snippet start()}
+				<strong>Ledger</strong>
+				{#each sections as section (section)}
+					<a href="#{section.toLowerCase()}">{section}</a>
+				{/each}
+			{/snippet}
+		</Drawer.Region>
+		<Drawer.Region id="content" as="main">
+			<Drawer.Trigger for="nav" modes={['narrow']}>
+				{#snippet children({ attachment })}
+					<button type="button" {@attach attachment}>Menu</button>
+				{/snippet}
+			</Drawer.Trigger>
+			<p>The shell is in {drawerMode} mode.</p>
+		</Drawer.Region>
+	</Drawer.Root>
 </Story>

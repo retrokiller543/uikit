@@ -6,7 +6,11 @@
 <script lang="ts">
 	import { onMount, setContext, untrack } from 'svelte';
 	import AppShellRegionView from './AppShellRegionView.svelte';
-	import { AppShellModel, type AppShellBinding } from './app-shell-model.svelte.js';
+	import {
+		AppShellModel,
+		type AppShellBinding,
+		type ModelOptions
+	} from './app-shell-model.svelte.js';
 	import './app-shell.css';
 	import type { AppShellDefinition, AppShellLayout, AppShellRootProps } from './types.js';
 
@@ -14,11 +18,7 @@
 		__shell: AppShellBinding;
 		mode?: string;
 		layouts: Record<string, AppShellLayout>;
-		onopenchange?: (change: {
-			region: string;
-			open: boolean;
-			source: 'trigger' | 'controller';
-		}) => void;
+		onopenchange?: ModelOptions['onopenchange'];
 	};
 
 	let {

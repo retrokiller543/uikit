@@ -1,6 +1,7 @@
 import type { ComponentProps, Snippet } from 'svelte';
 import { expect, expectTypeOf, test } from 'vitest';
 import { defineAppShell } from './defineAppShell.js';
+import { Moded } from '../../test/app-shell-shell.js';
 import type { AppShellMainState, AppShellRegionState } from './types.js';
 
 const Shell = defineAppShell({
@@ -17,7 +18,6 @@ const Plain = defineAppShell({
 	main: 'content',
 	regions: { content: {}, bar: { edges: ['top'] } }
 });
-const Moded = defineAppShell({ main: 'content', regions: { content: {} }, modes: ['a', 'b'] });
 
 type Root = ComponentProps<typeof Shell.Root>;
 type Region = ComponentProps<typeof Shell.Region>;

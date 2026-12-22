@@ -31,44 +31,51 @@
 		);
 	}
 
-	const set = (open: boolean) => model.setOpen(region, open, 'trigger');
-	const toggle = () => set(!model.isOpen(region));
+	const controls = $derived(model.openControls(region, 'trigger', 'throw'));
+	const toggle = () => controls.toggle();
 	let node = $state<HTMLElement>();
 
 	const attachment: Attachment<HTMLElement> = (element) => {
 		const release = claimAttributes(element, { 'data-ui-app-shell-trigger': '' });
 
+		// Safari doesn't focus a clicked button, so the drawer is told where to return the focus.
+		const click = () => {
+			if (!controls.open) model.setOpener(region, element);
+			toggle();
+		};
+
 		node = element;
-		element.addEventListener('click', toggle);
+		element.addEventListener('click', click);
 
 		return () => {
-			element.removeEventListener('click', toggle);
+			element.removeEventListener('click', click);
 			release();
 			if (node === element) node = undefined;
 		};
 	};
+	const context: AppShellTriggerContext = {
+		attachment,
+		get open() {
+			return controls.open;
+		},
+		openRegion: () => controls.openRegion(),
+		closeRegion: () => controls.closeRegion(),
+		toggle
+	};
 
-	// Only a region that is placed and follows its open state is expanded or collapsed by this button.
 	$effect(() => {
 		const expanded = model.expanded(region);
 
 		if (node && expanded !== undefined) {
+			const drawer = model.presentationOf(region) === 'drawer';
+
 			return claimAttributes(node, {
-				'aria-controls': model.regionElementId(region),
-				'aria-expanded': String(expanded)
+				'aria-controls': drawer ? model.drawerElementId(region) : model.regionElementId(region),
+				'aria-expanded': String(expanded),
+				'aria-haspopup': drawer ? 'dialog' : undefined
 			});
 		}
 	});
-
-	const context: AppShellTriggerContext = {
-		attachment,
-		get open() {
-			return model.isOpen(region);
-		},
-		openRegion: () => set(true),
-		closeRegion: () => set(false),
-		toggle
-	};
 </script>
 
 {#if !modes || modes.includes(model.mode)}

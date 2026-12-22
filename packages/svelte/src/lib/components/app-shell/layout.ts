@@ -22,7 +22,8 @@ export type DockGrid<Region extends string = string> = {
 
 const MAIN_TRACK = 'minmax(0, 1fr)';
 
-const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
+/** The other edge on the same axis: the one whose content runs the same way. */
+export const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
 
 const PRESENTATIONS: readonly unknown[] = [
 	'inline',
@@ -50,8 +51,8 @@ function isDock(dock: unknown): dock is AppShellDock {
  * The docks of `layout` that the definition allows. Stored layouts outlive the regions they name and
  * may come from a cookie, so docks for an unknown region, for the main region, on an edge the region
  * does not allow, or for a region already docked are left out, and so are docks whose `size` is not
- * one CSS track length or whose `presentation` is not a known one. A `layout` that is not a list
- * gives no docks.
+ * one CSS track length or whose `presentation` is not a known one, and `drawer` docks of a region
+ * that is not openable, which could never close. A `layout` that is not a list gives no docks.
  */
 export function cleanLayout<Definition extends AppShellDefinition>(
 	definition: Definition,
@@ -71,6 +72,8 @@ export function cleanLayout<Definition extends AppShellDefinition>(
 		if (!Object.hasOwn(definition.regions, region)) return false;
 
 		if (!definition.regions[region].edges?.includes(edge)) return false;
+
+		if (dock.presentation === 'drawer' && !definition.regions[region].openable) return false;
 
 		docked.add(region);
 

@@ -32,8 +32,25 @@ inside the region's element and receives the content to render once, the open co
 
 **Trigger** renders a control of your own for an openable region: apply `{@attach attachment}` from
 its snippet to a real button, which toggles the region on click. While the region is docked as
-`collapsible` in the current layout, the button also carries `aria-controls` and `aria-expanded`;
-otherwise it has neither. `modes` limits the modes the trigger renders in.
+`collapsible` or `drawer` in the current layout, the button also carries `aria-controls` and
+`aria-expanded`, and for a drawer `aria-haspopup="dialog"`; otherwise it has none of them. `modes`
+limits the modes the trigger renders in.
+
+**Drawers.** A dock with `presentation: 'drawer'` shows its region in a modal `<dialog>` pinned to
+the dock's edge and spanning the other axis, with the dock's `size` across it; it takes no room in
+the grid. Only an openable region can be a drawer: Root ignores a drawer dock of any other. The
+dialog follows the region's open state, so the Trigger and the controller open it. It closes on
+Escape and on a click outside it, returns focus to where it was, and tells `onopenchange` the
+`source`: `escape`, `outside`, or `native` for a `<form method="dialog">`. Give the Region a
+`label`, which names the dialog. The drawer also closes, with the source `navigation`,
+when a link inside it is followed (a plain click that no handler prevented, on a link that opens
+in the same window and downloads nothing), on `popstate`, and on the Navigation API's `navigate`
+event where the browser has one; set `closeOnNavigate={false}` on the Region to keep it open. A
+client-side router that handles link clicks itself closes it through `navigate`; in a browser
+without the Navigation API, close it from the router's navigation hook with the controller.
+`visible: false` closes the dialog and keeps the open state. The region's open state is the same
+in every mode, so a region that is inline in one mode and a drawer in another opens as a drawer
+when it is open as the mode changes; start it closed (`defaultOpen: false`) for that.
 
 **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
 
@@ -44,6 +61,9 @@ otherwise it has neither. `modes` limits the modes the trigger renders in.
   `data-overlay` while it lies over the main region and `data-scroll` when it owns its scrolling.
 - Area: `data-ui-app-shell-area`, `data-region`, `data-area`, `data-presentation` and `data-scroll`.
 - Trigger: `data-ui-app-shell-trigger`.
+- Drawer: the `<dialog>` carries `data-ui-app-shell-drawer`, `data-region`, `data-edge` and
+  `data-orientation`, and holds `data-ui-app-shell-drawer-body`, the scrolling part, around the
+  region's element, whose `data-presentation` is `drawer`.
 
 **Errors.** Everything throws an `AppShellError`, whose `message` starts with `AppShell:` and whose
 `code` says why.
@@ -53,7 +73,8 @@ otherwise it has neither. `modes` limits the modes the trigger renders in.
   `requiredAreas`) and `invalid-default-open` (`defaultOpen` without `openable`).
 - While rendering: `missing-mode` (modes without `responsive` or a Root `mode`), `outside-root` (a
   Region, Trigger or `use()`), `outside-region` (an Area), `unknown-region`, `duplicate-region`,
-  `undeclared-area` and `missing-edge` (no snippet for a declared edge).
+  `undeclared-area`, `missing-edge` (no snippet for a declared edge) and `missing-label` (a drawer
+  whose Region has no `label`).
 - Once Root mounts: `missing-region` (a `required` region) and `missing-area` (a `requiredAreas`
   entry of a region the current layout places).
 - When a Trigger or the controller opens or closes a region that is not openable: `not-openable`.
@@ -132,6 +153,27 @@ const Shell = defineAppShell({
 		sidebar: { edges: ['start', 'top'], openable: true, defaultOpen: true }
 	}
 });
+```
+
+**Example**
+
+A navigation drawer on narrow screens, for a definition with the modes `wide` and `narrow` and an
+openable `nav` region:
+
+```svelte
+<Shell.Root
+	layouts={{
+		wide: [{ region: 'nav', edge: 'start', size: '16rem' }],
+		narrow: [{ region: 'nav', edge: 'start', size: '18rem', presentation: 'drawer' }]
+	}}
+>
+	<Shell.Region id="nav" as="nav" label="Navigation">
+		{#snippet start()}<a href="/inbox">Inbox</a>{/snippet}
+	</Shell.Region>
+	<Shell.Trigger for="nav" modes={['narrow']}>
+		{#snippet children({ attachment })}<button {@attach attachment}>Menu</button>{/snippet}
+	</Shell.Trigger>
+</Shell.Root>
 ```
 
 ### AppShellDefinition
@@ -298,10 +340,13 @@ type AppShellOpenableRegionId<Definition extends AppShellDefinition> = {
 
 ### AppShellOpenChangeSource
 
-What opened or closed a region.
+What opened or closed a region: a Trigger, the controller or a Region's or Area's `custom` controls,
+or for a drawer Escape, a click outside it, a close the browser started (such as a
+`<form method="dialog">`) or a navigation.
 
 ```ts
-type AppShellOpenChangeSource = 'trigger' | 'controller';
+type AppShellOpenChangeSource =
+	'trigger' | 'controller' | 'escape' | 'outside' | 'native' | 'navigation';
 ```
 
 ### AppShellRegionProps<Definition extends AppShellDefinition>
@@ -320,19 +365,21 @@ type AppShellRegionProps<Definition extends AppShellDefinition> =
 
 Props of the main region's Region.
 
-| Member          | Type                                                       | Default | Description                                       |
-| --------------- | ---------------------------------------------------------- | ------- | ------------------------------------------------- |
-| `as?`           | `AppShellRegionElement`                                    | `'div'` | The element the region renders.                   |
-| `scroll?`       | `boolean`                                                  | `false` | Makes the region the scroll owner of its content. |
-| `visible?`      | `boolean`                                                  | `true`  | Hides the region without changing its open state. |
-| `id`            | `Definition['main']`                                       |         | The main region's id.                             |
-| `children`      | `Snippet<[AppShellMainState<AppShellModeId<Definition>>]>` |         | The region's content.                             |
-| `top?`          | `never`                                                    |         | The main region is on no edge.                    |
-| `bottom?`       | `never`                                                    |         | The main region is on no edge.                    |
-| `start?`        | `never`                                                    |         | The main region is on no edge.                    |
-| `end?`          | `never`                                                    |         | The main region is on no edge.                    |
-| `custom?`       | `never`                                                    |         | The main region is always inline.                 |
-| `customLayout?` | `never`                                                    |         | The main region is always inline.                 |
+| Member             | Type                                                       | Default | Description                                       |
+| ------------------ | ---------------------------------------------------------- | ------- | ------------------------------------------------- |
+| `as?`              | `AppShellRegionElement`                                    | `'div'` | The element the region renders.                   |
+| `scroll?`          | `boolean`                                                  | `false` | Makes the region the scroll owner of its content. |
+| `visible?`         | `boolean`                                                  | `true`  | Hides the region without changing its open state. |
+| `id`               | `Definition['main']`                                       |         | The main region's id.                             |
+| `children`         | `Snippet<[AppShellMainState<AppShellModeId<Definition>>]>` |         | The region's content.                             |
+| `top?`             | `never`                                                    |         | The main region is on no edge.                    |
+| `bottom?`          | `never`                                                    |         | The main region is on no edge.                    |
+| `start?`           | `never`                                                    |         | The main region is on no edge.                    |
+| `end?`             | `never`                                                    |         | The main region is on no edge.                    |
+| `custom?`          | `never`                                                    |         | The main region is always inline.                 |
+| `customLayout?`    | `never`                                                    |         | The main region is always inline.                 |
+| `label?`           | `never`                                                    |         | The main region is never a drawer.                |
+| `closeOnNavigate?` | `never`                                                    |         | The main region is never a drawer.                |
 
 Also takes every member of `AppShellRegionBaseProps`.
 
@@ -368,19 +415,21 @@ type AppShellRegionElement = 'aside' | 'nav' | 'main' | 'header' | 'footer' | 's
 
 Props of the Region of a docked region.
 
-| Member          | Type                                                                         | Default    | Description                                                                                       |
-| --------------- | ---------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| `as?`           | `AppShellRegionElement`                                                      | `'div'`    | The element the region renders.                                                                   |
-| `scroll?`       | `boolean`                                                                    | `false`    | Makes the region the scroll owner of its content.                                                 |
-| `visible?`      | `boolean`                                                                    | `true`     | Hides the region without changing its open state.                                                 |
-| `id`            | `Region`                                                                     |            | The region's id.                                                                                  |
-| `top?`          | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `top` edge, and on `bottom` when that has none.                                    |
-| `bottom?`       | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `bottom` edge, and on `top` when that has none.                                    |
-| `start?`        | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `start` edge, and on `end` when that has none.                                     |
-| `end?`          | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `end` edge, and on `start` when that has none.                                     |
-| `children?`     | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on every edge, in place of the edge snippets.                                             |
-| `custom?`       | `Snippet<[AppShellRegionCustomContext<AppShellModeId<Definition>, Region>]>` |            | Renders the region in the `custom` presentation, inside the region's element.                     |
-| `customLayout?` | `'inline' \| 'overlay'`                                                      | `'inline'` | Whether the `custom` presentation takes room beside the main region or lies over it like `stack`. |
+| Member             | Type                                                                         | Default    | Description                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `as?`              | `AppShellRegionElement`                                                      | `'div'`    | The element the region renders.                                                                                           |
+| `scroll?`          | `boolean`                                                                    | `false`    | Makes the region the scroll owner of its content.                                                                         |
+| `visible?`         | `boolean`                                                                    | `true`     | Hides the region without changing its open state.                                                                         |
+| `id`               | `Region`                                                                     |            | The region's id.                                                                                                          |
+| `top?`             | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `top` edge, and on `bottom` when that has none.                                                            |
+| `bottom?`          | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `bottom` edge, and on `top` when that has none.                                                            |
+| `start?`           | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `start` edge, and on `end` when that has none.                                                             |
+| `end?`             | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `end` edge, and on `start` when that has none.                                                             |
+| `children?`        | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on every edge, in place of the edge snippets.                                                                     |
+| `custom?`          | `Snippet<[AppShellRegionCustomContext<AppShellModeId<Definition>, Region>]>` |            | Renders the region in the `custom` presentation, inside the region's element.                                             |
+| `customLayout?`    | `AppShellCustomLayout`                                                       | `'inline'` | Whether the `custom` presentation takes room beside the main region or lies over it like `stack`.                         |
+| `label?`           | `string`                                                                     |            | Names the region's dialog in the `drawer` presentation, which needs it.                                                   |
+| `closeOnNavigate?` | `boolean`                                                                    | `true`     | Closes the region's drawer when a link inside it is followed, on `popstate` and on the Navigation API's `navigate` event. |
 
 Also takes every member of `AppShellRegionBaseProps`.
 
@@ -408,16 +457,16 @@ type AppShellOrientation = 'horizontal' | 'vertical';
 
 What a Region's `custom` snippet receives.
 
-| Member        | Type                    | Default | Description                                                                                 |
-| ------------- | ----------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `open`        | `boolean`               |         | Whether the region is open. Always true for a region that is not openable.                  |
-| `openRegion`  | `() => void`            |         | Opens the region. Does nothing for a region that is not openable.                           |
-| `closeRegion` | `() => void`            |         | Closes the region. Does nothing for a region that is not openable.                          |
-| `toggle`      | `() => void`            |         | Opens the region when it is closed and closes it when it is open.                           |
-| `content`     | `Snippet`               |         | The region's content, as its edge snippet or `children` renders it. Render it once.         |
-| `region`      | `Region`                |         | The region.                                                                                 |
-| `mode`        | `Mode`                  |         | The current mode.                                                                           |
-| `layout`      | `'inline' \| 'overlay'` |         | `inline` when the region takes room beside the main region, `overlay` when it lies over it. |
+| Member        | Type                   | Default | Description                                                                                 |
+| ------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`              |         | Whether the region is open. Always true for a region that is not openable.                  |
+| `openRegion`  | `() => void`           |         | Opens the region. Does nothing for a region that is not openable.                           |
+| `closeRegion` | `() => void`           |         | Closes the region. Does nothing for a region that is not openable.                          |
+| `toggle`      | `() => void`           |         | Opens the region when it is closed and closes it when it is open.                           |
+| `content`     | `Snippet`              |         | The region's content, as its edge snippet or `children` renders it. Render it once.         |
+| `region`      | `Region`               |         | The region.                                                                                 |
+| `mode`        | `Mode`                 |         | The current mode.                                                                           |
+| `layout`      | `AppShellCustomLayout` |         | `inline` when the region takes room beside the main region, `overlay` when it lies over it. |
 
 ### AppShellOpenControls
 
@@ -429,6 +478,14 @@ Opens and closes the region it belongs to.
 | `openRegion`  | `() => void` |         | Opens the region. Does nothing for a region that is not openable.          |
 | `closeRegion` | `() => void` |         | Closes the region. Does nothing for a region that is not openable.         |
 | `toggle`      | `() => void` |         | Opens the region when it is closed and closes it when it is open.          |
+
+### AppShellCustomLayout
+
+Where a region in the `custom` presentation goes: beside the main region, or laid over it like `stack`.
+
+```ts
+type AppShellCustomLayout = 'inline' | 'overlay';
+```
 
 ### AppShellAreaProps<Definition extends AppShellDefinition>
 
@@ -518,13 +575,13 @@ Props of Trigger.
 
 What Trigger's snippet receives.
 
-| Member        | Type                      | Default | Description                                                                                                                                                                                                           |
-| ------------- | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`        | `boolean`                 |         | Whether the region is open. Always true for a region that is not openable.                                                                                                                                            |
-| `openRegion`  | `() => void`              |         | Opens the region. Does nothing for a region that is not openable.                                                                                                                                                     |
-| `closeRegion` | `() => void`              |         | Closes the region. Does nothing for a region that is not openable.                                                                                                                                                    |
-| `toggle`      | `() => void`              |         | Opens the region when it is closed and closes it when it is open.                                                                                                                                                     |
-| `attachment`  | `Attachment<HTMLElement>` |         | Attach to the one real button that opens and closes the region with `{@attach attachment}`. It toggles the region on click, and sets `aria-controls` and `aria-expanded` while the region is docked as `collapsible`. |
+| Member        | Type                      | Default | Description                                                                                                                                                                                                                                                                            |
+| ------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`                 |         | Whether the region is open. Always true for a region that is not openable.                                                                                                                                                                                                             |
+| `openRegion`  | `() => void`              |         | Opens the region. Does nothing for a region that is not openable.                                                                                                                                                                                                                      |
+| `closeRegion` | `() => void`              |         | Closes the region. Does nothing for a region that is not openable.                                                                                                                                                                                                                     |
+| `toggle`      | `() => void`              |         | Opens the region when it is closed and closes it when it is open.                                                                                                                                                                                                                      |
+| `attachment`  | `Attachment<HTMLElement>` |         | Attach to the one real button that opens and closes the region with `{@attach attachment}`. It toggles the region on click, and sets `aria-controls` and `aria-expanded` while the region is docked as `collapsible` or `drawer`, and `aria-haspopup="dialog"` while it is a `drawer`. |
 
 ### AppShellController<Definition extends AppShellDefinition>
 
@@ -801,4 +858,56 @@ side rail in the other, rendering the snippet of the edge it is on.
 		<p>The shell is in {barMode} mode.</p>
 	</Movable.Region>
 </Movable.Root>
+```
+
+### Navigation drawer
+
+In the narrow mode the navigation is a drawer: a modal dialog on its edge that the Trigger opens. It
+closes on Escape, on a click outside it and when one of its links is followed. In the wide mode the
+same region is an inline sidebar and the Trigger is not rendered.
+
+```svelte
+<script module lang="ts">
+	import { defineAppShell } from '@tosic/uikit-svelte/app-shell';
+
+	const Drawer = defineAppShell({
+		main: 'content',
+		regions: { content: {}, nav: { edges: ['start'], openable: true } },
+		modes: ['narrow', 'wide']
+	});
+	const sections = ['Overview', 'Accounts', 'Reports'];
+</script>
+
+<script lang="ts">
+	let drawerMode = $state<'narrow' | 'wide'>('narrow');
+</script>
+
+<button type="button" onclick={() => (drawerMode = drawerMode === 'narrow' ? 'wide' : 'narrow')}>
+	Switch to {drawerMode === 'narrow' ? 'wide' : 'narrow'}
+</button>
+<Drawer.Root
+	mode={drawerMode}
+	style="block-size: 20rem"
+	layouts={{
+		narrow: [{ region: 'nav', edge: 'start', size: '16rem', presentation: 'drawer' }],
+		wide: [{ region: 'nav', edge: 'start', size: '12rem' }]
+	}}
+>
+	<Drawer.Region id="nav" as="nav" label="Navigation">
+		{#snippet start()}
+			<strong>Ledger</strong>
+			{#each sections as section (section)}
+				<a href="#{section.toLowerCase()}">{section}</a>
+			{/each}
+		{/snippet}
+	</Drawer.Region>
+	<Drawer.Region id="content" as="main">
+		<Drawer.Trigger for="nav" modes={['narrow']}>
+			{#snippet children({ attachment })}
+				<button type="button" {@attach attachment}>Menu</button>
+			{/snippet}
+		</Drawer.Trigger>
+		<p>The shell is in {drawerMode} mode.</p>
+	</Drawer.Region>
+</Drawer.Root>
 ```

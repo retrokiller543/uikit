@@ -27,6 +27,7 @@ type AppShellErrorCode =
 	| 'missing-region'
 	| 'missing-area'
 	| 'missing-edge'
+	| 'missing-label'
 	| 'not-openable';
 ```
 

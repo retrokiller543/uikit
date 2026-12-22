@@ -3,18 +3,16 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { commands } from 'vitest/browser';
 import AppShellTestHost from './AppShellTestHost.svelte';
 import {
+	allRegions,
 	box,
 	layoutsOf,
+	narrow,
 	regionOrder,
 	shellElement,
 	stubMedia,
 	wide,
-	type HostLayouts,
 	type HostProps
 } from '../../test/app-shell-fixtures.js';
-
-const REGIONS = ['header', 'sidebar', 'content', 'aside', 'footer'];
-const narrow: HostLayouts['narrow'] = [{ region: 'sidebar', edge: 'top', size: '50px' }];
 
 /** Renders the host on the server, puts the markup in the page and hydrates it. */
 async function serverThenHydrate(props: HostProps) {
@@ -58,7 +56,7 @@ test('server markup is placed before scripts run, and hydrating shifts nothing',
 	flushSync();
 
 	expect(regionOrder().map((region) => box(region!))).toEqual(boxes);
-	expect(regionOrder()).toEqual(REGIONS);
+	expect(regionOrder()).toEqual(allRegions);
 	expect(warn).not.toHaveBeenCalled();
 	expect(error).not.toHaveBeenCalled();
 });
@@ -74,7 +72,7 @@ test('the server renders the initial mode, and once hydrated the shell follows t
 	flushSync();
 
 	expect(shellElement()).toHaveAttribute('data-mode', 'wide');
-	expect(regionOrder()).toEqual(REGIONS);
+	expect(regionOrder()).toEqual(allRegions);
 	expect(box('content')).toEqual([100, 40, 220, 230]);
 	expect(warn).not.toHaveBeenCalled();
 	expect(error).not.toHaveBeenCalled();

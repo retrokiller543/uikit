@@ -8,7 +8,7 @@ const definition = {
 		content: { edges: ['top'] },
 		header: { edges: ['top'] },
 		footer: { edges: ['bottom'] },
-		nav: { edges: ['start', 'top'] },
+		nav: { edges: ['start', 'top'], openable: true },
 		aside: { edges: ['end', 'start'] },
 		loose: {}
 	}
@@ -35,7 +35,8 @@ describe('cleanLayout', () => {
 		['an inherited object key', { region: 'toString', edge: 'top' }],
 		['the main region', { region: 'content', edge: 'top' }],
 		['an edge the region does not allow', { region: 'header', edge: 'start' }],
-		['a region without edges', { region: 'loose', edge: 'top' }]
+		['a region without edges', { region: 'loose', edge: 'top' }],
+		['a drawer of a region that is not openable', { ...aside, presentation: 'drawer' }]
 	])('drops a dock for %s', (_, bad) => {
 		expect(cleaned(bad, footer)).toEqual([footer]);
 	});

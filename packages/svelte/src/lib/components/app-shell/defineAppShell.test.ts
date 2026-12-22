@@ -21,6 +21,7 @@ test('returns the components, the controller and the frozen definition', () => {
 	for (const component of [shell.Root, shell.Region, shell.Area, shell.Trigger, shell.use]) {
 		expect(component).toBeTypeOf('function');
 	}
+
 	expect(shell.definition).toBe(valid);
 	expect(Object.isFrozen(shell.definition)).toBe(true);
 });

@@ -86,3 +86,28 @@ export const playSideRail: Play = async ({ canvasElement }) => {
 	await userEvent.click(canvas.getByRole('button', { name: 'Switch to narrow' }));
 	await waitFor(() => expect(bar).toHaveAttribute('data-orientation', 'horizontal'));
 };
+
+/**
+ * The Trigger opens the drawer, a followed link closes it, and the wide mode docks it. The link's own
+ * navigation is stopped after the drawer saw the click, so the preview stays.
+ */
+export const playDrawer: Play = async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const menu = () => canvas.getByRole('button', { name: 'Menu' });
+	const drawer = () => canvasElement.querySelector<HTMLDialogElement>('[data-ui-app-shell-drawer]');
+	const stay = (event: MouseEvent) => event.preventDefault();
+
+	await userEvent.click(menu());
+	await waitFor(() => expect(canvas.getByRole('dialog', { name: 'Navigation' })).toBeVisible());
+	window.addEventListener('click', stay);
+	await userEvent.click(canvas.getByRole('link', { name: 'Accounts' }));
+	window.removeEventListener('click', stay);
+	await waitFor(() => expect(drawer()?.open).toBe(false));
+	await waitFor(() => expect(menu()).toHaveFocus());
+	await userEvent.click(canvas.getByRole('button', { name: 'Switch to wide' }));
+	await waitFor(() =>
+		expect(region(canvasElement, 'nav')).toHaveAttribute('data-presentation', 'inline')
+	);
+	await expect(canvas.queryByRole('button', { name: 'Menu' })).toBeNull();
+	await userEvent.click(canvas.getByRole('button', { name: 'Switch to narrow' }));
+};
