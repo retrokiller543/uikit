@@ -1,0 +1,13 @@
+---
+/** Components of the kit inside the named slots of another one, with `class:list`. */
+import { Badge } from '../../components/badge/index.js';
+import { Separator } from '../../components/separator/index.js';
+import Slotted from './Slotted.astro';
+---
+
+<Slotted>
+	<Badge slot="title" class:list={['one', { two: true, three: false }]}>
+		Draft
+	</Badge>
+	<Separator slot="actions" />
+</Slotted>

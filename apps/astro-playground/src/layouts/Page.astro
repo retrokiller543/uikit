@@ -1,0 +1,24 @@
+---
+/** The HTML around every page. It adds no styles or scripts, so a page has only its components'. */
+type Props = {
+	/** Title of the document, and its heading. */
+	title: string;
+};
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<main>
+			<h1>{title}</h1>
+			<slot />
+		</main>
+	</body>
+</html>

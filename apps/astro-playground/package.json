@@ -1,5 +1,21 @@
 {
 	"name": "@uikit-apps/astro-playground",
 	"private": true,
-	"type": "module"
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"check": "astro check",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@tosic/uikit-astro": "workspace:*",
+		"@tosic/uikit-contract": "workspace:*",
+		"@types/node": "catalog:",
+		"astro": "catalog:",
+		"happy-dom": "catalog:",
+		"typescript": "catalog:ts6",
+		"vitest": "catalog:"
+	}
 }

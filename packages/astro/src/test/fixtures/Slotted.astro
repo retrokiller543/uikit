@@ -1,0 +1,22 @@
+---
+/** Has a required `title`, a prop or a slot, and an optional `actions` slot. */
+import { hasContent, requireContent } from '../../internal/slots.js';
+
+type Props = { title?: string };
+
+const { title } = Astro.props;
+const hasActions = hasContent('Slotted', Astro.slots, 'actions');
+
+requireContent('Slotted', Astro.slots, 'title', title);
+---
+
+<section>
+	<h2>
+		<slot name="title">{title}</slot>
+	</h2>
+	{hasActions && (
+		<footer>
+			<slot name="actions" />
+		</footer>
+	)}
+</section>

@@ -1,0 +1,19 @@
+---
+import { Badge } from '@tosic/uikit-astro/badge';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Badge">
+	<p>
+		Statement <Badge>Draft</Badge>
+	</p>
+	<p>
+		Import <Badge variant="success">Reconciled</Badge>
+	</p>
+	<p>
+		Invoice{' '}
+		<Badge variant="danger" id="invoice-status">
+			Overdue
+		</Badge>
+	</p>
+</Page>

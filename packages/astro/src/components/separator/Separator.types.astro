@@ -1,0 +1,9 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Separator } from './index.js';
+---
+
+<Separator />
+<Separator orientation="vertical" id="boundary" class="custom" aria-label="Section boundary" />
+{/* @ts-expect-error not an orientation */}
+<Separator orientation="diagonal" />

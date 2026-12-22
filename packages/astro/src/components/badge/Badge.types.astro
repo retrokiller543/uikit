@@ -1,0 +1,13 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Badge } from './index.js';
+---
+
+<Badge>Draft</Badge>
+<Badge variant="success" id="status" class="custom" class:list={['custom']} data-row="1">
+	Paid
+</Badge>
+{/* @ts-expect-error not a variant */}
+<Badge variant="purple">Draft</Badge>
+{/* @ts-expect-error not an attribute of a span */}
+<Badge href="/status">Draft</Badge>
