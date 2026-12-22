@@ -143,6 +143,7 @@
 		label={drawerLabel}
 		open={placement.open && visible !== false}
 		closeOnOutside
+		returnFocusTo={model.opener(id)}
 		onopenchange={closedByDialog}
 		style={floatingSize || undefined}
 		data-region={id}

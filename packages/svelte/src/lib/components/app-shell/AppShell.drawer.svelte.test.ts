@@ -110,11 +110,30 @@ test('the controller opens the drawer, and Escape closes it and returns focus', 
 	await page.getByRole('button', { name: 'Open navigation' }).click();
 
 	await expect.element(drawer()).toBeVisible();
+
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(page.getByRole('button', { name: 'Open navigation' })).toHaveFocus();
 	expect(changes(onopenchange)).toEqual([
 		'open by trigger',
 		'closed by escape',
-		'open by controller'
+		'open by controller',
+		'closed by escape'
 	]);
+});
+
+test('focus returns to the Trigger when its click did not focus it, as in Safari', async () => {
+	await render(AppShellDrawerTestHost);
+
+	// Unlike a real click in this browser, `click()` leaves the focus on the body.
+	(trigger().element() as HTMLElement).click();
+
+	await expect.element(drawer()).toBeVisible();
+
+	await userEvent.keyboard('{Escape}');
+
+	await expect.element(drawer()).not.toBeInTheDocument();
+	await expect.element(trigger()).toHaveFocus();
 });
 
 test('a real click outside the drawer closes it', async () => {
@@ -167,12 +186,12 @@ test('popstate closes the drawer, also without the Navigation API', async () => 
 
 test("the Navigation API's navigate closes the drawer, but not a download", async () => {
 	const navigation = stubNavigation();
-	const download = Object.assign(new Event('navigate'), { downloadRequest: 'file.txt' });
+	const download = Object.assign(new Event('navigate'), { downloadRequest: '' });
 	const onopenchange = await openDrawer();
 
 	navigation.dispatchEvent(download);
 
-	expect(drawerElement().open).toBe(true);
+	expect(changes(onopenchange)).toEqual(['open by trigger']);
 
 	navigation.dispatchEvent(new Event('navigate'));
 

@@ -38,11 +38,17 @@
 	const attachment: Attachment<HTMLElement> = (element) => {
 		const release = claimAttributes(element, { 'data-ui-app-shell-trigger': '' });
 
+		// Safari doesn't focus a clicked button, so the drawer is told where to return the focus.
+		const click = () => {
+			if (!controls.open) model.setOpener(region, element);
+			toggle();
+		};
+
 		node = element;
-		element.addEventListener('click', toggle);
+		element.addEventListener('click', click);
 
 		return () => {
-			element.removeEventListener('click', toggle);
+			element.removeEventListener('click', click);
 			release();
 			if (node === element) node = undefined;
 		};

@@ -30,4 +30,6 @@ export type DialogBaseProps = DialogNativeProps &
 		body?: Snippet<[DialogContentProps]>;
 		footer?: Snippet<[DialogContentProps]>;
 		size?: DialogSize;
+		/** The element that opened the dialog from outside; focus returns there, not to the active one. */
+		returnFocusTo?: HTMLElement;
 	};

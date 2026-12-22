@@ -33,6 +33,7 @@
 		closeOnEscape = true,
 		closeOnOutside = false,
 		restoreFocus = true,
+		returnFocusTo,
 		preventScroll = true,
 		size,
 		onopenchange,
@@ -118,11 +119,9 @@
 
 			// Safari doesn't focus a clicked button, so the opener is the trigger, not the active element.
 			returnFocus =
-				source === 'trigger' && triggerElement
-					? triggerElement
-					: active instanceof HTMLElement && active !== node.ownerDocument.body
-						? active
-						: undefined;
+				(source === 'trigger' ? triggerElement : undefined) ??
+				returnFocusTo ??
+				(active instanceof HTMLElement && active !== node.ownerDocument.body ? active : undefined);
 			node.returnValue = '';
 			try {
 				node.showModal();

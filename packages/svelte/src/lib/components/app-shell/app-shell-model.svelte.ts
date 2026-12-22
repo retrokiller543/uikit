@@ -85,6 +85,7 @@ export class AppShellModel {
 	readonly definition: Readonly<AppShellDefinition>;
 	readonly #options: ModelOptions;
 	readonly #regions = new SvelteMap<string, RegionRegistration>();
+	readonly #openers = new SvelteMap<string, HTMLElement>();
 	readonly #areas: string[] = [];
 	#open = $state<Record<string, boolean>>({});
 	#matched = $state<string>();
@@ -166,6 +167,16 @@ export class AppShellModel {
 		return this.definition.regions[region]?.openable ? (this.#open[region] ?? false) : true;
 	}
 
+	/** The Trigger whose click opened the region, until the region closes. */
+	opener(region: string): HTMLElement | undefined {
+		return this.#openers.get(region);
+	}
+
+	/** Notes the Trigger whose click is about to open the region. */
+	setOpener(region: string, element: HTMLElement): void {
+		this.#openers.set(region, element);
+	}
+
 	/** Opens or closes an openable region and tells `onopenchange` when that changed it. */
 	setOpen(region: string, open: boolean, source: AppShellOpenChangeSource): void {
 		if (!this.definition.regions[region]?.openable) {
@@ -175,6 +186,7 @@ export class AppShellModel {
 		if (this.#open[region] === open) return;
 
 		this.#open[region] = open;
+		if (!open) this.#openers.delete(region);
 		this.#options.onopenchange({ region, open, source });
 	}
 
