@@ -288,7 +288,8 @@ changes.
   a `$effect` restores them afterwards (focus only when the browser dropped it).
 - **T5, open popovers**: a move that changes the DOM order closes an open popover inside a moved
   region, because Svelte moves nodes with `insertBefore`; focus and scroll survive. Documented in
-  `defineAppShell`; the person decides in Q46 whether that stands.
+  `defineAppShell`. Q46 answered: accepted as documented; using `Element.moveBefore()` once Svelte or
+  browsers make it practical goes to the follow-up issue.
 - **T5, written layout**: `move` and `setPresentation` write the cleaned layout of the mode captured
   at call time, worked out again when the write runs, so two quick moves inside view transitions do
   not overwrite each other.
