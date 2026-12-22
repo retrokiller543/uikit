@@ -27,11 +27,14 @@ export const wide: AppShellLayout<'header' | 'sidebar' | 'aside' | 'footer'> = [
 	{ region: 'footer', edge: 'bottom', size: '30px' }
 ];
 
-/** Layouts with {@link wide} in both modes, or `narrow` given. */
+/** A layout with only the sidebar, 50px tall on the top edge. */
+export const narrow: HostLayouts['narrow'] = [{ region: 'sidebar', edge: 'top', size: '50px' }];
+
+/** Layouts with {@link wide} in both modes, or the ones given. */
 export const layoutsOf = (
-	narrow: HostLayouts['narrow'] = wide,
+	narrowLayout: HostLayouts['narrow'] = wide,
 	wideLayout: HostLayouts['wide'] = wide
-): HostLayouts => ({ wide: wideLayout, narrow });
+): HostLayouts => ({ wide: wideLayout, narrow: narrowLayout });
 
 /** A shell with a required region and a required area, and no modes, for the error hosts. */
 export const Strict = defineAppShell({
@@ -52,6 +55,13 @@ export const strictLayouts: AppShellLayouts<typeof Strict.definition> = {
 		{ region: 'sidebar', edge: 'start', presentation: 'collapsible' }
 	]
 };
+
+/** A shell with two modes and no `responsive`, so its Root needs a `mode`. */
+export const Moded = defineAppShell({
+	main: 'content',
+	regions: { content: {} },
+	modes: ['a', 'b']
+});
 
 /** A shell with a region that does not open and one that does, with an area, for the open controls. */
 export const Controls = defineAppShell({

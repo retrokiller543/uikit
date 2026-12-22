@@ -5,7 +5,10 @@ import { render } from 'vitest-browser-svelte';
 import AppShellTestHost from '../components/app-shell/AppShellTestHost.svelte';
 import { layoutsOf } from './app-shell-shell.js';
 
-export { layoutsOf, Shell, wide, type HostLayouts } from './app-shell-shell.js';
+export { layoutsOf, narrow, Shell, wide, type HostLayouts } from './app-shell-shell.js';
+
+/** Every region of the host's shell in reading order, as the `wide` layout places them. */
+export const allRegions = ['header', 'sidebar', 'content', 'aside', 'footer'];
 
 /** The props of the test host. */
 export type HostProps = ComponentProps<typeof AppShellTestHost>;

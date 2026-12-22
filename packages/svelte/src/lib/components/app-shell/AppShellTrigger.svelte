@@ -31,8 +31,8 @@
 		);
 	}
 
-	const set = (open: boolean) => model.setOpen(region, open, 'trigger');
-	const toggle = () => set(!model.isOpen(region));
+	const controls = $derived(model.openControls(region, 'trigger', 'throw'));
+	const toggle = () => controls.toggle();
 	let node = $state<HTMLElement>();
 
 	const attachment: Attachment<HTMLElement> = (element) => {
@@ -47,8 +47,16 @@
 			if (node === element) node = undefined;
 		};
 	};
+	const context: AppShellTriggerContext = {
+		attachment,
+		get open() {
+			return controls.open;
+		},
+		openRegion: () => controls.openRegion(),
+		closeRegion: () => controls.closeRegion(),
+		toggle
+	};
 
-	// Only a region that is placed and follows its open state is expanded or collapsed by this button.
 	$effect(() => {
 		const expanded = model.expanded(region);
 
@@ -59,16 +67,6 @@
 			});
 		}
 	});
-
-	const context: AppShellTriggerContext = {
-		attachment,
-		get open() {
-			return model.isOpen(region);
-		},
-		openRegion: () => set(true),
-		closeRegion: () => set(false),
-		toggle
-	};
 </script>
 
 {#if !modes || modes.includes(model.mode)}

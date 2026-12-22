@@ -152,6 +152,9 @@ export type AppShellMainState<Mode extends string = string> = {
 	mode: Mode;
 };
 
+/** Where a region in the `custom` presentation goes: beside the main region, or laid over it like `stack`. */
+export type AppShellCustomLayout = 'inline' | 'overlay';
+
 /** What a Region's `custom` snippet receives. */
 export type AppShellRegionCustomContext<
 	Mode extends string = string,
@@ -164,7 +167,7 @@ export type AppShellRegionCustomContext<
 	/** The current mode. */
 	mode: Mode;
 	/** `inline` when the region takes room beside the main region, `overlay` when it lies over it. */
-	layout: 'inline' | 'overlay';
+	layout: AppShellCustomLayout;
 };
 
 /** What an Area's `custom` snippet receives. */
@@ -264,7 +267,7 @@ export type AppShellDockedRegionProps<
 	/** Renders the region in the `custom` presentation, inside the region's element. */
 	custom?: Snippet<[AppShellRegionCustomContext<AppShellModeId<Definition>, Region>]>;
 	/** Whether the `custom` presentation takes room beside the main region or lies over it like `stack`. @default 'inline' */
-	customLayout?: 'inline' | 'overlay';
+	customLayout?: AppShellCustomLayout;
 };
 
 /** Props of Region: those of the main region, or of one docked region, picked by `id`. */

@@ -380,7 +380,7 @@ Props of the Region of a docked region.
 | `end?`          | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on the `end` edge, and on `start` when that has none.                                     |
 | `children?`     | `Snippet<[AppShellRegionState<AppShellModeId<Definition>>]>`                 |            | Content on every edge, in place of the edge snippets.                                             |
 | `custom?`       | `Snippet<[AppShellRegionCustomContext<AppShellModeId<Definition>, Region>]>` |            | Renders the region in the `custom` presentation, inside the region's element.                     |
-| `customLayout?` | `'inline' \| 'overlay'`                                                      | `'inline'` | Whether the `custom` presentation takes room beside the main region or lies over it like `stack`. |
+| `customLayout?` | `AppShellCustomLayout`                                                       | `'inline'` | Whether the `custom` presentation takes room beside the main region or lies over it like `stack`. |
 
 Also takes every member of `AppShellRegionBaseProps`.
 
@@ -408,16 +408,16 @@ type AppShellOrientation = 'horizontal' | 'vertical';
 
 What a Region's `custom` snippet receives.
 
-| Member        | Type                    | Default | Description                                                                                 |
-| ------------- | ----------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `open`        | `boolean`               |         | Whether the region is open. Always true for a region that is not openable.                  |
-| `openRegion`  | `() => void`            |         | Opens the region. Does nothing for a region that is not openable.                           |
-| `closeRegion` | `() => void`            |         | Closes the region. Does nothing for a region that is not openable.                          |
-| `toggle`      | `() => void`            |         | Opens the region when it is closed and closes it when it is open.                           |
-| `content`     | `Snippet`               |         | The region's content, as its edge snippet or `children` renders it. Render it once.         |
-| `region`      | `Region`                |         | The region.                                                                                 |
-| `mode`        | `Mode`                  |         | The current mode.                                                                           |
-| `layout`      | `'inline' \| 'overlay'` |         | `inline` when the region takes room beside the main region, `overlay` when it lies over it. |
+| Member        | Type                   | Default | Description                                                                                 |
+| ------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`              |         | Whether the region is open. Always true for a region that is not openable.                  |
+| `openRegion`  | `() => void`           |         | Opens the region. Does nothing for a region that is not openable.                           |
+| `closeRegion` | `() => void`           |         | Closes the region. Does nothing for a region that is not openable.                          |
+| `toggle`      | `() => void`           |         | Opens the region when it is closed and closes it when it is open.                           |
+| `content`     | `Snippet`              |         | The region's content, as its edge snippet or `children` renders it. Render it once.         |
+| `region`      | `Region`               |         | The region.                                                                                 |
+| `mode`        | `Mode`                 |         | The current mode.                                                                           |
+| `layout`      | `AppShellCustomLayout` |         | `inline` when the region takes room beside the main region, `overlay` when it lies over it. |
 
 ### AppShellOpenControls
 
@@ -429,6 +429,14 @@ Opens and closes the region it belongs to.
 | `openRegion`  | `() => void` |         | Opens the region. Does nothing for a region that is not openable.          |
 | `closeRegion` | `() => void` |         | Closes the region. Does nothing for a region that is not openable.         |
 | `toggle`      | `() => void` |         | Opens the region when it is closed and closes it when it is open.          |
+
+### AppShellCustomLayout
+
+Where a region in the `custom` presentation goes: beside the main region, or laid over it like `stack`.
+
+```ts
+type AppShellCustomLayout = 'inline' | 'overlay';
+```
 
 ### AppShellAreaProps<Definition extends AppShellDefinition>
 

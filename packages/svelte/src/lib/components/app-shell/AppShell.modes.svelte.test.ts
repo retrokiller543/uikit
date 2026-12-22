@@ -4,17 +4,17 @@ import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import AppShellStrictTestHost from './AppShellStrictTestHost.svelte';
 import {
+	allRegions,
 	layoutsOf,
+	narrow,
 	regionOrder,
 	renderShell,
 	shellElement,
 	stubMedia,
-	wide,
-	type HostLayouts
+	wide
 } from '../../test/app-shell-fixtures.js';
 
 const WIDE = '(min-width: 600px)';
-const narrow: HostLayouts['narrow'] = [{ region: 'sidebar', edge: 'top', size: '50px' }];
 
 test('a shell without modes is in the default mode', async () => {
 	await render(AppShellStrictTestHost, {});
@@ -28,7 +28,7 @@ test('without a mode the shell follows the media queries once mounted', async ()
 	await renderShell({ layouts: layoutsOf(narrow), mode: undefined });
 
 	expect(shellElement()).toHaveAttribute('data-mode', 'wide');
-	expect(regionOrder()).toEqual(['header', 'sidebar', 'content', 'aside', 'footer']);
+	expect(regionOrder()).toEqual(allRegions);
 
 	media.set(WIDE, false);
 	flushSync();
@@ -60,7 +60,7 @@ test("Root's mode wins over the media queries", async () => {
 	await screen.rerender({ mode: 'wide' });
 
 	expect(shellElement()).toHaveAttribute('data-mode', 'wide');
-	expect(regionOrder()).toEqual(['header', 'sidebar', 'content', 'aside', 'footer']);
+	expect(regionOrder()).toEqual(allRegions);
 });
 
 test('stops following the media queries when unmounted', async () => {

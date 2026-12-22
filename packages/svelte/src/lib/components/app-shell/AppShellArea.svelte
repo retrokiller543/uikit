@@ -42,6 +42,9 @@
 	const areaId = untrack(() => id);
 	const model = getContext<AppShellModel | undefined>(shell.root)!;
 	const parent = getContext<string | undefined>(shell.region);
+	const shown = $derived(
+		(typeof presentation === 'string' ? presentation : presentation[model.mode]) ?? 'inline'
+	);
 
 	if (!model || parent !== regionId) {
 		throw new AppShellError(
@@ -49,6 +52,7 @@
 			`AppShell: Area "${areaId}" must be inside the Region "${regionId}".`
 		);
 	}
+
 	if (!shell.definition.regions[regionId]?.areas?.includes(areaId)) {
 		throw new AppShellError(
 			'undeclared-area',
@@ -57,12 +61,6 @@
 	}
 
 	onDestroy(model.registerArea(regionId, areaId));
-
-	const shown = $derived(
-		(typeof presentation === 'string' ? presentation : presentation[model.mode]) ?? 'inline'
-	);
-	const openable = shell.definition.regions[regionId].openable;
-	const set = (open: boolean) => openable && model.setOpen(regionId, open, 'controller');
 </script>
 
 {#snippet content()}
@@ -83,14 +81,11 @@
 
 {#if shown === 'custom' && custom}
 	{@render custom({
+		...model.openControls(regionId, 'controller'),
 		content,
 		region: regionId,
 		area: areaId,
-		mode: model.mode,
-		open: model.isOpen(regionId),
-		openRegion: () => set(true),
-		closeRegion: () => set(false),
-		toggle: () => set(!model.isOpen(regionId))
+		mode: model.mode
 	})}
 {:else}
 	{@render content()}

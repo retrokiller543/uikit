@@ -3,8 +3,10 @@ import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { expectContract } from '../../test/contract.js';
 import {
+	allRegions,
 	box,
 	layoutsOf,
+	narrow,
 	regionElement,
 	regionOrder,
 	renderShell,
@@ -33,7 +35,7 @@ test('keeps to the contract, and the consumer class goes to its element', async 
 test('places every region with no theme, the earlier dock owning the corners', async () => {
 	await renderShell();
 
-	expect(regionOrder()).toEqual(['header', 'sidebar', 'content', 'aside', 'footer']);
+	expect(regionOrder()).toEqual(allRegions);
 	expect(box('header')).toEqual([0, 0, 400, 40]);
 	expect(box('sidebar')).toEqual([0, 40, 100, 260]);
 	expect(box('content')).toEqual([100, 40, 220, 230]);
@@ -50,12 +52,11 @@ test('a dock earlier in the list takes the corners from a later one', async () =
 	expect(box('content')).toEqual([100, 40, 220, 230]);
 });
 
-test('a region without a size takes its content size', async () => {
+test('a region without a size takes its content size, margins included', async () => {
 	await renderShell({ layouts: layoutsOf(wide, [{ region: 'header', edge: 'top' }]) });
 
 	const [, , , height] = box('header');
 
-	// The paragraph's margins stay inside the region.
 	expect(height).toBe(Math.round(regionElement('header')!.scrollHeight));
 	expect(height).toBeGreaterThan(0);
 	expect(box('content')).toEqual([0, height, 400, 300 - height]);
@@ -81,7 +82,7 @@ test('ignores docks for unknown regions, for main, on edges not allowed and twic
 
 	await renderShell({ layouts: layoutsOf(wide, stored) });
 
-	expect(regionOrder()).toEqual(['header', 'sidebar', 'content', 'aside', 'footer']);
+	expect(regionOrder()).toEqual(allRegions);
 	expect(box('content')).toEqual([100, 40, 220, 230]);
 });
 
@@ -93,9 +94,7 @@ test('a region docked without its Region in the markup takes no room', async () 
 });
 
 test('renders the layout of the current mode', async () => {
-	const narrow: HostLayouts['narrow'] = [{ region: 'sidebar', edge: 'top', size: '50px' }, footer];
-
-	await renderShell({ layouts: layoutsOf(narrow), mode: 'narrow' });
+	await renderShell({ layouts: layoutsOf([...narrow, footer]), mode: 'narrow' });
 
 	expect(shellElement()).toHaveAttribute('data-mode', 'narrow');
 	expect(regionOrder()).toEqual(['sidebar', 'content', 'footer']);
@@ -121,7 +120,7 @@ test('a Region that mounts or unmounts later is placed or leaves its room', asyn
 
 	await screen.rerender({ withoutAside: false });
 
-	expect(regionOrder()).toEqual(['header', 'sidebar', 'content', 'aside', 'footer']);
+	expect(regionOrder()).toEqual(allRegions);
 	expect(box('aside')).toEqual([320, 40, 80, 260]);
 	expect(box('content')).toEqual([100, 40, 220, 230]);
 

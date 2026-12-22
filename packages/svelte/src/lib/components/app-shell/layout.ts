@@ -22,7 +22,8 @@ export type DockGrid<Region extends string = string> = {
 
 const MAIN_TRACK = 'minmax(0, 1fr)';
 
-const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
+/** The other edge on the same axis: the one whose content runs the same way. */
+export const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
 
 const PRESENTATIONS: readonly unknown[] = [
 	'inline',

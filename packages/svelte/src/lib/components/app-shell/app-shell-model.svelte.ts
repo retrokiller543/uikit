@@ -7,8 +7,10 @@ import type {
 	AppShellDefinition,
 	AppShellDock,
 	AppShellEdge,
+	AppShellCustomLayout,
 	AppShellLayout,
 	AppShellOpenChangeSource,
+	AppShellOpenControls,
 	AppShellPresentation,
 	AppShellRegionCustomContext,
 	AppShellRegionElement,
@@ -39,7 +41,7 @@ export type RegionRegistration = Omit<HTMLAttributes<HTMLElement>, 'children' | 
 	/** The main region's gets only the mode. */
 	children?: RegionSnippet;
 	custom?: Snippet<[AppShellRegionCustomContext]>;
-	customLayout?: 'inline' | 'overlay';
+	customLayout?: AppShellCustomLayout;
 };
 
 /** Where and how Root renders one registered region. */
@@ -155,24 +157,56 @@ export class AppShellModel {
 		if (!this.definition.regions[region]?.openable) {
 			throw new AppShellError('not-openable', `AppShell: region "${region}" is not openable.`);
 		}
+
 		if (this.#open[region] === open) return;
 
 		this.#open[region] = open;
 		this.#options.onopenchange({ region, open, source });
 	}
 
-	/** Adds a Region's props. Root renders the region from them; the returned function removes them. */
+	/**
+	 * The open state of `region` and the functions that change it, telling `onopenchange` the `source`.
+	 * For a region that is not openable, `open` is always true and the functions do nothing, or throw
+	 * with `notOpenable: 'throw'`.
+	 */
+	openControls(
+		region: string,
+		source: AppShellOpenChangeSource,
+		notOpenable: 'ignore' | 'throw' = 'ignore'
+	): AppShellOpenControls {
+		const isOpen = () => this.isOpen(region);
+		const set = (open: boolean) => {
+			if (notOpenable === 'throw' || this.definition.regions[region]?.openable) {
+				this.setOpen(region, open, source);
+			}
+		};
+
+		return {
+			get open() {
+				return isOpen();
+			},
+			openRegion: () => set(true),
+			closeRegion: () => set(false),
+			toggle: () => set(!isOpen())
+		};
+	}
+
+	/**
+	 * Adds a Region's props. Root renders the region from them; the returned function removes them. A
+	 * Region registers while Root's children render, before Root reads the regions, so this writes
+	 * untracked.
+	 */
 	registerRegion(props: RegionRegistration): () => void {
 		const { id } = props;
 
 		if (!Object.hasOwn(this.definition.regions, id)) {
 			throw new AppShellError('unknown-region', `AppShell: unknown region "${id}".`);
 		}
+
 		if (this.#regions.has(id)) {
 			throw new AppShellError('duplicate-region', `AppShell: region "${id}" is rendered twice.`);
 		}
 
-		// A Region registers while Root's children render, before Root reads the regions.
 		untrack(() => this.#regions.set(id, props));
 
 		return () => untrack(() => this.#regions.delete(id));
@@ -197,10 +231,11 @@ export class AppShellModel {
 	 */
 	validate(): void {
 		for (const [id, region] of Object.entries(this.definition.regions)) {
+			const placed = this.placed.regions.some((placement) => placement.region === id);
+
 			if (region.required && !this.#regions.has(id)) {
 				throw new AppShellError('missing-region', `AppShell: required region "${id}" is missing.`);
 			}
-			const placed = this.placed.regions.some((placement) => placement.region === id);
 
 			for (const area of placed ? (region.requiredAreas ?? []) : []) {
 				if (!this.#areas.includes(`${id}\n${area}`)) {
@@ -245,9 +280,11 @@ export class AppShellModel {
 
 	#place() {
 		const { main } = this.definition;
+		const mainRegion = this.#regions.get(main);
 		const docks = cleanLayout(this.definition, this.#options.layouts()?.[this.mode] ?? []).filter(
 			({ region }) => this.#regions.has(region)
 		);
+		const order = visualOrder(docks, main).filter((region) => this.#regions.has(region));
 		const placements = new Map<string, Placement>(
 			docks.map((dock) => [dock.region, this.#placement(dock)])
 		);
@@ -259,11 +296,10 @@ export class AppShellModel {
 		const grid = dockGrid(docks.filter(takesRoom));
 
 		for (const placement of placements.values()) {
-			if (placement.shown)
+			if (placement.shown) {
 				placement.area = placement.overlay ? grid.main : grid.areas[placement.region];
+			}
 		}
-
-		const mainRegion = this.#regions.get(main);
 
 		placements.set(main, {
 			region: main,
@@ -273,8 +309,6 @@ export class AppShellModel {
 			shown: mainRegion?.visible !== false,
 			open: true
 		});
-
-		const order = visualOrder(docks, main).filter((region) => this.#regions.has(region));
 
 		return { grid, regions: order.map((region) => placements.get(region)!) };
 	}

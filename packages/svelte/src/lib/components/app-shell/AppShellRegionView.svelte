@@ -1,7 +1,11 @@
-<!-- Internal: renders one registered region where Root places it. -->
+<!--
+	Internal: renders one registered region where Root places it. Root keeps a region's placement
+	until its next update, so a Region that just left has no props here.
+-->
 <script lang="ts">
 	import { setContext, untrack } from 'svelte';
 	import type { AppShellBinding, AppShellModel, Placement } from './app-shell-model.svelte.js';
+	import { OPPOSITE } from './layout.js';
 	import { elementSizes } from './length.js';
 	import type { AppShellEdge, AppShellRegionState } from './types.js';
 
@@ -9,11 +13,6 @@
 
 	let { model, binding, placement }: Props = $props();
 
-	const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
-
-	untrack(() => setContext(binding.region, placement.region));
-
-	// Root keeps a region's placement until its next update, so a Region that just left has no props.
 	const id = untrack(() => placement.region);
 	const {
 		id: _id,
@@ -61,17 +60,9 @@
 			.map(([property, value]) => `${property}: ${value}`)
 			.join('; ');
 	});
-	const controls = {
-		get open() {
-			return model.isOpen(id);
-		},
-		openRegion: () =>
-			model.definition.regions[id].openable && model.setOpen(id, true, 'controller'),
-		closeRegion: () =>
-			model.definition.regions[id].openable && model.setOpen(id, false, 'controller'),
-		toggle: () =>
-			model.definition.regions[id].openable && model.setOpen(id, !model.isOpen(id), 'controller')
-	};
+	const controls = untrack(() => model.openControls(id, 'controller'));
+
+	untrack(() => setContext(binding.region, id));
 </script>
 
 {#snippet rendered()}

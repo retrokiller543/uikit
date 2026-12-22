@@ -14,29 +14,39 @@ function assertDefinition({ main, regions, modes, responsive }: AppShellDefiniti
 	};
 	const declared = modes ?? ['default'];
 
-	if (!Object.hasOwn(regions, main))
+	if (!Object.hasOwn(regions, main)) {
 		fail('unknown-main', `main names the unknown region "${main}".`);
+	}
+
 	if (declared.length === 0 || new Set(declared).size !== declared.length) {
 		fail('invalid-modes', 'modes must be a list of unique ids.');
 	}
+
 	if (responsive && !declared.includes(responsive.initial)) {
 		fail('undeclared-mode', `the responsive initial mode "${responsive.initial}" is not declared.`);
 	}
+
 	for (const mode of Object.keys(responsive?.queries ?? {})) {
-		if (!declared.includes(mode))
+		if (!declared.includes(mode)) {
 			fail('undeclared-mode', `the responsive query mode "${mode}" is not declared.`);
+		}
 	}
 
 	for (const [id, region] of Object.entries(regions)) {
 		const areas = region.areas ?? [];
 
 		if (id !== main && !region.edges?.length) fail('no-edges', `region "${id}" declares no edges.`);
-		if (new Set(areas).size !== areas.length)
+
+		if (new Set(areas).size !== areas.length) {
 			fail('duplicate-area', `region "${id}" declares an area twice.`);
-		for (const area of region.requiredAreas ?? []) {
-			if (!areas.includes(area))
-				fail('undeclared-area', `region "${id}" requires the undeclared area "${area}".`);
 		}
+
+		for (const area of region.requiredAreas ?? []) {
+			if (!areas.includes(area)) {
+				fail('undeclared-area', `region "${id}" requires the undeclared area "${area}".`);
+			}
+		}
+
 		if (region.defaultOpen !== undefined && !region.openable) {
 			fail('invalid-default-open', `region "${id}" sets defaultOpen but is not openable.`);
 		}

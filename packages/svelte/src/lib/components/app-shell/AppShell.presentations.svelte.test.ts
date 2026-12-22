@@ -54,12 +54,11 @@ test('stack lies over the main region along its edge, above it', async () => {
 	await renderSidebar('stack');
 
 	const element = regionElement('sidebar')!;
+	const { left, top } = element.getBoundingClientRect();
 
 	expect(element).toHaveAttribute('data-overlay');
 	expect(box('content')).toEqual([0, 40, 320, 230]);
 	expect(box('sidebar')).toEqual([0, 40, 100, 230]);
-
-	const { left, top } = element.getBoundingClientRect();
 
 	expect(element.contains(document.elementFromPoint(left + 50, top + 100))).toBe(true);
 });
