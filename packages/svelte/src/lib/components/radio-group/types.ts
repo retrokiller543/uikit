@@ -1,22 +1,10 @@
 import type { Snippet } from 'svelte';
 import type { HTMLFieldsetAttributes } from 'svelte/elements';
-import type { DataDrivenAuthoring, SelectableItemState } from '../../authoring.js';
+import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { SnippetOrLabel } from '../../utils/index.js';
+import type { RadioGroupOption, RadioGroupOptionState } from '@tosic/uikit-core/markup';
 
-/** One radio of a {@link RadioGroup}. Extra members are kept and reach the `option` snippet. */
-export type RadioGroupOption = {
-	/** Native radio value, submitted when the option is selected. Unique and non-empty. */
-	value: string;
-	/** Visible text naming the radio, unless the `option` snippet renders the label instead. */
-	label: string;
-	/** Supporting text, referenced by the input's `aria-describedby`. */
-	description?: string;
-	/** Disables only this option. @default false */
-	disabled?: boolean;
-};
-
-/** What the `option` snippet of a {@link RadioGroup} receives about the option it renders. */
-export type RadioGroupOptionState = Pick<SelectableItemState, 'selected' | 'disabled'>;
+export type { RadioGroupOption, RadioGroupOptionState };
 
 /** The native change event of a {@link RadioGroup} option. */
 export interface RadioGroupChangeEvent extends Event {

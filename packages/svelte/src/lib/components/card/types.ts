@@ -1,11 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAnchorAttributes, HTMLAttributes } from 'svelte/elements';
+import type { CardVariant, CardSize } from '@tosic/uikit-core/markup';
 
-/** Surface treatment a theme can style, exposed as `data-variant`. */
-export type CardVariant = 'outlined' | 'elevated';
-
-/** Padding scale a theme can style, exposed as `data-size`. */
-export type CardSize = 'small' | 'medium' | 'large';
+export type { CardVariant, CardSize };
 
 /** Props every {@link Card} takes. Other attributes, `class` included, go to the root `<div>`. */
 export type CardBaseProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {

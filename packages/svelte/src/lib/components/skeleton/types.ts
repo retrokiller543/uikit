@@ -1,11 +1,11 @@
 import type { HTMLAttributes } from 'svelte/elements';
 import type { SkeletonLength } from '@tosic/uikit-core/attachments';
+import type { SkeletonShape } from '@tosic/uikit-core/markup';
+
+export type { SkeletonShape };
 
 /** Native `<span>` attributes, minus those a skeleton placeholder owns. */
 type NativeSkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'aria-hidden'>;
-
-/** The shape of a {@link Skeleton} block, exposed as `data-shape`. */
-export type SkeletonShape = 'rectangle' | 'rounded' | 'circle';
 
 /** Props of {@link Skeleton}. Other attributes, `class` included, go to the root `<span>`. */
 export type SkeletonProps = NativeSkeletonProps & {

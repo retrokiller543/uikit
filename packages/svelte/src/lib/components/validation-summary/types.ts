@@ -3,15 +3,9 @@ import type { HTMLAttributes } from 'svelte/elements';
 import type { ErrorNavigator } from '@tosic/uikit-core/attachments';
 import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { SnippetOrLabel } from '../../utils/index.js';
-import type { FieldIssue } from '../field/types.js';
+import type { ValidationSummaryIssue } from '@tosic/uikit-core/markup';
 
-/** One problem listed by a {@link ValidationSummary}: a {@link FieldIssue} that says where to go. */
-export type ValidationSummaryIssue = FieldIssue & {
-	/** Id of the invalid control, its label or its Field; the issue's link points here. */
-	targetId: string;
-	/** Name of the field, shown before the message when no `issue` snippet is given. */
-	label?: string;
-};
+export type { ValidationSummaryIssue };
 
 /** What `onnavigate` reports when an issue link is activated. */
 export interface ValidationSummaryNavigateEvent {

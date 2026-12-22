@@ -1,18 +1,14 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 import type { SnippetOrLabel } from '../../utils/index.js';
+import type {
+	ButtonVariant,
+	ButtonSize,
+	ButtonShape,
+	ButtonIconPlacement
+} from '@tosic/uikit-core/markup';
 
-/** Emphasis or intent a theme can style, exposed as `data-variant`. */
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'ghost';
-
-/** Scale a theme can style, exposed as `data-size`. */
-export type ButtonSize = 'small' | 'medium' | 'large';
-
-/** Corner treatment a theme can style, exposed as `data-shape`. */
-export type ButtonShape = 'default' | 'square' | 'circle';
-
-/** The side of the label the icon, or the loading spinner, sits on. */
-export type ButtonIconPlacement = 'start' | 'end';
+export type { ButtonVariant, ButtonSize, ButtonShape, ButtonIconPlacement };
 
 /** The accessible name: a visible `label`, or for an icon-only button `aria-label` or `aria-labelledby`. */
 type ButtonName =

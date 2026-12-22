@@ -1,8 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
+import type { SwitchSize } from '@tosic/uikit-core/markup';
 
-/** How large a {@link Switch} is drawn, exposed as its `data-size`. */
-export type SwitchSize = 'small' | 'medium' | 'large';
+export type { SwitchSize };
 
 /** The native change event of a {@link Switch}. */
 export interface SwitchChangeEvent extends Event {

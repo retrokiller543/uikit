@@ -1,45 +1,15 @@
 import type { Snippet } from 'svelte';
 import type { HTMLOlAttributes } from 'svelte/elements';
 import type { DataDrivenAuthoring } from '../../authoring.js';
+import type {
+	StepsStatusLabels,
+	StepsItem,
+	StepsItemState,
+	StepsOrientation
+} from '@tosic/uikit-core/markup';
 
-/**
- * Where a step stands: `complete` is finished, `current` is the one active step, `upcoming` is
- * required but not started, `blocked` waits on an outside condition, `invalid` needs correcting,
- * and `optional` has not started and may be skipped.
- */
-export type StepsStatus = 'complete' | 'current' | 'upcoming' | 'blocked' | 'invalid' | 'optional';
-
-/** The visible text of every status. A set replaces the English defaults as a whole. */
-export type StepsStatusLabels = Record<StepsStatus, string>;
-
-/** One step of a {@link Steps} list. Extra members are kept and reach the `step` snippet. */
-export type StepsItem = {
-	/** Stable identity, used for keyed rendering and passed to `onselect`. Non-empty and unique. */
-	id: string;
-	/** Visible text, used when no `step` snippet is given. */
-	label: string;
-	/** Supporting text shown below the label. */
-	description?: string;
-	/** Where the step stands, exposed as `data-status`. At most one step may be `current`. */
-	status: StepsStatus;
-	/** Renders the step as a button that calls `onselect`, which is then required. @default false */
-	selectable?: boolean;
-};
-
-/** What the `step` snippet receives about the step it renders. */
-export type StepsItemState = {
-	/** Position of the step in `steps`. */
-	index: number;
-	/** Number of steps. */
-	count: number;
-	/** One-based position, as the marker shows it. */
-	number: number;
-	/** Visible text of the step's status. */
-	statusLabel: string;
-};
-
-/** The axis the steps run along, exposed as `data-orientation`. */
-export type StepsOrientation = 'horizontal' | 'vertical';
+export type { StepsStatusLabels, StepsItem, StepsItemState, StepsOrientation };
+export type { StepsStatus } from '@tosic/uikit-core/markup';
 
 /** The data a {@link Steps} renders. */
 type StepsSource<Item extends StepsItem> = {

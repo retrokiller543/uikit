@@ -1,8 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
+import type { TagVariant } from '@tosic/uikit-core/markup';
 
-/** The tone a {@link Tag} has, exposed as its `data-variant`. */
-export type TagVariant = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+export type { TagVariant };
 
 /** Native `<span>` attributes, minus `children`. They go to the root. */
 type NativeRootProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'>;

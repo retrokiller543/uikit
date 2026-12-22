@@ -1,31 +1,8 @@
 import type { HTMLSelectAttributes } from 'svelte/elements';
 import type { DataDrivenAuthoring } from '../../authoring.js';
+import type { SelectOption, SelectOptionGroup } from '@tosic/uikit-core/markup';
 
-/** One `<option>` of a {@link Select}. */
-export type SelectOption<Value extends string = string> = {
-	/** Submitted and bound value. Unique and non-empty: the empty value belongs to the placeholder. */
-	value: Value;
-	/** Text of the option. */
-	label: string;
-	/**
-	 * Disables this option alone.
-	 * @default false
-	 */
-	disabled?: boolean;
-};
-
-/** An `<optgroup>` of a {@link Select}: a labelled run of options. */
-export type SelectOptionGroup<Value extends string = string> = {
-	/** Label of the group, shown above its options. */
-	label: string;
-	/** The options of the group, in order. */
-	options: readonly SelectOption<Value>[];
-	/**
-	 * Disables every option of the group.
-	 * @default false
-	 */
-	disabled?: boolean;
-};
+export type { SelectOption, SelectOptionGroup };
 
 /** The native change event of a {@link Select}. */
 export interface SelectChangeEvent extends Event {

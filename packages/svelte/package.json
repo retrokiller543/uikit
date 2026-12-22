@@ -494,6 +494,7 @@
 		"@sveltejs/package": "catalog:",
 		"@sveltejs/vite-plugin-svelte": "catalog:",
 		"@tanstack/svelte-virtual": "catalog:",
+		"@tosic/uikit-contract": "workspace:*",
 		"@vitest/browser-playwright": "catalog:",
 		"playwright": "catalog:",
 		"svelte": "catalog:",
