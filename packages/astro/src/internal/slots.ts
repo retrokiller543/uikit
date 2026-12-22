@@ -17,8 +17,6 @@ export type ContentOptions = {
 	args?: unknown[];
 };
 
-const COMMENTS = /<!--[\s\S]*?-->/g;
-
 /**
  * Optional content, given as the slot `name` or as a prop; `undefined` when it was not given.
  * Throws when both give it.
@@ -84,6 +82,17 @@ export async function requireContent(
 	);
 }
 
+/** Whether only whitespace and closed HTML comments are in `content`. Reads it once, front to back. */
 function isBlank(content: string): boolean {
-	return content.replace(COMMENTS, '').trim() === '';
+	let rest = content.trimStart();
+
+	while (rest.startsWith('<!--')) {
+		const end = rest.indexOf('-->', 4);
+
+		if (end === -1) return false;
+
+		rest = rest.slice(end + 3).trimStart();
+	}
+
+	return rest === '';
 }

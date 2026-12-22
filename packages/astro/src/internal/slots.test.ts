@@ -38,10 +38,20 @@ test.each([
 	{ props: { title: '' } },
 	{ props: { title: ' ' } },
 	{ slots: { title: '' } },
-	{ slots: { title: '\n<!-- none -->\n' } }
+	{ slots: { title: '\n<!-- none -->\n' } },
+	{ slots: { title: '<!-- a --> <!-- b -->' } }
 ])('throws when required content is missing or blank: %j', async (options) => {
 	await expect(render(Slotted, options)).rejects.toThrow('Slotted: "title" is required.');
 });
+
+test.each(['<!-- open', '<!-- closed --> <!-- open', '<!-- closed --> Draft'])(
+	'content with more than closed comments counts as given: %j',
+	async (text) => {
+		const root = await renderRoot(Slotted, { props: { title: text } });
+
+		expect(root.querySelector('h2')?.textContent).toBe(text);
+	}
+);
 
 test('content that renders nothing counts as missing', async () => {
 	await expect(render(EmptyBadge)).rejects.toThrow('Badge: content is required');
