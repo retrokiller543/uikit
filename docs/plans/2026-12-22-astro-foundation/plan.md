@@ -184,7 +184,7 @@ None
   done when: ids are unique in a page and equal across two builds, a nested `slot` never reaches the
   HTML, `enhance` attaches to added elements and cleans up removed ones, a type test fails on a wrong
   variant, and `just check test` passes
-- [ ] **T3 — Astro Storybook and shared themes** (AGENTS.md: Storybook) — tier: senior (new
+- [x] **T3 — Astro Storybook and shared themes** (AGENTS.md: Storybook) — tier: senior (new
   framework, moves files used by the Svelte app); depends on: T2;
   files: `apps/storybook-themes/`, `apps/astro-storybook/`, `apps/svelte-storybook/`, `justfile`,
   `.prettierignore`, `README.md`, `AGENTS.md`;
