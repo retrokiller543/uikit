@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +6,7 @@ import { format, resolveConfig } from 'prettier';
 import { createApi, type Doc } from './api.ts';
 import { findGaps, renderPage, renderReadme, type Location, type ReadmeExport } from './render.ts';
 import { documentStory, referencePage } from './reference.ts';
-import { examplesOnly, listStories, restoreTypeImports } from './stories.ts';
+import { appendLocalComponents, examplesOnly, listStories, restoreTypeImports } from './stories.ts';
 import { openStorybookTools, storybookPage } from './storybook.ts';
 
 // Writes the Svelte package's API docs into packages/svelte/docs: Storybook's Markdown for each
@@ -93,7 +94,9 @@ stories.forEach((story, index) => {
 		root: PACKAGE
 	});
 	// A component page's description and props come from the API section; Storybook adds examples.
-	const page = restoreTypeImports(markdown[index], types);
+	const page = appendLocalComponents(restoreTypeImports(markdown[index], types), (specifier) =>
+		readFileSync(join(dirname(story.file), specifier), 'utf8')
+	);
 	const storybook = docs.some((doc) => doc.kind === 'component') ? examplesOnly(page) : page;
 
 	addPage(

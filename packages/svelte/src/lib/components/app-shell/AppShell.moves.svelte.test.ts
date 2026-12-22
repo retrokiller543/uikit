@@ -168,6 +168,28 @@ test('a transition function receives the update and runs it itself', async () =>
 	expect(spy).not.toHaveBeenCalled();
 });
 
+test.each([
+	['start', 'a swap back while the first waits'],
+	['end', 'a move that keeps the component while the swap waits']
+] as const)(
+	'commands apply in call order around a deferred update: top, then %s (%s)',
+	async (edge, _case) => {
+		const updates: (() => void)[] = [];
+		const { controller } = await renderMoves({
+			transition: (update) => void updates.push(update)
+		});
+
+		controller.move('tools', 'top');
+		controller.move('tools', edge);
+		for (const update of updates) update();
+		flushSync();
+
+		expect(regionElement('tools')).toHaveAttribute('data-edge', edge);
+		expect(rail()).toHaveTextContent(`Rail on ${edge}`);
+		expect(bar()).toBeNull();
+	}
+);
+
 test('a move the definition does not allow does nothing', async () => {
 	const { spy } = spyTransitions();
 	const { controller, onlayouts } = await renderMoves();

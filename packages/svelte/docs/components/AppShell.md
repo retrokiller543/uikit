@@ -15,7 +15,8 @@ what the docked ones leave, and the modes. Root's `layouts` says where the regio
 
 **Root** is a CSS grid. Write the shell's Regions in its `children`; each renders nothing where it is
 written, and Root renders the regions inside its element in reading order: the top docks, the start
-docks, the main region, the end docks and the bottom docks. The server's markup is already placed.
+docks, the main region, the end docks and the bottom docks, then the drawers in the definition's
+order, since a drawer shows in the top layer. The server's markup is already placed.
 A region the current layout leaves out is not shown.
 
 **Region.** A docked region renders the snippet of the edge it is on, `top`, `bottom`, `start` or
@@ -62,9 +63,13 @@ markup. When the component changes (another edge's snippet, or into or out of a 
 the layout), the change runs inside `document.startViewTransition()` where the browser has it, so
 shared elements can morph; give them a `view-transition-name` in your styles, since the shell sets
 none. Root's `transition` turns that off with `false`, or takes a function that receives the update
-and runs it, for instance inside a transition of your own. After any layout change, the regions'
-markup follows the reading order above, and the focus stays where it was. An open popover inside
-a region that changes places closes, since the browser closes a popover that leaves the document.
+and runs it, for instance inside a transition of your own; commands apply in the order they are
+called, even while such an update waits. After any layout change, the regions' markup follows the
+reading order above, and a focused element that stays mounted keeps the focus; one that a swap of
+components removes takes it along, so the focus falls to the body, and the app moves it if needed.
+An open drawer stays open and modal as the regions move, since Root never moves its element in
+the markup. An open popover inside a region that changes places closes, since the browser closes
+a popover that leaves the document.
 
 **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
 
@@ -978,9 +983,9 @@ The controller from `use()` moves regions: `move` docks one on another edge and 
 changes how it is shown, and both write the layout to `bind:layouts`. The tools render one snippet on
 `start` and `end`, so that move only re-places them. On `top` and `bottom` they render their bar
 instead, and that change runs in a view transition, which the themes animate by naming each region.
-The buttons are a small component inside Root, since `use()` reads the shell from the context: it
-calls `Dockable.use()` and then `move('tools', edge)` or `setPresentation('tools', 'stack')`, as the
-`defineAppShell` example shows.
+The buttons are a small component inside Root, since `use()` reads the shell from the context of a
+component below Root: `AppShellMoveCommands.svelte`, whose source follows the example, gets
+`Dockable.use`, calls it and then `move('tools', edge)` or `setPresentation('tools', 'stack')`.
 
 ```svelte
 <script module lang="ts">
@@ -1034,4 +1039,44 @@ calls `Dockable.use()` and then `move('tools', edge)` or `setPresentation('tools
 		</p>
 	</Dockable.Region>
 </Dockable.Root>
+```
+
+`AppShellMoveCommands.svelte`:
+
+```svelte
+<!--
+	The "Move to …" commands of the "Moving regions" example. `use()` reads its shell from the context
+	of a component below Root, so the example passes `Dockable.use` in and the commands call it here.
+-->
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import type { AppShellController, AppShellEdge } from '@tosic/uikit-svelte/app-shell';
+
+	/** The part of the story's definition the commands rely on: `tools` docks on any edge. */
+	type ToolsShell = {
+		main: 'content';
+		regions: { content: object; tools: { edges: readonly AppShellEdge[] } };
+	};
+
+	type Props = {
+		use: () => Pick<AppShellController<ToolsShell>, 'move' | 'setPresentation'>;
+	};
+
+	let { use }: Props = $props();
+
+	const shell = untrack(() => use());
+	const edges: AppShellEdge[] = ['top', 'start', 'end', 'bottom'];
+</script>
+
+<div role="group" aria-label="Move the tools">
+	{#each edges as edge (edge)}
+		<button type="button" onclick={() => shell.move('tools', edge)}>Move to {edge}</button>
+	{/each}
+	<button type="button" onclick={() => shell.setPresentation('tools', 'stack')}>
+		Lay over the content
+	</button>
+	<button type="button" onclick={() => shell.setPresentation('tools', 'inline')}>
+		Beside the content
+	</button>
+</div>
 ```

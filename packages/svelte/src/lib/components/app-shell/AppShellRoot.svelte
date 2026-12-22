@@ -48,13 +48,20 @@
 	let rendered = '';
 	let restore: (() => void) | undefined;
 
+	const regionIds = Object.keys(model.definition.regions);
+	const drawers = $derived(
+		model.placed.regions
+			.filter(({ presentation }) => presentation === 'drawer')
+			.sort((a, b) => regionIds.indexOf(a.region) - regionIds.indexOf(b.region))
+	);
+
 	/**
-	 * The placed regions, for the keyed `{#each}`. Svelte reads them right before it reorders the
-	 * regions' elements, which drops their focus and scrolling, so a new order notes both first; the
-	 * effect below gives them back once the regions are in their new order.
+	 * The placed regions other than drawers, for the keyed `{#each}`. Svelte reads them right before
+	 * it reorders the regions' elements, which drops their focus and scrolling, so a new order notes
+	 * both first; the effect below gives them back once the regions are in their new order.
 	 */
 	function inOrder() {
-		const { regions } = model.placed;
+		const regions = model.placed.regions.filter(({ presentation }) => presentation !== 'drawer');
 		const order = regions.map(({ region }) => region).join('\n');
 		const shellElement = untrack(() => element);
 
@@ -91,6 +98,13 @@
 	data-mode={model.mode}
 >
 	{#each inOrder() as placement (placement.region)}
+		<AppShellRegionView {model} binding={shell} {placement} />
+	{/each}
+	<!--
+		Drawers come last, in the definition's order, so a move never reorders their elements: a modal
+		dialog taken out of the document leaves the top layer and stays open without being modal.
+	-->
+	{#each drawers as placement (placement.region)}
 		<AppShellRegionView {model} binding={shell} {placement} />
 	{/each}
 </div>

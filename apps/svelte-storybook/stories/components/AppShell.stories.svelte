@@ -304,9 +304,9 @@ The controller from `use()` moves regions: `move` docks one on another edge and 
 changes how it is shown, and both write the layout to `bind:layouts`. The tools render one snippet on
 `start` and `end`, so that move only re-places them. On `top` and `bottom` they render their bar
 instead, and that change runs in a view transition, which the themes animate by naming each region.
-The buttons are a small component inside Root, since `use()` reads the shell from the context: it
-calls `Dockable.use()` and then `move('tools', edge)` or `setPresentation('tools', 'stack')`, as the
-`defineAppShell` example shows.
+The buttons are a small component inside Root, since `use()` reads the shell from the context of a
+component below Root: `AppShellMoveCommands.svelte`, whose source follows the example, gets
+`Dockable.use`, calls it and then `move('tools', edge)` or `setPresentation('tools', 'stack')`.
 -->
 <Story name="Moving regions" asChild play={playMoves}>
 	<Dockable.Root bind:layouts={dockLayouts} style="block-size: 20rem">

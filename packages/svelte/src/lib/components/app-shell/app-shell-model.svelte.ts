@@ -97,7 +97,8 @@ export class AppShellModel {
 		layout: (mode) => this.#layout(mode),
 		regions: () => this.#regions.values(),
 		write: (mode, layout) => this.#options.setLayout(mode, layout),
-		transition: () => this.#options.transition()
+		transition: () => this.#options.transition(),
+		pending: new Map()
 	};
 	#open = $state<Record<string, boolean>>({});
 	#matched = $state<string>();

@@ -68,6 +68,9 @@ export function runLayoutChange(
 	document.startViewTransition(update).ready.catch(() => {});
 }
 
+/** The layout the commands of one mode made last, and how many of their writes are still to run. */
+export type PendingLayout = { layout: AppShellDock[]; writes: number };
+
 /** What a layout change reads and writes of one Root. */
 export type LayoutTarget = {
 	/** The current mode. */
@@ -79,13 +82,17 @@ export type LayoutTarget = {
 	write: (mode: string, layout: AppShellDock[]) => void;
 	/** Root's `transition`. */
 	transition: () => AppShellTransition;
+	/** Per mode, the layout of the commands whose writes have not all run yet. */
+	pending: Map<string, PendingLayout>;
 };
 
 /**
- * Writes the current mode's layout as `next` makes it, unless that is none or the same. A swap of
- * components runs as `transition` says; the write calls `next` again, as it may run later. All of
- * it is untracked, so an effect that moves a region does not run again on later layout changes and
- * undo them.
+ * Writes the current mode's layout as `next` makes it, unless that is none or the same. Commands
+ * apply in call order: while a write that `transition` runs later is pending, `next` gets the
+ * layout of the last command instead of the written one, and every write, whenever it runs, writes
+ * the layout of the last command so far. A swap of components, judged against the rendered layout,
+ * runs as `transition` says. All of it is untracked, so an effect that moves a region does not run
+ * again on later layout changes and undo them.
  */
 export function changeLayout(
 	target: LayoutTarget,
@@ -94,14 +101,23 @@ export function changeLayout(
 	untrack(() => {
 		const mode = target.mode();
 		const layout = target.layout(mode);
-		const changed = next(layout);
+		const pending = target.pending.get(mode);
+		const base = pending?.layout ?? layout;
+		const changed = next(base);
+
+		if (!changed || sameLayout(base, changed)) return;
+
+		const entry = pending ?? { layout: changed, writes: 0 };
+
+		entry.layout = changed;
+		entry.writes += 1;
+		target.pending.set(mode, entry);
+
 		const write = () => {
-			const written = next(target.layout(mode));
-
-			if (written) target.write(mode, written);
+			entry.writes -= 1;
+			if (entry.writes === 0) target.pending.delete(mode);
+			if (!sameLayout(target.layout(mode), entry.layout)) target.write(mode, entry.layout);
 		};
-
-		if (!changed || sameLayout(layout, changed)) return;
 
 		runLayoutChange(write, swapsComponent(target.regions(), layout, changed), target.transition());
 	});

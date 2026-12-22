@@ -1,6 +1,6 @@
 <!--
-	The "Move to …" commands of the AppShell story "Moving regions". `use()` reads its shell from the
-	context of a component below Root, so the story cannot call it in its own markup.
+	The "Move to …" commands of the "Moving regions" example. `use()` reads its shell from the context
+	of a component below Root, so the example passes `Dockable.use` in and the commands call it here.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';

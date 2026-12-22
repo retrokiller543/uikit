@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+	appendLocalComponents,
 	cleanStorybookPage,
 	examplesOnly,
 	inlineOtherStories,
@@ -161,5 +162,25 @@ describe('restoreTypeImports', () => {
 
 		expect(restoreTypeImports(unused, types)).toBe(unused);
 		expect(restoreTypeImports(imported, types)).toBe(imported);
+	});
+});
+
+describe('appendLocalComponents', () => {
+	const example = (imports: string) =>
+		`\`\`\`svelte\n<script lang="ts">\n${imports}\n</script>\n\n<Helper />\n\`\`\``;
+
+	test('adds the source of a component imported from beside the stories after the example', () => {
+		const before = example(`\timport Helper from './Helper.svelte';`);
+		const read = (specifier: string) => `<!-- ${specifier} -->\n<button>Go</button>\n`;
+
+		expect(appendLocalComponents(before, read)).toBe(
+			`${before}\n\n\`Helper.svelte\`:\n\n\`\`\`svelte\n<!-- ./Helper.svelte -->\n<button>Go</button>\n\`\`\``
+		);
+	});
+
+	test('leaves an example that imports only from packages', () => {
+		const before = example(`\timport { Popover } from '@tosic/uikit-svelte/popover';`);
+
+		expect(appendLocalComponents(before, () => 'unused')).toBe(before);
 	});
 });

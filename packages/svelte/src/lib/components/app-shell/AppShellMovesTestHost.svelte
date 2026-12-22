@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Moves, movesLayouts, type MovesLayouts } from '../../test/app-shell-shell.js';
 	import AppShellMovesControllerTestHost from './AppShellMovesControllerTestHost.svelte';
-	import type { AppShellController, AppShellTransition } from './types.js';
+	import type { AppShellController, AppShellOpenChange, AppShellTransition } from './types.js';
 
 	type Props = {
 		layouts?: MovesLayouts;
@@ -10,9 +10,17 @@
 		oncontroller: (controller: AppShellController<typeof Moves.definition>) => void;
 		/** Told the bound layouts whenever they change. */
 		onlayouts?: (layouts: MovesLayouts) => void;
+		/** Root's `onopenchange`. */
+		onopenchange?: (change: AppShellOpenChange<typeof Moves.definition>) => void;
 	};
 
-	let { layouts = movesLayouts, transition, oncontroller, onlayouts }: Props = $props();
+	let {
+		layouts = movesLayouts,
+		transition,
+		oncontroller,
+		onlayouts,
+		onopenchange
+	}: Props = $props();
 
 	const given = $derived(layouts);
 	let current = $derived(given);
@@ -21,7 +29,7 @@
 </script>
 
 <div style:width="400px" style:height="300px">
-	<Moves.Root bind:layouts={current} {transition} style="block-size: 100%">
+	<Moves.Root bind:layouts={current} {transition} {onopenchange} style="block-size: 100%">
 		<Moves.Region id="content" as="main" scroll>
 			<div style:block-size="1000px">
 				<p>Content</p>

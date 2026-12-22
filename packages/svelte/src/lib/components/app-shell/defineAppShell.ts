@@ -76,7 +76,8 @@ function bind<Props extends Record<string, unknown>>(
  *
  * **Root** is a CSS grid. Write the shell's Regions in its `children`; each renders nothing where it is
  * written, and Root renders the regions inside its element in reading order: the top docks, the start
- * docks, the main region, the end docks and the bottom docks. The server's markup is already placed.
+ * docks, the main region, the end docks and the bottom docks, then the drawers in the definition's
+ * order, since a drawer shows in the top layer. The server's markup is already placed.
  * A region the current layout leaves out is not shown.
  *
  * **Region.** A docked region renders the snippet of the edge it is on, `top`, `bottom`, `start` or
@@ -123,9 +124,13 @@ function bind<Props extends Record<string, unknown>>(
  * the layout), the change runs inside `document.startViewTransition()` where the browser has it, so
  * shared elements can morph; give them a `view-transition-name` in your styles, since the shell sets
  * none. Root's `transition` turns that off with `false`, or takes a function that receives the update
- * and runs it, for instance inside a transition of your own. After any layout change, the regions'
- * markup follows the reading order above, and the focus stays where it was. An open popover inside
- * a region that changes places closes, since the browser closes a popover that leaves the document.
+ * and runs it, for instance inside a transition of your own; commands apply in the order they are
+ * called, even while such an update waits. After any layout change, the regions' markup follows the
+ * reading order above, and a focused element that stays mounted keeps the focus; one that a swap of
+ * components removes takes it along, so the focus falls to the body, and the app moves it if needed.
+ * An open drawer stays open and modal as the regions move, since Root never moves its element in
+ * the markup. An open popover inside a region that changes places closes, since the browser closes
+ * a popover that leaves the document.
  *
  * **Markup.** Themes style these attributes; a `class` and other attributes of yours go to the element.
  *
