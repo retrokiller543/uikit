@@ -214,3 +214,23 @@ changes.
 - [ ] **Review** — `workflow:review` passes on the whole change
 
 ## Deviations
+
+- **T1, `moveDock` index**: `index` is the place in the whole layout list, counted without the moved
+  dock and limited to the list, since list order decides the corners. Without one a docked region
+  keeps its place and an undocked one goes last.
+- **T1, reading order**: `end` and `bottom` docks read in reverse list order, since the first of them
+  is the outer one. That is what "follows the visual order" means.
+- **T1, `dockGrid`**: every dock it is given gets a track, so Root passes only the docks that take
+  room (not `stack`, `hidden`, `drawer` or a closed `collapsible`) and places `stack` in the returned
+  `main` area. A dock without a size gets `auto`, `main` gets `minmax(0, 1fr)`.
+- **T1, definition**: without `modes` the mode id is `'default'`; `edges`, `areas` and
+  `requiredAreas` are optional. Validating the definition is part of T2.
+- **Stored layouts are checked (T2 extends `layout.ts`)**: layouts come from cookies, and `size` is
+  written into the grid. `cleanLayout` also drops a dock whose `size` is not one CSS length (a number
+  with a unit, `auto`, or a `minmax`, `min`, `max`, `fit-content` or `clamp` of those, with no `;`,
+  `{`, `}` or quotes) and one whose `presentation` is not a known one. T2 owns `layout.ts` for this,
+  with tests.
+- **A move across orientations drops the size (T5)**: a 16rem-wide sidebar moved to `top` would
+  otherwise become 16rem tall. `move` keeps `size` only when the orientation stays.
+- **Plans are left out of prettier**: `.prettierignore` holds `docs/plans/*/plan.md`, since prettier
+  rewraps the indented task lines that the workflow reads.
