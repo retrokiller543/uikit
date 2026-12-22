@@ -28,6 +28,10 @@
 			"types": "./src/lib/components/action-bar/index.ts",
 			"svelte": "./src/lib/components/action-bar/index.ts"
 		},
+		"./app-shell": {
+			"types": "./src/lib/components/app-shell/index.ts",
+			"svelte": "./src/lib/components/app-shell/index.ts"
+		},
 		"./badge": {
 			"types": "./src/lib/components/badge/index.ts",
 			"svelte": "./src/lib/components/badge/index.ts"
@@ -258,6 +262,10 @@
 			"./action-bar": {
 				"types": "./dist/components/action-bar/index.d.ts",
 				"svelte": "./dist/components/action-bar/index.js"
+			},
+			"./app-shell": {
+				"types": "./dist/components/app-shell/index.d.ts",
+				"svelte": "./dist/components/app-shell/index.js"
 			},
 			"./badge": {
 				"types": "./dist/components/badge/index.d.ts",

@@ -47,6 +47,21 @@ describe('cleanLayout', () => {
 	test('a dropped dock does not count as docking its region', () => {
 		expect(cleaned({ region: 'nav', edge: 'end' }, nav)).toEqual([nav]);
 	});
+
+	test.each<[string, unknown]>([
+		['a size that is not a CSS length', { ...nav, size: '16rem; color: red' }],
+		['a size that is a number', { ...nav, size: 240 }],
+		['an unknown presentation', { ...nav, presentation: 'popup' }],
+		['no region', { edge: 'start' }],
+		['a value that is not a dock', 'nav'],
+		['null', null]
+	])('drops a stored dock with %s', (_, bad) => {
+		expect(cleaned(bad as AppShellDock, footer)).toEqual([footer]);
+	});
+
+	test('a stored layout that is not a list gives no docks', () => {
+		expect(cleanLayout(definition, { nav } as unknown as AppShellDock[])).toEqual([]);
+	});
 });
 
 describe('dockGrid and visualOrder', () => {

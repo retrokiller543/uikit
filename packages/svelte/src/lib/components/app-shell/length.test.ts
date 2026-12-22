@@ -1,0 +1,49 @@
+import { expect, test } from 'vitest';
+import { isTrackLength } from './length.js';
+
+test.each([
+	'16rem',
+	'240px',
+	'0',
+	'auto',
+	'.5fr',
+	'1.5em',
+	'25%',
+	' 12vw ',
+	'minmax(12rem, 20%)',
+	'min(20rem, 30vw)',
+	'max(10rem, 20vw, 5%)',
+	'fit-content(18rem)',
+	'clamp(12rem, 25%, 20rem)',
+	'minmax(min(10rem, 20%), max(1fr, 4rem))'
+])('accepts %j', (value) => {
+	expect(isTrackLength(value)).toBe(true);
+});
+
+test.each<unknown>([
+	16,
+	undefined,
+	null,
+	{},
+	'',
+	'16',
+	'-2rem',
+	'rem',
+	'calc(100% - 2rem)',
+	'16rem 2rem',
+	'16rem;color:red',
+	'16rem}body{display:none',
+	'"16rem"',
+	"url('x')",
+	'var(--size)',
+	'minmax(12rem)',
+	'clamp(1rem, 2rem)',
+	'fit-content(1rem, 2rem)',
+	'min()',
+	'minmax(1rem, 2rem))',
+	'minmax((1rem, 2rem)',
+	'min(1rem,)',
+	'minmax(1rem, 2rem); x'
+])('rejects %j', (value) => {
+	expect(isTrackLength(value)).toBe(false);
+});

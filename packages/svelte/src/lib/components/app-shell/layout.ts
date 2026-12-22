@@ -3,8 +3,10 @@ import type {
 	AppShellDock,
 	AppShellEdge,
 	AppShellLayout,
+	AppShellPresentation,
 	AppShellRegionId
 } from './types.js';
+import { isTrackLength } from './length.js';
 
 /** The CSS grid that places the docked regions around the main one. */
 export type DockGrid<Region extends string = string> = {
@@ -22,10 +24,34 @@ const MAIN_TRACK = 'minmax(0, 1fr)';
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' } as const;
 
+const PRESENTATIONS: readonly unknown[] = [
+	'inline',
+	'collapsible',
+	'stack',
+	'hidden',
+	'drawer',
+	'custom'
+] satisfies AppShellPresentation[];
+
+/** Whether a stored dock has the shape of one, with a size and presentation the shell can use. */
+function isDock(dock: unknown): dock is AppShellDock {
+	if (typeof dock !== 'object' || dock === null) return false;
+
+	const { region, size, presentation } = dock as Record<string, unknown>;
+
+	return (
+		typeof region === 'string' &&
+		(size === undefined || isTrackLength(size)) &&
+		(presentation === undefined || PRESENTATIONS.includes(presentation))
+	);
+}
+
 /**
- * The docks of `layout` that the definition allows. Stored layouts outlive the regions they name, so
- * docks for an unknown region, for the main region, on an edge the region does not allow, or for a
- * region already docked are left out.
+ * The docks of `layout` that the definition allows. Stored layouts outlive the regions they name and
+ * may come from a cookie, so docks for an unknown region, for the main region, on an edge the region
+ * does not allow, or for a region already docked are left out, and so are docks whose `size` is not
+ * one CSS track length or whose `presentation` is not a known one. A `layout` that is not a list
+ * gives no docks.
  */
 export function cleanLayout<Definition extends AppShellDefinition>(
 	definition: Definition,
@@ -33,7 +59,11 @@ export function cleanLayout<Definition extends AppShellDefinition>(
 ): AppShellDock<AppShellRegionId<Definition>>[] {
 	const docked = new Set<string>();
 
+	if (!Array.isArray(layout)) return [];
+
 	return layout.filter((dock): dock is AppShellDock<AppShellRegionId<Definition>> => {
+		if (!isDock(dock)) return false;
+
 		const { region, edge } = dock;
 
 		if (region === definition.main || docked.has(region)) return false;

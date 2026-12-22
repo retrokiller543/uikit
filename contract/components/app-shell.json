@@ -1,0 +1,22 @@
+{
+	"$schema": "../component.schema.json",
+	"component": "AppShell",
+	"root": "data-ui-app-shell",
+	"parts": {
+		"region": "data-ui-app-shell-region",
+		"area": "data-ui-app-shell-area",
+		"trigger": "data-ui-app-shell-trigger"
+	},
+	"state": {
+		"data-mode": "string",
+		"data-region": "string",
+		"data-area": "string",
+		"data-main": "boolean",
+		"data-edge": ["top", "bottom", "start", "end"],
+		"data-orientation": ["horizontal", "vertical"],
+		"data-presentation": ["inline", "collapsible", "stack", "hidden", "drawer", "custom"],
+		"data-open": "boolean",
+		"data-overlay": "boolean",
+		"data-scroll": "boolean"
+	}
+}
