@@ -15,7 +15,10 @@ async function readJson<T>(file: string): Promise<T> {
 
 beforeAll(async () => {
 	outDir = await mkdtemp(join(tmpdir(), 'astro-storybook-'));
-	await run('pnpm', ['exec', 'storybook', 'build', '-o', outDir, '--quiet'], { cwd: root });
+	await run('pnpm', ['exec', 'storybook', 'build', '-o', outDir, '--quiet'], {
+		cwd: root,
+		timeout: 110_000
+	});
 }, 120_000);
 
 afterAll(() => rm(outDir, { recursive: true, force: true }));

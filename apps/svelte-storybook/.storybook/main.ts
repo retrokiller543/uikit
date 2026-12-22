@@ -2,10 +2,13 @@ import type { StorybookConfig } from '@storybook/svelte-vite';
 
 const astroStorybook = { title: 'Astro', url: 'http://localhost:6007' };
 
-/** Whether a Storybook answers at `url`. */
+/**
+ * Whether a Storybook answers at `url` within three seconds. An error response counts too: the
+ * sidebar then shows that Storybook with its error instead of leaving it out.
+ */
 const isRunning = (url: string): Promise<boolean> =>
-	fetch(`${url}/index.json`).then(
-		(response) => response.ok,
+	fetch(`${url}/index.json`, { signal: AbortSignal.timeout(3_000) }).then(
+		() => true,
 		() => false
 	);
 
