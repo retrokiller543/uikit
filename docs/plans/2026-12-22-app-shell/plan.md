@@ -177,7 +177,7 @@ changes.
   unit tests cover `cleanLayout` dropping each kind of bad dock, `dockGrid` for no docks, one per edge,
   two on one edge, and corner ownership by order (a header before or after the sidebars),
   `visualOrder` for those layouts, and `moveDock` to another edge and index; `just check` passes.
-- [ ] **T2 — Root, Region, Area, Trigger and modes** (AGENTS.md: Headless, Ship cost; GENERAL-18) —
+- [x] **T2 — Root, Region, Area, Trigger and modes** (AGENTS.md: Headless, Ship cost; GENERAL-18) —
   tier: senior (registration, keyed rendering, server rendering and modes meet here); depends on: T1;
   files: the rest of the `app-shell` folder, `packages/svelte/src/lib/index.ts`,
   `packages/svelte/package.json`, `size-budget.json`, `contract/components/app-shell.json`,
@@ -257,3 +257,11 @@ changes.
   are not allowed, as the list above leaves them out.
 - **T2, stories file early**: `stories.test.ts` needs a stories file for every subpath, so T2 added a
   minimal "Static app" story that T3 extends; the docs page is `components/AppShell.md`.
+- **T3, cookie recipe in two places**: Root comes from `defineAppShell` and is no export of its own,
+  so its `@component` comment does not reach the generated docs. The recipe is there and in the "Top
+  bar to side rail" story, which `AppShell.md` shows.
+- **T3, plain links in stories**: importing `Nav` into the AppShell stories made the docs generator
+  move Nav's entries to the AppShell page, so the stories use plain links.
+- **T3, modes in stories**: "Areas" and "Top bar to side rail" switch modes with a button so they
+  look the same at any width; "Responsive modes" uses media queries. `stack` does not follow the open
+  state, so its story toggles `visible`.
