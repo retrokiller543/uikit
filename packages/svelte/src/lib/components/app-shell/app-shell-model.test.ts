@@ -46,7 +46,9 @@ test('region, area and drawer ids stay distinct when names contain the separator
 		model.areaElementId('side', 'panel-tools'),
 		model.regionElementId('side_2d_panel'),
 		model.drawerElementId('side'),
-		model.regionElementId('side-drawer')
+		model.regionElementId('side-drawer'),
+		model.areaElementId('region', 'y'),
+		createModel({ id: () => 'shell-area' }).regionElementId('y')
 	];
 
 	expect(new Set(ids).size).toBe(ids.length);
