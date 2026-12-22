@@ -128,19 +128,22 @@ export class AppShellModel {
 		return this.#regions.get(id);
 	}
 
-	/** Whether the region is placed and its presentation shows it only while it is open. */
-	followsOpen(region: string): boolean {
-		return this.placed.regions.some(
+	/**
+	 * Whether a region that is shown only while open is expanded: open and not hidden by `visible`.
+	 * Undefined for a region that does not follow its open state or is not placed.
+	 */
+	expanded(region: string): boolean | undefined {
+		return this.placed.regions.find(
 			(placement) => placement.region === region && FOLLOWS_OPEN.includes(placement.presentation)
-		);
+		)?.shown;
 	}
 
 	regionElementId(region: string): string {
-		return `${this.id}-${region}`;
+		return this.#elementId('region', region);
 	}
 
 	areaElementId(region: string, area: string): string {
-		return `${this.id}-${region}-${area}`;
+		return this.#elementId('area', region, area);
 	}
 
 	isOpen(region: string): boolean {
@@ -229,6 +232,15 @@ export class AppShellModel {
 		return () => {
 			for (const [, list] of lists) list.removeEventListener('change', update);
 		};
+	}
+
+	/** An element id of the shell. The names are escaped, so no `-` in one can be read as a separator. */
+	#elementId(kind: 'region' | 'area', ...names: string[]): string {
+		const escaped = names.map((name) =>
+			name.replace(/[^a-z0-9]/gi, (char) => `_${char.charCodeAt(0).toString(16)}_`)
+		);
+
+		return [this.id, kind, ...escaped].join('-');
 	}
 
 	#place() {

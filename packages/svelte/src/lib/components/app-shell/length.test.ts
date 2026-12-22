@@ -15,7 +15,18 @@ test.each([
 	'max(10rem, 20vw, 5%)',
 	'fit-content(18rem)',
 	'clamp(12rem, 25%, 20rem)',
-	'minmax(min(10rem, 20%), max(1fr, 4rem))'
+	'minmax(min(10rem, 20%), max(2em, 4rem))',
+	'1fr',
+	'min-content',
+	'max-content',
+	'minmax(10rem, 1fr)',
+	'minmax(auto, max-content)',
+	'minmax(0, 1fr)',
+	'fit-content(50%)',
+	'10dvmin',
+	'2cqi',
+	'12Q',
+	'1rlh'
 ])('accepts %j', (value) => {
 	expect(isTrackLength(value)).toBe(true);
 });
@@ -43,7 +54,22 @@ test.each<unknown>([
 	'minmax(1rem, 2rem))',
 	'minmax((1rem, 2rem)',
 	'min(1rem,)',
-	'minmax(1rem, 2rem); x'
+	'minmax(1rem, 2rem); x',
+	'1s',
+	'10abc',
+	'1.px',
+	'minmax(1fr, 20rem)',
+	'minmax(min-content, fit-content(1rem))',
+	'minmax(minmax(1rem, 2rem), 3rem)',
+	'minmax(10s, 1fr)',
+	'min(1fr, 10px)',
+	'max(1fr, 4rem)',
+	'max(auto, 4rem)',
+	'min(min-content, 4rem)',
+	'clamp(1rem, auto, 9rem)',
+	'min(0, 10px)',
+	'fit-content(1fr)',
+	'fit-content(auto)'
 ])('rejects %j', (value) => {
 	expect(isTrackLength(value)).toBe(false);
 });

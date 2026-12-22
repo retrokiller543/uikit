@@ -50,10 +50,12 @@
 
 	// Only a region that is placed and follows its open state is expanded or collapsed by this button.
 	$effect(() => {
-		if (node && model.followsOpen(region)) {
+		const expanded = model.expanded(region);
+
+		if (node && expanded !== undefined) {
 			return claimAttributes(node, {
 				'aria-controls': model.regionElementId(region),
-				'aria-expanded': String(model.isOpen(region))
+				'aria-expanded': String(expanded)
 			});
 		}
 	});

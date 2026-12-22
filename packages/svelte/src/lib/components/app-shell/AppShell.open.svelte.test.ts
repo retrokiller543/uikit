@@ -88,13 +88,14 @@ test('visible: false hides a region and its room without changing its open state
 
 	expect(regionElement('sidebar')).not.toBeVisible();
 	expect(box('content')).toEqual([0, 40, 400, 260]);
-	expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+	expect(trigger()).toHaveAttribute('aria-expanded', 'false');
 	expect(controller()).toHaveTextContent('wide open');
 
 	await screen.rerender({ sidebarVisible: true });
 
 	expect(regionElement('sidebar')).toBeVisible();
 	expect(box('content')).toEqual([100, 40, 300, 260]);
+	expect(trigger()).toHaveAttribute('aria-expanded', 'true');
 });
 
 test.each([
