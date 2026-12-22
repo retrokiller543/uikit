@@ -1,0 +1,90 @@
+/*
+ * AppShell: docked regions sit on the raised surface, separated by a line on their inner edge, and
+ * lay their content out along their edge. A region laid over the main one casts a shadow.
+ */
+[data-ui-app-shell] {
+	background: var(--surface);
+	color: var(--text);
+}
+
+[data-ui-app-shell-region] {
+	padding: var(--space-3);
+	background: var(--surface-raised);
+}
+
+[data-ui-app-shell-region][data-main] {
+	padding: var(--space-4);
+	background: var(--surface);
+}
+
+[data-ui-app-shell-region][data-edge='top'] {
+	border-block-end: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='bottom'] {
+	border-block-start: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='start'] {
+	border-inline-end: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-edge='end'] {
+	border-inline-start: 1px solid var(--border);
+}
+
+[data-ui-app-shell-region][data-orientation] {
+	display: flex;
+	gap: var(--space-3);
+}
+
+[data-ui-app-shell-region][data-orientation='horizontal'] {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+[data-ui-app-shell-region][data-orientation='vertical'] {
+	flex-direction: column;
+}
+
+[data-ui-app-shell-region][data-presentation='collapsible'][data-open] {
+	background: var(--surface-sunken);
+}
+
+[data-ui-app-shell-region][data-presentation='stack'],
+[data-ui-app-shell-region][data-overlay] {
+	border-color: var(--border-strong);
+	box-shadow: var(--shadow-popover);
+}
+
+[data-ui-app-shell-region] p {
+	margin-block: 0;
+}
+
+[data-ui-app-shell-region][data-main] > * + * {
+	margin-block-start: var(--space-3);
+}
+
+/* Plain links; zero specificity, so a component's own link styles win. */
+:where([data-ui-app-shell-region] a) {
+	color: var(--accent);
+}
+
+/* Areas: stacked along the region, the later ones set off by a line. */
+[data-ui-app-shell-region][data-orientation='vertical'] > * + [data-ui-app-shell-area] {
+	border-block-start: 1px solid var(--border);
+	padding-block-start: var(--space-3);
+}
+
+[data-ui-app-shell-region][data-orientation='horizontal'] > * + [data-ui-app-shell-area] {
+	border-inline-start: 1px solid var(--border);
+	padding-inline-start: var(--space-3);
+}
+
+/* (0,3,0) beats base.css `button:hover:not(:disabled)` (0,2,1). */
+[data-ui-app-shell-trigger][aria-expanded='true'],
+[data-ui-app-shell-trigger][aria-expanded='true']:hover {
+	border-color: var(--accent);
+	background: var(--accent-surface);
+	color: var(--accent);
+}

@@ -56,3 +56,4 @@
 @import './action-bar.css' layer(minimal);
 @import './toast.css' layer(minimal);
 @import './split-pane.css' layer(minimal);
+@import './app-shell.css' layer(minimal);
