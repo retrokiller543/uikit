@@ -1,0 +1,20 @@
+---
+import { Select } from '@tosic/uikit-astro/select';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Select">
+	<p>
+		<label for="currency">Currency</label>
+		<Select
+			id="currency"
+			name="currency"
+			placeholder="Choose a currency"
+			options={[
+				{ value: 'sek', label: 'Swedish krona' },
+				{ label: 'Other', options: [{ value: 'eur', label: 'Euro' }] }
+			]}
+			required
+		/>
+	</p>
+</Page>

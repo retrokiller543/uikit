@@ -1,0 +1,16 @@
+---
+import { RadioGroup } from '@tosic/uikit-astro/radio-group';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="RadioGroup">
+	<RadioGroup
+		legend="Currency"
+		name="currency"
+		value="sek"
+		options={[
+			{ value: 'sek', label: 'Swedish krona' },
+			{ value: 'eur', label: 'Euro' }
+		]}
+	/>
+</Page>

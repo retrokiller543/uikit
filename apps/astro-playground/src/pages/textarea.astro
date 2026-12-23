@@ -1,0 +1,11 @@
+---
+import { Textarea } from '@tosic/uikit-astro/textarea';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Textarea">
+	<p>
+		<label for="notes">Notes</label>
+		<Textarea id="notes" name="notes" rows={4} value="Checked against the statement." />
+	</p>
+</Page>

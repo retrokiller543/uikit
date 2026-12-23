@@ -5,15 +5,22 @@ import { Breadcrumbs } from '@tosic/uikit-astro/breadcrumbs';
 import { Button } from '@tosic/uikit-astro/button';
 import { Callout } from '@tosic/uikit-astro/callout';
 import { Card } from '@tosic/uikit-astro/card';
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
 import { EmptyState } from '@tosic/uikit-astro/empty-state';
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
 import { Meter } from '@tosic/uikit-astro/meter';
 import { PageHeader } from '@tosic/uikit-astro/page-header';
 import { ProgressBar } from '@tosic/uikit-astro/progress-bar';
+import { RadioGroup } from '@tosic/uikit-astro/radio-group';
+import { Select } from '@tosic/uikit-astro/select';
 import { Separator } from '@tosic/uikit-astro/separator';
 import { Skeleton, SkeletonLines } from '@tosic/uikit-astro/skeleton';
 import { Spinner } from '@tosic/uikit-astro/spinner';
 import { Steps } from '@tosic/uikit-astro/steps';
+import { Switch } from '@tosic/uikit-astro/switch';
 import { Tag } from '@tosic/uikit-astro/tag';
+import { Textarea } from '@tosic/uikit-astro/textarea';
 import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
 import Page from '../layouts/Page.astro';
 ---
@@ -67,5 +74,28 @@ import Page from '../layouts/Page.astro';
 	<p>
 		<Tag>Groceries</Tag>
 	</p>
+	<Field controlId="name" label="Name">
+		{(control: FieldControlProps) => <Input name="name" {...control} />}
+	</Field>
+	<p>
+		<label for="notes">Notes</label>
+		<Textarea id="notes" name="notes" />
+	</p>
+	<p>
+		<label for="currency">Currency</label>
+		<Select id="currency" name="currency" options={[{ value: 'sek', label: 'Swedish krona' }]} />
+	</p>
+	<Checkbox name="terms" label="Accept the terms" />
+	<Switch name="notifications" label="Email notifications" />
+	<RadioGroup
+		legend="Account type"
+		name="type"
+		options={[{ value: 'checking', label: 'Checking' }]}
+	/>
+	<CheckboxGroup
+		legend="Notify me by"
+		name="channels"
+		options={[{ value: 'email', label: 'Email' }]}
+	/>
 	<ValidationSummary issues={[{ targetId: 'name', label: 'Name', message: 'Enter a name.' }]} />
 </Page>

@@ -1,0 +1,14 @@
+---
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Field">
+	<Field id="account-name" label="Account name" description="Shown on statements." required>
+		{(control: FieldControlProps) => <Input name="name" {...control} />}
+	</Field>
+	<p>
+		<label for="reference">Reference</label>
+		<Input id="reference" name="reference" value="2026-114" />
+	</p>
+</Page>
