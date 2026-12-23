@@ -34,15 +34,15 @@ async function isRunning(url: string): Promise<boolean> {
  */
 const runningRefs = async (
 	_: unknown,
-	{ configType }: { configType?: string }
+	{ configType }: { configType?: 'DEVELOPMENT' | 'PRODUCTION' }
 ): Promise<Record<string, typeof astroStorybook>> =>
 	configType === 'DEVELOPMENT' && (await isRunning(astroStorybook.url))
 		? { astro: astroStorybook }
 		: {};
 
+/** Svelte CSF is built into the Svelte frameworks since Storybook 11; the addon must not be listed. */
 const config: StorybookConfig = {
 	stories: ['../stories/**/*.stories.svelte'],
-	// Svelte CSF is built into the Svelte frameworks since Storybook 11; the addon must not be listed.
 	addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
 	framework: '@storybook/svelte-vite',
 	refs: runningRefs

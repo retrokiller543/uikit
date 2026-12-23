@@ -31,7 +31,7 @@ shows all stories of a component, two stories can therefore have the same id; gi
 explicit `id` where that matters.
 
 A Docs page shows the first story of the file on top and lists only the others below it
-(`.storybook/docs.ts`), so that no story, and no id or form control name, appears twice.
+(`.storybook/DocsPage.mdx`), so that no story, and no id or form control name, appears twice.
 
 ## Tests
 

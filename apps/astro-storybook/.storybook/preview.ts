@@ -5,7 +5,7 @@ import { globalTypes, initialGlobals } from '@uikit-apps/storybook-themes/toolba
 import '@uikit-apps/storybook-themes/preview.css';
 import type { DecoratorFunction } from 'storybook/internal/types';
 
-import { listedBelowPrimary } from './docs.ts';
+import DocsPage from './DocsPage.mdx';
 import { importFromPackage } from './source.ts';
 
 /**
@@ -19,11 +19,13 @@ const withTheme: DecoratorFunction<AstroRenderer> = (Story, context) => {
 };
 
 /**
- * The Docs pages: every story once, each as high as its content (the framework's default is 400px
- * for every story), and source that imports from the package.
+ * The Docs pages: every story as high as its content (the framework's default is 400px for every
+ * story), and source that imports from the package. `DocsPage.mdx` is Storybook's own page, but
+ * without the first story in the list below it: the page already shows that story on top, and a
+ * second copy repeats its ids and form control names.
  */
 const docs = {
-	stories: { filter: listedBelowPrimary },
+	page: DocsPage,
 	story: { height: 'auto' },
 	source: {
 		transform: (code: string, { component }: { component?: { moduleId?: string } }) =>
