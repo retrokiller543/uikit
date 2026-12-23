@@ -282,3 +282,14 @@ because they would collide with the context. T6 follows the same shape. Astro's 
 attributes itself. Until its script has loaded, a submit button rendered as loading still submits.
 The structural CSS of Card moved to core. Button is tested on a built playground page in chromium, so
 the playground has `playwright` from the catalog as a dev dependency, and two pages of its own for it.
+
+**T6.** Field has no `field` prop, which reads a SvelteKit remote form. Its `errors` is a component that
+receives `issues`; the types require the two together. Field throws when nothing read the wiring, but
+Astro drops markup or text beside the function without a trace, so that case is only documented. The
+function's parameter needs its type, `FieldControlProps`, which `./field` exports. The wiring
+(`fieldWiring`) and the checks of option values moved to core; the shared call raised the size budget of
+Svelte's Field from 930 to 1030 bytes. The two scripts read attributes that HTML does not define there:
+`indeterminate` on the checkbox, removed once applied, and `required` on the fieldset of CheckboxGroup.
+The server does not mark the boxes themselves as required, because without the script every box would then
+have to be checked. The playground has an extra page, `form.astro`, which a test submits with JavaScript
+disabled.
