@@ -1,5 +1,6 @@
 ---
 import { Badge } from '@tosic/uikit-astro/badge';
+import { Button } from '@tosic/uikit-astro/button';
 import { PageHeader } from '@tosic/uikit-astro/page-header';
 ---
 
@@ -14,7 +15,7 @@ import { PageHeader } from '@tosic/uikit-astro/page-header';
 		<Badge variant="success">Reconciled</Badge> Updated today
 	</Fragment>
 	<Fragment slot="actions">
-		<button type="button">Export</button>
-		<button type="button">New transfer</button>
+		<Button label="Export" variant="secondary" />
+		<Button label="New transfer" />
 	</Fragment>
 </PageHeader>

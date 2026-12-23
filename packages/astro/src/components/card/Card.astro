@@ -1,0 +1,126 @@
+---
+/**
+ * A neutral surface for grouping related content. It imposes no article or landmark semantics: add a
+ * `role` and an accessible name when a particular card is independently meaningful.
+ *
+ * Give it a `body` slot and optional `header`, `footer` and `media` slots and it renders each in its
+ * part in order, or put the content between its tags and compose `CardHeader`, `CardBody`,
+ * `CardFooter` or anything else by hand. The two modes are exclusive: it throws for both, for
+ * neither, and for `header`, `footer` or `media` without `body`.
+ *
+ * With `href` the card is a link: a real `<a>` is stretched over the card as a sibling of the
+ * content, named by the `label` slot, so there is no nested interactive content. `label` is then
+ * required, and without `href` both `label` and `actions` throw. Put independent buttons and links
+ * in `actions`; they sit above the anchor and stay reachable. The stretched link covers the header,
+ * body, footer and media, so by pointer only `actions` is clickable as its own control: put
+ * interactive content there, never in the other parts. The `label` should contain the visible
+ * heading text so the accessible name matches what sighted users read (WCAG 2.5.3, label in name).
+ * A linked card has no disabled state. `download`, `hreflang`, `ping`, `referrerpolicy`, `rel`,
+ * `target` and `type` go to the anchor, other attributes and `class` to the root `<div>`.
+ *
+ * Structural CSS only: the stretched anchor, the layering of `actions` and the visually hidden
+ * label. A theme draws the surface from `[data-ui-card]`, `data-variant` and `data-size`.
+ *
+ * @component
+ * @example
+ * <Card href="/accounts/everyday">
+ * 	<Fragment slot="label">Open Everyday account</Fragment>
+ * 	<h2 slot="header">Everyday account</h2>
+ * 	<Fragment slot="body">Available balance: $12,480.32</Fragment>
+ * 	<button slot="actions" type="button">More actions</button>
+ * </Card>
+ */
+import '@tosic/uikit-core/structure/card.css';
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { findContent, requireContent } from '../../internal/slots.js';
+import CardBody from './CardBody.astro';
+import CardFooter from './CardFooter.astro';
+import CardHeader from './CardHeader.astro';
+import type { CardProps } from './types.js';
+
+type Props = CardProps;
+
+const {
+	variant = 'outlined',
+	size = 'medium',
+	href,
+	download,
+	hreflang,
+	ping,
+	referrerpolicy,
+	rel,
+	target,
+	type,
+	...rest
+} = Astro.props;
+const linked = href !== undefined;
+const media = await findContent('Card', Astro.slots, 'media');
+const header = await findContent('Card', Astro.slots, 'header');
+const body = await findContent('Card', Astro.slots, 'body');
+const footer = await findContent('Card', Astro.slots, 'footer');
+const children = await findContent('Card', Astro.slots, 'default');
+
+if (body && children) {
+	throw new Error('Card: give the content as the "body" slot or between its tags, not both.');
+}
+
+if (!body && !children) {
+	throw new Error('Card: content is required, as the "body" slot or between its tags.');
+}
+
+if (children && (media || header || footer)) {
+	throw new Error('Card: the "media", "header" and "footer" slots need the "body" slot.');
+}
+
+const label = await (linked ? requireContent : findContent)('Card', Astro.slots, 'label');
+const actions = await findContent('Card', Astro.slots, 'actions');
+
+if (!linked && (label || actions)) {
+	throw new Error('Card: the "label" and "actions" slots need "href".');
+}
+
+const root = attributes(rest, {
+	'data-ui-card': '',
+	'data-variant': variant,
+	'data-size': size,
+	'data-linked': linked ? '' : undefined
+});
+const anchor = { href, download, hreflang, ping, referrerpolicy, rel, target, type };
+---
+
+<div {...root}>
+	{media && (
+		<div data-ui-card-media="">
+			<Content of={media} />
+		</div>
+	)}
+	{header && (
+		<CardHeader>
+			<Content of={header} />
+		</CardHeader>
+	)}
+	{body && (
+		<CardBody>
+			<Content of={body} />
+		</CardBody>
+	)}
+	{footer && (
+		<CardFooter>
+			<Content of={footer} />
+		</CardFooter>
+	)}
+	{children && <Content of={children} />}
+	{linked && label && (
+		<a {...anchor} data-ui-card-link="">
+			<span data-ui-card-link-label="">
+				<Content of={label} />
+			</span>
+		</a>
+	)}
+	{actions && (
+		<div data-ui-card-actions="">
+			<Content of={actions} />
+		</div>
+	)}
+</div>

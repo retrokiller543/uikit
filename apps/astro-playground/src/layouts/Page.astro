@@ -1,5 +1,8 @@
 ---
-/** The HTML around every page. It adds no styles or scripts, so a page has only its components'. */
+/**
+ * The HTML around every page. It adds no styles or scripts, so a page has only its components'. A
+ * page that needs something in `<head>` puts it in the `head` slot.
+ */
 type Props = {
 	/** Title of the document, and its heading. */
 	title: string;
@@ -14,6 +17,7 @@ const { title } = Astro.props;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
+		<slot name="head" />
 	</head>
 	<body>
 		<main>

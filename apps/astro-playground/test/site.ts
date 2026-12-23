@@ -27,12 +27,17 @@ export async function componentNames(): Promise<string[]> {
 	return Object.keys(manifest.exports).map((subpath) => subpath.replace('./', ''));
 }
 
+/** Builds the playground with `astro build` into `outDir`. */
+export async function buildInto(outDir: string): Promise<void> {
+	await run('pnpm', ['exec', 'astro', 'build', '--outDir', outDir], { cwd: root });
+}
+
 /** Builds the playground with `astro build` and reads its pages, keyed by path: `''`, `badge`. */
 export async function buildSite(): Promise<Map<string, Page>> {
 	const outDir = await mkdtemp(join(tmpdir(), 'astro-playground-'));
 
 	try {
-		await run('pnpm', ['exec', 'astro', 'build', '--outDir', outDir], { cwd: root });
+		await buildInto(outDir);
 
 		const files = await readdir(outDir, { recursive: true });
 		const pages = files.filter((file) => file.endsWith('index.html'));

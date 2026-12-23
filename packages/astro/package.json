@@ -14,7 +14,9 @@
 	"exports": {
 		"./badge": "./src/components/badge/index.ts",
 		"./banner": "./src/components/banner/index.ts",
+		"./button": "./src/components/button/index.ts",
 		"./callout": "./src/components/callout/index.ts",
+		"./card": "./src/components/card/index.ts",
 		"./empty-state": "./src/components/empty-state/index.ts",
 		"./meter": "./src/components/meter/index.ts",
 		"./page-header": "./src/components/page-header/index.ts",

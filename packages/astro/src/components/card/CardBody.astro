@@ -1,0 +1,26 @@
+---
+/**
+ * The primary region of a Card, for manual composition: a `<div>` marked `data-ui-card-body`. A theme
+ * owns its padding and any divider. Card renders the same part itself when given a `body` slot.
+ *
+ * The content is the default slot and is required. Attributes and `class` go to the `<div>`.
+ *
+ * @component
+ * @example
+ * <Card>
+ * 	<CardBody>Content</CardBody>
+ * </Card>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { requireContent } from '../../internal/slots.js';
+import type { CardBodyProps } from './types.js';
+
+type Props = CardBodyProps;
+
+const content = await requireContent('CardBody', Astro.slots, 'default');
+---
+
+<div {...attributes(Astro.props, { 'data-ui-card-body': '' })}>
+	<Content of={content} />
+</div>

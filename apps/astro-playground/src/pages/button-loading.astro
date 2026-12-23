@@ -1,0 +1,10 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import LoadingButtons from '../components/LoadingButtons.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Button loading">
+	<ClientRouter slot="head" />
+	<LoadingButtons other="/button-loading-next" />
+</Page>

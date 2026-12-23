@@ -20,6 +20,7 @@
 		"./floating": "./src/floating/index.ts",
 		"./markup": "./src/markup/index.ts",
 		"./overlays": "./src/overlays/index.ts",
+		"./structure/card.css": "./src/structure/card.css",
 		"./structure/skeleton.css": "./src/structure/skeleton.css",
 		"./structure/spinner.css": "./src/structure/spinner.css"
 	},
@@ -62,6 +63,7 @@
 				"types": "./dist/overlays/index.d.ts",
 				"default": "./dist/overlays/index.js"
 			},
+			"./structure/card.css": "./dist/structure/card.css",
 			"./structure/skeleton.css": "./dist/structure/skeleton.css",
 			"./structure/spinner.css": "./dist/structure/spinner.css"
 		}

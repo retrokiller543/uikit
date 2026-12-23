@@ -1,0 +1,19 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+
+type Props = {
+	/** Path of the other page, reached through `<ClientRouter />`. */
+	other: string;
+};
+
+const { other } = Astro.props;
+---
+
+<form>
+	<input name="note" aria-label="Note" />
+	<Button label="Saving" type="submit" loading />
+</form>
+<form>
+	<Button label="Send" type="submit" />
+</form>
+<a href={other}>Other page</a>

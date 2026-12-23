@@ -1,0 +1,24 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Card, CardBody, CardFooter, CardHeader } from './index.js';
+---
+
+<Card variant="elevated" size="small" id="account" class="custom" data-row="1">
+	<CardHeader class="custom">Title</CardHeader>
+	<CardBody>Content</CardBody>
+	<CardFooter>Footer</CardFooter>
+</Card>
+<Card href="/x" target="_blank" rel="noopener" download="statement.csv">
+	<Fragment slot="label">Open</Fragment>
+	<Fragment slot="body">Content</Fragment>
+</Card>
+{/* @ts-expect-error not a variant */}
+<Card variant="flat">Content</Card>
+{/* @ts-expect-error not a size */}
+<Card size="huge">Content</Card>
+{/* @ts-expect-error only a linked card has an anchor to target */}
+<Card target="_blank">Content</Card>
+{/* @ts-expect-error only a linked card has an anchor to download */}
+<Card download="statement.csv">Content</Card>
+{/* @ts-expect-error not an attribute of a div */}
+<CardBody href="/x">Content</CardBody>
