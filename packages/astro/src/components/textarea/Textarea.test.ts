@@ -2,7 +2,7 @@ import { expectContract } from '@tosic/uikit-contract/testing';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
-import { render, renderRoot } from '../../test/render.js';
+import { renderRoot } from '../../test/render.js';
 import { Textarea } from './index.js';
 
 /** The text area and the text a browser shows in it. */

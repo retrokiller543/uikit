@@ -298,6 +298,7 @@ disabled.
 **T7.** Notes for people who add a component moved from the README to `packages/astro/CONTRIBUTING.md`,
 which does not ship. A playground test compares every `astro` example of the README with a page in
 `src/pages/readme/`. Writing it showed that 12 components dropped content between their tags without an
-error; all components that take none now throw. The Docs pages of the Astro Storybook show each story
+error; all components that take none now throw. EmptyState and PageHeader check this before their
+declarations, so that the hint comes before "title is required". The Docs pages of the Astro Storybook show each story
 once, because a second copy repeated its ids. The three checks for blank and repeated ids in core stay
 separate: a shared function made each entry exceed its size budget.

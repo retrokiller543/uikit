@@ -1,7 +1,7 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
-import { render, renderRoot } from '../../test/render.js';
+import { renderRoot } from '../../test/render.js';
 import { texts } from '../../test/text.js';
 import { Select } from './index.js';
 
