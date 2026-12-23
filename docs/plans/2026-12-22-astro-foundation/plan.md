@@ -234,7 +234,7 @@ None
   - [x] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
     T6.1, T6.2; files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`,
     `apps/astro-storybook/stories/`; done when: `just check test` passes
-- [ ] **T7 — Package README and tidying** — tier: standard; depends on: T6;
+- [x] **T7 — Package README and tidying** — tier: standard; depends on: T6;
   files: `packages/astro/README.md`, `README.md`, `AGENTS.md`, and what the gates below defer;
   the README explains installing, slots, templates, ids (server islands and partials included),
   theming native state, scripts and events, and the differences from Svelte;
