@@ -1,6 +1,7 @@
+import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect } from 'vitest';
 import type { ContainerRenderOptions } from 'astro/container';
-import { renderRoot, type Component } from './render.js';
+import { render, renderRoot, type Component } from './render.js';
 
 /**
  * Renders a component with an id, a class, a data attribute and `slot` next to the given `options`,
@@ -47,4 +48,33 @@ export async function expectNativeValueSemantics(
 	expect(root.getAttributeNames().filter((name) => name in dropped)).toEqual([]);
 
 	return root;
+}
+
+/**
+ * Checks that a component with an `announcement` prop may have blank content only when it is
+ * `polite`: it then renders the `status` role with an empty `part`, keeping to its contract, and
+ * otherwise throws, naming itself as `name`. The contract and `part` are `name` in lower case.
+ */
+export async function expectPoliteMayBeEmpty(
+	component: Component,
+	{ name, part, props = {} }: { name: string; part: string; props?: Record<string, unknown> }
+): Promise<void> {
+	const contract = name.toLowerCase();
+
+	for (const slots of [{}, { default: '  ' }]) {
+		const root = await renderRoot(component, {
+			slots,
+			props: { ...props, announcement: 'polite' }
+		});
+
+		expect(root.getAttribute('role')).toBe('status');
+		expect(root.querySelector(`[data-ui-${contract}-${part}]`)?.innerHTML).toBe('');
+		expectContract(root, contract);
+
+		for (const announcement of ['none', 'assertive']) {
+			await expect(render(component, { slots, props: { ...props, announcement } })).rejects.toThrow(
+				`${name}: content is required between its tags.`
+			);
+		}
+	}
 }

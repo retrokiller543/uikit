@@ -35,3 +35,8 @@ export async function renderRoot(
 
 	return root;
 }
+
+/** The ids in `body`, in document order. */
+export function idsIn(body: Element): string[] {
+	return [...body.querySelectorAll('[id]')].map((element) => element.id);
+}

@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import Ids from '../test/fixtures/Ids.astro';
-import { render } from '../test/render.js';
+import { idsIn, render } from '../test/render.js';
 
 const config = vi.hoisted(() => ({ base: '/', serverIslandRoutePrefix: '/_server-islands/' }));
 
@@ -18,7 +18,7 @@ const counted = ['ui-field-1', 'ui-field-2', 'ui-list-1'];
 async function renderIds(path: string): Promise<string[]> {
 	const body = await render(Ids, { request: new Request(`https://example.com${path}`) });
 
-	return [...body.querySelectorAll('[id]')].map((element) => element.id);
+	return idsIn(body);
 }
 
 beforeEach(() => {

@@ -4,7 +4,7 @@ import Forwarding from '../test/fixtures/Forwarding.astro';
 import FunctionChildren from '../test/fixtures/FunctionChildren.astro';
 import Slotted from '../test/fixtures/Slotted.astro';
 import SlottedIds from '../test/fixtures/SlottedIds.astro';
-import { render, renderRoot } from '../test/render.js';
+import { idsIn, render, renderRoot } from '../test/render.js';
 import { uid } from './ids.js';
 import { rejectContent } from './slots.js';
 
@@ -69,7 +69,7 @@ test('slots a wrapper forwards without content count as not given', async () => 
 test('renders a slot once, so components in it take their ids once', async () => {
 	const request = new Request('https://example.com/');
 	const body = await render(SlottedIds, { request });
-	const ids = [...body.querySelectorAll('[id]')].map((element) => element.id);
+	const ids = idsIn(body);
 
 	expect(ids).toEqual(['ui-field-1', 'ui-field-2', 'ui-list-1']);
 	expect(uid(request, 'field')).toBe('ui-field-3');
