@@ -194,7 +194,7 @@ None
   subpath has a stories file;
   done when: both Storybooks build, story tests pass in both, and switching theme, scheme and
   palette works in the Astro one
-- [ ] **T4 — Content components** (GENERAL-1, GENERAL-18) — done when: contract tests, stories and
+- [x] **T4 — Content components** (GENERAL-1, GENERAL-18) — done when: contract tests, stories and
   the playground build pass for all of them
   - [x] **T4.1 — Callout, Banner, EmptyState, PageHeader** — tier: standard; depends on: T3;
     files: `packages/astro/src/components/{callout,banner,empty-state,page-header}/`, their stories;
@@ -203,7 +203,7 @@ None
     depends on: T3; files: `packages/astro/src/components/{spinner,progress-bar,meter,skeleton,tag}/`,
     their stories, `packages/core/src/structure/`;
     done when: `pnpm --filter @tosic/uikit-astro test` passes, with `value={0}` rendered
-  - [ ] **T4.3 — Package exports and playground pages** — tier: junior; depends on: T4.1, T4.2;
+  - [x] **T4.3 — Package exports and playground pages** — tier: junior; depends on: T4.1, T4.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
 - [ ] **T5 — Structure components** (GENERAL-1, GENERAL-18) — depends on: T4; done when: contract
