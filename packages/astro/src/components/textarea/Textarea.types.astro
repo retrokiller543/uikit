@@ -1,0 +1,10 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Textarea } from './index.js';
+---
+
+<Textarea name="notes" rows={4} value="Checked." required />
+{/* @ts-expect-error the value is text */}
+<Textarea value={0} />
+{/* @ts-expect-error values are initial values only */}
+<Textarea defaultValue="a" />

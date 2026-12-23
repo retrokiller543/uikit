@@ -1,0 +1,22 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Select } from './index.js';
+
+const options = [
+	{ value: 'sek', label: 'Swedish krona' },
+	{ label: 'Euro area', options: [{ value: 'eur', label: 'Euro' }] }
+] as const;
+---
+
+<Select options={options} />
+<Select options={options} value="eur" placeholder="Pick one" name="currency" required disabled />
+{/* @ts-expect-error the options are required */}
+<Select />
+{/* @ts-expect-error the value is one of the options' */}
+<Select options={options} value="gbp" />
+{/* @ts-expect-error a Select holds one choice */}
+<Select options={options} multiple />
+{/* @ts-expect-error a Select is a dropdown */}
+<Select options={options} size={3} />
+{/* @ts-expect-error values are initial values only */}
+<Select options={options} defaultValue="sek" />
