@@ -3,7 +3,7 @@
  * A native `<input>` that keeps every attribute and the browser's form submission. `value` and
  * `checked` are what the server renders: the form submits them and resets to them. It has no
  * script, so read and change the value on the element itself. Inside a Field, spread the wiring
- * last.
+ * last. Content between the tags is not supported and throws.
  *
  * A theme styles `[data-ui-input]`.
  *
@@ -12,9 +12,12 @@
  * <Input type="email" name="email" value="ada@example.com" />
  */
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import type { InputProps } from './types.js';
 
 type Props = InputProps;
+
+await rejectContent('Input', Astro.slots, 'the text as "value"');
 ---
 
 <input {...attributes(Astro.props, { 'data-ui-input': '' })} />

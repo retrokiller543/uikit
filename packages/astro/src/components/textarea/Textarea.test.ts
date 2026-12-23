@@ -47,12 +47,6 @@ test.each(['\nSecond line', '\r\nSecond line'])(
 	}
 );
 
-test('throws for content between its tags', async () => {
-	await expect(render(Textarea, { slots: { default: 'kept text' } })).rejects.toThrow(
-		'Textarea: pass the text as "value", not between its tags.'
-	);
-});
-
 test('forwards class and attributes to the textarea and leaves slot out', async () => {
 	await expectForwarded(Textarea);
 });

@@ -171,10 +171,9 @@ Button and Checkbox unless `aria-label` or `aria-labelledby` names the element. 
 slot or content between the tags, not both. `header`, `footer` and `media` need `body`. `label` and
 `actions` need `href`, and `href` needs `label`.
 
-Button, Checkbox, Switch, RadioGroup, CheckboxGroup, Select and Textarea take no content between
-their tags and throw if they get some. Breadcrumbs, EmptyState, Input, Meter, PageHeader,
-ProgressBar, Separator, Skeleton, SkeletonLines, Spinner, Steps and ValidationSummary do not render
-it either, but drop it without an error.
+Only Badge, Banner, Callout, Card, CardHeader, CardBody, CardFooter, Field and Tag take content
+between their tags, which for Field is a function. All other components throw if they get some,
+unless it is blank.
 
 ## Templates
 

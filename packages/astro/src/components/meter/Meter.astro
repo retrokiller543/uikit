@@ -3,7 +3,8 @@
  * A scalar measurement within a known range, as a native `<meter>`, so assistive technology
  * announces a meter with its value, minimum and maximum. Use it for gauges such as storage or
  * budget use, not for task completion (use ProgressBar). `value` is required; `min`, `max`, `low`,
- * `high` and `optimum` keep their native threshold meaning.
+ * `high` and `optimum` keep their native threshold meaning. Content between the tags, such as native
+ * fallback text, is not supported and throws.
  *
  * Give it exactly one accessible name, with `aria-label` or `aria-labelledby`. Role and ARIA value
  * attributes are native and cannot be set. Other attributes and `class` go to the element. The
@@ -15,6 +16,7 @@
  */
 import { attributes } from '../../internal/attributes.js';
 import { nativeValueAttributes } from '../../internal/owned.js';
+import { rejectContent } from '../../internal/slots.js';
 import type { MeterProps } from './types.js';
 
 type Props = MeterProps;
@@ -30,6 +32,8 @@ const root = attributes(rest, {
 	...nativeValueAttributes,
 	'data-ui-meter': ''
 });
+
+await rejectContent('Meter', Astro.slots, 'the measurement as "value"');
 ---
 
 <meter {...root}></meter>

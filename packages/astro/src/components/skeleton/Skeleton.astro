@@ -9,8 +9,8 @@
  * element of a direct `<template data-ui-skeleton-template>` become generated collection
  * placeholders.
  *
- * The block takes no content and no label: it is always `aria-hidden`, so expose the loading state
- * on the container. `shape` is exposed as `data-shape`; the theme draws the fill and the radius.
+ * The block takes no content (content between the tags throws) and no label: it is always
+ * `aria-hidden`, so expose the loading state on the container. `shape` is exposed as `data-shape`; the theme draws the fill and the radius.
  * `class`, `style` and other attributes go to the root `<span>`.
  *
  * @component
@@ -20,6 +20,7 @@
 import '@tosic/uikit-core/structure/skeleton.css';
 import { cssLength } from '@tosic/uikit-core/markup';
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import { styles } from '../../internal/styles.js';
 import type { SkeletonProps } from './types.js';
 
@@ -38,6 +39,8 @@ const root = attributes(rest, {
 		'--ui-skeleton-min-width': cssLength(minWidth)
 	})
 });
+
+await rejectContent('Skeleton', Astro.slots);
 ---
 
 <span {...root}></span>

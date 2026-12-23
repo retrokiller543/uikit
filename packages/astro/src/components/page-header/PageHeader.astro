@@ -9,6 +9,8 @@
  * document order is that one, so reading and tabbing reach the title before the controls. A theme
  * decides where they sit.
  *
+ * Content goes in these slots: content between the tags is not supported and throws.
+ *
  * Other attributes and `class` go to the `<header>`.
  *
  * @component
@@ -21,10 +23,12 @@
  */
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { findContent, rejectContent, requireContent } from '../../internal/slots.js';
 import type { PageHeaderProps } from './types.js';
 
 type Props = PageHeaderProps;
+
+await rejectContent('PageHeader', Astro.slots, 'the heading as the "title" slot');
 
 const breadcrumbs = await findContent('PageHeader', Astro.slots, 'breadcrumbs');
 const eyebrow = await findContent('PageHeader', Astro.slots, 'eyebrow');

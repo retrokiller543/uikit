@@ -10,6 +10,8 @@
  * assistive technology, so anything informative belongs in `description`. Actions should help the
  * user resolve the empty condition.
  *
+ * Content goes in these slots: content between the tags is not supported and throws.
+ *
  * Other attributes and `class` go to the root `<div>`.
  *
  * @component
@@ -21,12 +23,15 @@
  */
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { findContent, rejectContent, requireContent } from '../../internal/slots.js';
 import type { EmptyStateProps } from './types.js';
 
 type Props = EmptyStateProps;
 
 const { title, headingLevel = 2, ...rest } = Astro.props;
+
+await rejectContent('EmptyState', Astro.slots, 'the text as the "description" slot');
+
 const illustration = await findContent('EmptyState', Astro.slots, 'illustration');
 const heading = await requireContent('EmptyState', Astro.slots, 'title', { prop: title });
 const description = await findContent('EmptyState', Astro.slots, 'description');

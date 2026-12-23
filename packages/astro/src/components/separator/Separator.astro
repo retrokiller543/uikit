@@ -2,7 +2,7 @@
 /**
  * A thematic break between sections or groups of controls: a native `<hr>`, so assistive technology
  * announces it as a separator. `orientation="vertical"` sets `aria-orientation` for a separator
- * inside a row.
+ * inside a row. Content between the tags is not supported and throws.
  *
  * The component ships no CSS. A theme draws the line and the space around it from
  * `[data-ui-separator]` and `[data-orientation]`; unstyled, it is the browser's default rule. Other
@@ -14,6 +14,7 @@
  * <Separator orientation="vertical" />
  */
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import type { SeparatorProps } from './types.js';
 
 type Props = SeparatorProps;
@@ -24,6 +25,8 @@ const own = {
 	'data-ui-separator': '',
 	'data-orientation': orientation
 };
+
+await rejectContent('Separator', Astro.slots);
 ---
 
 <hr {...attributes(rest, own)} />

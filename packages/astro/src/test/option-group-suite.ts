@@ -147,11 +147,10 @@ export function describeOptionGroup({
 		await expectForwarded(component, { props: { legend: 'Currency', options } });
 	});
 
-	test('throws without a legend, for content between its tags and for bad values', async () => {
+	test('throws without a legend and for bad values', async () => {
 		await expect(renderGroup({ legend: undefined })).rejects.toThrow(
 			`${name}: "legend" is required.`
 		);
-		await expect(renderGroup({}, { default: '<input>' })).rejects.toThrow(`${name}: pass`);
 		await expect(
 			render(component, { props: { legend: 'A', options: [{ value: ' ', label: 'Blank' }] } })
 		).rejects.toThrow(`A ${name} option needs a non-empty value.`);

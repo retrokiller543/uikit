@@ -1,0 +1,13 @@
+---
+/** A wrapper of any component that passes on its default and `title` slots, given or not. */
+import type { Component } from '../render.js';
+
+type Props = { of: Component; props: Record<string, unknown> };
+
+const { of: Wrapped, props } = Astro.props;
+---
+
+<Wrapped {...props}>
+	<slot />
+	<slot name="title" slot="title" />
+</Wrapped>

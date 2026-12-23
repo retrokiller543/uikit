@@ -66,9 +66,6 @@ test('takes its label from the slot', async () => {
 	expect(root.querySelector('label > em')?.textContent).toBe('Notify');
 });
 
-test('throws without a label and for content between its tags', async () => {
+test('throws without a label', async () => {
 	await expect(renderSwitch({ label: undefined })).rejects.toThrow('Switch: "label" is required.');
-	await expect(renderSwitch({}, { default: 'Notify' })).rejects.toThrow(
-		'Switch: pass the label as the "label" prop or slot, not between its tags.'
-	);
 });

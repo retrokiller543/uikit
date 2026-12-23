@@ -87,14 +87,6 @@ test('renders an empty list of options', async () => {
 	expectContract(select, 'select');
 });
 
-test('throws for options written between its tags', async () => {
-	const slots = { default: '<option value="sek">Swedish krona</option>' };
-
-	await expect(render(Select, { props: { options }, slots })).rejects.toThrow(
-		'Select: pass the choices as "options", not between its tags.'
-	);
-});
-
 test('forwards class and attributes to the select and leaves slot out', async () => {
 	await expectForwarded(Select, { props: { options } });
 });

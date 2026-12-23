@@ -93,3 +93,11 @@ test('rejects content between the tags, naming the component and what to pass', 
 		'Meter: pass it as "value", not between its tags.'
 	);
 });
+
+test('says that a component with nothing to pass takes no content', async () => {
+	const slots = { has: () => true, render: async () => '<b>7</b>' };
+
+	await expect(rejectContent('Separator', slots)).rejects.toThrow(
+		'Separator: takes no content between its tags.'
+	);
+});

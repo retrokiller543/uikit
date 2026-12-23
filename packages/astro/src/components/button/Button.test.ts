@@ -122,12 +122,6 @@ test.each([{}, { label: ' ' }, { 'aria-label': '  ' }, { href: '/x' }])(
 	}
 );
 
-test('throws for content between the tags', async () => {
-	await expect(
-		render(Button, { props: { label: 'Save' }, slots: { default: 'Save' } })
-	).rejects.toThrow('Button: pass the label as the "label" prop or slot, not between its tags.');
-});
-
 test('throws for a label given twice', async () => {
 	await expect(
 		render(Button, { props: { label: 'Save' }, slots: { label: 'Save' } })
