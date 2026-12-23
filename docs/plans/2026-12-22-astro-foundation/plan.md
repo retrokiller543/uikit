@@ -239,7 +239,7 @@ None
   the README explains installing, slots, templates, ids (server islands and partials included),
   theming native state, scripts and events, and the differences from Svelte;
   done when: every README example is a playground page that builds, and `just check test` passes
-- [ ] **Review** — `workflow:review` passes on the whole change
+- [x] **Review** — `workflow:review` passes on the whole change
 
 ## Deviations
 
