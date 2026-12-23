@@ -69,5 +69,15 @@ Tests share the checks of `src/test/expect.ts`: use `expectForwarded` for what r
 Blank content, such as a forwarded slot nobody filled, counts as not given. For content that is a
 function, pass its arguments: `{ args: [control] }`.
 
+Field takes such a function, which renders its control:
+
+```astro
+<Field label="Email">{(control: FieldControlProps) => <Input type="email" {...control} />}</Field>
+```
+
+The function must be all there is between the tags. With another expression beside it, Astro does
+not pass the arguments and Field throws. Markup or text beside it is dropped without an error, so put
+it in the `label` or `description` slot instead.
+
 Code that needs a browser is tested in `*.browser.test.ts`, which runs in Chromium. Other tests run
 in Node.

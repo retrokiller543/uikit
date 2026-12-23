@@ -14,6 +14,10 @@ export type ContentOptions = {
 	/**
 	 * Arguments for a slot whose content is a function, as in `{(control) => <input {...control} />}`.
 	 * Always give them for such a slot: without them Astro calls the function with none.
+	 *
+	 * Such a slot may hold only the function. With another expression beside it, Astro ignores the
+	 * arguments, and markup or text beside it is dropped. Neither is reported, so a component that
+	 * needs the function called has to check that it was.
 	 */
 	args?: unknown[];
 };
