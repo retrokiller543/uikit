@@ -1,0 +1,14 @@
+---
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Validation summary">
+	<ValidationSummary issues={[{ targetId: 'name', label: 'Name', message: 'Enter a name.' }]} />
+	<form>
+		<p>
+			<label for="name">Name</label>
+			<input id="name" name="name" required />
+		</p>
+	</form>
+</Page>

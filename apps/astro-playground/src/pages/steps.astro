@@ -1,0 +1,15 @@
+---
+import { Steps } from '@tosic/uikit-astro/steps';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Steps">
+	<Steps
+		aria-label="Order progress"
+		steps={[
+			{ id: 'placed', label: 'Placed', status: 'complete' },
+			{ id: 'packed', label: 'Packed', status: 'current' },
+			{ id: 'shipped', label: 'Shipped', status: 'upcoming' }
+		]}
+	/>
+</Page>

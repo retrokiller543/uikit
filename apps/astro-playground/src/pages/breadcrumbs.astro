@@ -1,0 +1,15 @@
+---
+import { Breadcrumbs } from '@tosic/uikit-astro/breadcrumbs';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Breadcrumbs">
+	<Breadcrumbs
+		aria-label="Breadcrumb"
+		items={[
+			{ id: 'home', label: 'Home', href: '/' },
+			{ id: 'accounts', label: 'Accounts', href: '/' },
+			{ id: 'checking', label: 'Checking account' }
+		]}
+	/>
+</Page>

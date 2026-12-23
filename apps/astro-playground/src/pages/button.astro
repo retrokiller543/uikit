@@ -1,0 +1,20 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Button">
+	<p>
+		<Button label="Save changes" type="submit" />
+	</p>
+	<p>
+		<Button aria-label="Add transaction" shape="circle">
+			<svg slot="icon" viewBox="0 0 20 20" aria-hidden="true">
+				<path d="M10 4v12M4 10h12" />
+			</svg>
+		</Button>
+	</p>
+	<p>
+		<Button label="View transactions" href="/" />
+	</p>
+</Page>

@@ -1,13 +1,20 @@
 ---
 import { Badge } from '@tosic/uikit-astro/badge';
+import { Breadcrumbs } from '@tosic/uikit-astro/breadcrumbs';
 import { Button } from '@tosic/uikit-astro/button';
 import { PageHeader } from '@tosic/uikit-astro/page-header';
 ---
 
 <PageHeader>
-	<nav slot="breadcrumbs" aria-label="Breadcrumb">
-		<a href="#home">Home</a> / <a href="#accounts">Accounts</a>
-	</nav>
+	<Breadcrumbs
+		slot="breadcrumbs"
+		aria-label="Breadcrumb"
+		items={[
+			{ id: 'home', label: 'Home', href: '#home' },
+			{ id: 'accounts', label: 'Accounts', href: '#accounts' },
+			{ id: 'checking', label: 'Checking account' }
+		]}
+	/>
 	<Fragment slot="eyebrow">Banking</Fragment>
 	<h1 slot="title">Checking account</h1>
 	<Fragment slot="description">Everyday spending, paid out of your salary.</Fragment>
