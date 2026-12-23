@@ -2,10 +2,12 @@ import {
 	ValidationSummary,
 	type ValidationSummaryProps
 } from '@tosic/uikit-astro/validation-summary';
+import { exampleSource } from '../source.ts';
 import type { Meta, Story } from '../story.ts';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import CustomContentExample from './validation-summary/CustomContent.astro';
 import customContentSource from './validation-summary/CustomContent.astro?raw';
+import issueSource from './validation-summary/Issue.astro?raw';
 import FormExample from './validation-summary/Form.astro';
 import formSource from './validation-summary/Form.astro?raw';
 
@@ -33,7 +35,9 @@ export const FormWithNavigation: Story<ValidationSummaryProps> = {
 		const canvas = within(canvasElement);
 		const target = canvas.getByRole('textbox', { name: 'Opening balance' });
 
-		canvasElement.addEventListener('click', (event) => event.preventDefault());
+		canvasElement
+			.querySelector('form')!
+			.addEventListener('click', (event) => event.preventDefault());
 		await waitFor(async () => {
 			await userEvent.click(canvas.getByRole('link', { name: /Opening balance/ }));
 			expect(document.activeElement).toBe(target);
@@ -43,5 +47,14 @@ export const FormWithNavigation: Story<ValidationSummaryProps> = {
 
 export const CustomContent: Story<ValidationSummaryProps> = {
 	render: () => ({ component: CustomContentExample }),
-	parameters: { docs: { source: { code: customContentSource } } }
+	parameters: {
+		docs: {
+			source: {
+				code: exampleSource({
+					'CustomContent.astro': customContentSource,
+					'Issue.astro': issueSource
+				})
+			}
+		}
+	}
 };

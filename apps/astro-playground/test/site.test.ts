@@ -1,12 +1,12 @@
-import { beforeAll, expect, test } from 'vitest';
-import { buildSite, componentNames, type Page } from './site.js';
+import { beforeAll, expect, inject, test } from 'vitest';
+import { buildSite, componentNames, readSite, type Page } from './site.js';
 import { styledInSource } from './stylesheets.js';
 
 const names = await componentNames();
 let pages: Map<string, Page>;
 
 beforeAll(async () => {
-	pages = await buildSite();
+	pages = await readSite(inject('site'));
 });
 
 test.each(names)('%s has a page that renders it', (name) => {

@@ -1,6 +1,7 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
+import { parts } from '../../test/parts.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Button, type ButtonProps } from './index.js';
 
@@ -13,16 +14,6 @@ async function renderWithIcon(props: Record<string, unknown>) {
 	expectContract(button, 'button');
 
 	return button;
-}
-
-/** The parts of `button`, in order, such as `['icon', 'label']`. */
-function parts(button: Element) {
-	return [...button.children].map((child) =>
-		child
-			.getAttributeNames()
-			.join()
-			.replace(/.*data-ui-button-(\w+).*/, '$1')
-	);
 }
 
 test('renders a native button with defaults', async () => {
@@ -84,7 +75,7 @@ test.each(['start', 'end'])('puts the icon at the %s, hidden', async (iconPlacem
 	const button = await renderWithIcon({ label: 'Continue', iconPlacement });
 	const expected = iconPlacement === 'start' ? ['icon', 'label'] : ['label', 'icon'];
 
-	expect(parts(button)).toEqual(expected);
+	expect(parts(button, 'button')).toEqual(expected);
 	expect(button.querySelector('[data-ui-button-icon]')?.getAttribute('aria-hidden')).toBe('true');
 });
 
@@ -93,7 +84,7 @@ test.each([{ 'aria-label': 'Add' }, { 'aria-labelledby': 'heading' }])(
 	async (name) => {
 		const button = await renderWithIcon(name);
 
-		expect(parts(button)).toEqual(['icon']);
+		expect(parts(button, 'button')).toEqual(['icon']);
 		expect(button.hasAttribute('data-icon-only')).toBe(true);
 		expect(Object.entries(name).every(([key, value]) => button.getAttribute(key) === value)).toBe(
 			true
@@ -108,7 +99,7 @@ test.each([
 ])('loading replaces the icon by the spinner: %o', async ({ expected, ...props }) => {
 	const button = await renderWithIcon({ ...props, loading: true });
 
-	expect(parts(button)).toEqual(expected);
+	expect(parts(button, 'button')).toEqual(expected);
 	expect(button.querySelector('[data-ui-button-spinner]')?.getAttribute('aria-hidden')).toBe(
 		'true'
 	);

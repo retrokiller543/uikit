@@ -10,8 +10,10 @@
  *
  * A link points at its `targetId`, which may name a control, a label or the element around them.
  * A small script makes a click scroll to the target and focus its control; without it the link
- * still jumps there. Hidden tabs, dialogs and wizard steps are not revealed. To hear about an
- * activation, listen to the link's native `click`.
+ * still jumps there. A click the script cannot complete, such as one for a field in a closed
+ * `<details>`, is left to that jump, and so is a click with a modifier key. The script reveals no
+ * hidden tabs, dialogs or wizard steps. To hear about an activation, listen to the link's native
+ * `click`.
  *
  * The heading is the `title` prop or slot, and counts the issues when neither is given; passing
  * both throws. `headingLevel` picks the `<h2>` to `<h6>` element. The `issue` prop takes a

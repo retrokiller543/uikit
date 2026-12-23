@@ -1,32 +1,11 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { extname, join } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { buildInto } from './site.js';
+import type { Page } from 'playwright';
+import { expect, test } from 'vitest';
+import { useBrowser } from './browser.js';
 
-/** A made-up origin: the browser's requests are answered from the built files, with no server. */
-const origin = 'http://playground.test';
-let outDir: string;
-let browser: Browser;
+const open = useBrowser();
 
 /** What activating the buttons of the page led to. */
 type Activations = { clicks: number; submissions: number };
-
-/** Opens the page at `path` of the built site. */
-async function open(path: string): Promise<Page> {
-	const page = await browser.newPage();
-
-	await page.route(`${origin}/**`, (route) => {
-		const { pathname } = new URL(route.request().url());
-		const file = extname(pathname) ? pathname : join(pathname, 'index.html');
-
-		return route.fulfill({ path: join(outDir, file) });
-	});
-	await page.goto(origin + path);
-
-	return page;
-}
 
 /** Listens like an app does, on each button and its form, and cancels the submission. */
 async function record(page: Page): Promise<() => Promise<Activations>> {
@@ -61,17 +40,6 @@ async function changePage(page: Page): Promise<void> {
 
 	expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 }
-
-beforeAll(async () => {
-	outDir = await mkdtemp(join(tmpdir(), 'astro-playground-button-'));
-	await buildInto(outDir);
-	browser = await chromium.launch();
-});
-
-afterAll(async () => {
-	await browser?.close();
-	await rm(outDir, { recursive: true, force: true });
-});
 
 test.each(['on the first page', 'after a page change'])(
 	'a loading button ignores clicks and submits nothing %s',

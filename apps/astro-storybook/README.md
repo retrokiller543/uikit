@@ -20,7 +20,8 @@ PascalCase, and imports the component from `@tosic/uikit-astro/<name>`.
   framework removes attributes such as `data-*` from HTML in slots.
 - **An example file** for everything else, such as several components, components in slots, functions
   as children or layout around the component. Write it in `stories/components/<name>/`, render it with
-  `render: () => ({ component: Example })`, and show its `?raw` import as the story's source. Returning
+  `render: () => ({ component: Example })`, and show its `?raw` import as the story's source. When the
+  example has files of its own, such as templates, show them all with `exampleSource`. Returning
   the component itself does not work: `storybook build` then renders the meta's component instead.
 
 Set `component` in the meta only: `storybook build` leaves out stories that override it.

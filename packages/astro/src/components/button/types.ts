@@ -34,6 +34,8 @@ export type ActionButtonProps = HTMLAttributes<'button'> &
 	ButtonContentProps & {
 		/** Absent on a button: supplying `href` makes it a link. */
 		href?: never;
+		/** Native button type. Defaults to `"button"` so the button never submits a form by accident. @default 'button' */
+		type?: HTMLAttributes<'button'>['type'];
 		/**
 		 * Shows the spinner part in place of the icon and sets `aria-busy`, `aria-disabled` and
 		 * `data-loading`. Clicks are ignored while `data-loading` is set. @default false

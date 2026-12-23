@@ -1,6 +1,7 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
+import { parts } from '../../test/parts.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Card, CardBody, CardFooter, CardHeader } from './index.js';
 
@@ -13,20 +14,10 @@ const slots = {
 	footer: '<button type="button">View transactions</button>'
 };
 
-/** The part each child of `card` is, in order. */
-function parts(card: Element) {
-	return [...card.children].map((child) =>
-		child
-			.getAttributeNames()
-			.find((name) => name.startsWith('data-ui-card-'))
-			?.replace('data-ui-card-', '')
-	);
-}
-
 test('renders the slots in their parts, in order', async () => {
 	const card = await renderRoot(Card, { slots });
 
-	expect(parts(card)).toEqual(['media', 'header', 'body', 'footer']);
+	expect(parts(card, 'card')).toEqual(['media', 'header', 'body', 'footer']);
 	expect(card.querySelector('[data-ui-card-header]')?.innerHTML.trim()).toBe(slots.header);
 	expect(card.getAttribute('data-variant')).toBe('outlined');
 	expect(card.getAttribute('data-size')).toBe('medium');
@@ -75,7 +66,7 @@ test('with href is a stretched link named by its label, with actions beside it',
 	const anchor = card.querySelector('a')!;
 
 	expect(card.hasAttribute('data-linked')).toBe(true);
-	expect(parts(card)).toEqual(['body', 'link', 'actions']);
+	expect(parts(card, 'card')).toEqual(['body', 'link', 'actions']);
 	expect(anchor.getAttribute('href')).toBe(link.href);
 	expect(anchor.getAttribute('target')).toBe('_blank');
 	expect(anchor.getAttribute('rel')).toBe('noopener');
@@ -113,5 +104,5 @@ test.each([
 	const rendering = render(Card, { props, slots });
 
 	await expect(rendering).rejects.toThrow(/^Card: /);
-	await expect(render(Card, { props, slots })).rejects.toThrow(message);
+	await expect(rendering).rejects.toThrow(message);
 });

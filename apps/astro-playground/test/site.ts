@@ -39,20 +39,24 @@ export async function buildSite(): Promise<Map<string, Page>> {
 	try {
 		await buildInto(outDir);
 
-		const files = await readdir(outDir, { recursive: true });
-		const pages = files.filter((file) => file.endsWith('index.html'));
-
-		return new Map(
-			await Promise.all(
-				pages.map(
-					async (file) =>
-						[file.replace(/\/?index\.html$/, ''), await readPage(outDir, file)] as const
-				)
-			)
-		);
+		return await readSite(outDir);
 	} finally {
 		await rm(outDir, { recursive: true, force: true });
 	}
+}
+
+/** Reads the pages of a built playground, keyed like those of {@link buildSite}. */
+export async function readSite(outDir: string): Promise<Map<string, Page>> {
+	const files = await readdir(outDir, { recursive: true });
+	const pages = files.filter((file) => file.endsWith('index.html'));
+
+	return new Map(
+		await Promise.all(
+			pages.map(
+				async (file) => [file.replace(/\/?index\.html$/, ''), await readPage(outDir, file)] as const
+			)
+		)
+	);
 }
 
 async function readPage(outDir: string, file: string): Promise<Page> {

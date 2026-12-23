@@ -1,7 +1,9 @@
 import { Steps, type StepsProps } from '@tosic/uikit-astro/steps';
+import { exampleSource } from '../source.ts';
 import type { Meta, Story } from '../story.ts';
 import TemplatesExample from './steps/Templates.astro';
 import templatesSource from './steps/Templates.astro?raw';
+import summarySource from './steps/Summary.astro?raw';
 
 const meta: Meta<StepsProps> = {
 	title: 'Components/Steps',
@@ -42,5 +44,14 @@ export const AllStatuses: Story<StepsProps> = {
 
 export const Templates: Story<StepsProps> = {
 	render: () => ({ component: TemplatesExample }),
-	parameters: { docs: { source: { code: templatesSource } } }
+	parameters: {
+		docs: {
+			source: {
+				code: exampleSource({
+					'Templates.astro': templatesSource,
+					'Summary.astro': summarySource
+				})
+			}
+		}
+	}
 };

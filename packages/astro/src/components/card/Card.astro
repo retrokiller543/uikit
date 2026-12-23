@@ -60,6 +60,8 @@ const header = await findContent('Card', Astro.slots, 'header');
 const body = await findContent('Card', Astro.slots, 'body');
 const footer = await findContent('Card', Astro.slots, 'footer');
 const children = await findContent('Card', Astro.slots, 'default');
+const label = await (linked ? requireContent : findContent)('Card', Astro.slots, 'label');
+const actions = await findContent('Card', Astro.slots, 'actions');
 
 if (body && children) {
 	throw new Error('Card: give the content as the "body" slot or between its tags, not both.');
@@ -72,9 +74,6 @@ if (!body && !children) {
 if (children && (media || header || footer)) {
 	throw new Error('Card: the "media", "header" and "footer" slots need the "body" slot.');
 }
-
-const label = await (linked ? requireContent : findContent)('Card', Astro.slots, 'label');
-const actions = await findContent('Card', Astro.slots, 'actions');
 
 if (!linked && (label || actions)) {
 	throw new Error('Card: the "label" and "actions" slots need "href".');
