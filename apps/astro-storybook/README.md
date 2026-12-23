@@ -44,3 +44,5 @@ cannot render at build time, or says nothing.
 - `.storybook/indexer.ts` gives the index the `.astro` file behind each component. The framework
   leaves out stories whose component is imported from a package entry.
 - `.storybook/source.ts` corrects the import in generated snippets.
+- `.storybook/preview-head.html` defines `crypto.randomUUID`, which the framework calls and browsers
+  offer only on HTTPS and localhost.
