@@ -27,17 +27,25 @@ async function isRunning(url: string): Promise<boolean> {
 	}
 }
 
+/**
+ * The other Storybooks to show in the sidebar. Storybook checks refs only when it starts, and shows
+ * one that did not answer then as an error until it is restarted. So the Astro Storybook is listed
+ * only if it is already running.
+ */
+const runningRefs = async (
+	_: unknown,
+	{ configType }: { configType?: string }
+): Promise<Record<string, typeof astroStorybook>> =>
+	configType === 'DEVELOPMENT' && (await isRunning(astroStorybook.url))
+		? { astro: astroStorybook }
+		: {};
+
 const config: StorybookConfig = {
 	stories: ['../stories/**/*.stories.svelte'],
 	// Svelte CSF is built into the Svelte frameworks since Storybook 11; the addon must not be listed.
 	addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
 	framework: '@storybook/svelte-vite',
-	// Storybook checks refs only when it starts, and shows one that did not answer then as an error
-	// until it is restarted. So the Astro Storybook is listed only if it is already running.
-	refs: async (_, { configType }): Promise<Record<string, typeof astroStorybook>> =>
-		configType === 'DEVELOPMENT' && (await isRunning(astroStorybook.url))
-			? { astro: astroStorybook }
-			: {}
+	refs: runningRefs
 };
 
 export default config;

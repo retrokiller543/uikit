@@ -5,6 +5,9 @@
 	"exports": {
 		".": "./themes.ts",
 		"./toolbar": "./toolbar.ts",
+		"./parameters": "./parameters.ts",
+		"./names": "./names.ts",
+		"./chromium": "./chromium.ts",
 		"./preview.css": "./preview.css",
 		"./minimal/index.css": "./minimal/index.css",
 		"./upwell/index.css": "./upwell/index.css"

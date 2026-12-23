@@ -1,8 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
+import { chromium } from '@uikit-apps/storybook-themes/chromium';
 import { defineConfig } from 'vitest/config';
 
+// Every story runs in chromium, with axe set to `error` by the shared preview parameters.
 export default defineConfig({
 	test: {
 		projects: [
@@ -10,7 +11,6 @@ export default defineConfig({
 				test: { name: 'node', include: ['stories/**/*.test.ts', '.storybook/*.test.ts'] }
 			},
 			{
-				// Every story runs in chromium with the a11y addon's `test: 'error'` from preview.ts.
 				plugins: [
 					storybookTest({
 						configDir: fileURLToPath(new URL('.storybook', import.meta.url)),
@@ -19,12 +19,7 @@ export default defineConfig({
 				],
 				test: {
 					name: 'storybook',
-					browser: {
-						enabled: true,
-						headless: true,
-						provider: playwright(),
-						instances: [{ browser: 'chromium' }]
-					}
+					browser: chromium()
 				}
 			}
 		]

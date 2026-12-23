@@ -1,10 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
+import { chromium } from '@uikit-apps/storybook-themes/chromium';
 import { defineConfig } from 'vitest/config';
 
 // vitest.config.ts replaces vite.config.ts under Vitest, so the Svelte plugin is repeated here.
+// Theme tests hover real components, so they run in chromium. So does every story, with axe set to
+// `error` by the shared preview parameters.
 export default defineConfig({
 	plugins: [svelte()],
 	test: {
@@ -19,32 +21,20 @@ export default defineConfig({
 			},
 			{
 				extends: true,
-				// Theme tests hover real components, so they run in chromium.
 				test: {
 					name: 'theme',
 					include: ['themes/**/*.test.ts'],
-					browser: {
-						enabled: true,
-						headless: true,
-						provider: playwright(),
-						instances: [{ browser: 'chromium' }]
-					}
+					browser: chromium()
 				}
 			},
 			{
 				extends: true,
-				// Every story runs in chromium with the a11y addon's `test: 'error'` from preview.ts.
 				plugins: [
 					storybookTest({ configDir: fileURLToPath(new URL('.storybook', import.meta.url)) })
 				],
 				test: {
 					name: 'storybook',
-					browser: {
-						enabled: true,
-						headless: true,
-						provider: playwright(),
-						instances: [{ browser: 'chromium' }]
-					}
+					browser: chromium()
 				}
 			}
 		]

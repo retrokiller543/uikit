@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIndexer } from '@storybook/svelte/internal/svelte-csf/indexer';
+import { pascalCase } from '@uikit-apps/storybook-themes/names';
 import { describe, expect, test } from 'vitest';
 
 // Storybook only reports a story file it can't index when the whole app is built; indexing each
@@ -45,15 +46,15 @@ describe('stories', () => {
 	});
 
 	test('cover every component subpath', () => {
-		const pascal = (kebab: string) =>
-			kebab.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
 		const components = Object.values(manifest.exports).flatMap(
 			({ svelte }) => /\/components\/([^/]+)\/index\.ts$/.exec(svelte)?.[1] ?? []
 		);
 
 		expect(components).not.toHaveLength(0);
 		expect(stories).toEqual(
-			expect.arrayContaining(components.map((dir) => `components/${pascal(dir)}.stories.svelte`))
+			expect.arrayContaining(
+				components.map((dir) => `components/${pascalCase(dir)}.stories.svelte`)
+			)
 		);
 	});
 

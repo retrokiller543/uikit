@@ -36,6 +36,7 @@ export type StepsItemState = {
 
 /** The axis the steps run along, exposed as `data-orientation`. */
 export type StepsOrientation = 'horizontal' | 'vertical';
+
 /** The English status texts, used by Steps and StepFlow. */
 export const defaultStatusLabels: StepsStatusLabels = {
 	complete: 'Complete',
@@ -57,7 +58,9 @@ export function validateStepIds<Item extends { id: string }>(
 		if (item.id.trim() === '') {
 			throw new Error(`${component} step at index ${index} must have a non-empty id.`);
 		}
+
 		if (seen.has(item.id)) throw new Error(`${component} step id "${item.id}" must be unique.`);
+
 		seen.add(item.id);
 	}
 

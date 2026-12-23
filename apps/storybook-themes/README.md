@@ -5,6 +5,10 @@ The test themes of the kit and the toolbar that switches them, used by every
 `@uikit-apps/storybook-themes/toolbar` on, calls `applyTheme(context.globals)` in a decorator and
 imports `preview.css`.
 
+It also holds what the apps would otherwise repeat: the preview `parameters` (`/parameters`), the
+`chromium` browser set-up of their Vitest configs (`/chromium`) and `pascalCase`, which names a
+component's stories file (`/names`).
+
 The kit ships no look, so Storybook loads a local test theme. The toolbar has three globals:
 
 - **Theme**: `minimal` (default), `upwell`, or `none` (the kit's structural CSS only).

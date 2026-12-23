@@ -8,8 +8,8 @@ just storybook-astro                             # http://localhost:6007
 pnpm --filter @uikit-apps/astro-storybook build  # static site in dist/
 ```
 
-The Svelte Storybook shows these stories in its sidebar when this one is already running as it starts. The themes and the toolbar
-come from `apps/storybook-themes`.
+The Svelte Storybook shows these stories in its sidebar when this one is already running as it
+starts. The themes and the toolbar come from `apps/storybook-themes`.
 
 ## Adding stories
 
@@ -29,6 +29,9 @@ Set `component` in the meta only: `storybook build` leaves out stories that over
 Each story renders as its own request, so generated ids start over in each. On a Docs page, which
 shows all stories of a component, two stories can therefore have the same id; give the elements an
 explicit `id` where that matters.
+
+A Docs page shows the first story of the file on top and lists only the others below it
+(`.storybook/docs.ts`), so that no story, and no id or form control name, appears twice.
 
 ## Tests
 

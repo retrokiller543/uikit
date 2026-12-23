@@ -58,6 +58,7 @@ function nestedContract(
 
 function checkValue(attribute: string, value: string, allowed: StateValues): string | undefined {
 	if (allowed === 'string') return undefined;
+
 	if (allowed === 'boolean') {
 		return value === '' || value === 'true'
 			? undefined
@@ -94,6 +95,7 @@ function collect(
 	if (rootAttribute === undefined) {
 		throw new Error(`No part named "${part}" in the ${contract.component} contract`);
 	}
+
 	if (!root.hasAttribute(rootAttribute)) {
 		const what = part === undefined ? 'root' : `${part} part`;
 
@@ -105,11 +107,11 @@ function collect(
 	const visit = (element: Element) => {
 		const nested =
 			element === root ? undefined : nestedContract(element, [name, ...others], registry);
-		// Another component rendered inside this one answers to its own contract alone.
 		if (nested) return collect(element, nested, { ...options, with: undefined }, problems);
 
 		for (const { name: attribute, value } of element.attributes) {
 			if (ignored.has(attribute)) continue;
+
 			if (PART.test(attribute)) {
 				if (!parts.has(attribute)) {
 					problems.push(
@@ -127,6 +129,7 @@ function collect(
 				if (problem) problems.push(problem);
 			}
 		}
+
 		for (const child of element.children) visit(child);
 	};
 
