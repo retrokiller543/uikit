@@ -10,7 +10,8 @@ pnpm --filter @uikit-apps/svelte-storybook build  # static site in dist/
 ```
 
 When `just storybook-astro` is already running as this Storybook starts, its stories show in the
-sidebar under "Astro".
+sidebar under "Astro". The browser loads them from the host name this Storybook was opened with,
+on port 6007.
 
 The themes and the toolbar that switches them come from `apps/storybook-themes`; see its README.
 `themes/upwell` here holds the test that hovers Svelte components under the upwell theme.

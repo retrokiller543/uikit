@@ -46,3 +46,7 @@ cannot render at build time, or says nothing.
 - `.storybook/source.ts` corrects the import in generated snippets.
 - `.storybook/preview-head.html` defines `crypto.randomUUID`, which the framework calls and browsers
   offer only on HTTPS and localhost.
+- `security` in `.storybook/main.ts` turns on `insecureRemoteIframeEmbed` and
+  `insecureIframeMessaging`, so the Svelte Storybook opened from another computer can show these
+  stories. The cost: while this dev server runs, any website open in your browser can show and
+  message it.
