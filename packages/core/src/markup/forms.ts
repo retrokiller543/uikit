@@ -8,7 +8,10 @@ export type FieldIssue = {
 	path?: readonly (string | number)[];
 };
 
-/** What a {@link Field} hands its `control` snippet. Spread it onto the control last. */
+/**
+ * The wiring a {@link Field} hands its control: the argument of the `control` snippet in Svelte and
+ * of the function child in Astro. Spread it onto the control last.
+ */
 export type FieldControlProps = {
 	/** Id the label points at. */
 	id: string;
@@ -23,6 +26,62 @@ export type FieldControlProps = {
 	/** `true` when the field is disabled. */
 	disabled?: true;
 };
+
+/** Which parts a {@link Field} has and what state it is in: what {@link fieldWiring} works from. */
+export type FieldWiringState = {
+	/** Start of the ids the Field generates. */
+	id: string;
+	/** Id of the control, in place of the generated one. */
+	controlId?: string;
+	/** Whether the Field has a description. */
+	described: boolean;
+	/** Whether the Field has issues. */
+	invalid: boolean;
+	/** Whether the control is required. */
+	required: boolean;
+	/** Whether the control is disabled. */
+	disabled: boolean;
+};
+
+/** The ids of a {@link Field}'s parts and the wiring of its control. */
+export type FieldWiring = {
+	/** Id of the description, when there is one. */
+	descriptionId?: string;
+	/** Id of the errors region, valid or not. */
+	errorsId: string;
+	/** What the control takes. */
+	control: FieldControlProps;
+};
+
+/**
+ * Connects a Field's label, control, description and errors. The control refers to the errors only
+ * while there are issues.
+ *
+ * @example
+ * fieldWiring({ id: 'ui-field-1', described: true, invalid: false, required: true, disabled: false });
+ */
+export function fieldWiring({
+	id,
+	controlId,
+	described,
+	invalid,
+	required,
+	disabled
+}: FieldWiringState): FieldWiring {
+	const descriptionId = described ? `${id}-description` : undefined;
+	const errorsId = `${id}-errors`;
+	const errorId = invalid ? errorsId : undefined;
+	const control: FieldControlProps = {
+		id: controlId || `${id}-control`,
+		'aria-describedby': [descriptionId, errorId].filter(Boolean).join(' ') || undefined,
+		'aria-errormessage': errorId,
+		'aria-invalid': invalid ? true : undefined,
+		required: required ? true : undefined,
+		disabled: disabled ? true : undefined
+	};
+
+	return { descriptionId, errorsId, control };
+}
 
 /** One `<option>` of a {@link Select}. */
 export type SelectOption<Value extends string = string> = {
@@ -50,11 +109,11 @@ export type SelectOptionGroup<Value extends string = string> = {
 	disabled?: boolean;
 };
 
-/** One radio of a {@link RadioGroup}. Extra members are kept and reach the `option` snippet. */
+/** One radio of a {@link RadioGroup}. Extra members are kept and reach the option template. */
 export type RadioGroupOption = {
 	/** Native radio value, submitted when the option is selected. Unique and non-empty. */
 	value: string;
-	/** Visible text naming the radio, unless the `option` snippet renders the label instead. */
+	/** Visible text naming the radio, unless the option template renders the label instead. */
 	label: string;
 	/** Supporting text, referenced by the input's `aria-describedby`. */
 	description?: string;
@@ -62,14 +121,14 @@ export type RadioGroupOption = {
 	disabled?: boolean;
 };
 
-/** What the `option` snippet of a {@link RadioGroup} receives about the option it renders. */
+/** What the option template of a {@link RadioGroup} receives about the option it renders. */
 export type RadioGroupOptionState = Pick<SelectableItemState, 'selected' | 'disabled'>;
 
-/** One checkbox of a {@link CheckboxGroup}. Extra members are kept and reach the `option` snippet. */
+/** One checkbox of a {@link CheckboxGroup}. Extra members are kept and reach the option template. */
 export type CheckboxGroupOption = {
 	/** Native checkbox value, submitted when the option is checked. Unique and non-empty. */
 	value: string;
-	/** Visible text naming the checkbox, unless the `option` snippet renders the label instead. */
+	/** Visible text naming the checkbox, unless the option template renders the label instead. */
 	label: string;
 	/** Supporting text, referenced by the input's `aria-describedby`. */
 	description?: string;
@@ -77,7 +136,7 @@ export type CheckboxGroupOption = {
 	disabled?: boolean;
 };
 
-/** What the `option` snippet of a {@link CheckboxGroup} receives about the option it renders. */
+/** What the option template of a {@link CheckboxGroup} receives about the option it renders. */
 export type CheckboxGroupOptionState = Pick<SelectableItemState, 'selected' | 'disabled'>;
 
 /** One problem listed by a {@link ValidationSummary}: a {@link FieldIssue} that says where to go. */

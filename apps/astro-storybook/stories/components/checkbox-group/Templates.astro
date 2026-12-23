@@ -1,0 +1,19 @@
+---
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+import Channel from './Channel.astro';
+---
+
+<CheckboxGroup
+	id="templated-channels"
+	name="templated-channels"
+	value={['email']}
+	options={[
+		{ value: 'email', label: 'Email', icon: '@' },
+		{ value: 'sms', label: 'SMS', icon: '#', disabled: true }
+	]}
+	option={Channel}
+>
+	<Fragment slot="legend">
+		Notify me <em>by</em>
+	</Fragment>
+</CheckboxGroup>

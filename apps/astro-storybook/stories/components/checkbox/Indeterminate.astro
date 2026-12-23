@@ -1,0 +1,16 @@
+---
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+---
+
+<form class="form">
+	<Checkbox id="all-rows" name="rows" value="all" label="Select all rows" indeterminate />
+	<button type="reset">Reset</button>
+</form>
+
+<style>
+	.form {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+	}
+</style>

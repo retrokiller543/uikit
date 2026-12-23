@@ -1,0 +1,19 @@
+---
+import { RadioGroup } from '@tosic/uikit-astro/radio-group';
+import Currency from './Currency.astro';
+---
+
+<RadioGroup
+	id="templated-currency"
+	name="templated-currency"
+	value="usd"
+	options={[
+		{ value: 'usd', label: 'US dollar', symbol: '$' },
+		{ value: 'eur', label: 'Euro', symbol: '€' }
+	]}
+	option={Currency}
+>
+	<Fragment slot="legend">
+		Settlement <em>currency</em>
+	</Fragment>
+</RadioGroup>

@@ -5,6 +5,7 @@
 -->
 <script lang="ts" generics="Option extends RadioGroupOption">
 	import { untrack, type Snippet } from 'svelte';
+	import { validateOptionValue } from '@tosic/uikit-core/markup';
 	import type {
 		RadioGroupChangeEvent,
 		RadioGroupModel,
@@ -27,7 +28,8 @@
 	} = $props();
 
 	const selected = $derived.by(() => {
-		if (!option.value.trim()) throw new Error('A RadioGroup option needs a non-empty value.');
+		validateOptionValue(option.value, 'RadioGroup');
+
 		return group.isSelected(option.value);
 	});
 	const disabled = $derived(group.disabled || Boolean(option.disabled));

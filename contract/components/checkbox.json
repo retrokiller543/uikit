@@ -1,6 +1,7 @@
 {
 	"$schema": "../component.schema.json",
 	"component": "Checkbox",
+	"$comment": "data-indeterminate stands on the control, only until a script has applied the native state.",
 	"root": "data-ui-checkbox",
 	"parts": {
 		"control": "data-ui-checkbox-control",
@@ -9,6 +10,7 @@
 	},
 	"state": {
 		"data-state": ["checked", "unchecked", "indeterminate"],
-		"data-disabled": "boolean"
+		"data-disabled": "boolean",
+		"data-indeterminate": "boolean"
 	}
 }

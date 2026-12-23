@@ -1,0 +1,65 @@
+---
+/**
+ * A group of native radios, rendered from `options`, in a `<fieldset>` named by its legend.
+ *
+ * Every radio shares one `name`, so the browser owns arrow-key movement, tab order, validation
+ * (`required`), form submission and reset, all without JavaScript. `value` says which option the
+ * server renders as selected.
+ *
+ * The legend is the `legend` prop or slot and is required. The optional `option` prop takes a
+ * component that fills each option's label, given the `option`, `selected` and `disabled`. It never
+ * touches the input, and must not contain interactive content. Content between the tags is not
+ * supported and throws, as do blank and repeated option values.
+ *
+ * `class` and every other attribute go to the root `<fieldset>`. The component ships no CSS and no
+ * `data-state`: a theme styles `[data-ui-radio-group]`, its parts and `data-disabled`, and reads the
+ * selection from `:checked`.
+ *
+ * @component
+ * @example
+ * <RadioGroup
+ * 	legend="Currency"
+ * 	name="currency"
+ * 	value="usd"
+ * 	options={[
+ * 		{ value: 'usd', label: 'US dollar' },
+ * 		{ value: 'gbp', label: 'Pound' }
+ * 	]}
+ * />
+ */
+import { uid } from '../../internal/ids.js';
+import OptionFieldset from '../../internal/OptionFieldset.astro';
+import { rejectContent, requireContent } from '../../internal/slots.js';
+import type { RadioGroupOption, RadioGroupProps } from './types.js';
+
+type Props<Option extends RadioGroupOption = RadioGroupOption> = RadioGroupProps<Option>;
+
+const {
+	legend,
+	options,
+	option,
+	name: givenName,
+	form,
+	value,
+	required = false,
+	disabled = false,
+	...rest
+} = Astro.props;
+const name = givenName || (rest.id ? `${rest.id}-name` : uid(Astro.request, 'radio-group'));
+const title = await requireContent('RadioGroup', Astro.slots, 'legend', { prop: legend });
+
+await rejectContent('RadioGroup', Astro.slots, 'the radios as "options"');
+---
+
+<OptionFieldset
+	kind="radio"
+	root={rest}
+	legend={title}
+	options={options}
+	template={option}
+	selected={value === undefined ? [] : [value]}
+	name={name}
+	form={form}
+	required={required}
+	disabled={disabled}
+/>

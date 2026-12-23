@@ -1,0 +1,56 @@
+---
+/**
+ * A labelled native checkbox. The input owns focus, keyboard interaction, validation, form
+ * association, submission and reset, and all of them work without JavaScript. `checked` says what
+ * the server renders.
+ *
+ * The label is the `label` prop or slot, and the supporting text the `description` prop or slot.
+ * Without a label, name the input with `aria-label` or `aria-labelledby`, or it throws. Content
+ * between the tags is not supported and throws.
+ *
+ * `indeterminate` is the native mixed state, which HTML cannot express: a small script applies it,
+ * unless the box was changed before the script ran. Until then the input carries
+ * `data-indeterminate`.
+ *
+ * `class` goes to the root element; every other attribute goes to the input. The component ships no
+ * CSS and no `data-state`: a theme styles `[data-ui-checkbox]`, its parts and `data-disabled`, and
+ * reads the state from `:checked` and `:indeterminate`.
+ *
+ * @component
+ * @example
+ * <Checkbox name="terms" value="accepted" label="Accept the terms" required />
+ * <Checkbox aria-label="Select all rows" indeterminate />
+ */
+import LabelledInput from '../../internal/LabelledInput.astro';
+import { findContent, rejectContent } from '../../internal/slots.js';
+import type { CheckboxProps } from './types.js';
+
+type Props = CheckboxProps;
+
+const { label, description, checked = false, indeterminate = false, ...rest } = Astro.props;
+const text = await findContent('Checkbox', Astro.slots, 'label', { prop: label });
+const help = await findContent('Checkbox', Astro.slots, 'description', { prop: description });
+
+await rejectContent('Checkbox', Astro.slots, 'the label as the "label" prop or slot');
+
+if (!text && !rest['aria-label']?.toString().trim() && !rest['aria-labelledby']?.trim()) {
+	throw new Error('Checkbox: "label" is required, or "aria-label" or "aria-labelledby".');
+}
+
+const root = { 'data-ui-checkbox': '', 'data-disabled': rest.disabled ? '' : undefined };
+const input = {
+	...rest,
+	type: 'checkbox' as const,
+	checked,
+	'data-indeterminate': indeterminate ? '' : undefined
+};
+---
+
+<LabelledInput component="checkbox" root={root} input={input} label={text} description={help} />
+
+<script>
+	import { enhance } from '../../internal/enhance.js';
+	import { applyIndeterminate } from './indeterminate.js';
+
+	enhance('input[data-ui-checkbox-control][data-indeterminate]', applyIndeterminate);
+</script>

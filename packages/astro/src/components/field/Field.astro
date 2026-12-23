@@ -1,0 +1,104 @@
+---
+/**
+ * A labelled form control with optional description and validation feedback. It generates the
+ * control's `id` and the ARIA relationships between control, description and errors.
+ *
+ * The content is a function of that wiring, rendering the control. Spread the wiring onto the
+ * control last so Field owns the final values. The function must be the only expression between the
+ * tags, and Astro drops any markup or text beside it. A function that is not called, or that reads
+ * nothing of the wiring, throws.
+ *
+ * The label is the `label` prop or slot and is required; the description is the `description` prop
+ * or slot. Passing both a prop and a slot throws.
+ *
+ * Validation is `issues`, from a form action or other manually managed form, together with `errors`,
+ * a component that is given the `issues`. The errors region is rendered whenever `errors` is given,
+ * as a polite live region, so that a script can fill it later; the template's content and the
+ * control's `aria-errormessage` and `aria-describedby` reference to it exist only while there are
+ * issues.
+ *
+ * The description's id is `<id>-description` and the errors' `<id>-errors` when the field has an
+ * `id`, and generated otherwise. A theme styles `[data-ui-field]` and its parts, and the state
+ * attributes `data-invalid`, `data-required` and `data-disabled`.
+ *
+ * @component
+ * @example
+ * <Field label="Email" required>
+ * 	{(control: FieldControlProps) => <Input type="email" name="email" {...control} />}
+ * </Field>
+ */
+import { fieldWiring, type FieldControlProps } from '@tosic/uikit-core/markup';
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { uid } from '../../internal/ids.js';
+import { findContent, requireContent } from '../../internal/slots.js';
+import type { FieldProps } from './types.js';
+
+type Props<Issue = import('./types.js').FieldIssue> = FieldProps<Issue>;
+
+const {
+	label,
+	description,
+	issues,
+	errors: Errors,
+	controlId,
+	required = false,
+	disabled = false,
+	...rest
+} = Astro.props;
+const heading = await requireContent('Field', Astro.slots, 'label', { prop: label });
+const details = await findContent('Field', Astro.slots, 'description', { prop: description });
+const invalid = Boolean(issues?.length);
+
+if (invalid && !Errors) throw new Error('Field: "issues" needs an "errors" template.');
+
+const wiring = fieldWiring({
+	id: rest.id || uid(Astro.request, 'field'),
+	controlId,
+	described: details !== undefined,
+	invalid,
+	required,
+	disabled
+});
+let wired = false;
+const control = new Proxy<FieldControlProps>(wiring.control, {
+	get(target, key, receiver) {
+		wired = true;
+
+		return Reflect.get(target, key, receiver);
+	}
+});
+const content = await requireContent('Field', Astro.slots, 'default', { args: [control] });
+
+if (!wired) {
+	throw new Error(
+		'Field: the content must be a function that puts the wiring on the control, as in {(control) => <Input {...control} />}, with no other expression beside it.'
+	);
+}
+
+const root = attributes(rest, {
+	'data-ui-field': '',
+	'data-invalid': invalid ? '' : undefined,
+	'data-required': required ? '' : undefined,
+	'data-disabled': disabled ? '' : undefined
+});
+---
+
+<div {...root}>
+	<label for={wiring.control.id} data-ui-field-label="">
+		<Content of={heading} />
+	</label>
+	<div data-ui-field-control="">
+		<Content of={content} />
+	</div>
+	{details && (
+		<div id={wiring.descriptionId} data-ui-field-description="">
+			<Content of={details} />
+		</div>
+	)}
+	{Errors && (
+		<div id={wiring.errorsId} data-ui-field-errors="" aria-live="polite">
+			{invalid && <Errors issues={issues!} />}
+		</div>
+	)}
+</div>

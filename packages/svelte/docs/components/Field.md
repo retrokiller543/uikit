@@ -104,7 +104,8 @@ Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`.
 
 ### FieldControlProps
 
-What a `Field` hands its `control` snippet. Spread it onto the control last.
+The wiring a `Field` hands its control: the argument of the `control` snippet in Svelte and
+of the function child in Astro. Spread it onto the control last.
 
 | Member               | Type     | Default | Description                                            |
 | -------------------- | -------- | ------- | ------------------------------------------------------ |

@@ -1,0 +1,79 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import { RadioGroup } from '@tosic/uikit-astro/radio-group';
+import { Select } from '@tosic/uikit-astro/select';
+import { Switch } from '@tosic/uikit-astro/switch';
+import { Textarea } from '@tosic/uikit-astro/textarea';
+---
+
+<form class="form">
+	<Field id="form-name" label="Account name">
+		{(control: FieldControlProps) => <Input name="name" value="Everyday account" {...control} />}
+	</Field>
+	<Field id="form-notes" label="Notes">
+		{(control: FieldControlProps) => (
+			<Textarea name="notes" rows={3} value="Opened in March." {...control} />
+		)}
+	</Field>
+	<Field id="form-currency" label="Currency">
+		{(control: FieldControlProps) => (
+			<Select
+				name="currency"
+				value="sek"
+				options={[
+					{ value: 'sek', label: 'Swedish krona' },
+					{ value: 'eur', label: 'Euro' }
+				]}
+				{...control}
+			/>
+		)}
+	</Field>
+	<Checkbox id="form-terms" name="terms" value="accepted" label="Accept the terms" />
+	<Switch
+		id="form-notifications"
+		name="notifications"
+		value="enabled"
+		label="Email notifications"
+		checked
+	/>
+	<RadioGroup
+		legend="Account type"
+		name="type"
+		value="checking"
+		options={[
+			{ value: 'checking', label: 'Checking' },
+			{ value: 'savings', label: 'Savings' }
+		]}
+	/>
+	<CheckboxGroup
+		legend="Notify me by (choose at least one)"
+		name="channels"
+		value={['email']}
+		options={[
+			{ value: 'email', label: 'Email' },
+			{ value: 'push', label: 'Push' }
+		]}
+		required
+	/>
+	<div class="actions">
+		<Button label="Save account" type="submit" />
+		<Button label="Reset" type="reset" variant="secondary" />
+	</div>
+</form>
+
+<style>
+	.form {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+		width: min(24rem, calc(100vw - 3rem));
+	}
+
+	.actions {
+		display: flex;
+		gap: var(--space-3);
+	}
+</style>

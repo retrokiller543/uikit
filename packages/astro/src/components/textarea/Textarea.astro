@@ -1,0 +1,26 @@
+---
+/**
+ * A native `<textarea>` that keeps every attribute and the browser's form submission. `value` is the
+ * text the server renders: the form submits it and resets to it. Content between the tags is not
+ * supported and throws. It has no script, so read and change the value on the element itself. Inside
+ * a Field, spread the wiring last.
+ *
+ * A theme styles `[data-ui-textarea]`.
+ *
+ * @component
+ * @example
+ * <Textarea name="notes" rows={4} value="Checked against the statement." />
+ */
+import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
+import { textareaContent } from './content.js';
+import type { TextareaProps } from './types.js';
+
+type Props = TextareaProps;
+
+const { value = '', ...rest } = Astro.props;
+
+await rejectContent('Textarea', Astro.slots, 'the text as "value"');
+---
+
+<textarea {...attributes(rest, { 'data-ui-textarea': '' })}>{textareaContent(value)}</textarea>

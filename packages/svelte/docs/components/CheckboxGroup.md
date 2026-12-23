@@ -46,14 +46,14 @@ type CheckboxGroupProps<Option extends CheckboxGroupOption = CheckboxGroupOption
 
 ### CheckboxGroupOption
 
-One checkbox of a `CheckboxGroup`. Extra members are kept and reach the `option` snippet.
+One checkbox of a `CheckboxGroup`. Extra members are kept and reach the option template.
 
-| Member         | Type      | Default | Description                                                                              |
-| -------------- | --------- | ------- | ---------------------------------------------------------------------------------------- |
-| `value`        | `string`  |         | Native checkbox value, submitted when the option is checked. Unique and non-empty.       |
-| `label`        | `string`  |         | Visible text naming the checkbox, unless the `option` snippet renders the label instead. |
-| `description?` | `string`  |         | Supporting text, referenced by the input's `aria-describedby`.                           |
-| `disabled?`    | `boolean` | `false` | Disables only this option.                                                               |
+| Member         | Type      | Default | Description                                                                             |
+| -------------- | --------- | ------- | --------------------------------------------------------------------------------------- |
+| `value`        | `string`  |         | Native checkbox value, submitted when the option is checked. Unique and non-empty.      |
+| `label`        | `string`  |         | Visible text naming the checkbox, unless the option template renders the label instead. |
+| `description?` | `string`  |         | Supporting text, referenced by the input's `aria-describedby`.                          |
+| `disabled?`    | `boolean` | `false` | Disables only this option.                                                              |
 
 ### CheckboxGroupControlledProps<Option extends CheckboxGroupOption = CheckboxGroupOption>
 
@@ -77,7 +77,7 @@ Also takes every member of `CheckboxGroupBaseProps<Option>`.
 
 ### CheckboxGroupOptionState
 
-What the `option` snippet of a `CheckboxGroup` receives about the option it renders.
+What the option template of a `CheckboxGroup` receives about the option it renders.
 
 | Member     | Type      | Default | Description                                          |
 | ---------- | --------- | ------- | ---------------------------------------------------- |

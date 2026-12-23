@@ -1,0 +1,14 @@
+---
+/** The `<option>`s of a Select or of one of its groups, with the one holding `value` selected. */
+import type { SelectOption } from './types.js';
+
+type Props = { options: readonly SelectOption[]; value?: string };
+
+const { options, value } = Astro.props;
+---
+
+{options.map((option) => (
+	<option value={option.value} disabled={option.disabled} selected={option.value === value}>
+		{option.label}
+	</option>
+))}

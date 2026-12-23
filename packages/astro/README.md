@@ -39,6 +39,7 @@ The helpers in `src/internal/` cover what every component shares:
 | `attributes(rest, own)`         | the root's attributes: the consumer's, overridden by the component's                                                                           |
 | `requireContent`, `findContent` | content given as a slot, or as a prop or a slot of the same name                                                                               |
 | `announcedContent`              | the default slot of an announced component, which a `polite` one may leave empty                                                               |
+| `rejectContent`                 | throwing for content between the tags of a component that takes none                                                                           |
 | `<Content of={content} />`      | showing what those two return, instead of a `<slot />`                                                                                         |
 | `styles(style, own)`            | the consumer's `style` with the custom properties a component sets                                                                             |
 | `OwnedAttributes<Names>`        | typing the attributes a component owns, so they cannot be set                                                                                  |
@@ -68,6 +69,16 @@ Tests share the checks of `src/test/expect.ts`: use `expectForwarded` for what r
 
 Blank content, such as a forwarded slot nobody filled, counts as not given. For content that is a
 function, pass its arguments: `{ args: [control] }`.
+
+Field takes such a function, which renders its control:
+
+```astro
+<Field label="Email">{(control: FieldControlProps) => <Input type="email" {...control} />}</Field>
+```
+
+The function must be all there is between the tags. With another expression beside it, Astro does
+not pass the arguments and Field throws. Markup or text beside it is dropped without an error, so put
+it in the `label` or `description` slot instead.
 
 Code that needs a browser is tested in `*.browser.test.ts`, which runs in Chromium. Other tests run
 in Node.

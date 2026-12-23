@@ -1,0 +1,56 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import { RadioGroup } from '@tosic/uikit-astro/radio-group';
+import { Select } from '@tosic/uikit-astro/select';
+import { Switch } from '@tosic/uikit-astro/switch';
+import { Textarea } from '@tosic/uikit-astro/textarea';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Form">
+	<form method="get">
+		<Field label="Account name">
+			{(control: FieldControlProps) => <Input name="name" {...control} />}
+		</Field>
+		<Field label="Notes">
+			{(control: FieldControlProps) => <Textarea name="notes" {...control} />}
+		</Field>
+		<Field label="Currency">
+			{(control: FieldControlProps) => (
+				<Select
+					name="currency"
+					options={[
+						{ value: 'sek', label: 'Swedish krona' },
+						{ value: 'eur', label: 'Euro' }
+					]}
+					{...control}
+				/>
+			)}
+		</Field>
+		<Checkbox name="terms" value="accepted" label="Accept the terms" required />
+		<Switch name="notifications" value="enabled" label="Email notifications" checked />
+		<RadioGroup
+			legend="Account type"
+			name="type"
+			value="checking"
+			options={[
+				{ value: 'checking', label: 'Checking' },
+				{ value: 'savings', label: 'Savings' }
+			]}
+		/>
+		<CheckboxGroup
+			legend="Notify me by"
+			name="channels"
+			value={['email']}
+			options={[
+				{ value: 'email', label: 'Email' },
+				{ value: 'push', label: 'Push' }
+			]}
+		/>
+		<Button label="Save account" type="submit" />
+		<Button label="Reset" type="reset" variant="secondary" />
+	</form>
+</Page>

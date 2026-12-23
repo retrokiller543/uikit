@@ -27,7 +27,8 @@
 	```
 -->
 <script lang="ts" generics="Issue = import('./types.js').FieldIssue">
-	import type { FieldControlProps, FieldProps } from './types.js';
+	import { fieldWiring } from '@tosic/uikit-core/markup';
+	import type { FieldProps } from './types.js';
 
 	const uid = $props.id();
 
@@ -45,23 +46,18 @@
 	}: FieldProps<Issue> = $props();
 
 	const generatedId = `ui-field-${uid}`;
-	const resolvedControlId = $derived(controlId ?? `${generatedId}-control`);
-	const descriptionId = $derived(description ? `${generatedId}-description` : undefined);
 	const currentIssues = $derived(field ? field.issues() : issues);
 	const invalid = $derived((currentIssues?.length ?? 0) > 0);
-	const errorsId = `${generatedId}-errors`;
-	const errorId = $derived(invalid ? errorsId : undefined);
-	const describedBy = $derived(
-		[descriptionId, errorId].filter((id): id is string => id !== undefined).join(' ') || undefined
+	const wiring = $derived(
+		fieldWiring({
+			id: generatedId,
+			controlId,
+			described: Boolean(description),
+			invalid,
+			required,
+			disabled
+		})
 	);
-	const controlProps: FieldControlProps = $derived({
-		id: resolvedControlId,
-		'aria-describedby': describedBy,
-		'aria-errormessage': errorId,
-		'aria-invalid': invalid ? true : undefined,
-		required: required ? true : undefined,
-		disabled: disabled ? true : undefined
-	});
 </script>
 
 <div
@@ -71,22 +67,22 @@
 	data-required={required || undefined}
 	data-disabled={disabled || undefined}
 >
-	<label for={resolvedControlId} data-ui-field-label>
+	<label for={wiring.control.id} data-ui-field-label>
 		{@render label()}
 	</label>
 
 	<div data-ui-field-control>
-		{@render control(controlProps)}
+		{@render control(wiring.control)}
 	</div>
 
 	{#if description}
-		<div id={descriptionId} data-ui-field-description>
+		<div id={wiring.descriptionId} data-ui-field-description>
 			{@render description()}
 		</div>
 	{/if}
 
 	{#if errors}
-		<div id={errorsId} data-ui-field-errors aria-live="polite">
+		<div id={wiring.errorsId} data-ui-field-errors aria-live="polite">
 			{#if invalid && currentIssues}
 				{@render errors(currentIssues)}
 			{/if}

@@ -1,0 +1,115 @@
+---
+/**
+ * The markup RadioGroup and CheckboxGroup share: a `<fieldset>` with a legend and one native input
+ * per option. Ids derive from the fieldset's `id`, or a generated one without it. Throws for a blank
+ * or repeated option value.
+ */
+import { validateOptions, type CheckboxGroupOption } from '@tosic/uikit-core/markup';
+import type { HTMLAttributes } from 'astro/types';
+import { attributes } from './attributes.js';
+import Content from './Content.astro';
+import { uid } from './ids.js';
+import type { Content as SlotContent } from './slots.js';
+import type { Template } from './template.js';
+
+type Props<Option extends CheckboxGroupOption = CheckboxGroupOption> = {
+	/** The type of the inputs, which also names the component and its parts. */
+	kind: 'radio' | 'checkbox';
+	/** The consumer's attributes and the component's own for the fieldset. */
+	root: HTMLAttributes<'fieldset'> & { 'data-required'?: '' };
+	/** Content of the legend. */
+	legend: SlotContent;
+	/** The options, in order. */
+	options: readonly Option[];
+	/** Fills an option's label in place of its text. */
+	template?: Template<{ option: NoInfer<Option>; selected: boolean; disabled: boolean }>;
+	/** Values of the options that start checked. */
+	selected: readonly string[];
+	/** Native name of every input. */
+	name?: string;
+	/** Id of a form the inputs belong to. */
+	form?: string;
+	/** Whether every input is rendered as required. */
+	required?: boolean;
+	/** Disables the fieldset. */
+	disabled: boolean;
+};
+
+const {
+	kind,
+	root,
+	legend,
+	options,
+	template: OptionTemplate,
+	selected,
+	name,
+	form,
+	required = false,
+	disabled
+} = Astro.props;
+const component = `${kind}-group`;
+const part = `data-ui-${component}`;
+const base = root.id || uid(Astro.request, component);
+
+const entries = options.map((option, index) => {
+	const id = `${base}-${index + 1}`;
+
+	return {
+		option,
+		inputId: `${id}-input`,
+		descriptionId: option.description ? `${id}-description` : undefined,
+		checked: selected.includes(option.value),
+		disabled: disabled || Boolean(option.disabled)
+	};
+});
+const fieldset = attributes(root, {
+	form,
+	disabled,
+	[part]: '',
+	'data-disabled': disabled ? '' : undefined
+});
+
+validateOptions(options, kind === 'radio' ? 'RadioGroup' : 'CheckboxGroup');
+---
+
+<fieldset {...fieldset}>
+	<legend {...{ [`${part}-legend`]: '' }}>
+		<Content of={legend} />
+	</legend>
+	<div {...{ [`${part}-options`]: '' }}>
+		{entries.map((entry) => (
+			<div {...{ [`${part}-option`]: '', 'data-disabled': entry.disabled ? '' : undefined }}>
+				<input
+					{...{
+						id: entry.inputId,
+						type: kind,
+						name,
+						value: entry.option.value,
+						form,
+						required,
+						disabled: entry.disabled,
+						checked: entry.checked,
+						'aria-describedby': entry.descriptionId,
+						[`${part}-input`]: ''
+					}}
+				/>
+				<label for={entry.inputId} {...{ [`${part}-label`]: '' }}>
+					{OptionTemplate ? (
+						<OptionTemplate
+							option={entry.option}
+							selected={entry.checked}
+							disabled={entry.disabled}
+						/>
+					) : (
+						entry.option.label
+					)}
+				</label>
+				{entry.descriptionId && (
+					<span id={entry.descriptionId} {...{ [`${part}-description`]: '' }}>
+						{entry.option.description}
+					</span>
+				)}
+			</div>
+		))}
+	</div>
+</fieldset>

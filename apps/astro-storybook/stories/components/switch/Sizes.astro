@@ -1,0 +1,18 @@
+---
+import { Switch } from '@tosic/uikit-astro/switch';
+---
+
+<div class="sizes">
+	<Switch id="small" size="small" label="Small" />
+	<Switch id="medium" label="Medium" checked />
+	<Switch id="large" size="large" label="Large" />
+	<Switch id="off" label="Disabled" disabled />
+	<Switch id="on" label="Disabled and on" disabled checked />
+</div>
+
+<style>
+	.sizes {
+		display: grid;
+		gap: var(--space-3);
+	}
+</style>

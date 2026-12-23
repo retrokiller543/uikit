@@ -1,0 +1,16 @@
+---
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import Errors from './Errors.astro';
+---
+
+<Field
+	id="invalid-name"
+	label="Account name"
+	description="Shown on statements."
+	issues={[{ message: 'Enter an account name.' }]}
+	errors={Errors}
+	required
+	style="width: 24rem"
+>
+	{(control: FieldControlProps) => <Input name="name" {...control} />}
+</Field>

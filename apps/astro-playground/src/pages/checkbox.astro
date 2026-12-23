@@ -1,0 +1,9 @@
+---
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Checkbox">
+	<Checkbox name="terms" value="accepted" label="Accept the terms" required />
+	<Checkbox aria-label="Select all rows" indeterminate />
+</Page>

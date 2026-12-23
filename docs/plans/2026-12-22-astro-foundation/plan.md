@@ -220,18 +220,18 @@ None
   - [x] **T5.3 — Package exports and playground pages** — tier: junior; depends on: T5.1, T5.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
-- [ ] **T6 — Form components** (GENERAL-1, GENERAL-18) — depends on: T5; done when: contract tests,
+- [x] **T6 — Form components** (GENERAL-1, GENERAL-18) — depends on: T5; done when: contract tests,
   stories and the playground build pass, and a story submits and resets a form holding every control
-  - [ ] **T6.1 — Field, Input, Textarea, Select** — tier: standard;
+  - [x] **T6.1 — Field, Input, Textarea, Select** — tier: standard;
     files: `packages/astro/src/components/{field,textarea,select}/`, their stories,
     `apps/storybook-themes/{minimal,upwell}/select.css`;
     done when: tests cover the function child's wiring, issues, option groups and the placeholder,
     and both themes style the placeholder with and without `data-placeholder`
-  - [ ] **T6.2 — Checkbox, Switch, RadioGroup, CheckboxGroup** — tier: standard;
+  - [x] **T6.2 — Checkbox, Switch, RadioGroup, CheckboxGroup** — tier: standard;
     files: `packages/astro/src/components/{checkbox,switch,radio-group,checkbox-group}/`, their stories;
     done when: tests cover initial values, descriptions, disabled options and absent `data-state`,
     and stories cover `indeterminate` and a required CheckboxGroup
-  - [ ] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
+  - [x] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
     T6.1, T6.2; files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`,
     `apps/astro-storybook/stories/`; done when: `just check test` passes
 - [ ] **T7 — Package README and tidying** — tier: standard; depends on: T6;
@@ -282,3 +282,15 @@ because they would collide with the context. T6 follows the same shape. Astro's 
 attributes itself. Until its script has loaded, a submit button rendered as loading still submits.
 The structural CSS of Card moved to core. Button is tested on a built playground page in chromium, so
 the playground has `playwright` from the catalog as a dev dependency, and two pages of its own for it.
+
+**T6.** Field has no `field` prop, which reads a SvelteKit remote form. Its `errors` is a component that
+receives `issues`; the types require the two together. Field throws when nothing read the wiring, but
+Astro drops markup or text beside the function without a trace, so that case is only documented. The
+function's parameter needs its type, `FieldControlProps`, which `./field` exports. The wiring
+(`fieldWiring`) and the checks of option values moved to core; the shared call raised the size budget of
+Svelte's Field from 930 to 1030 bytes. The two scripts read attributes that Svelte does not render and
+the contracts now list: `data-indeterminate` on the checkbox, removed once applied, and `data-required` on
+the fieldset of CheckboxGroup.
+The server does not mark the boxes themselves as required, because without the script every box would then
+have to be checked. The playground has an extra page, `form.astro`, which a test submits with JavaScript
+disabled.

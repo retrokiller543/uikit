@@ -1,0 +1,28 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import IconStep from '../../test/fixtures/IconStep.astro';
+import OptionText from '../../test/fixtures/OptionText.astro';
+import { CheckboxGroup } from './index.js';
+
+const options = [{ value: 'usd', label: 'US dollar', symbol: '$' }];
+---
+
+<CheckboxGroup legend="Currency" options={options} />
+<CheckboxGroup
+	legend="Currency"
+	options={options}
+	option={OptionText}
+	value={['usd']}
+	required
+	disabled
+/>
+{/* @ts-expect-error the options are required */}
+<CheckboxGroup legend="Currency" />
+{/* @ts-expect-error an option has a label */}
+<CheckboxGroup legend="Currency" options={[{ value: 'usd' }]} />
+{/* @ts-expect-error the value has another shape */}
+<CheckboxGroup legend="Currency" options={options} value={'usd'} />
+{/* @ts-expect-error the template asks for data it does not get */}
+<CheckboxGroup legend="Currency" options={options} option={IconStep} />
+{/* @ts-expect-error values are initial values */}
+<CheckboxGroup legend="Currency" options={options} defaultValue={['usd']} />

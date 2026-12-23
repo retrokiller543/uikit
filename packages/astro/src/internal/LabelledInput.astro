@@ -1,0 +1,56 @@
+---
+/**
+ * The markup Checkbox and Switch share: a native input with its label and description. `class`
+ * goes to the root, every other attribute of `input` to the input. Ids derive from the input's `id`,
+ * or a generated one without it.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { attributes } from './attributes.js';
+import Content from './Content.astro';
+import { uid } from './ids.js';
+import type { Content as SlotContent } from './slots.js';
+
+type Props = {
+	/** The component, which names the parts. */
+	component: 'checkbox' | 'switch';
+	/** Attributes of the root element. */
+	root: Record<string, unknown>;
+	/** The consumer's attributes and the component's own for the input. */
+	input: HTMLAttributes<'input'>;
+	/** Content of the label. */
+	label?: SlotContent;
+	/** Content of the description, which describes the input. */
+	description?: SlotContent;
+};
+
+const { component, root, input, label, description } = Astro.props;
+const {
+	class: className,
+	'class:list': classList,
+	id,
+	'aria-describedby': describedBy,
+	...rest
+} = input;
+const base = id || uid(Astro.request, component);
+const controlId = id || `${base}-control`;
+const descriptionId = description ? `${base}-description` : undefined;
+const control = attributes(rest, {
+	id: controlId,
+	'aria-describedby': [describedBy, descriptionId].filter(Boolean).join(' ') || undefined,
+	[`data-ui-${component}-control`]: ''
+});
+---
+
+<div {...root} class:list={[className, classList]}>
+	<input {...control} />
+	{label && (
+		<label for={controlId} {...{ [`data-ui-${component}-label`]: '' }}>
+			<Content of={label} />
+		</label>
+	)}
+	{description && (
+		<span id={descriptionId} {...{ [`data-ui-${component}-description`]: '' }}>
+			<Content of={description} />
+		</span>
+	)}
+</div>

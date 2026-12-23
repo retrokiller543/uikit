@@ -43,14 +43,14 @@ type RadioGroupProps<Option extends RadioGroupOption = RadioGroupOption> =
 
 ### RadioGroupOption
 
-One radio of a `RadioGroup`. Extra members are kept and reach the `option` snippet.
+One radio of a `RadioGroup`. Extra members are kept and reach the option template.
 
-| Member         | Type      | Default | Description                                                                           |
-| -------------- | --------- | ------- | ------------------------------------------------------------------------------------- |
-| `value`        | `string`  |         | Native radio value, submitted when the option is selected. Unique and non-empty.      |
-| `label`        | `string`  |         | Visible text naming the radio, unless the `option` snippet renders the label instead. |
-| `description?` | `string`  |         | Supporting text, referenced by the input's `aria-describedby`.                        |
-| `disabled?`    | `boolean` | `false` | Disables only this option.                                                            |
+| Member         | Type      | Default | Description                                                                          |
+| -------------- | --------- | ------- | ------------------------------------------------------------------------------------ |
+| `value`        | `string`  |         | Native radio value, submitted when the option is selected. Unique and non-empty.     |
+| `label`        | `string`  |         | Visible text naming the radio, unless the option template renders the label instead. |
+| `description?` | `string`  |         | Supporting text, referenced by the input's `aria-describedby`.                       |
+| `disabled?`    | `boolean` | `false` | Disables only this option.                                                           |
 
 ### RadioGroupControlledProps<Option extends RadioGroupOption = RadioGroupOption>
 
@@ -74,7 +74,7 @@ Also takes every member of `RadioGroupBaseProps<Option>`.
 
 ### RadioGroupOptionState
 
-What the `option` snippet of a `RadioGroup` receives about the option it renders.
+What the option template of a `RadioGroup` receives about the option it renders.
 
 | Member     | Type      | Default | Description                                          |
 | ---------- | --------- | ------- | ---------------------------------------------------- |

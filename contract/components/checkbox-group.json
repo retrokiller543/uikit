@@ -1,6 +1,7 @@
 {
 	"$schema": "../component.schema.json",
 	"component": "CheckboxGroup",
+	"$comment": "data-required stands on the root, where a renderer leaves native `required` to its script.",
 	"root": "data-ui-checkbox-group",
 	"parts": {
 		"legend": "data-ui-checkbox-group-legend",
@@ -12,6 +13,7 @@
 	},
 	"state": {
 		"data-state": ["checked", "unchecked"],
-		"data-disabled": "boolean"
+		"data-disabled": "boolean",
+		"data-required": "boolean"
 	}
 }

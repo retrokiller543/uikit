@@ -1,0 +1,56 @@
+---
+/**
+ * A native `<select>` rendering `options`, which may hold option groups. The browser supplies the
+ * popup, typeahead, mobile picker and form submission. `value` is the choice the server renders: the
+ * form submits it and resets to it. Without a `value` the browser picks the first enabled option,
+ * or the `placeholder` when there is one; a `value` that no option holds counts as none.
+ *
+ * With `placeholder` the first option is an empty one; with `required` it is disabled and blocks
+ * submission while selected. It has no script and no `data-placeholder`: a theme styles the
+ * placeholder state with `:has([data-ui-select-placeholder]:checked)`. Inside a Field, spread the
+ * wiring last.
+ *
+ * The choices are the `options` prop: content between the tags is not supported and throws.
+ *
+ * A theme styles `[data-ui-select]` and `[data-ui-select-placeholder]`.
+ *
+ * @component
+ * @example
+ * <Select
+ * 	name="currency"
+ * 	placeholder="Choose a currency"
+ * 	options={[{ value: 'sek', label: 'Swedish krona' }]}
+ * 	required
+ * />
+ */
+import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
+import Options from './Options.astro';
+import type { SelectProps } from './types.js';
+
+type Props<Value extends string = string> = SelectProps<Value>;
+
+const { options, placeholder, value, required, ...rest } = Astro.props;
+const chosen = options
+	.flatMap((entry) => ('options' in entry ? entry.options : entry))
+	.some((option) => option.value === value);
+
+await rejectContent('Select', Astro.slots, 'the choices as "options"');
+---
+
+<select {...attributes(rest, { required, 'data-ui-select': '' })}>
+	{placeholder !== undefined && (
+		<option value="" disabled={required} selected={!chosen} data-ui-select-placeholder="">
+			{placeholder}
+		</option>
+	)}
+	{options.map((entry) =>
+		'options' in entry ? (
+			<optgroup label={entry.label} disabled={entry.disabled}>
+				<Options options={entry.options} value={value} />
+			</optgroup>
+		) : (
+			<Options options={[entry]} value={value} />
+		)
+	)}
+</select>

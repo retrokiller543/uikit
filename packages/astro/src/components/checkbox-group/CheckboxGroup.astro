@@ -1,0 +1,73 @@
+---
+/**
+ * A group of native checkboxes, rendered from `options`, in a `<fieldset>` named by its legend.
+ *
+ * Every checkbox shares one `name`, so the browser owns focus, form submission and reset; each
+ * checked option submits its `value`. `value` says which options the server renders as checked.
+ * Without a `name` the checkboxes submit nothing.
+ *
+ * `required` asks for at least one, which HTML cannot express: a small script sets `required` on
+ * every box while none is checked, so put the "choose at least one" hint in the legend or a
+ * description. Without JavaScript the form submits with none checked.
+ *
+ * The legend is the `legend` prop or slot and is required. The optional `option` prop takes a
+ * component that fills each option's label, given the `option`, `selected` and `disabled`. It never
+ * touches the input, and must not contain interactive content. Content between the tags is not
+ * supported and throws, as do blank and repeated option values.
+ *
+ * `class` and every other attribute go to the root `<fieldset>`. The component ships no CSS and no
+ * `data-state`: a theme styles `[data-ui-checkbox-group]`, its parts, `data-disabled` and
+ * `data-required`, and reads the selection from `:checked`.
+ *
+ * @component
+ * @example
+ * <CheckboxGroup
+ * 	legend="Notify me by"
+ * 	name="channels"
+ * 	value={['email']}
+ * 	options={[
+ * 		{ value: 'email', label: 'Email' },
+ * 		{ value: 'push', label: 'Push' }
+ * 	]}
+ * />
+ */
+import OptionFieldset from '../../internal/OptionFieldset.astro';
+import { rejectContent, requireContent } from '../../internal/slots.js';
+import type { CheckboxGroupOption, CheckboxGroupProps } from './types.js';
+
+type Props<Option extends CheckboxGroupOption = CheckboxGroupOption> = CheckboxGroupProps<Option>;
+
+const {
+	legend,
+	options,
+	option,
+	name,
+	form,
+	value = [],
+	required = false,
+	disabled = false,
+	...rest
+} = Astro.props;
+const title = await requireContent('CheckboxGroup', Astro.slots, 'legend', { prop: legend });
+
+await rejectContent('CheckboxGroup', Astro.slots, 'the checkboxes as "options"');
+---
+
+<OptionFieldset
+	kind="checkbox"
+	root={{ ...rest, 'data-required': required ? '' : undefined }}
+	legend={title}
+	options={options}
+	template={option}
+	selected={value}
+	name={name}
+	form={form}
+	disabled={disabled}
+/>
+
+<script>
+	import { enhance } from '../../internal/enhance.js';
+	import { requireOne } from './require-one.js';
+
+	enhance('fieldset[data-ui-checkbox-group][data-required]', requireOne);
+</script>

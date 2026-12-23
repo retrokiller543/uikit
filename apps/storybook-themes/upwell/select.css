@@ -17,7 +17,9 @@
 	background: var(--hover-surface);
 }
 
-[data-ui-select][data-placeholder] {
+/* The Svelte Select marks the placeholder state; the Astro one leaves it to the checked option. */
+[data-ui-select][data-placeholder],
+[data-ui-select]:has([data-ui-select-placeholder]:checked) {
 	color: var(--text-subtle);
 }
 

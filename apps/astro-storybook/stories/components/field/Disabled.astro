@@ -1,0 +1,7 @@
+---
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+---
+
+<Field id="disabled-name" label="Account name" disabled style="width: 24rem">
+	{(control: FieldControlProps) => <Input name="name" value="Everyday account" {...control} />}
+</Field>

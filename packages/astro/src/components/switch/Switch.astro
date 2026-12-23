@@ -1,0 +1,43 @@
+---
+/**
+ * A labelled on/off switch: a native checkbox input with `role="switch"`, so it keeps focus,
+ * keyboard, validation, form submission (`name`, `value`) and reset, and its native checkedness is
+ * what screen readers announce as on or off. Space toggles it; Enter does not. It needs no
+ * JavaScript, and `checked` says what the server renders.
+ *
+ * The label is the `label` prop or slot and is required; the supporting text is the `description`
+ * prop or slot. Content between the tags is not supported and throws.
+ *
+ * A switch inside a `<form>` is reset with it even without a `name`, so an immediate-action switch
+ * (one whose change applies a setting at once) belongs outside the form.
+ *
+ * `class` goes to the root element; every other attribute goes to the input. The component ships no
+ * CSS, no track or thumb element and no `data-state`: a theme draws them on the input
+ * (`appearance: none` with a pseudo-element) from `[data-ui-switch-control]`, `:checked` and
+ * `data-size`.
+ *
+ * @component
+ * @example
+ * <Switch name="notifications" value="enabled" label="Email notifications" checked />
+ */
+import LabelledInput from '../../internal/LabelledInput.astro';
+import { findContent, rejectContent, requireContent } from '../../internal/slots.js';
+import type { SwitchProps } from './types.js';
+
+type Props = SwitchProps;
+
+const { label, description, checked = false, size = 'medium', ...rest } = Astro.props;
+const text = await requireContent('Switch', Astro.slots, 'label', { prop: label });
+const help = await findContent('Switch', Astro.slots, 'description', { prop: description });
+
+await rejectContent('Switch', Astro.slots, 'the label as the "label" prop or slot');
+
+const root = {
+	'data-ui-switch': '',
+	'data-size': size,
+	'data-disabled': rest.disabled ? '' : undefined
+};
+const input = { ...rest, type: 'checkbox' as const, role: 'switch' as const, checked };
+---
+
+<LabelledInput component="switch" root={root} input={input} label={text} description={help} />

@@ -1,0 +1,17 @@
+---
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="CheckboxGroup">
+	<CheckboxGroup
+		legend="Notify me by (choose at least one)"
+		name="channels"
+		value={['email']}
+		options={[
+			{ value: 'email', label: 'Email', description: 'Sent daily' },
+			{ value: 'push', label: 'Push' }
+		]}
+		required
+	/>
+</Page>

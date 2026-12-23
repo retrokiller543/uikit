@@ -1,0 +1,39 @@
+---
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+
+const options = [
+	{ value: 'email', label: 'Email' },
+	{ value: 'push', label: 'Push' }
+];
+---
+
+<div class="example">
+	<form class="example" id="notify-form">
+		<CheckboxGroup
+			id="required-alerts"
+			legend="Alerts (choose at least one)"
+			name="alerts"
+			options={options}
+			required
+		/>
+		<button type="reset">Reset</button>
+	</form>
+
+	<CheckboxGroup
+		id="required-reports"
+		legend="Reports (choose at least one)"
+		name="reports"
+		form="notify-form"
+		value={['email']}
+		options={options}
+		required
+	/>
+</div>
+
+<style>
+	.example {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+	}
+</style>

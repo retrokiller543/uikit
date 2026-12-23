@@ -1,0 +1,28 @@
+---
+/** A Field with content of the given `kind`, most of them not what a Field takes. */
+import { Field, Input, type FieldControlProps } from '../../components/field/index.js';
+
+type Props = { kind: 'element' | 'ignoring' | 'beside-expression' | 'beside-markup' | 'none' };
+
+const { kind } = Astro.props;
+---
+
+{kind === 'element' && (
+	<Field label="Email">
+		<Input name="email" />
+	</Field>
+)}
+{kind === 'ignoring' && <Field label="Email">{() => <Input name="email" />}</Field>}
+{kind === 'beside-expression' && (
+	<Field label="Email">
+		{'Work address'}
+		{(control: FieldControlProps) => <Input name="email" {...control} />}
+	</Field>
+)}
+{kind === 'beside-markup' && (
+	<Field label="Email">
+		<em>Work address</em>
+		{(control: FieldControlProps) => <Input name="email" {...control} />}
+	</Field>
+)}
+{kind === 'none' && <Field label="Email" />}
