@@ -1,0 +1,11 @@
+---
+import type { FieldErrorsTemplateProps } from '@tosic/uikit-astro/field';
+
+type Props = FieldErrorsTemplateProps;
+
+const { issues } = Astro.props;
+---
+
+{issues.map((issue) => (
+	<p>{issue.message}</p>
+))}
