@@ -1,5 +1,8 @@
 import type { FeedbackAnnouncement, FeedbackVariant } from './feedback.js';
 
+/** The level of a title heading a component renders: `<h2>` to `<h6>`, below the page's `<h1>`. */
+export type HeadingLevel = 2 | 3 | 4 | 5 | 6;
+
 /** The status a {@link Badge} conveys, exposed as its `data-variant`. */
 export type BadgeVariant = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
 

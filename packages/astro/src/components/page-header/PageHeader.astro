@@ -1,0 +1,70 @@
+---
+/**
+ * The top of a page: a native `<header>` with an optional breadcrumb trail, eyebrow, the title,
+ * a description, metadata and page-level actions. Every part is a slot, and only `title` is
+ * required. Render the heading inside `title` yourself, so the level fits the page outline; the
+ * header owns no route or action behaviour.
+ *
+ * The slots are `breadcrumbs`, `eyebrow`, `title`, `description`, `metadata` and `actions`, and the
+ * document order is that one, so reading and tabbing reach the title before the controls. A theme
+ * decides where they sit.
+ *
+ * Other attributes and `class` go to the `<header>`.
+ *
+ * @component
+ * @example
+ * <PageHeader>
+ * 	<Fragment slot="eyebrow">Banking</Fragment>
+ * 	<h1 slot="title">Checking account</h1>
+ * 	<button slot="actions" type="button">Export</button>
+ * </PageHeader>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { findContent, requireContent } from '../../internal/slots.js';
+import type { PageHeaderProps } from './types.js';
+
+type Props = PageHeaderProps;
+
+const breadcrumbs = await findContent('PageHeader', Astro.slots, 'breadcrumbs');
+const eyebrow = await findContent('PageHeader', Astro.slots, 'eyebrow');
+const title = await requireContent('PageHeader', Astro.slots, 'title');
+const description = await findContent('PageHeader', Astro.slots, 'description');
+const metadata = await findContent('PageHeader', Astro.slots, 'metadata');
+const actions = await findContent('PageHeader', Astro.slots, 'actions');
+---
+
+<header {...attributes(Astro.props, { 'data-ui-page-header': '' })}>
+	{breadcrumbs && (
+		<div data-ui-page-header-breadcrumbs="">
+			<Content of={breadcrumbs} />
+		</div>
+	)}
+	<div data-ui-page-header-main="">
+		<div data-ui-page-header-copy="">
+			{eyebrow && (
+				<div data-ui-page-header-eyebrow="">
+					<Content of={eyebrow} />
+				</div>
+			)}
+			<div data-ui-page-header-title="">
+				<Content of={title} />
+			</div>
+			{description && (
+				<div data-ui-page-header-description="">
+					<Content of={description} />
+				</div>
+			)}
+			{metadata && (
+				<div data-ui-page-header-metadata="">
+					<Content of={metadata} />
+				</div>
+			)}
+		</div>
+		{actions && (
+			<div data-ui-page-header-actions="">
+				<Content of={actions} />
+			</div>
+		)}
+	</div>
+</header>

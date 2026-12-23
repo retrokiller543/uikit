@@ -13,6 +13,10 @@
 	],
 	"exports": {
 		"./badge": "./src/components/badge/index.ts",
+		"./banner": "./src/components/banner/index.ts",
+		"./callout": "./src/components/callout/index.ts",
+		"./empty-state": "./src/components/empty-state/index.ts",
+		"./page-header": "./src/components/page-header/index.ts",
 		"./separator": "./src/components/separator/index.ts"
 	},
 	"files": [

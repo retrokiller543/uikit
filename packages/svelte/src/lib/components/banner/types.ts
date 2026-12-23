@@ -2,7 +2,7 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { SnippetOrLabel } from '../../utils/index.js';
 import type { FeedbackAnnouncement, FeedbackVariant } from '../../utils/feedback.js';
-import type { BannerVariant, BannerAnnouncement } from '@tosic/uikit-core/markup';
+import type { BannerVariant, BannerAnnouncement, HeadingLevel } from '@tosic/uikit-core/markup';
 
 export type { BannerVariant, BannerAnnouncement };
 
@@ -18,7 +18,7 @@ export type BannerProps = Omit<
 	/** Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only. It names an announced Banner. */
 	title: SnippetOrLabel;
 	/** Level of the title heading, `<h2>` to `<h6>`. @default 2 */
-	headingLevel?: 2 | 3 | 4 | 5 | 6;
+	headingLevel?: HeadingLevel;
 	/** The explanatory content. */
 	children: Snippet;
 	/** Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information. */

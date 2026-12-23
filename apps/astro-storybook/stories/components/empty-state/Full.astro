@@ -1,0 +1,24 @@
+---
+import { EmptyState } from '@tosic/uikit-astro/empty-state';
+---
+
+<EmptyState headingLevel={3} title="No transactions yet">
+	<svg slot="illustration" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48">
+		<rect
+			x="6"
+			y="10"
+			width="36"
+			height="28"
+			rx="4"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+		/>
+		<path d="M6 20h36" stroke="currentColor" stroke-width="2" />
+	</svg>
+	<p slot="description">Import a statement or add your first transaction.</p>
+	<Fragment slot="actions">
+		<button type="button">Add transaction</button>
+		<a href="#import">Import statement</a>
+	</Fragment>
+</EmptyState>

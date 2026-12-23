@@ -1,0 +1,17 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Callout } from './index.js';
+---
+
+<Callout>Note.</Callout>
+<Callout variant="success" announcement="polite" id="note" class="custom" data-row="1">
+	Saved.
+</Callout>
+{/* @ts-expect-error not a variant */}
+<Callout variant="accent">Note.</Callout>
+{/* @ts-expect-error not an announcement */}
+<Callout announcement="loud">Note.</Callout>
+{/* @ts-expect-error the role belongs to announcement */}
+<Callout role="alert">Note.</Callout>
+{/* @ts-expect-error a role-less div is not named */}
+<Callout aria-label="Note">Note.</Callout>

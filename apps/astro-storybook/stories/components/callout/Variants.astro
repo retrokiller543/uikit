@@ -1,0 +1,19 @@
+---
+import { Callout } from '@tosic/uikit-astro/callout';
+---
+
+<div class="stack">
+	<Callout>Neutral note.</Callout>
+	<Callout variant="info">Info note.</Callout>
+	<Callout variant="success">Success note.</Callout>
+	<Callout variant="warning">Warning note.</Callout>
+	<Callout variant="danger">Danger note.</Callout>
+</div>
+
+<style>
+	.stack {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-2);
+	}
+</style>

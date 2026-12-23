@@ -1,0 +1,13 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { EmptyState } from './index.js';
+---
+
+<EmptyState title="No accounts" />
+<EmptyState headingLevel={6} id="empty" class="custom" data-row="1">
+	<span slot="title">No accounts</span>
+</EmptyState>
+{/* @ts-expect-error the first heading level belongs to the page */}
+<EmptyState title="No accounts" headingLevel={1} />
+{/* @ts-expect-error not an attribute of a div */}
+<EmptyState title="No accounts" href="/accounts" />

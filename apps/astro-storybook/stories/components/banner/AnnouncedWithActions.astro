@@ -1,0 +1,20 @@
+---
+import { Banner } from '@tosic/uikit-astro/banner';
+---
+
+<Banner
+	id="bank-connection"
+	variant="warning"
+	announcement="polite"
+	headingLevel={3}
+	title="Bank connection needs attention"
+>
+	<svg slot="icon" aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+		<path d="M10 3l8 14H2z M10 8v4 M10 14v1" fill="none" stroke="currentColor" stroke-width="1.5" />
+	</svg>
+	<p>Reconnect the account to continue importing transactions.</p>
+	<Fragment slot="actions">
+		<button type="button">Reconnect</button>
+		<a href="#help">Learn more</a>
+	</Fragment>
+</Banner>
