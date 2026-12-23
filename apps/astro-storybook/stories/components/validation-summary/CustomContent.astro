@@ -1,0 +1,15 @@
+---
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
+import Issue from './Issue.astro';
+---
+
+<ValidationSummary
+	id="answer-problems"
+	title="Check your answers"
+	context="One answer needs a change."
+	headingLevel={3}
+	issues={[{ targetId: 'answer', label: 'Country', message: 'Choose a country.' }]}
+	issue={Issue}
+/>
+<label for="answer">Country</label>
+<input id="answer" />

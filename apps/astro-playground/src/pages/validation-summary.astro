@@ -1,0 +1,29 @@
+---
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Validation summary">
+	<ValidationSummary
+		issues={[
+			{ targetId: 'name', label: 'Name', message: 'Enter a name.' },
+			{ targetId: 'nickname', label: 'Nickname', message: 'Enter a shorter nickname.' },
+			{ targetId: 'opening balance', label: 'Opening balance', message: 'Enter a valid balance.' }
+		]}
+	/>
+	<form>
+		<p>
+			<label for="name">Name</label>
+			<input id="name" name="name" required />
+		</p>
+		<p>
+			<label for="opening balance">Opening balance</label>
+			<input id="opening balance" name="balance" />
+		</p>
+		<details>
+			<summary>More about you</summary>
+			<label for="nickname">Nickname</label>
+			<input id="nickname" name="nickname" />
+		</details>
+	</form>
+</Page>

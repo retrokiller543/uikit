@@ -1,0 +1,24 @@
+---
+import { Card, CardBody, CardFooter, CardHeader } from '@tosic/uikit-astro/card';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Card">
+	<Card>
+		<h2 slot="header">Everyday account</h2>
+		<Fragment slot="body">Available balance: $12,480.32</Fragment>
+		<Fragment slot="footer">Updated today</Fragment>
+	</Card>
+	<Card>
+		<CardHeader>
+			<h2>Savings account</h2>
+		</CardHeader>
+		<CardBody>Available balance: $3,050.00</CardBody>
+		<CardFooter>Updated yesterday</CardFooter>
+	</Card>
+	<Card href="/">
+		<Fragment slot="label">Open Everyday account</Fragment>
+		<h2 slot="header">Everyday account</h2>
+		<Fragment slot="body">Available balance: $12,480.32</Fragment>
+	</Card>
+</Page>

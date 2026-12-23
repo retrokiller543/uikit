@@ -1,0 +1,10 @@
+---
+/** A Breadcrumbs `separator` template that writes out what it was given. */
+import type { BreadcrumbSeparatorContext } from '../../components/breadcrumbs/index.js';
+
+type Props = BreadcrumbSeparatorContext;
+
+const { index, previousItem, nextItem } = Astro.props;
+---
+
+<i>{[index, previousItem.id, nextItem.id].join('|')}</i>

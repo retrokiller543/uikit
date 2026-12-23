@@ -1,0 +1,80 @@
+---
+/**
+ * A breadcrumb trail: a native `<nav>` landmark holding an ordered list. Name the landmark with
+ * `aria-label` or `aria-labelledby`. Give `items` (`{ id, label, href?, current? }`) for the
+ * complete UI; Breadcrumbs does not infer routes or collapse long trails.
+ *
+ * An item with an `href` is a native link; one without is plain text. Exactly one item is the
+ * current page and carries `aria-current="page"` on its link or text: the one marked `current`, or
+ * the last when none is. Blank or duplicate ids, and more than one `current` item, throw.
+ * Separators sit between items, are `aria-hidden` and default to `/`.
+ *
+ * The optional `item` and `separator` props take components that change what a step and a
+ * separator show. `item` receives `item`, `id`, `index`, `count` and `current`; `separator`
+ * receives `index`, `previousItem` and `nextItem`. The component keeps every `<li>`, link,
+ * identity and `aria-current`.
+ *
+ * Other attributes and `class` go to the `<nav>`. A theme styles `[data-ui-breadcrumbs]`, its list,
+ * `[data-ui-breadcrumbs-item]` (with `data-current` on the current one) and
+ * `[data-ui-breadcrumbs-separator]`.
+ *
+ * @component
+ * @example
+ * <Breadcrumbs
+ * 	aria-label="Breadcrumb"
+ * 	items={[
+ * 		{ id: 'home', label: 'Home', href: '/' },
+ * 		{ id: 'accounts', label: 'Accounts', href: '/accounts' },
+ * 		{ id: 'checking', label: 'Checking account' }
+ * 	]}
+ * />
+ */
+import { resolveCurrentId } from '@tosic/uikit-core/markup';
+import { attributes } from '../../internal/attributes.js';
+import type { BreadcrumbItem, BreadcrumbsProps } from './types.js';
+
+type Props<Item extends BreadcrumbItem = BreadcrumbItem> = BreadcrumbsProps<Item>;
+
+const { items, item: ItemTemplate, separator: SeparatorTemplate, ...rest } = Astro.props;
+const currentId = resolveCurrentId(items);
+---
+
+<nav {...attributes(rest, { 'data-ui-breadcrumbs': '' })}>
+	<ol>
+		{items.map((entry, index) => {
+			const current = entry.id === currentId;
+			const Content = entry.href ? 'a' : 'span';
+
+			return (
+				<li data-ui-breadcrumbs-item="" data-current={current ? '' : undefined}>
+					{index > 0 && (
+						<span aria-hidden="true" data-ui-breadcrumbs-separator="">
+							{SeparatorTemplate ? (
+								<SeparatorTemplate
+									index={index - 1}
+									previousItem={items[index - 1]}
+									nextItem={entry}
+								/>
+							) : (
+								'/'
+							)}
+						</span>
+					)}
+					<Content href={entry.href || undefined} aria-current={current ? 'page' : undefined}>
+						{ItemTemplate ? (
+							<ItemTemplate
+								item={entry}
+								id={entry.id}
+								index={index}
+								count={items.length}
+								current={current}
+							/>
+						) : (
+							entry.label
+						)}
+					</Content>
+				</li>
+			);
+		})}
+	</ol>
+</nav>

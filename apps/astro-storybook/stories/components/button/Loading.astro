@@ -1,0 +1,19 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+---
+
+<form data-example="loading">
+	<Button label="Saving" type="submit" loading />
+	<p role="status">Not submitted</p>
+</form>
+
+<script>
+	document.addEventListener('submit', (event) => {
+		const form = event.target as HTMLFormElement;
+
+		if (!form.matches('[data-example="loading"]')) return;
+
+		event.preventDefault();
+		form.querySelector('[role="status"]')!.textContent = 'Submitted';
+	});
+</script>

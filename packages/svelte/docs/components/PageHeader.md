@@ -152,12 +152,12 @@ Takes exactly one alternative of `AccessibleName`.
 
 ### BreadcrumbItem
 
-One step of a `Breadcrumbs` trail. Extend it with your own fields; the snippets receive the whole item.
+One step of a `Breadcrumbs` trail. Extend it with your own fields; the templates receive the whole item.
 
 | Member     | Type      | Default | Description                                                                                         |
 | ---------- | --------- | ------- | --------------------------------------------------------------------------------------------------- |
 | `id`       | `string`  |         | Stable, non-empty, unique identity, used for keyed rendering and to name the current item.          |
-| `label`    | `string`  |         | Visible text, used when no `item` snippet is given.                                                 |
+| `label`    | `string`  |         | Visible text, used when no `item` template is given.                                                |
 | `href?`    | `string`  |         | Link destination. Breadcrumbs does not infer or resolve routes. Without one the step is plain text. |
 | `current?` | `boolean` | `false` | Declares the current page. When no item does, the last one is current. At most one item may.        |
 
@@ -222,7 +222,7 @@ type BreadcrumbItemSnippet<Item extends BreadcrumbItem = BreadcrumbItem> = Snipp
 
 ### BreadcrumbItemContext<Id extends string = string>
 
-What the `item` snippet receives about the step it renders.
+What the `item` template receives about the step it renders.
 
 | Member    | Type      | Default | Description                            |
 | --------- | --------- | ------- | -------------------------------------- |
@@ -243,7 +243,7 @@ type BreadcrumbSeparatorSnippet<Item extends BreadcrumbItem = BreadcrumbItem> = 
 
 ### BreadcrumbSeparatorContext<Item extends BreadcrumbItem = BreadcrumbItem>
 
-What the `separator` snippet receives about the gap it renders.
+What the `separator` template receives about the gap it renders.
 
 | Member         | Type     | Default | Description                                                                      |
 | -------------- | -------- | ------- | -------------------------------------------------------------------------------- |

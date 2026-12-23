@@ -1,7 +1,10 @@
 ---
 import { Badge } from '@tosic/uikit-astro/badge';
 import { Banner } from '@tosic/uikit-astro/banner';
+import { Breadcrumbs } from '@tosic/uikit-astro/breadcrumbs';
+import { Button } from '@tosic/uikit-astro/button';
 import { Callout } from '@tosic/uikit-astro/callout';
+import { Card } from '@tosic/uikit-astro/card';
 import { EmptyState } from '@tosic/uikit-astro/empty-state';
 import { Meter } from '@tosic/uikit-astro/meter';
 import { PageHeader } from '@tosic/uikit-astro/page-header';
@@ -9,7 +12,9 @@ import { ProgressBar } from '@tosic/uikit-astro/progress-bar';
 import { Separator } from '@tosic/uikit-astro/separator';
 import { Skeleton, SkeletonLines } from '@tosic/uikit-astro/skeleton';
 import { Spinner } from '@tosic/uikit-astro/spinner';
+import { Steps } from '@tosic/uikit-astro/steps';
 import { Tag } from '@tosic/uikit-astro/tag';
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
 import Page from '../layouts/Page.astro';
 ---
 
@@ -34,12 +39,33 @@ import Page from '../layouts/Page.astro';
 			Export
 		</button>
 	</PageHeader>
+	<Breadcrumbs
+		aria-label="Breadcrumb"
+		items={[
+			{ id: 'home', label: 'Home', href: '/' },
+			{ id: 'accounts', label: 'Accounts', href: '/' },
+			{ id: 'checking', label: 'Checking account' }
+		]}
+	/>
+	<Button label="View transactions" href="/" />
+	<Card>
+		<Fragment slot="body">Available balance: $12,480.32</Fragment>
+	</Card>
 	<Spinner />
 	<ProgressBar aria-label="Syncing" />
 	<Meter aria-label="Monthly budget used" value={72} min={0} max={100} high={85} />
 	<Skeleton width={48} height={48} shape="circle" />
 	<SkeletonLines lines={2} width="72%" />
+	<Steps
+		aria-label="Order progress"
+		steps={[
+			{ id: 'placed', label: 'Placed', status: 'complete' },
+			{ id: 'packed', label: 'Packed', status: 'current' },
+			{ id: 'shipped', label: 'Shipped', status: 'upcoming' }
+		]}
+	/>
 	<p>
 		<Tag>Groceries</Tag>
 	</p>
+	<ValidationSummary issues={[{ targetId: 'name', label: 'Name', message: 'Enter a name.' }]} />
 </Page>

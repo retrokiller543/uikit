@@ -84,6 +84,6 @@ export type CheckboxGroupOptionState = Pick<SelectableItemState, 'selected' | 'd
 export type ValidationSummaryIssue = FieldIssue & {
 	/** Id of the invalid control, its label or its Field; the issue's link points here. */
 	targetId: string;
-	/** Name of the field, shown before the message when no `issue` snippet is given. */
+	/** Name of the field, shown before the message when no `issue` template is given. */
 	label?: string;
 };

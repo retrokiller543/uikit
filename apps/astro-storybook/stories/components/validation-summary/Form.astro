@@ -1,0 +1,33 @@
+---
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
+---
+
+<form class="form" novalidate>
+	<ValidationSummary
+		id="account-problems"
+		issues={[
+			{ targetId: 'account-name', label: 'Account name', message: 'Enter an account name.' },
+			{ targetId: 'balance-field', label: 'Opening balance', message: 'Enter a valid balance.' }
+		]}
+	/>
+	<div class="field">
+		<label for="account-name">Account name</label>
+		<input id="account-name" name="name" aria-invalid="true" />
+	</div>
+	<div class="field" id="balance-field">
+		<label for="account-balance">Opening balance</label>
+		<input id="account-balance" name="balance" aria-invalid="true" />
+	</div>
+</form>
+
+<style>
+	.form,
+	.field {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.form {
+		width: min(26rem, calc(100vw - 3rem));
+	}
+</style>

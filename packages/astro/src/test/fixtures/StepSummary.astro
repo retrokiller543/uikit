@@ -1,0 +1,10 @@
+---
+/** A Steps `step` template that writes out what it was given. */
+import type { StepsTemplateProps } from '../../components/steps/index.js';
+
+type Props = StepsTemplateProps;
+
+const { step, index, count, number, statusLabel } = Astro.props;
+---
+
+<b>{[step.label, index, count, number, statusLabel].join('|')}</b>

@@ -1,0 +1,26 @@
+---
+/**
+ * The leading region of a Card, for manual composition: a `<div>` marked `data-ui-card-header`. A theme
+ * owns its padding and any divider. Card renders the same part itself when given a `header` slot.
+ *
+ * The content is the default slot and is required. Attributes and `class` go to the `<div>`.
+ *
+ * @component
+ * @example
+ * <Card>
+ * 	<CardHeader>Content</CardHeader>
+ * </Card>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { requireContent } from '../../internal/slots.js';
+import type { CardHeaderProps } from './types.js';
+
+type Props = CardHeaderProps;
+
+const content = await requireContent('CardHeader', Astro.slots, 'default');
+---
+
+<div {...attributes(Astro.props, { 'data-ui-card-header': '' })}>
+	<Content of={content} />
+</div>

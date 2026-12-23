@@ -1,0 +1,97 @@
+---
+/**
+ * Summarizes a form's validation problems in a focusable alert and links each one to its field. Use
+ * it next to the fields' inline errors, not instead of them. It renders nothing for an empty
+ * `issues` list and never moves focus on its own.
+ *
+ * The alert is assertive. Screen readers announce an alert that is inserted, but not reliably one
+ * that is already in the page when it loads. A page that answers a failed submit with the summary
+ * can focus `[data-ui-validation-summary]` from its own script, which reads it.
+ *
+ * A link points at its `targetId`, which may name a control, a label or the element around them.
+ * A small script makes a click scroll to the target and focus its control; without it the link
+ * still jumps there. A click the script cannot complete, such as one for a field in a closed
+ * `<details>`, is left to that jump, and so is a click with a modifier key. The script reveals no
+ * hidden tabs, dialogs or wizard steps. To hear about an activation, listen to the link's native
+ * `click`.
+ *
+ * The heading is the `title` prop or slot, and counts the issues when neither is given; passing
+ * both throws. `headingLevel` picks the `<h2>` to `<h6>` element. The `issue` prop takes a
+ * component that fills each link, given the `issue`; it must not contain interactive content.
+ *
+ * The heading's id is `<id>-heading` and the context's `<id>-context` when the summary has an
+ * `id`, and generated otherwise. Other attributes and `class` go to the root `<section>`.
+ *
+ * @component
+ * @example
+ * <ValidationSummary issues={[{ targetId: 'name', label: 'Name', message: 'Enter a name.' }]} />
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { uid } from '../../internal/ids.js';
+import { findContent } from '../../internal/slots.js';
+import type { ValidationSummaryProps } from './types.js';
+
+type Props = ValidationSummaryProps;
+
+const {
+	issues,
+	issue: IssueTemplate,
+	title,
+	context = 'Review the fields below and correct the highlighted issues.',
+	headingLevel = 2,
+	...rest
+} = Astro.props;
+const heading = await findContent('ValidationSummary', Astro.slots, 'title', { prop: title });
+const id = rest.id || uid(Astro.request, 'validation-summary');
+const headingId = `${id}-heading`;
+const contextId = `${id}-context`;
+const Heading = `h${headingLevel}` as const;
+const fallback = issues.length === 1 ? 'There is 1 problem' : `There are ${issues.length} problems`;
+const root = attributes(rest, {
+	role: 'alert',
+	tabindex: '-1',
+	'aria-labelledby': headingId,
+	'aria-describedby': contextId,
+	'data-ui-validation-summary': '',
+	'data-issue-count': issues.length
+});
+---
+
+{issues.length > 0 && (
+	<section {...root}>
+		<Heading id={headingId} data-ui-validation-summary-title="">
+			{heading ? <Content of={heading} /> : fallback}
+		</Heading>
+		<p id={contextId} data-ui-validation-summary-context="">
+			{context}
+		</p>
+		<ul data-ui-validation-summary-issues="">
+			{issues.map((issue) => (
+				<li data-ui-validation-summary-issue="">
+					<a href={`#${encodeURIComponent(issue.targetId)}`} data-ui-validation-summary-link="">
+						{IssueTemplate ? (
+							<IssueTemplate issue={issue} />
+						) : (
+							<Fragment>
+								{issue.label && (
+									<Fragment>
+										<span data-ui-validation-summary-label="">{issue.label}:</span>{' '}
+									</Fragment>
+								)}
+								{issue.message}
+							</Fragment>
+						)}
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+)}
+
+<script>
+	import { enhance } from '../../internal/enhance.js';
+	import { navigateIssues } from './navigate.js';
+
+	enhance('[data-ui-validation-summary]', navigateIssues);
+</script>

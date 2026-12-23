@@ -1,0 +1,111 @@
+---
+/**
+ * An action rendered as a native `<button>`, or as an `<a>` when given `href`. `type` defaults to
+ * `"button"` so it never submits a form by accident.
+ *
+ * Visible text is the `label` prop or slot, and decorative artwork the `icon` slot. Content between
+ * the tags is not supported and throws. Without a label the button is icon-only and needs
+ * `aria-label` or `aria-labelledby`, or it throws.
+ *
+ * `loading` sets `aria-busy` and `aria-disabled` and renders the spinner part in place of the icon
+ * at `iconPlacement` (an icon-only button always shows it); the label stays. A small script ignores
+ * clicks while `data-loading` is set, so such a click reaches no listener of the app and submits no
+ * form, and the button stays focusable. A script of the app can switch `data-loading` on and off;
+ * the ARIA attributes and the spinner part are not updated with it, so it sets those it needs
+ * itself. Button does not announce loading: the app announces progress through its own live region.
+ * The spinner part is empty: a theme draws it. A link has no `disabled`, `type` or `loading`, and
+ * the types forbid them.
+ *
+ * The component ships no CSS. A theme styles `[data-ui-button]` and its `data-variant`, `data-size`,
+ * `data-shape`, `data-icon-only`, `data-full-width` and `data-loading` state.
+ *
+ * @component
+ * @example
+ * <Button label="Save changes" type="submit" />
+ * <Button aria-label="Add transaction" shape="circle">
+ * 	<svg slot="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+ * </Button>
+ * <Button label="View transactions" href="/transactions" />
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { findContent } from '../../internal/slots.js';
+import type { ButtonProps } from './types.js';
+
+type Props = ButtonProps;
+
+const {
+	label,
+	iconPlacement = 'start',
+	variant = 'primary',
+	size = 'medium',
+	shape = 'default',
+	fullWidth = false,
+	href,
+	loading = false,
+	disabled = false,
+	type = 'button',
+	...rest
+} = Astro.props;
+const icon = await findContent('Button', Astro.slots, 'icon');
+const text = await findContent('Button', Astro.slots, 'label', { prop: label });
+
+if (await findContent('Button', Astro.slots, 'default')) {
+	throw new Error('Button: pass the label as the "label" prop or slot, not between its tags.');
+}
+
+if (!text && !rest['aria-label']?.toString().trim() && !rest['aria-labelledby']?.trim()) {
+	throw new Error(
+		'Button: "label" is required, or "aria-label" or "aria-labelledby" for an icon-only button.'
+	);
+}
+
+const spinnerFirst = loading && (!text || iconPlacement === 'start');
+const spinnerLast = loading && !spinnerFirst;
+const iconFirst = !spinnerFirst && iconPlacement === 'start' ? icon : undefined;
+const iconLast = !loading && iconPlacement === 'end' ? icon : undefined;
+const Root = href === undefined ? 'button' : 'a';
+const state = {
+	'data-ui-button': '',
+	'data-variant': variant,
+	'data-size': size,
+	'data-shape': shape,
+	'data-icon-only': text ? undefined : '',
+	'data-full-width': fullWidth ? '' : undefined
+};
+const action = {
+	type: type ?? 'button',
+	disabled,
+	'aria-disabled': loading ? 'true' : undefined,
+	'aria-busy': loading ? 'true' : undefined,
+	'data-loading': loading ? '' : undefined
+};
+const root = attributes(rest, { ...state, ...(href === undefined ? action : { href }) });
+---
+
+<Root {...root}>
+	{spinnerFirst && <span data-ui-button-spinner="" aria-hidden="true" />}
+	{iconFirst && (
+		<span data-ui-button-icon="" aria-hidden="true">
+			<Content of={iconFirst} />
+		</span>
+	)}
+	{text && (
+		<span data-ui-button-label="">
+			<Content of={text} />
+		</span>
+	)}
+	{spinnerLast && <span data-ui-button-spinner="" aria-hidden="true" />}
+	{iconLast && (
+		<span data-ui-button-icon="" aria-hidden="true">
+			<Content of={iconLast} />
+		</span>
+	)}
+</Root>
+
+<script>
+	import { enhance } from '../../internal/enhance.js';
+	import { ignoreClicksWhileLoading } from './loading.js';
+
+	enhance('button[data-ui-button]', ignoreClicksWhileLoading);
+</script>

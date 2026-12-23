@@ -1,0 +1,20 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Button } from './index.js';
+---
+
+<Button label="Save" type="submit" name="intent" loading disabled />
+<Button label="View" href="/x" target="_blank" />
+<Button aria-label="Add" class="custom" data-row="1" />
+{/* @ts-expect-error not a variant */}
+<Button label="Save" variant="loud" />
+{/* @ts-expect-error a link takes no button type */}
+<Button label="View" href="/x" type="submit" />
+{/* @ts-expect-error a link cannot be disabled */}
+<Button label="View" href="/x" disabled />
+{/* @ts-expect-error a link has no loading state */}
+<Button label="View" href="/x" loading />
+{/* @ts-expect-error loading owns aria-busy */}
+<Button label="Save" aria-busy="true" />
+{/* @ts-expect-error loading owns aria-disabled */}
+<Button label="Save" aria-disabled="true" />

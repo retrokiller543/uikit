@@ -1,0 +1,10 @@
+---
+/** A ValidationSummary `issue` template. */
+import type { ValidationSummaryTemplateProps } from '../../components/validation-summary/index.js';
+
+type Props = ValidationSummaryTemplateProps;
+
+const { issue } = Astro.props;
+---
+
+<em>{issue.targetId}</em>

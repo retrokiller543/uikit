@@ -1,0 +1,16 @@
+---
+import { Breadcrumbs } from '@tosic/uikit-astro/breadcrumbs';
+import Gap from './Gap.astro';
+import Step from './Step.astro';
+---
+
+<Breadcrumbs
+	aria-label="Folders"
+	items={[
+		{ id: 'home', label: 'Home', icon: '⌂', href: '#home' },
+		{ id: 'documents', label: 'Documents', icon: '▤', href: '#documents' },
+		{ id: 'invoices', label: 'Invoices', icon: '▤' }
+	]}
+	item={Step}
+	separator={Gap}
+/>

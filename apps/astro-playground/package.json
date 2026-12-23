@@ -15,6 +15,7 @@
 		"@types/node": "catalog:",
 		"astro": "catalog:",
 		"happy-dom": "catalog:",
+		"playwright": "catalog:",
 		"typescript": "catalog:ts6",
 		"vitest": "catalog:"
 	}

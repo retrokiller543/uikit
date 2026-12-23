@@ -277,7 +277,7 @@ One problem listed by a `ValidationSummary`: a `FieldIssue` that says where to g
 | `message`  | `string`                        |         | Text for the user.                                                               |
 | `path?`    | `readonly (string \| number)[]` |         | Where in the form data the problem is.                                           |
 | `targetId` | `string`                        |         | Id of the invalid control, its label or its Field; the issue's link points here. |
-| `label?`   | `string`                        |         | Name of the field, shown before the message when no `issue` snippet is given.    |
+| `label?`   | `string`                        |         | Name of the field, shown before the message when no `issue` template is given.   |
 
 ### ValidationSummaryTemplates
 

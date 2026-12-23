@@ -1,0 +1,22 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import IconStep from '../../test/fixtures/IconStep.astro';
+import StepSummary from '../../test/fixtures/StepSummary.astro';
+import { Steps } from './index.js';
+
+const steps = [{ id: 'placed', label: 'Placed', status: 'complete' as const }];
+const withIcons = [{ ...steps[0], icon: '*' }];
+---
+
+<Steps steps={steps} />
+<Steps steps={steps} step={StepSummary} orientation="vertical" class="custom" />
+<Steps steps={withIcons} step={IconStep} />
+<Steps steps={[{ ...steps[0], href: '/placed' }]} />
+{/* @ts-expect-error not a status */}
+<Steps steps={[{ id: 'placed', label: 'Placed', status: 'done' }]} />
+{/* @ts-expect-error the template needs a field these steps lack */}
+<Steps steps={steps} step={IconStep} />
+{/* @ts-expect-error not an orientation */}
+<Steps steps={steps} orientation="diagonal" />
+{/* @ts-expect-error a set of status texts is complete */}
+<Steps steps={steps} statusLabels={{ complete: 'Done' }} />

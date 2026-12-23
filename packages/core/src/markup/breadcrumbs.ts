@@ -1,8 +1,8 @@
-/** One step of a {@link Breadcrumbs} trail. Extend it with your own fields; the snippets receive the whole item. */
+/** One step of a {@link Breadcrumbs} trail. Extend it with your own fields; the templates receive the whole item. */
 export type BreadcrumbItem = {
 	/** Stable, non-empty, unique identity, used for keyed rendering and to name the current item. */
 	id: string;
-	/** Visible text, used when no `item` snippet is given. */
+	/** Visible text, used when no `item` template is given. */
 	label: string;
 	/** Link destination. Breadcrumbs does not infer or resolve routes. Without one the step is plain text. */
 	href?: string;
@@ -13,7 +13,7 @@ export type BreadcrumbItem = {
 	current?: boolean;
 };
 
-/** What the `item` snippet receives about the step it renders. */
+/** What the `item` template receives about the step it renders. */
 export type BreadcrumbItemContext<Id extends string = string> = {
 	/** The item's `id`. */
 	id: Id;
@@ -25,7 +25,7 @@ export type BreadcrumbItemContext<Id extends string = string> = {
 	current: boolean;
 };
 
-/** What the `separator` snippet receives about the gap it renders. */
+/** What the `separator` template receives about the gap it renders. */
 export type BreadcrumbSeparatorContext<Item extends BreadcrumbItem = BreadcrumbItem> = {
 	/** Zero-based position of the separator: 0 sits between the first and second items. */
 	index: number;

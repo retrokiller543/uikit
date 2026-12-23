@@ -1,0 +1,21 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+---
+
+<p>
+	<Button label="Add transaction">
+		<svg slot="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+			<path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" />
+		</svg>
+	</Button>
+	<Button label="Continue" iconPlacement="end" variant="secondary">
+		<svg slot="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+			<path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" />
+		</svg>
+	</Button>
+	<Button aria-label="Add" shape="circle">
+		<svg slot="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+			<path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" />
+		</svg>
+	</Button>
+</p>

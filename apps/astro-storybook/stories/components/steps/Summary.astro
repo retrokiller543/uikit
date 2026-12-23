@@ -1,0 +1,17 @@
+---
+import type { StepsTemplateProps } from '@tosic/uikit-astro/steps';
+
+type Props = StepsTemplateProps<{
+	id: string;
+	label: string;
+	status: StepsTemplateProps['step']['status'];
+	owner: string;
+}>;
+
+const { step, number, count } = Astro.props;
+---
+
+<strong>{step.label}</strong>
+<span>
+	Step {number} of {count}, handled by {step.owner}
+</span>

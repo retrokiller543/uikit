@@ -29,7 +29,7 @@
 	```
 -->
 <script lang="ts">
-	import './card.css';
+	import '@tosic/uikit-core/structure/card.css';
 	import CardBody from './CardBody.svelte';
 	import CardFooter from './CardFooter.svelte';
 	import CardHeader from './CardHeader.svelte';

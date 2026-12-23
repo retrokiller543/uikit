@@ -62,15 +62,15 @@ Also takes every `HTMLOlAttributes` member except `children`, `role`, `aria-curr
 
 ### StepsItem
 
-One step of a `Steps` list. Extra members are kept and reach the `step` snippet.
+One step of a `Steps` list. Extra members are kept and reach the `step` template.
 
-| Member         | Type          | Default | Description                                                                               |
-| -------------- | ------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `id`           | `string`      |         | Stable identity, used for keyed rendering and passed to `onselect`. Non-empty and unique. |
-| `label`        | `string`      |         | Visible text, used when no `step` snippet is given.                                       |
-| `description?` | `string`      |         | Supporting text shown below the label.                                                    |
-| `status`       | `StepsStatus` |         | Where the step stands, exposed as `data-status`. At most one step may be `current`.       |
-| `selectable?`  | `boolean`     | `false` | Renders the step as a button that calls `onselect`, which is then required.               |
+| Member         | Type          | Default | Description                                                                         |
+| -------------- | ------------- | ------- | ----------------------------------------------------------------------------------- |
+| `id`           | `string`      |         | Stable identity, used for keyed rendering. Non-empty and unique.                    |
+| `label`        | `string`      |         | Visible text, used when no `step` template is given.                                |
+| `description?` | `string`      |         | Supporting text shown below the label.                                              |
+| `status`       | `StepsStatus` |         | Where the step stands, exposed as `data-status`. At most one step may be `current`. |
+| `selectable?`  | `boolean`     | `false` | Renders the step as a button that calls `onselect`, which is then required.         |
 
 ### StepsStatus
 
@@ -111,7 +111,7 @@ How a `Steps` lets a consumer customize a step.
 
 ### StepsItemState
 
-What the `step` snippet receives about the step it renders.
+What the `step` template receives about the step it renders.
 
 | Member        | Type     | Default | Description                                 |
 | ------------- | -------- | ------- | ------------------------------------------- |

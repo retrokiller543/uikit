@@ -8,11 +8,11 @@ export type StepsStatus = 'complete' | 'current' | 'upcoming' | 'blocked' | 'inv
 /** The visible text of every status. A set replaces the English defaults as a whole. */
 export type StepsStatusLabels = Record<StepsStatus, string>;
 
-/** One step of a {@link Steps} list. Extra members are kept and reach the `step` snippet. */
+/** One step of a {@link Steps} list. Extra members are kept and reach the `step` template. */
 export type StepsItem = {
-	/** Stable identity, used for keyed rendering and passed to `onselect`. Non-empty and unique. */
+	/** Stable identity, used for keyed rendering. Non-empty and unique. */
 	id: string;
-	/** Visible text, used when no `step` snippet is given. */
+	/** Visible text, used when no `step` template is given. */
 	label: string;
 	/** Supporting text shown below the label. */
 	description?: string;
@@ -22,7 +22,7 @@ export type StepsItem = {
 	selectable?: boolean;
 };
 
-/** What the `step` snippet receives about the step it renders. */
+/** What the `step` template receives about the step it renders. */
 export type StepsItemState = {
 	/** Position of the step in `steps`. */
 	index: number;

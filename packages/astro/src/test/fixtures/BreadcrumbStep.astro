@@ -1,0 +1,10 @@
+---
+/** A Breadcrumbs `item` template that writes out what it was given. */
+import type { BreadcrumbItemTemplateProps } from '../../components/breadcrumbs/index.js';
+
+type Props = BreadcrumbItemTemplateProps;
+
+const { item, id, index, count, current } = Astro.props;
+---
+
+<b>{[item.label, id, index, count, current].join('|')}</b>
