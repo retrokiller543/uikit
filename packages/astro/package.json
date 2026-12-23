@@ -18,6 +18,7 @@
 		"./button": "./src/components/button/index.ts",
 		"./callout": "./src/components/callout/index.ts",
 		"./card": "./src/components/card/index.ts",
+		"./checkbox": "./src/components/checkbox/index.ts",
 		"./empty-state": "./src/components/empty-state/index.ts",
 		"./meter": "./src/components/meter/index.ts",
 		"./page-header": "./src/components/page-header/index.ts",
@@ -27,6 +28,7 @@
 		"./skeleton": "./src/components/skeleton/index.ts",
 		"./spinner": "./src/components/spinner/index.ts",
 		"./steps": "./src/components/steps/index.ts",
+		"./switch": "./src/components/switch/index.ts",
 		"./tag": "./src/components/tag/index.ts",
 		"./textarea": "./src/components/textarea/index.ts",
 		"./validation-summary": "./src/components/validation-summary/index.ts"

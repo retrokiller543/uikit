@@ -1,0 +1,17 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Checkbox } from './index.js';
+---
+
+<Checkbox label="Accept" name="terms" value={0} checked required form="signup" />
+<Checkbox aria-label="Select row" indeterminate class="custom" data-row="1" />
+{/* @ts-expect-error checked is a boolean */}
+<Checkbox label="Accept" checked="yes" />
+{/* @ts-expect-error indeterminate is a boolean */}
+<Checkbox label="Accept" indeterminate="yes" />
+{/* @ts-expect-error the type is the component's */}
+<Checkbox label="Accept" type="radio" />
+{/* @ts-expect-error the role is the component's */}
+<Checkbox label="Accept" role="switch" />
+{/* @ts-expect-error values are initial values */}
+<Checkbox label="Accept" defaultChecked />

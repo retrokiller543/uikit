@@ -1,0 +1,23 @@
+---
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+---
+
+<div class="states">
+	<Checkbox id="checked" label="Checked" checked />
+	<Checkbox id="disabled" label="Disabled" disabled />
+	<Checkbox id="locked" label="Disabled and checked" disabled checked />
+	<Checkbox id="row" aria-label="Select row" />
+	<Checkbox id="terms">
+		<Fragment slot="label">
+			Accept the <em>terms</em>
+		</Fragment>
+		<Fragment slot="description">Required before the account can be created.</Fragment>
+	</Checkbox>
+</div>
+
+<style>
+	.states {
+		display: grid;
+		gap: var(--space-3);
+	}
+</style>

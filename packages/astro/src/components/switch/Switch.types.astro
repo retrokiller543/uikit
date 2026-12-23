@@ -1,0 +1,15 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Switch } from './index.js';
+---
+
+<Switch label="Notify" name="notify" size="small" checked />
+<Switch label="Notify" class="custom" data-row="1" />
+{/* @ts-expect-error not a size */}
+<Switch label="Notify" size="huge" />
+{/* @ts-expect-error checked is a boolean */}
+<Switch label="Notify" checked="yes" />
+{/* @ts-expect-error the role is the component's */}
+<Switch label="Notify" role="checkbox" />
+{/* @ts-expect-error a switch has no mixed state */}
+<Switch label="Notify" indeterminate />
