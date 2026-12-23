@@ -294,3 +294,10 @@ the fieldset of CheckboxGroup.
 The server does not mark the boxes themselves as required, because without the script every box would then
 have to be checked. The playground has an extra page, `form.astro`, which a test submits with JavaScript
 disabled.
+
+**T7.** Notes for people who add a component moved from the README to `packages/astro/CONTRIBUTING.md`,
+which does not ship. A playground test compares every `astro` example of the README with a page in
+`src/pages/readme/`. Writing it showed that 12 components dropped content between their tags without an
+error; all components that take none now throw. The Docs pages of the Astro Storybook show each story
+once, because a second copy repeated its ids. The three checks for blank and repeated ids in core stay
+separate: a shared function made each entry exceed its size budget.
