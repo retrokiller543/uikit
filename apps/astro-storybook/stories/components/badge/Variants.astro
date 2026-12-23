@@ -1,0 +1,20 @@
+---
+import { Badge } from '@tosic/uikit-astro/badge';
+---
+
+<div class="row">
+	<Badge>Draft</Badge>
+	<Badge variant="accent">New</Badge>
+	<Badge variant="info">Scheduled</Badge>
+	<Badge variant="success">Reconciled</Badge>
+	<Badge variant="warning">Needs review</Badge>
+	<Badge variant="danger">Overdue</Badge>
+</div>
+
+<style>
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+</style>

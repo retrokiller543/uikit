@@ -1,7 +1,7 @@
 import { mount, unmount } from 'svelte';
 import { afterEach, describe, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import './index.css';
+import '@uikit-apps/storybook-themes/upwell/index.css';
 import Fixture from './hover-fixture.svelte';
 
 // The theme's hover rules live in a cascade layer under a base `button:hover` rule, so a selector

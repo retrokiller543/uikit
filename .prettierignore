@@ -2,6 +2,6 @@ pnpm-lock.yaml
 target/
 dist/
 contract/fixtures/
-apps/svelte-storybook/themes/upwell/tokens.css
+apps/storybook-themes/upwell/tokens.css
 .tasks/
 docs/plans/*/plan.md

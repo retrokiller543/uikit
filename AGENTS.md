@@ -47,16 +47,20 @@ Do not force this pattern onto singular primitives where a collection has no nat
 
 ## Storybook
 
-Each framework has its own Storybook app, `apps/<framework>-storybook` (`svelte-storybook` now,
-`astro-storybook` next, more later), because a Storybook instance runs one framework. They load the
-same test themes; one instance composes the others through Storybook `refs`, so review happens in
-one sidebar.
+Each framework has its own Storybook app, `apps/<framework>-storybook` (`svelte-storybook` and
+`astro-storybook` now, more later), because a Storybook instance runs one framework. They load the
+same test themes from `apps/storybook-themes`; the Svelte one composes the others through Storybook
+`refs`, so review happens in one sidebar.
 
 Keep each public component in its own stories file, `*.stories.svelte` under
 `apps/svelte-storybook`. Write story markup directly in that file so Docs source shows the real
 component API and so stories exercise the component without an extra wrapper. Do not create shared
 showcase stories that merge unrelated components, and do not hide examples in separate
 `*Demo.svelte` components unless a framework limitation makes an inline story impossible.
+
+Astro has such a limitation: its stories are TypeScript, `*.stories.ts` under `apps/astro-storybook`,
+and cannot hold Astro markup. A story that `args` can express uses `args`; any other is an example
+`.astro` file in a folder named after the component, with its source shown in Docs.
 
 ## Generated API documentation
 

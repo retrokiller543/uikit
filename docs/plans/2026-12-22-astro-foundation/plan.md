@@ -184,7 +184,7 @@ None
   done when: ids are unique in a page and equal across two builds, a nested `slot` never reaches the
   HTML, `enhance` attaches to added elements and cleans up removed ones, a type test fails on a wrong
   variant, and `just check test` passes
-- [ ] **T3 — Astro Storybook and shared themes** (AGENTS.md: Storybook) — tier: senior (new
+- [x] **T3 — Astro Storybook and shared themes** (AGENTS.md: Storybook) — tier: senior (new
   framework, moves files used by the Svelte app); depends on: T2;
   files: `apps/storybook-themes/`, `apps/astro-storybook/`, `apps/svelte-storybook/`, `justfile`,
   `.prettierignore`, `README.md`, `AGENTS.md`;
@@ -256,3 +256,11 @@ empty root entry `src/index.ts` is gone. Playwright stays at 1.65.2.
 
 **Review of the first branch.** Content counts as given by what a slot renders, not by whether the slot
 was written, so an empty or forwarded empty slot is treated like an empty string.
+
+**T3.** Stories are `.stories.ts` files, which cannot hold Astro markup: a story that `args` can
+express uses `args`, and any other is an example `.astro` file whose source Docs shows. The framework
+leaves stories out of the static build when their component comes from a package entry;
+`.storybook/indexer.ts` works around it and a test checks that every story was rendered. The Svelte
+Storybook lists the Astro one only when that is already running as it starts. The comment of a
+component starts with its description, with `@component` below it, or Docs shows no description.
+Storybook stays at 11.0.3.

@@ -1,0 +1,29 @@
+{
+	"name": "@uikit-apps/astro-storybook",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "storybook dev -p 6007",
+		"build": "storybook build -o dist --quiet",
+		"check": "astro check",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@storybook-astro/framework": "^2.1.0",
+		"@storybook/addon-a11y": "catalog:",
+		"@storybook/addon-docs": "catalog:",
+		"@storybook/addon-vitest": "catalog:",
+		"@storybook/builder-vite": "catalog:",
+		"@tosic/uikit-astro": "workspace:*",
+		"@types/node": "catalog:",
+		"@uikit-apps/storybook-themes": "workspace:*",
+		"@vitest/browser-playwright": "catalog:",
+		"astro": "catalog:",
+		"playwright": "catalog:",
+		"storybook": "catalog:",
+		"typescript": "catalog:ts6",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

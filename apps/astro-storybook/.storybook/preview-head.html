@@ -1,0 +1,19 @@
+<!--
+	Browsers offer `crypto.randomUUID` only on HTTPS and localhost, and
+	@storybook-astro/framework 2.1.0 calls it for every render. Opened from another computer over
+	plain HTTP, this defines it, as a version 4 UUID, before the framework's modules run.
+-->
+<script>
+	if (!crypto.randomUUID) {
+		crypto.randomUUID = () => {
+			const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+			bytes[6] = (bytes[6] & 0x0f) | 0x40;
+			bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+			const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+			return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+		};
+	}
+</script>
