@@ -1,0 +1,20 @@
+---
+import { PageHeader } from '@tosic/uikit-astro/page-header';
+---
+
+<div class="narrow">
+	<PageHeader>
+		<h1 slot="title">
+			A deliberately long account title that wraps instead of pushing the actions away
+		</h1>
+		<button slot="actions" type="button">
+			Export
+		</button>
+	</PageHeader>
+</div>
+
+<style>
+	.narrow {
+		max-width: 28rem;
+	}
+</style>

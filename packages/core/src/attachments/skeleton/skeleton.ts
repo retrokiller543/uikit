@@ -1,4 +1,5 @@
 import type { Attachment } from '../../attachment.js';
+import { cssLength } from '../../markup/skeleton.js';
 import {
 	BLOCK_SELECTOR,
 	directTemplate,
@@ -7,7 +8,6 @@ import {
 	hasText,
 	hideReplaced,
 	lendAttribute,
-	length,
 	restoreReplaced,
 	SECURE_ROOT_UNSUPPORTED_SELECTOR,
 	SKIP_SELECTOR,
@@ -178,7 +178,7 @@ export function skeleton(
 				if (element instanceof HTMLElement || element instanceof SVGElement) {
 					element.style.setProperty(
 						'--ui-skeleton-placeholder-height',
-						length(options.placeholderHeight ?? '2.75rem')
+						cssLength(options.placeholderHeight ?? '2.75rem')
 					);
 				}
 

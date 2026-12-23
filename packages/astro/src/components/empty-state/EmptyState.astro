@@ -1,0 +1,58 @@
+---
+/**
+ * The absence of content: a required title with an optional description, illustration and actions.
+ * It is a plain `<div>` with no landmark, status or live-region semantics, so a list or table that
+ * empties out is not announced by this component; announce that where the change happens.
+ *
+ * The title is the `title` prop or slot, and `headingLevel` picks the `<h2>` to `<h6>` element the
+ * component renders around it. The `description`, `illustration` and `actions` slots are optional.
+ * Use an illustration only when it supports the message, and keep it decorative: it is hidden from
+ * assistive technology, so anything informative belongs in `description`. Actions should help the
+ * user resolve the empty condition.
+ *
+ * Other attributes and `class` go to the root `<div>`.
+ *
+ * @component
+ * @example
+ * <EmptyState title="No transactions yet" headingLevel={3}>
+ * 	<p slot="description">Import a statement or add your first transaction.</p>
+ * 	<button slot="actions" type="button">Add transaction</button>
+ * </EmptyState>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { findContent, requireContent } from '../../internal/slots.js';
+import type { EmptyStateProps } from './types.js';
+
+type Props = EmptyStateProps;
+
+const { title, headingLevel = 2, ...rest } = Astro.props;
+const illustration = await findContent('EmptyState', Astro.slots, 'illustration');
+const heading = await requireContent('EmptyState', Astro.slots, 'title', { prop: title });
+const description = await findContent('EmptyState', Astro.slots, 'description');
+const actions = await findContent('EmptyState', Astro.slots, 'actions');
+const Heading = `h${headingLevel}` as const;
+---
+
+<div {...attributes(rest, { 'data-ui-empty-state': '' })}>
+	{illustration && (
+		<div data-ui-empty-state-illustration="" aria-hidden="true">
+			<Content of={illustration} />
+		</div>
+	)}
+	<div data-ui-empty-state-content="">
+		<Heading data-ui-empty-state-title="">
+			<Content of={heading} />
+		</Heading>
+		{description && (
+			<div data-ui-empty-state-description="">
+				<Content of={description} />
+			</div>
+		)}
+	</div>
+	{actions && (
+		<div data-ui-empty-state-actions="">
+			<Content of={actions} />
+		</div>
+	)}
+</div>

@@ -1,0 +1,15 @@
+---
+import { PageHeader } from '@tosic/uikit-astro/page-header';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="PageHeader">
+	<PageHeader>
+		<Fragment slot="eyebrow">Banking</Fragment>
+		<h2 slot="title">Checking account</h2>
+		<Fragment slot="description">Everyday spending.</Fragment>
+		<button slot="actions" type="button">
+			Export
+		</button>
+	</PageHeader>
+</Page>

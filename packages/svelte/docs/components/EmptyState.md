@@ -35,13 +35,13 @@ theme styles `[data-ui-empty-state]` and its parts.
 
 Props of `EmptyState`. Other attributes, `class` included, go to the root `<div>`.
 
-| Member          | Type                    | Default | Description                                                                                                                  |
-| --------------- | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `title`         | `SnippetOrLabel`        |         | Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only.           |
-| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `2`     | Level of the title heading, `<h2>` to `<h6>`.                                                                                |
-| `description?`  | `Snippet`               |         | Optional supporting explanation.                                                                                             |
-| `illustration?` | `Snippet`               |         | Optional illustration. It is decorative and hidden from assistive technology; anything informative belongs in `description`. |
-| `actions?`      | `Snippet`               |         | Optional controls or links that help the user move past the empty condition.                                                 |
+| Member          | Type             | Default | Description                                                                                                                  |
+| --------------- | ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | `SnippetOrLabel` |         | Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only.           |
+| `headingLevel?` | `HeadingLevel`   | `2`     | Level of the title heading, `<h2>` to `<h6>`.                                                                                |
+| `description?`  | `Snippet`        |         | Optional supporting explanation.                                                                                             |
+| `illustration?` | `Snippet`        |         | Optional illustration. It is decorative and hidden from assistive technology; anything informative belongs in `description`. |
+| `actions?`      | `Snippet`        |         | Optional controls or links that help the user move past the empty condition.                                                 |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `title`.
 
@@ -51,6 +51,14 @@ A prop that takes either a plain string label or a snippet for custom content.
 
 ```ts
 type SnippetOrLabel = Snippet | string;
+```
+
+### HeadingLevel
+
+The level of a title heading a component renders: `<h2>` to `<h6>`, below the page's `<h1>`.
+
+```ts
+type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 ```
 
 ## Examples

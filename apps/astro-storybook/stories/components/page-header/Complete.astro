@@ -1,0 +1,20 @@
+---
+import { Badge } from '@tosic/uikit-astro/badge';
+import { PageHeader } from '@tosic/uikit-astro/page-header';
+---
+
+<PageHeader>
+	<nav slot="breadcrumbs" aria-label="Breadcrumb">
+		<a href="#home">Home</a> / <a href="#accounts">Accounts</a>
+	</nav>
+	<Fragment slot="eyebrow">Banking</Fragment>
+	<h1 slot="title">Checking account</h1>
+	<Fragment slot="description">Everyday spending, paid out of your salary.</Fragment>
+	<Fragment slot="metadata">
+		<Badge variant="success">Reconciled</Badge> Updated today
+	</Fragment>
+	<Fragment slot="actions">
+		<button type="button">Export</button>
+		<button type="button">New transfer</button>
+	</Fragment>
+</PageHeader>

@@ -20,7 +20,7 @@
 	```
 -->
 <script lang="ts">
-	import './spinner.css';
+	import '@tosic/uikit-core/structure/spinner.css';
 	import type { SpinnerProps } from './types.js';
 
 	let { label, ...rest }: SpinnerProps = $props();

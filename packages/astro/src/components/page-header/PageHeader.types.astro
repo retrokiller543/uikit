@@ -1,0 +1,12 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { PageHeader } from './index.js';
+---
+
+<PageHeader id="header" class="custom" data-row="1">
+	<h1 slot="title">Accounts</h1>
+</PageHeader>
+{/* @ts-expect-error the title is a slot */}
+<PageHeader title="Accounts" />
+{/* @ts-expect-error not an attribute of a header */}
+<PageHeader href="/accounts" />

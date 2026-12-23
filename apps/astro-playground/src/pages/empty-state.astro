@@ -1,0 +1,13 @@
+---
+import { EmptyState } from '@tosic/uikit-astro/empty-state';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="EmptyState">
+	<EmptyState title="No transactions yet">
+		<p slot="description">Import a statement.</p>
+		<a slot="actions" href="/">
+			Import
+		</a>
+	</EmptyState>
+</Page>

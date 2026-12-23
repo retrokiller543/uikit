@@ -1,0 +1,8 @@
+---
+import { Meter } from '@tosic/uikit-astro/meter';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Meter">
+	<Meter aria-label="Monthly budget used" value={72} min={0} max={100} high={85} />
+</Page>

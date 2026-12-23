@@ -194,16 +194,16 @@ None
   subpath has a stories file;
   done when: both Storybooks build, story tests pass in both, and switching theme, scheme and
   palette works in the Astro one
-- [ ] **T4 — Content components** (GENERAL-1, GENERAL-18) — done when: contract tests, stories and
+- [x] **T4 — Content components** (GENERAL-1, GENERAL-18) — done when: contract tests, stories and
   the playground build pass for all of them
-  - [ ] **T4.1 — Callout, Banner, EmptyState, PageHeader** — tier: standard; depends on: T3;
+  - [x] **T4.1 — Callout, Banner, EmptyState, PageHeader** — tier: standard; depends on: T3;
     files: `packages/astro/src/components/{callout,banner,empty-state,page-header}/`, their stories;
     done when: `pnpm --filter @tosic/uikit-astro test` passes
-  - [ ] **T4.2 — Spinner, ProgressBar, Meter, Skeleton, SkeletonLines, Tag** — tier: standard;
+  - [x] **T4.2 — Spinner, ProgressBar, Meter, Skeleton, SkeletonLines, Tag** — tier: standard;
     depends on: T3; files: `packages/astro/src/components/{spinner,progress-bar,meter,skeleton,tag}/`,
     their stories, `packages/core/src/structure/`;
     done when: `pnpm --filter @tosic/uikit-astro test` passes, with `value={0}` rendered
-  - [ ] **T4.3 — Package exports and playground pages** — tier: junior; depends on: T4.1, T4.2;
+  - [x] **T4.3 — Package exports and playground pages** — tier: junior; depends on: T4.1, T4.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
 - [ ] **T5 — Structure components** (GENERAL-1, GENERAL-18) — depends on: T4; done when: contract
@@ -264,3 +264,12 @@ leaves stories out of the static build when their component comes from a package
 Storybook lists the Astro one only when that is already running as it starts. The comment of a
 component starts with its description, with `@component` below it, or Docs shows no description.
 Storybook stays at 11.0.3.
+
+**T4.** Each step adds the `exports` lines of its own components, because stories resolve components
+through them. T4.3 therefore adds only the playground pages, and T5 and T6 do the same. The heading level type
+shared by Banner and EmptyState moved to core as `HeadingLevel`. A Banner with an `id` names its title
+`<id>-title`. Attributes a component owns are typed `?: never`, since TypeScript accepts a hyphenated
+attribute that is only omitted. PageHeader takes its title as a slot only, as Svelte takes a snippet.
+The pixel length and line count rules of Skeleton moved to core (`cssLength`, `skeletonLineWidths`)
+instead of being written a third time; `lines={NaN}` now renders one line in Svelte too, as documented.
+A consumer's `style` is merged with the custom properties a component sets by `styles()`.

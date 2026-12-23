@@ -1,0 +1,22 @@
+---
+import { Banner } from '@tosic/uikit-astro/banner';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Banner">
+	<Banner title="Scheduled maintenance">
+		<p>Imports are paused on Sunday.</p>
+	</Banner>
+	<Banner
+		id="connection"
+		variant="warning"
+		announcement="polite"
+		headingLevel={3}
+		title="Bank connection needs attention"
+	>
+		<p>Reconnect the account.</p>
+		<button slot="actions" type="button">
+			Reconnect
+		</button>
+	</Banner>
+</Page>

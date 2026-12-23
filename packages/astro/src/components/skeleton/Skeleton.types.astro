@@ -1,0 +1,18 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Skeleton, SkeletonLines } from './index.js';
+---
+
+<Skeleton />
+<Skeleton width={48} height="3rem" minWidth="2rem" shape="circle" style="margin: 0" />
+<Skeleton style={{ margin: 0 }} id="avatar" class="custom" data-row="1" />
+<SkeletonLines />
+<SkeletonLines lines={2} width="72%" lastLineWidth={40} style={{ margin: 0 }} />
+{/* @ts-expect-error not a shape */}
+<Skeleton shape="square" />
+{/* @ts-expect-error a placeholder is always hidden */}
+<Skeleton aria-hidden="false" />
+{/* @ts-expect-error a placeholder is always hidden */}
+<SkeletonLines aria-hidden="false" />
+{/* @ts-expect-error the count is a number */}
+<SkeletonLines lines="2" />

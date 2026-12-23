@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { renderRoot } from '../../test/render.js';
 import { Separator } from './index.js';
 
@@ -21,10 +22,9 @@ test('sets aria-orientation when vertical', async () => {
 	expectContract(separator, 'separator');
 });
 
-test('forwards class and attributes to the rule', async () => {
-	const props = { class: 'custom-separator', 'aria-label': 'Section boundary' };
-	const separator = await renderRoot(Separator, { props });
+test('forwards class and attributes to the rule and leaves slot out', async () => {
+	const props = { 'aria-label': 'Section boundary' };
+	const separator = await expectForwarded(Separator, { props });
 
-	expect(separator.className).toBe('custom-separator');
 	expect(separator.getAttribute('aria-label')).toBe('Section boundary');
 });

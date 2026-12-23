@@ -1,0 +1,26 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Banner } from './index.js';
+---
+
+<Banner title="Maintenance">Paused.</Banner>
+<Banner variant="warning" announcement="polite" headingLevel={6} id="note" class="custom">
+	<span slot="title">Maintenance</span>
+	Paused.
+</Banner>
+{/* @ts-expect-error not a variant */}
+<Banner title="Maintenance" variant="accent">
+	Paused.
+</Banner>
+{/* @ts-expect-error the first heading level belongs to the page */}
+<Banner title="Maintenance" headingLevel={1}>
+	Paused.
+</Banner>
+{/* @ts-expect-error the name comes from the title */}
+<Banner title="Maintenance" aria-label="Note">
+	Paused.
+</Banner>
+{/* @ts-expect-error the role belongs to announcement */}
+<Banner title="Maintenance" role="alert">
+	Paused.
+</Banner>

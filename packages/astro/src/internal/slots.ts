@@ -1,4 +1,5 @@
 import type { AstroGlobal } from 'astro';
+import type { FeedbackAnnouncement } from '@tosic/uikit-core/markup';
 
 /** The part of `Astro.slots` that reading content needs. */
 type Slots = Pick<AstroGlobal['slots'], 'has' | 'render'>;
@@ -80,6 +81,26 @@ export async function requireContent(
 			? `${component}: content is required between its tags.`
 			: `${component}: "${name}" is required.`
 	);
+}
+
+/**
+ * The default slot of a component that can be announced. A `polite` region may be left empty for a
+ * script to fill, so only then can it be `undefined`; otherwise it is required, as by
+ * {@link requireContent}.
+ *
+ * @example
+ * const content = await announcedContent('Callout', Astro.slots, announcement);
+ *
+ * <span>{content && <Content of={content} />}</span>
+ */
+export async function announcedContent(
+	component: string,
+	slots: Slots,
+	announcement: FeedbackAnnouncement
+): Promise<Content | undefined> {
+	const read = announcement === 'polite' ? findContent : requireContent;
+
+	return read(component, slots, 'default');
 }
 
 /** Whether only whitespace and closed HTML comments are in `content`. Reads it once, front to back. */

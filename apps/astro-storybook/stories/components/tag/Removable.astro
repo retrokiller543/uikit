@@ -1,0 +1,16 @@
+---
+import { Tag } from '@tosic/uikit-astro/tag';
+---
+
+<Tag removeLabel="Remove Groceries">Groceries</Tag>
+<Tag variant="accent" removeLabel="Remove SEK">
+	SEK
+</Tag>
+
+<script>
+	document.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest('[data-ui-tag-remove]');
+
+		button?.closest('[data-ui-tag]')?.remove();
+	});
+</script>

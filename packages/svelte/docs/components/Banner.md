@@ -52,15 +52,15 @@ Props of `Banner`. Other attributes, `class` included, go to the root `<div>`. T
 live-region attributes and accessible name belong to `announcement` and `title`, so they cannot
 be set directly.
 
-| Member          | Type                    | Default     | Description                                                                                                                                      |
-| --------------- | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`         | `SnippetOrLabel`        |             | Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only. It names an announced Banner. |
-| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `2`         | Level of the title heading, `<h2>` to `<h6>`.                                                                                                    |
-| `children`      | `Snippet`               |             | The explanatory content.                                                                                                                         |
-| `icon?`         | `Snippet`               |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information.                                                            |
-| `actions?`      | `Snippet`               |             | Optional controls or links that belong to the message.                                                                                           |
-| `variant?`      | `BannerVariant`         | `'neutral'` | Visual treatment, independent of `announcement`.                                                                                                 |
-| `announcement?` | `BannerAnnouncement`    | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.                                                             |
+| Member          | Type                 | Default     | Description                                                                                                                                      |
+| --------------- | -------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`         | `SnippetOrLabel`     |             | Visible title, rendered inside the component's heading. A string is text; a snippet renders phrasing content only. It names an announced Banner. |
+| `headingLevel?` | `HeadingLevel`       | `2`         | Level of the title heading, `<h2>` to `<h6>`.                                                                                                    |
+| `children`      | `Snippet`            |             | The explanatory content.                                                                                                                         |
+| `icon?`         | `Snippet`            |             | Optional leading icon. Keep it decorative (`aria-hidden`) unless it adds information.                                                            |
+| `actions?`      | `Snippet`            |             | Optional controls or links that belong to the message.                                                                                           |
+| `variant?`      | `BannerVariant`      | `'neutral'` | Visual treatment, independent of `announcement`.                                                                                                 |
+| `announcement?` | `BannerAnnouncement` | `'none'`    | Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`.                                                             |
 
 Also takes every `HTMLAttributes<HTMLDivElement>` member except `children`, `title`, `role`, `aria-label`, `aria-labelledby`, `aria-live`, `aria-atomic`.
 
@@ -70,6 +70,14 @@ A prop that takes either a plain string label or a snippet for custom content.
 
 ```ts
 type SnippetOrLabel = Snippet | string;
+```
+
+### HeadingLevel
+
+The level of a title heading a component renders: `<h2>` to `<h6>`, below the page's `<h1>`.
+
+```ts
+type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 ```
 
 ### BannerVariant

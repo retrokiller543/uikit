@@ -1,0 +1,78 @@
+---
+/**
+ * A titled message with an optional icon and actions. It owns no dismiss state and renders no
+ * dismiss control.
+ *
+ * The title is the `title` prop or slot and is always required, because it names the region. The
+ * explanation is the default slot, which is required except with `polite`. The `icon` and
+ * `actions` slots are optional: keep the icon decorative unless it says something the text does
+ * not, and put buttons and links in `actions`. The component renders the title heading itself, and
+ * `headingLevel` picks the `<h2>` to `<h6>` element.
+ *
+ * `variant` is only the visual meaning. `announcement` is chosen separately, by when the message
+ * appears: `none` adds no live-region semantics, `polite` renders a `status` and `assertive` an
+ * `alert`. When announced, the title names the live region. A live region is announced reliably
+ * only when it exists before its content changes. For `polite`, render the body empty, or with
+ * stable content, and change the content of `[data-ui-banner-body]` from a script. For
+ * `assertive`, a Banner inserted with its message is announced (the APG alert pattern).
+ *
+ * The title's id is `<id>-title` when the Banner has an `id`, and generated otherwise. Other
+ * attributes and `class` go to the root `<div>`.
+ *
+ * @component
+ * @example
+ * <Banner variant="warning" title="Bank connection needs attention" headingLevel={3}>
+ * 	<p>Reconnect the account to continue importing transactions.</p>
+ * 	<button slot="actions" type="button">Reconnect</button>
+ * </Banner>
+ */
+import { announcementAttributes } from '@tosic/uikit-core/markup';
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { uid } from '../../internal/ids.js';
+import { announcedContent, findContent, requireContent } from '../../internal/slots.js';
+import type { BannerProps } from './types.js';
+
+type Props = BannerProps;
+
+const {
+	title,
+	headingLevel = 2,
+	variant = 'neutral',
+	announcement = 'none',
+	...rest
+} = Astro.props;
+const icon = await findContent('Banner', Astro.slots, 'icon');
+const heading = await requireContent('Banner', Astro.slots, 'title', { prop: title });
+const content = await announcedContent('Banner', Astro.slots, announcement);
+const actions = await findContent('Banner', Astro.slots, 'actions');
+const titleId = `${rest.id || uid(Astro.request, 'banner')}-title`;
+const Heading = `h${headingLevel}` as const;
+const root = attributes(rest, {
+	...announcementAttributes(announcement),
+	'aria-labelledby': announcement === 'none' ? undefined : titleId,
+	'data-ui-banner': '',
+	'data-variant': variant,
+	'data-announcement': announcement,
+	'data-has-icon': icon ? '' : undefined
+});
+---
+
+<div {...root}>
+	{icon && (
+		<div data-ui-banner-icon="">
+			<Content of={icon} />
+		</div>
+	)}
+	<div data-ui-banner-content="">
+		<Heading id={titleId} data-ui-banner-title="">
+			<Content of={heading} />
+		</Heading>
+		<div data-ui-banner-body="">{content && <Content of={content} />}</div>
+		{actions && (
+			<div data-ui-banner-actions="">
+				<Content of={actions} />
+			</div>
+		)}
+	</div>
+</div>

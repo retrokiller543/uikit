@@ -1,0 +1,9 @@
+---
+import { ProgressBar } from '@tosic/uikit-astro/progress-bar';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="ProgressBar">
+	<ProgressBar aria-label="Uploading statements" value={0} max={10} />
+	<ProgressBar aria-label="Syncing" />
+</Page>

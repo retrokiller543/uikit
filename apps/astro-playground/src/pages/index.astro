@@ -1,10 +1,45 @@
 ---
 import { Badge } from '@tosic/uikit-astro/badge';
+import { Banner } from '@tosic/uikit-astro/banner';
+import { Callout } from '@tosic/uikit-astro/callout';
+import { EmptyState } from '@tosic/uikit-astro/empty-state';
+import { Meter } from '@tosic/uikit-astro/meter';
+import { PageHeader } from '@tosic/uikit-astro/page-header';
+import { ProgressBar } from '@tosic/uikit-astro/progress-bar';
 import { Separator } from '@tosic/uikit-astro/separator';
+import { Skeleton, SkeletonLines } from '@tosic/uikit-astro/skeleton';
+import { Spinner } from '@tosic/uikit-astro/spinner';
+import { Tag } from '@tosic/uikit-astro/tag';
 import Page from '../layouts/Page.astro';
 ---
 
 <Page title="All components">
 	<Badge>Draft</Badge>
 	<Separator />
+	<Callout>The opening balance was updated.</Callout>
+	<Banner title="Scheduled maintenance">
+		<p>Imports are paused on Sunday.</p>
+	</Banner>
+	<EmptyState title="No transactions yet">
+		<p slot="description">Import a statement.</p>
+		<a slot="actions" href="/">
+			Import
+		</a>
+	</EmptyState>
+	<PageHeader>
+		<Fragment slot="eyebrow">Banking</Fragment>
+		<h2 slot="title">Checking account</h2>
+		<Fragment slot="description">Everyday spending.</Fragment>
+		<button slot="actions" type="button">
+			Export
+		</button>
+	</PageHeader>
+	<Spinner />
+	<ProgressBar aria-label="Syncing" />
+	<Meter aria-label="Monthly budget used" value={72} min={0} max={100} high={85} />
+	<Skeleton width={48} height={48} shape="circle" />
+	<SkeletonLines lines={2} width="72%" />
+	<p>
+		<Tag>Groceries</Tag>
+	</p>
 </Page>

@@ -1,0 +1,35 @@
+---
+/**
+ * A scalar measurement within a known range, as a native `<meter>`, so assistive technology
+ * announces a meter with its value, minimum and maximum. Use it for gauges such as storage or
+ * budget use, not for task completion (use ProgressBar). `value` is required; `min`, `max`, `low`,
+ * `high` and `optimum` keep their native threshold meaning.
+ *
+ * Give it exactly one accessible name, with `aria-label` or `aria-labelledby`. Role and ARIA value
+ * attributes are native and cannot be set. Other attributes and `class` go to the element. The
+ * theme paints the gauge through the browser's meter pseudo-elements.
+ *
+ * @component
+ * @example
+ * <Meter aria-label="Monthly budget used" value={72} min={0} max={100} high={85} optimum={45} />
+ */
+import { attributes } from '../../internal/attributes.js';
+import { nativeValueAttributes } from '../../internal/owned.js';
+import type { MeterProps } from './types.js';
+
+type Props = MeterProps;
+
+const { value, min, max, low, high, optimum, ...rest } = Astro.props;
+const root = attributes(rest, {
+	value,
+	min,
+	max,
+	low,
+	high,
+	optimum,
+	...nativeValueAttributes,
+	'data-ui-meter': ''
+});
+---
+
+<meter {...root}></meter>

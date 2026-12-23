@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Badge, type BadgeVariant } from './index.js';
 
@@ -25,11 +26,8 @@ test.each(variants)('exposes the variant %s as data-variant', async (variant) =>
 
 test('forwards class and attributes to the span, escaped', async () => {
 	const title = '"><script>alert(1)</script>';
-	const props = { id: 'account-status', class: 'custom-badge', title };
-	const badge = await renderRoot(Badge, { slots, props });
+	const badge = await expectForwarded(Badge, { slots, props: { title } });
 
-	expect(badge.id).toBe('account-status');
-	expect(badge.className).toBe('custom-badge');
 	expect(badge.getAttribute('title')).toBe(title);
 	expect(badge.innerHTML).toBe(slots.default);
 });

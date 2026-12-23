@@ -13,7 +13,16 @@
 	],
 	"exports": {
 		"./badge": "./src/components/badge/index.ts",
-		"./separator": "./src/components/separator/index.ts"
+		"./banner": "./src/components/banner/index.ts",
+		"./callout": "./src/components/callout/index.ts",
+		"./empty-state": "./src/components/empty-state/index.ts",
+		"./meter": "./src/components/meter/index.ts",
+		"./page-header": "./src/components/page-header/index.ts",
+		"./progress-bar": "./src/components/progress-bar/index.ts",
+		"./separator": "./src/components/separator/index.ts",
+		"./skeleton": "./src/components/skeleton/index.ts",
+		"./spinner": "./src/components/spinner/index.ts",
+		"./tag": "./src/components/tag/index.ts"
 	},
 	"files": [
 		"src",
