@@ -1,0 +1,9 @@
+---
+import { Skeleton, SkeletonLines } from '@tosic/uikit-astro/skeleton';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Skeleton">
+	<Skeleton width={48} height={48} shape="circle" />
+	<SkeletonLines lines={2} width="72%" />
+</Page>
