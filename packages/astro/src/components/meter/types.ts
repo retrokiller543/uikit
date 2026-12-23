@@ -1,13 +1,13 @@
 import type { HTMLAttributes } from 'astro/types';
 import type { AccessibleName } from '@tosic/uikit-core/markup';
-import type { OwnedAttributes } from '../../internal/owned.js';
+import type { OwnedValueAttributes } from '../../internal/owned.js';
 
 /** Native meter attributes, minus those the component owns. */
 type NativeMeterProps = Omit<
 	HTMLAttributes<'meter'>,
 	'value' | 'min' | 'max' | 'low' | 'high' | 'optimum' | 'role' | 'aria-label' | 'aria-labelledby'
 > &
-	OwnedAttributes<'aria-hidden' | 'aria-valuemin' | 'aria-valuemax' | 'aria-valuenow'>;
+	OwnedValueAttributes;
 
 /** Props of {@link Meter}: one accessible name, a value, and optional range thresholds. */
 export type MeterProps = NativeMeterProps &

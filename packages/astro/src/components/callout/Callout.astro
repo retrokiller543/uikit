@@ -3,15 +3,16 @@
  * A concise message in the flow of the page, with an optional leading icon. It has no title,
  * actions or dismiss state: use `Banner` when the message needs a title or actions.
  *
- * The message is the default slot, is required and is phrasing content; the `icon` slot is
- * optional. Keep the icon decorative (`aria-hidden`) unless it adds information, and keep the text
- * meaningful without the colour or the icon.
+ * The message is the default slot and is phrasing content. It is required, except with `polite`.
+ * The `icon` slot is optional. Keep the icon decorative (`aria-hidden`) unless it adds
+ * information, and keep the text meaningful without the colour or the icon.
  *
  * `variant` is only the visual meaning. `announcement` is chosen separately, by when the message
  * appears: `none` adds no live-region semantics, `polite` renders a `status` and `assertive` an
  * `alert`. A live region is announced reliably only when it exists before its content changes. For
- * `polite`, render the region empty, or with stable content, and change its content from a script.
- * For `assertive`, a Callout inserted with its message is announced (the APG alert pattern).
+ * `polite`, render the region empty, or with stable content, and change the content of
+ * `[data-ui-callout-content]` from a script. For `assertive`, a Callout inserted with its message
+ * is announced (the APG alert pattern).
  *
  * Other attributes and `class` go to the root `<div>`.
  *
@@ -22,14 +23,14 @@
 import { announcementAttributes } from '@tosic/uikit-core/markup';
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { announcedContent, findContent } from '../../internal/slots.js';
 import type { CalloutProps } from './types.js';
 
 type Props = CalloutProps;
 
 const { variant = 'neutral', announcement = 'none', ...rest } = Astro.props;
 const icon = await findContent('Callout', Astro.slots, 'icon');
-const content = await requireContent('Callout', Astro.slots, 'default');
+const content = await announcedContent('Callout', Astro.slots, announcement);
 const root = attributes(rest, {
 	...announcementAttributes(announcement),
 	'data-ui-callout': '',
@@ -44,7 +45,5 @@ const root = attributes(rest, {
 			<Content of={icon} />
 		</span>
 	)}
-	<span data-ui-callout-content="">
-		<Content of={content} />
-	</span>
+	<span data-ui-callout-content="">{content && <Content of={content} />}</span>
 </div>

@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { PageHeader } from './index.js';
 
@@ -47,13 +48,7 @@ test('renders every part, the title before the actions', async () => {
 });
 
 test('forwards class and attributes to the header and leaves slot out', async () => {
-	const props = { id: 'header', class: 'custom-header', 'data-row': '1', slot: 'top' };
-	const header = await renderRoot(PageHeader, { slots, props });
-
-	expect(header.id).toBe('header');
-	expect(header.className).toBe('custom-header');
-	expect(header.getAttribute('data-row')).toBe('1');
-	expect(header.hasAttribute('slot')).toBe(false);
+	await expectForwarded(PageHeader, { slots });
 });
 
 test('leaves out blank optional parts', async () => {

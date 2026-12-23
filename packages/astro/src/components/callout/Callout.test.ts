@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Callout, type CalloutAnnouncement, type CalloutVariant } from './index.js';
 
@@ -54,13 +55,7 @@ test.each(announcements)('announces %s with the role %s', async (announcement, r
 });
 
 test('forwards class and attributes to the root and leaves slot out', async () => {
-	const props = { id: 'balance', class: 'custom-callout', 'data-row': '1', slot: 'aside' };
-	const callout = await renderRoot(Callout, { slots, props });
-
-	expect(callout.id).toBe('balance');
-	expect(callout.className).toBe('custom-callout');
-	expect(callout.getAttribute('data-row')).toBe('1');
-	expect(callout.hasAttribute('slot')).toBe(false);
+	await expectForwarded(Callout, { slots });
 });
 
 test('leaves out a blank icon', async () => {
@@ -69,8 +64,24 @@ test('leaves out a blank icon', async () => {
 	expect(callout.querySelector('[data-ui-callout-icon]')).toBeNull();
 });
 
-test.each([{}, { default: '  ' }])('throws without a message: %o', async (empty) => {
-	await expect(render(Callout, { slots: empty })).rejects.toThrow(
-		'Callout: content is required between its tags.'
-	);
+test.each([{}, { default: '  ' }])(
+	'renders an empty polite region without a message: %o',
+	async (empty) => {
+		const callout = await renderRoot(Callout, {
+			slots: empty,
+			props: { announcement: 'polite' }
+		});
+
+		expect(callout.getAttribute('role')).toBe('status');
+		expect(callout.querySelector('[data-ui-callout-content]')?.innerHTML).toBe('');
+		expectContract(callout, 'callout');
+	}
+);
+
+test.each(['none', 'assertive'])('throws without a message when announcing %s', async (each) => {
+	for (const empty of [{}, { default: '  ' }]) {
+		await expect(render(Callout, { slots: empty, props: { announcement: each } })).rejects.toThrow(
+			'Callout: content is required between its tags.'
+		);
+	}
 });

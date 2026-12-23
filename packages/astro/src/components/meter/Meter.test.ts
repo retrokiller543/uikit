@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectNativeValueSemantics } from '../../test/expect.js';
 import { renderRoot } from '../../test/render.js';
 import { Meter } from './index.js';
 
@@ -29,20 +30,5 @@ test('renders the native thresholds', async () => {
 });
 
 test('forwards class and attributes, but not those it owns or slot', async () => {
-	const props = {
-		'aria-labelledby': 'budget',
-		value: 1,
-		class: 'custom',
-		role: 'progressbar',
-		'aria-hidden': 'true',
-		'aria-valuemax': 2,
-		slot: 'aside'
-	};
-	const meter = await renderRoot(Meter, { props });
-
-	expect(meter.className).toBe('custom');
-	expect(meter.getAttribute('aria-labelledby')).toBe('budget');
-	expect(
-		meter.getAttributeNames().filter((each) => /^(role|slot|aria-value|aria-hidden)/.test(each))
-	).toEqual([]);
+	await expectNativeValueSemantics(Meter, { value: 1 });
 });

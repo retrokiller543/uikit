@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { renderRoot } from '../../test/render.js';
 import { Skeleton, SkeletonLines } from './index.js';
 
@@ -43,14 +44,16 @@ test.each([
 	expect(group.getAttribute('style')).toBe(written);
 });
 
-test('forwards class and attributes and leaves out slot', async () => {
-	const props = { class: 'custom', 'data-row': '1', 'aria-hidden': 'false', slot: 'aside' };
-	const block = await renderRoot(Skeleton, { props });
+test('forwards class and attributes to the root and leaves slot out', async () => {
+	const block = await expectForwarded(Skeleton, { props: { 'aria-hidden': 'false' } });
 
-	expect(block.className).toBe('custom');
-	expect(block.getAttribute('data-row')).toBe('1');
 	expect(block.getAttribute('aria-hidden')).toBe('true');
-	expect(block.hasAttribute('slot')).toBe(false);
+});
+
+test('throws for a length that would add declarations', async () => {
+	await expect(renderRoot(Skeleton, { props: { width: '1px;position:fixed' } })).rejects.toThrow(
+		'styles: "--ui-skeleton-width" cannot contain ";", "{" or "}": 1px;position:fixed'
+	);
 });
 
 test('a lines group shortens the last of several lines', async () => {

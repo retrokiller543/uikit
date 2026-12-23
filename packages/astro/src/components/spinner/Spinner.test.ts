@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { renderRoot } from '../../test/render.js';
 import { Spinner } from './index.js';
 
@@ -36,21 +37,11 @@ test('is a status region holding its label, escaped', async () => {
 });
 
 test('forwards class and attributes, but not those it owns or slot', async () => {
-	const props = { ...owned, class: 'custom', 'data-process': 'import', slot: 'aside' };
-	const spinner = await renderRoot(Spinner, { props });
+	const spinner = await expectForwarded(Spinner, { props: owned });
 
-	expect(spinner.className).toBe('custom');
-	expect(spinner.getAttribute('data-process')).toBe('import');
 	expect(spinner.getAttribute('aria-hidden')).toBe('true');
 
-	for (const name of [
-		'role',
-		'aria-label',
-		'aria-labelledby',
-		'aria-live',
-		'aria-atomic',
-		'slot'
-	]) {
+	for (const name of ['role', 'aria-label', 'aria-labelledby', 'aria-live', 'aria-atomic']) {
 		expect(spinner.hasAttribute(name), name).toBe(false);
 	}
 });

@@ -23,3 +23,13 @@ test('merges into a style object and keeps what the component leaves unset', () 
 test('is left out when there is nothing to write', () => {
 	expect(styles(undefined, { '--width': undefined })).toBeUndefined();
 });
+
+test.each(['1px;position:fixed', '1px}', '{1px'])(
+	'throws for the own value %o, with a style as text or as an object',
+	(value) => {
+		const message = `styles: "--width" cannot contain ";", "{" or "}": ${value}`;
+
+		expect(() => styles('color: red', { '--width': value })).toThrow(message);
+		expect(() => styles({ color: 'red' }, { '--width': value })).toThrow(message);
+	}
+);

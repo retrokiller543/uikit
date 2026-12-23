@@ -14,6 +14,7 @@
  * <Meter aria-label="Monthly budget used" value={72} min={0} max={100} high={85} optimum={45} />
  */
 import { attributes } from '../../internal/attributes.js';
+import { nativeValueAttributes } from '../../internal/owned.js';
 import type { MeterProps } from './types.js';
 
 type Props = MeterProps;
@@ -26,11 +27,7 @@ const root = attributes(rest, {
 	low,
 	high,
 	optimum,
-	role: undefined,
-	'aria-hidden': undefined,
-	'aria-valuemin': undefined,
-	'aria-valuemax': undefined,
-	'aria-valuenow': undefined,
+	...nativeValueAttributes,
 	'data-ui-meter': ''
 });
 ---

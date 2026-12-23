@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'astro/types';
 import type { CalloutAnnouncement, CalloutVariant } from '@tosic/uikit-core/markup';
-import type { OwnedAttributes } from '../../internal/owned.js';
+import type { OwnedAnnouncementAttributes } from '../../internal/owned.js';
 
 export type { CalloutAnnouncement, CalloutVariant };
 
@@ -10,7 +10,7 @@ export type { CalloutAnnouncement, CalloutVariant };
  * role-less div is not named, so `aria-label` and `aria-labelledby` cannot be set either.
  */
 export type CalloutProps = Omit<HTMLAttributes<'div'>, 'role'> &
-	OwnedAttributes<'aria-label' | 'aria-labelledby' | 'aria-live' | 'aria-atomic'> & {
+	OwnedAnnouncementAttributes & {
 		/** Visual treatment, independent of `announcement`. @default 'neutral' */
 		variant?: CalloutVariant;
 		/** Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`. @default 'none' */

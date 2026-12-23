@@ -16,6 +16,7 @@
  * <ProgressBar aria-labelledby="sync-label" />
  */
 import { attributes } from '../../internal/attributes.js';
+import { nativeValueAttributes } from '../../internal/owned.js';
 import type { ProgressBarProps } from './types.js';
 
 type Props = ProgressBarProps;
@@ -24,11 +25,7 @@ const { value, max, ...rest } = Astro.props;
 const root = attributes(rest, {
 	value,
 	max,
-	role: undefined,
-	'aria-hidden': undefined,
-	'aria-valuemin': undefined,
-	'aria-valuemax': undefined,
-	'aria-valuenow': undefined,
+	...nativeValueAttributes,
 	'data-ui-progress-bar': '',
 	'data-state': value === undefined ? 'indeterminate' : 'determinate'
 });

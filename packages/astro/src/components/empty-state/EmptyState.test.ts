@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { EmptyState } from './index.js';
 
@@ -55,14 +56,7 @@ test.each([2, 3, 4, 5, 6] as const)('renders the title at heading level %i', asy
 });
 
 test('forwards class and attributes to the root and leaves slot out', async () => {
-	const state = await renderRoot(EmptyState, {
-		props: { title, id: 'empty', class: 'custom-empty', 'data-row': '1', slot: 'aside' }
-	});
-
-	expect(state.id).toBe('empty');
-	expect(state.className).toBe('custom-empty');
-	expect(state.getAttribute('data-row')).toBe('1');
-	expect(state.hasAttribute('slot')).toBe(false);
+	await expectForwarded(EmptyState, { props });
 });
 
 test('leaves out blank optional content', async () => {

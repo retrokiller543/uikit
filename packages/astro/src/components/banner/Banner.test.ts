@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Banner, type BannerAnnouncement } from './index.js';
 
@@ -73,18 +74,11 @@ test.each(announced)('names a %s announcement by its title', async (announcement
 	expectContract(banner, 'banner');
 });
 
-test('derives the title id from the id and forwards class and attributes', async () => {
-	const banner = await renderRoot(Banner, {
-		slots,
-		props: { title, id: 'connection', class: 'custom-banner', 'data-row': '1', slot: 'aside' }
-	});
+test('forwards class and attributes to the root and leaves slot out', async () => {
+	const banner = await expectForwarded(Banner, { slots, props });
 
-	expect(banner.id).toBe('connection');
-	expect(banner.className).toBe('custom-banner');
-	expect(banner.getAttribute('data-row')).toBe('1');
-	expect(banner.hasAttribute('slot')).toBe(false);
 	expect(banner.hasAttribute('title')).toBe(false);
-	expect(banner.querySelector('[data-ui-banner-title]')?.id).toBe('connection-title');
+	expect(banner.querySelector('[data-ui-banner-title]')?.id).toBe(`${banner.id}-title`);
 });
 
 test('leaves out blank optional content', async () => {
@@ -109,8 +103,24 @@ test('throws when the title is a prop and a slot', async () => {
 	);
 });
 
-test('throws without a body', async () => {
-	await expect(render(Banner, { props })).rejects.toThrow(
-		'Banner: content is required between its tags.'
-	);
+test.each([{}, { default: '  ' }])(
+	'renders an empty polite body without content: %o',
+	async (empty) => {
+		const banner = await renderRoot(Banner, {
+			slots: empty,
+			props: { title, announcement: 'polite' }
+		});
+
+		expect(banner.getAttribute('role')).toBe('status');
+		expect(banner.querySelector('[data-ui-banner-body]')?.innerHTML).toBe('');
+		expectContract(banner, 'banner');
+	}
+);
+
+test.each(['none', 'assertive'])('throws without a body when announcing %s', async (each) => {
+	for (const empty of [{}, { default: '  ' }]) {
+		await expect(
+			render(Banner, { slots: empty, props: { title, announcement: each } })
+		).rejects.toThrow('Banner: content is required between its tags.');
+	}
 });

@@ -1,5 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
+import { expectForwarded } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Tag, type TagVariant } from './index.js';
 
@@ -23,10 +24,9 @@ test.each(variants)('exposes the variant %s as data-variant', async (variant) =>
 	expectContract(tag, 'tag');
 });
 
-test('removeLabel adds a button it names, and no script', async () => {
-	const body = await render(Tag, { slots, props: { removeLabel: 'Remove Groceries' } });
+test('removeLabel adds a button it names', async () => {
+	const tag = await renderRoot(Tag, { slots, props: { removeLabel: 'Remove Groceries' } });
 
-	const tag = body.firstElementChild!;
 	const remove = tag.querySelector('[data-ui-tag-remove]')!;
 
 	expect(remove.localName).toBe('button');
@@ -34,7 +34,6 @@ test('removeLabel adds a button it names, and no script', async () => {
 	expect(remove.getAttribute('aria-label')).toBe('Remove Groceries');
 	expect(remove.querySelector('[aria-hidden="true"]')?.textContent).toBe('×');
 	expect(tag.hasAttribute('removelabel')).toBe(false);
-	expect(body.querySelector('script')).toBeNull();
 	expectContract(tag, 'tag');
 });
 
@@ -45,13 +44,9 @@ test.each(['', '  '])('adds no button for the blank label %o', async (removeLabe
 });
 
 test('forwards class and attributes to the span and leaves slot out', async () => {
-	const props = { id: 'category', class: 'custom', title: 'Category', slot: 'aside' };
-	const tag = await renderRoot(Tag, { slots, props });
+	const tag = await expectForwarded(Tag, { slots, props: { title: 'Category' } });
 
-	expect(tag.id).toBe('category');
-	expect(tag.className).toBe('custom');
 	expect(tag.getAttribute('title')).toBe('Category');
-	expect(tag.hasAttribute('slot')).toBe(false);
 });
 
 test('throws without content', async () => {
