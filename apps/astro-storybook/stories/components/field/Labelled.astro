@@ -1,0 +1,14 @@
+---
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+---
+
+<Field
+	id="account-name"
+	label="Account name"
+	description="Shown on statements."
+	style="width: 24rem"
+>
+	{(control: FieldControlProps) => (
+		<Input name="name" placeholder="Everyday account" {...control} />
+	)}
+</Field>

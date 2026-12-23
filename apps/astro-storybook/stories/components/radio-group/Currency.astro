@@ -1,0 +1,9 @@
+---
+import type { RadioGroupTemplateProps } from '@tosic/uikit-astro/radio-group';
+
+type Props = RadioGroupTemplateProps<{ value: string; label: string; symbol: string }>;
+
+const { option } = Astro.props;
+---
+
+<strong>{option.symbol}</strong> {option.label}

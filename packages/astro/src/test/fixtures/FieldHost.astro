@@ -1,0 +1,19 @@
+---
+/** A Field with an Input as its control. Its `label` and `description` slots go on to the Field. */
+import {
+	Field,
+	Input,
+	type FieldControlProps,
+	type FieldProps
+} from '../../components/field/index.js';
+
+type Props = Record<string, unknown>;
+
+const props = Astro.props as FieldProps;
+---
+
+<Field {...props}>
+	<slot name="label" slot="label" />
+	<slot name="description" slot="description" />
+	{(control: FieldControlProps) => <Input name="email" type="email" {...control} />}
+</Field>

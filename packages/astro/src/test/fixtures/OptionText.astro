@@ -1,0 +1,10 @@
+---
+/** A RadioGroup or CheckboxGroup `option` template that writes out what it was given. */
+import type { RadioGroupTemplateProps } from '../../components/radio-group/index.js';
+
+type Props = RadioGroupTemplateProps;
+
+const { option, selected, disabled } = Astro.props;
+---
+
+<b>{[option.value, option.label, selected, disabled].join('|')}</b>

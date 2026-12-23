@@ -1,0 +1,29 @@
+---
+import { Field, type FieldControlProps } from '@tosic/uikit-astro/field';
+import { Select } from '@tosic/uikit-astro/select';
+import { Textarea } from '@tosic/uikit-astro/textarea';
+---
+
+<div class="controls">
+	<Field id="transaction-notes" label="Notes" description="Kept with the transaction.">
+		{(control: FieldControlProps) => <Textarea name="notes" rows={4} {...control} />}
+	</Field>
+	<Field id="transaction-currency" label="Currency">
+		{(control: FieldControlProps) => (
+			<Select
+				name="currency"
+				placeholder="Choose a currency"
+				options={[{ value: 'sek', label: 'Swedish krona' }]}
+				{...control}
+			/>
+		)}
+	</Field>
+</div>
+
+<style>
+	.controls {
+		display: grid;
+		gap: var(--space-3);
+		width: 24rem;
+	}
+</style>

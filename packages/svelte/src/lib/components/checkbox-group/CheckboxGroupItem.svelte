@@ -5,6 +5,7 @@
 -->
 <script lang="ts" generics="Option extends CheckboxGroupOption">
 	import { untrack, type Snippet } from 'svelte';
+	import { validateOptionValue } from '@tosic/uikit-core/markup';
 	import type {
 		CheckboxGroupChangeEvent,
 		CheckboxGroupModel,
@@ -27,7 +28,8 @@
 	} = $props();
 
 	const selected = $derived.by(() => {
-		if (!option.value.trim()) throw new Error('A CheckboxGroup option needs a non-empty value.');
+		validateOptionValue(option.value, 'CheckboxGroup');
+
 		return group.isSelected(option.value);
 	});
 	const disabled = $derived(group.disabled || Boolean(option.disabled));

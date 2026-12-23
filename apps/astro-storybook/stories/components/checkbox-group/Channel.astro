@@ -1,0 +1,9 @@
+---
+import type { CheckboxGroupTemplateProps } from '@tosic/uikit-astro/checkbox-group';
+
+type Props = CheckboxGroupTemplateProps<{ value: string; label: string; icon: string }>;
+
+const { option } = Astro.props;
+---
+
+<span aria-hidden="true">{option.icon}</span> {option.label}

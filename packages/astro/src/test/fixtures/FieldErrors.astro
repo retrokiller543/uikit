@@ -1,0 +1,12 @@
+---
+/** An `errors` template: a paragraph for each issue. */
+import type { FieldErrorsTemplateProps } from '../../components/field/index.js';
+
+type Props = FieldErrorsTemplateProps;
+
+const { issues } = Astro.props;
+---
+
+{issues.map((issue) => (
+	<p>{issue.message}</p>
+))}

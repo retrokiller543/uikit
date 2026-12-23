@@ -1,0 +1,28 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import IconStep from '../../test/fixtures/IconStep.astro';
+import OptionText from '../../test/fixtures/OptionText.astro';
+import { RadioGroup } from './index.js';
+
+const options = [{ value: 'usd', label: 'US dollar', symbol: '$' }];
+---
+
+<RadioGroup legend="Currency" options={options} />
+<RadioGroup
+	legend="Currency"
+	options={options}
+	option={OptionText}
+	value={'usd'}
+	required
+	disabled
+/>
+{/* @ts-expect-error the options are required */}
+<RadioGroup legend="Currency" />
+{/* @ts-expect-error an option has a label */}
+<RadioGroup legend="Currency" options={[{ value: 'usd' }]} />
+{/* @ts-expect-error the value has another shape */}
+<RadioGroup legend="Currency" options={options} value={['usd']} />
+{/* @ts-expect-error the template asks for data it does not get */}
+<RadioGroup legend="Currency" options={options} option={IconStep} />
+{/* @ts-expect-error values are initial values */}
+<RadioGroup legend="Currency" options={options} defaultValue={'usd'} />

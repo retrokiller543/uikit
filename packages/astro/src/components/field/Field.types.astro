@@ -1,0 +1,25 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import FieldErrors from '../../test/fixtures/FieldErrors.astro';
+import IssueText from '../../test/fixtures/IssueText.astro';
+import { Field, Input, type FieldControlProps } from './index.js';
+
+const issues = [{ message: 'Enter a name.' }];
+---
+
+<Field label="Email" description="Shown on statements." controlId="email" required disabled>
+	{(control: FieldControlProps) => <Input type="email" {...control} />}
+</Field>
+<Field issues={issues} errors={FieldErrors} id="name" />
+<Field issues={undefined} errors={FieldErrors} />
+<Input type="number" value={0} checked={false} />
+{/* @ts-expect-error issues need a template to show them */}
+<Field label="Email" issues={issues} />
+{/* @ts-expect-error a template needs the issues it shows */}
+<Field label="Email" errors={FieldErrors} />
+{/* @ts-expect-error the template asks for data it does not get */}
+<Field label="Email" issues={issues} errors={IssueText} />
+{/* @ts-expect-error there is no reactive source to read from */}
+<Field label="Email" field={{ issues: () => issues }} />
+{/* @ts-expect-error values are initial values only */}
+<Input defaultValue="a" />
