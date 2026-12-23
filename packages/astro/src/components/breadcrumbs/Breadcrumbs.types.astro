@@ -1,0 +1,24 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import BreadcrumbGap from '../../test/fixtures/BreadcrumbGap.astro';
+import BreadcrumbStep from '../../test/fixtures/BreadcrumbStep.astro';
+import IconStep from '../../test/fixtures/IconStep.astro';
+import { Breadcrumbs } from './index.js';
+
+const items = [{ id: 'home', label: 'Home', href: '/' }];
+const withIcons = [{ id: 'home', label: 'Home', icon: '*' }];
+---
+
+<Breadcrumbs aria-label="Trail" items={items} />
+<Breadcrumbs aria-labelledby="name" items={items} item={BreadcrumbStep} separator={BreadcrumbGap} />
+<Breadcrumbs aria-label="Trail" items={withIcons} item={IconStep} />
+{/* @ts-expect-error the landmark needs a name */}
+<Breadcrumbs items={items} />
+{/* @ts-expect-error one name, not two */}
+<Breadcrumbs aria-label="Trail" aria-labelledby="name" items={items} />
+{/* @ts-expect-error the items are required */}
+<Breadcrumbs aria-label="Trail" />
+{/* @ts-expect-error the template needs a field these items lack */}
+<Breadcrumbs aria-label="Trail" items={items} item={IconStep} />
+{/* @ts-expect-error a template is a component, not text */}
+<Breadcrumbs aria-label="Trail" items={items} separator=">" />

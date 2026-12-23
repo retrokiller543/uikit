@@ -1,0 +1,9 @@
+---
+import type { ValidationSummaryTemplateProps } from '@tosic/uikit-astro/validation-summary';
+
+type Props = ValidationSummaryTemplateProps;
+
+const { issue } = Astro.props;
+---
+
+<em>{issue.label}</em>: {issue.message}

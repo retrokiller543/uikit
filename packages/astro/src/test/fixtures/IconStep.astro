@@ -1,0 +1,8 @@
+---
+/** A template that asks for a field of its own, for the type tests of Breadcrumbs and Steps. */
+type Props = { item?: { icon: string }; step?: { icon: string } };
+
+const { item, step } = Astro.props;
+---
+
+<b>{(item ?? step)?.icon}</b>

@@ -1,0 +1,15 @@
+---
+import { Steps } from '@tosic/uikit-astro/steps';
+import Summary from './Summary.astro';
+---
+
+<Steps
+	aria-label="Approval"
+	orientation="vertical"
+	steps={[
+		{ id: 'draft', label: 'Draft', status: 'complete', owner: 'Sales', href: '#draft' },
+		{ id: 'review', label: 'Review', status: 'current', owner: 'Finance' },
+		{ id: 'sign', label: 'Signature', status: 'upcoming', owner: 'Management' }
+	]}
+	step={Summary}
+/>

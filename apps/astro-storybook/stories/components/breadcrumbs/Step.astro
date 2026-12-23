@@ -1,0 +1,10 @@
+---
+import type { BreadcrumbItemTemplateProps } from '@tosic/uikit-astro/breadcrumbs';
+
+type Props = BreadcrumbItemTemplateProps<{ id: string; label: string; icon: string }>;
+
+const { item } = Astro.props;
+---
+
+<span aria-hidden="true">{item.icon}</span>
+{item.label}

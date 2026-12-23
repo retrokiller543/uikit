@@ -1,0 +1,88 @@
+---
+/**
+ * A progress list: a native `<ol>` with one `<li>` per step, showing where each stands. Give
+ * `steps` (`{ id, label, description?, status }`) for the complete UI. Steps only presents: it
+ * does not choose the current step or change a status.
+ *
+ * A step with an `href` is a native link around its label and description, so a flow can let the
+ * user go back to it. The others are text. There is no `selectable` or `onselect`.
+ *
+ * The statuses are `complete`, `current`, `upcoming`, `blocked`, `invalid` and `optional`. Each
+ * step shows its status as visible text, so the state never rests on colour alone; pass
+ * `statusLabels` to replace the English texts, as a complete set. The current step carries
+ * `aria-current="step"`, and every step `aria-posinset` and `aria-setsize`. Ids must be non-empty
+ * and unique and at most one step may be `current`; Steps throws otherwise.
+ *
+ * The `step` prop takes a component that replaces a step's label and description. It receives
+ * `step`, `index`, `count`, `number` and `statusLabel`. Steps keeps the list item, the marker, the
+ * link, the status text and `aria-current`. In a step with an `href` the component renders inside
+ * the link, so it must not contain interactive content.
+ *
+ * The component ships no CSS. A theme styles `[data-ui-steps]` with `data-orientation`, its
+ * `[data-ui-steps-item]` with `data-status`, and the item's `marker` (the `aria-hidden` number),
+ * `content`, `label`, `description` and `status` parts.
+ *
+ * @component
+ * @example
+ * <Steps
+ * 	aria-label="Order progress"
+ * 	steps={[
+ * 		{ id: 'placed', label: 'Placed', status: 'complete' },
+ * 		{ id: 'packed', label: 'Packed', status: 'current' },
+ * 		{ id: 'shipped', label: 'Shipped', status: 'upcoming' }
+ * 	]}
+ * />
+ */
+import { defaultStatusLabels, validateSteps } from '@tosic/uikit-core/markup';
+import { attributes } from '../../internal/attributes.js';
+import type { StepsItem, StepsProps } from './types.js';
+
+type Props<Item extends StepsItem = StepsItem> = StepsProps<Item>;
+
+const {
+	steps,
+	step: StepTemplate,
+	statusLabels = defaultStatusLabels,
+	orientation = 'horizontal',
+	...rest
+} = Astro.props;
+const items = validateSteps(steps);
+const root = attributes(rest, { 'data-ui-steps': '', 'data-orientation': orientation });
+---
+
+<ol {...root}>
+	{items.map((entry, index) => {
+		const Container = entry.href ? 'a' : 'span';
+
+		return (
+			<li
+				aria-current={entry.status === 'current' ? 'step' : undefined}
+				aria-posinset={index + 1}
+				aria-setsize={items.length}
+				data-ui-steps-item=""
+				data-status={entry.status}
+			>
+				<span aria-hidden="true" data-ui-steps-marker="">
+					{index + 1}
+				</span>
+				<Container href={entry.href || undefined} data-ui-steps-content="">
+					{StepTemplate ? (
+						<StepTemplate
+							step={entry}
+							index={index}
+							count={items.length}
+							number={index + 1}
+							statusLabel={statusLabels[entry.status]}
+						/>
+					) : (
+						<Fragment>
+							<span data-ui-steps-label="">{entry.label}</span>
+							{entry.description && <span data-ui-steps-description="">{entry.description}</span>}
+						</Fragment>
+					)}
+				</Container>
+				<span data-ui-steps-status="">{statusLabels[entry.status]}</span>
+			</li>
+		);
+	})}
+</ol>

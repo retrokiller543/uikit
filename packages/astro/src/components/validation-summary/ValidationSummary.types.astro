@@ -1,0 +1,25 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import IconStep from '../../test/fixtures/IconStep.astro';
+import IssueText from '../../test/fixtures/IssueText.astro';
+import { ValidationSummary } from './index.js';
+
+const issues = [{ targetId: 'name', message: 'Enter a name.' }];
+---
+
+<ValidationSummary issues={issues} />
+<ValidationSummary issues={issues} issue={IssueText} headingLevel={6} id="problems" autofocus>
+	<span slot="title">Check these</span>
+</ValidationSummary>
+{/* @ts-expect-error the issues are required */}
+<ValidationSummary />
+{/* @ts-expect-error an issue says where to go */}
+<ValidationSummary issues={[{ message: 'Enter a name.' }]} />
+{/* @ts-expect-error the template asks for data it does not get */}
+<ValidationSummary issues={issues} issue={IconStep} />
+{/* @ts-expect-error the first heading level belongs to the page */}
+<ValidationSummary issues={issues} headingLevel={1} />
+{/* @ts-expect-error the role is the component's */}
+<ValidationSummary issues={issues} role="status" />
+{/* @ts-expect-error the name comes from the heading */}
+<ValidationSummary issues={issues} aria-label="Problems" />
