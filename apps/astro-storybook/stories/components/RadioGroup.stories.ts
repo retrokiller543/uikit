@@ -20,6 +20,7 @@ export default meta;
 
 export const Currencies: Story<RadioGroupProps> = {
 	args: {
+		id: 'currencies',
 		legend: 'Currency',
 		name: 'currency',
 		value: 'usd',

@@ -1,7 +1,7 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
-import { renderRoot } from '../../test/render.js';
+import { render, renderRoot } from '../../test/render.js';
 import { texts } from '../../test/text.js';
 import { Select } from './index.js';
 
@@ -85,6 +85,14 @@ test('renders an empty list of options', async () => {
 
 	expect(items).toHaveLength(0);
 	expectContract(select, 'select');
+});
+
+test('throws for options written between its tags', async () => {
+	const slots = { default: '<option value="sek">Swedish krona</option>' };
+
+	await expect(render(Select, { props: { options }, slots })).rejects.toThrow(
+		'Select: pass the choices as "options", not between its tags.'
+	);
 });
 
 test('forwards class and attributes to the select and leaves slot out', async () => {

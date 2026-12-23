@@ -21,7 +21,7 @@
  * <Switch name="notifications" value="enabled" label="Email notifications" checked />
  */
 import LabelledInput from '../../internal/LabelledInput.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { findContent, rejectContent, requireContent } from '../../internal/slots.js';
 import type { SwitchProps } from './types.js';
 
 type Props = SwitchProps;
@@ -30,9 +30,7 @@ const { label, description, checked = false, size = 'medium', ...rest } = Astro.
 const text = await requireContent('Switch', Astro.slots, 'label', { prop: label });
 const help = await findContent('Switch', Astro.slots, 'description', { prop: description });
 
-if (await findContent('Switch', Astro.slots, 'default')) {
-	throw new Error('Switch: pass the label as the "label" prop or slot, not between its tags.');
-}
+await rejectContent('Switch', Astro.slots, 'the label as the "label" prop or slot');
 
 const root = {
 	'data-ui-switch': '',

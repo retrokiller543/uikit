@@ -10,6 +10,8 @@
  * placeholder state with `:has([data-ui-select-placeholder]:checked)`. Inside a Field, spread the
  * wiring last.
  *
+ * The choices are the `options` prop: content between the tags is not supported and throws.
+ *
  * A theme styles `[data-ui-select]` and `[data-ui-select-placeholder]`.
  *
  * @component
@@ -22,6 +24,7 @@
  * />
  */
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import Options from './Options.astro';
 import type { SelectProps } from './types.js';
 
@@ -31,6 +34,8 @@ const { options, placeholder, value, required, ...rest } = Astro.props;
 const chosen = options
 	.flatMap((entry) => ('options' in entry ? entry.options : entry))
 	.some((option) => option.value === value);
+
+await rejectContent('Select', Astro.slots, 'the choices as "options"');
 ---
 
 <select {...attributes(rest, { required, 'data-ui-select': '' })}>

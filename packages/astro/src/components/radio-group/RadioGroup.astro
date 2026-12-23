@@ -29,7 +29,7 @@
  */
 import { uid } from '../../internal/ids.js';
 import OptionFieldset from '../../internal/OptionFieldset.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { rejectContent, requireContent } from '../../internal/slots.js';
 import type { RadioGroupOption, RadioGroupProps } from './types.js';
 
 type Props<Option extends RadioGroupOption = RadioGroupOption> = RadioGroupProps<Option>;
@@ -38,18 +38,17 @@ const {
 	legend,
 	options,
 	option,
-	name = uid(Astro.request, 'radio-group'),
+	name: givenName,
 	form,
 	value,
 	required = false,
 	disabled = false,
 	...rest
 } = Astro.props;
+const name = givenName || (rest.id ? `${rest.id}-name` : uid(Astro.request, 'radio-group'));
 const title = await requireContent('RadioGroup', Astro.slots, 'legend', { prop: legend });
 
-if (await findContent('RadioGroup', Astro.slots, 'default')) {
-	throw new Error('RadioGroup: pass the radios as "options", not between its tags.');
-}
+await rejectContent('RadioGroup', Astro.slots, 'the radios as "options"');
 ---
 
 <OptionFieldset

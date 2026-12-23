@@ -1,7 +1,8 @@
 ---
 /**
  * The markup Checkbox and Switch share: a native input with its label and description. `class`
- * goes to the root, every other attribute of `input` to the input.
+ * goes to the root, every other attribute of `input` to the input. Ids derive from the input's `id`,
+ * or a generated one without it.
  */
 import type { HTMLAttributes } from 'astro/types';
 import { attributes } from './attributes.js';
@@ -30,9 +31,9 @@ const {
 	'aria-describedby': describedBy,
 	...rest
 } = input;
-const generatedId = uid(Astro.request, component);
-const controlId = id || `${generatedId}-control`;
-const descriptionId = description ? `${generatedId}-description` : undefined;
+const base = id || uid(Astro.request, component);
+const controlId = id || `${base}-control`;
+const descriptionId = description ? `${base}-description` : undefined;
 const control = attributes(rest, {
 	id: controlId,
 	'aria-describedby': [describedBy, descriptionId].filter(Boolean).join(' ') || undefined,

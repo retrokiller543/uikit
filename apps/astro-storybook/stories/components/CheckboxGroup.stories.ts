@@ -22,6 +22,7 @@ export default meta;
 
 export const Channels: Story<CheckboxGroupProps> = {
 	args: {
+		id: 'channels',
 		legend: 'Notify me by',
 		name: 'channels',
 		value: ['email'],

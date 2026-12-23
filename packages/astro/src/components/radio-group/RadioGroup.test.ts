@@ -148,3 +148,14 @@ test('groups the radios under a generated name without one', async () => {
 
 	expect([...names]).toEqual([expect.stringMatching(/^ui-radio-group-\d+$/)]);
 });
+
+test.each([
+	[{ name: undefined, id: 'mine' }, /^mine-name$/],
+	[{ name: '', id: 'mine' }, /^mine-name$/],
+	[{ name: '' }, /^ui-radio-group-\d+$/]
+])('derives a name for the radios from %o', async (props, expected) => {
+	const { inputs } = await renderGroup(props);
+	const names = new Set(inputs.map((input) => input.getAttribute('name')));
+
+	expect([...names]).toEqual([expect.stringMatching(expected)]);
+});

@@ -20,7 +20,7 @@ test('renders an unchecked native checkbox named by its label, without data-stat
 	expect(label.getAttribute('for')).toBe(input.id);
 	expect(texts([label])).toEqual(['Accept']);
 	expect(input.hasAttribute('checked')).toBe(false);
-	expect(input.hasAttribute('indeterminate')).toBe(false);
+	expect(input.hasAttribute('data-indeterminate')).toBe(false);
 	expect(input.hasAttribute('aria-describedby')).toBe(false);
 	expect(root.querySelector('[data-state]')).toBeNull();
 	expect(root.hasAttribute('data-state')).toBe(false);
@@ -29,10 +29,12 @@ test('renders an unchecked native checkbox named by its label, without data-stat
 });
 
 test('renders the initial checked and indeterminate state on the input', async () => {
-	const { input } = await renderCheckbox({ checked: true, indeterminate: true });
+	const { root, input } = await renderCheckbox({ checked: true, indeterminate: true });
 
 	expect(input.hasAttribute('checked')).toBe(true);
-	expect(input.hasAttribute('indeterminate')).toBe(true);
+	expect(input.getAttribute('data-indeterminate')).toBe('');
+	expect(input.hasAttribute('indeterminate')).toBe(false);
+	expectContract(root, 'checkbox');
 });
 
 test.each([

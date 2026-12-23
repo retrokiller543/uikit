@@ -1,9 +1,11 @@
 ---
 /**
  * The markup RadioGroup and CheckboxGroup share: a `<fieldset>` with a legend and one native input
- * per option. Throws for a blank or repeated option value.
+ * per option. Ids derive from the fieldset's `id`, or a generated one without it. Throws for a blank
+ * or repeated option value.
  */
 import { validateOptions, type CheckboxGroupOption } from '@tosic/uikit-core/markup';
+import type { HTMLAttributes } from 'astro/types';
 import { attributes } from './attributes.js';
 import Content from './Content.astro';
 import { uid } from './ids.js';
@@ -14,7 +16,7 @@ type Props<Option extends CheckboxGroupOption = CheckboxGroupOption> = {
 	/** The type of the inputs, which also names the component and its parts. */
 	kind: 'radio' | 'checkbox';
 	/** The consumer's attributes and the component's own for the fieldset. */
-	root: object;
+	root: HTMLAttributes<'fieldset'> & { 'data-required'?: '' };
 	/** Content of the legend. */
 	legend: SlotContent;
 	/** The options, in order. */
@@ -47,9 +49,10 @@ const {
 } = Astro.props;
 const component = `${kind}-group`;
 const part = `data-ui-${component}`;
+const base = root.id || uid(Astro.request, component);
 
-const entries = options.map((option) => {
-	const id = uid(Astro.request, component);
+const entries = options.map((option, index) => {
+	const id = `${base}-${index + 1}`;
 
 	return {
 		option,

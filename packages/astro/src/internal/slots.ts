@@ -107,6 +107,19 @@ export async function announcedContent(
 	return read(component, slots, 'default');
 }
 
+/**
+ * For a component that takes no content between its tags: throws when the default slot renders any,
+ * which would otherwise be dropped. `hint` says what to pass instead.
+ *
+ * @example
+ * await rejectContent('Select', Astro.slots, 'the choices as "options"');
+ */
+export async function rejectContent(component: string, slots: Slots, hint: string): Promise<void> {
+	if (await findContent(component, slots, 'default')) {
+		throw new Error(`${component}: pass ${hint}, not between its tags.`);
+	}
+}
+
 /** Whether only whitespace and closed HTML comments are in `content`. Reads it once, front to back. */
 function isBlank(content: string): boolean {
 	let rest = content.trimStart();

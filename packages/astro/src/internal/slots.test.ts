@@ -6,6 +6,7 @@ import Slotted from '../test/fixtures/Slotted.astro';
 import SlottedIds from '../test/fixtures/SlottedIds.astro';
 import { render, renderRoot } from '../test/render.js';
 import { uid } from './ids.js';
+import { rejectContent } from './slots.js';
 
 const title = '<b>Draft</b>';
 
@@ -80,5 +81,15 @@ test('calls a function given as content with the arguments, and checks what it r
 	expect(root.querySelector('input')?.id).toBe('email');
 	await expect(render(FunctionChildren, { props: { empty: true } })).rejects.toThrow(
 		'Wired: content is required between its tags.'
+	);
+});
+
+test('rejects content between the tags, naming the component and what to pass', async () => {
+	const rejected = (html: string) =>
+		rejectContent('Meter', { has: () => true, render: async () => html }, 'it as "value"');
+
+	await expect(rejected(' <!-- none --> ')).resolves.toBeUndefined();
+	await expect(rejected('<b>7</b>')).rejects.toThrow(
+		'Meter: pass it as "value", not between its tags.'
 	);
 });

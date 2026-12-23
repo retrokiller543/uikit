@@ -72,7 +72,7 @@ export function fieldWiring({
 	const errorsId = `${id}-errors`;
 	const errorId = invalid ? errorsId : undefined;
 	const control: FieldControlProps = {
-		id: controlId ?? `${id}-control`,
+		id: controlId || `${id}-control`,
 		'aria-describedby': [descriptionId, errorId].filter(Boolean).join(' ') || undefined,
 		'aria-errormessage': errorId,
 		'aria-invalid': invalid ? true : undefined,

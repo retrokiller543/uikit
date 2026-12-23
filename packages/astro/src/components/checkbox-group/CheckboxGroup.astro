@@ -16,8 +16,8 @@
  * supported and throws, as do blank and repeated option values.
  *
  * `class` and every other attribute go to the root `<fieldset>`. The component ships no CSS and no
- * `data-state`: a theme styles `[data-ui-checkbox-group]`, its parts and `data-disabled`, and reads
- * the selection from `:checked`.
+ * `data-state`: a theme styles `[data-ui-checkbox-group]`, its parts, `data-disabled` and
+ * `data-required`, and reads the selection from `:checked`.
  *
  * @component
  * @example
@@ -32,7 +32,7 @@
  * />
  */
 import OptionFieldset from '../../internal/OptionFieldset.astro';
-import { findContent, requireContent } from '../../internal/slots.js';
+import { rejectContent, requireContent } from '../../internal/slots.js';
 import type { CheckboxGroupOption, CheckboxGroupProps } from './types.js';
 
 type Props<Option extends CheckboxGroupOption = CheckboxGroupOption> = CheckboxGroupProps<Option>;
@@ -50,14 +50,12 @@ const {
 } = Astro.props;
 const title = await requireContent('CheckboxGroup', Astro.slots, 'legend', { prop: legend });
 
-if (await findContent('CheckboxGroup', Astro.slots, 'default')) {
-	throw new Error('CheckboxGroup: pass the checkboxes as "options", not between its tags.');
-}
+await rejectContent('CheckboxGroup', Astro.slots, 'the checkboxes as "options"');
 ---
 
 <OptionFieldset
 	kind="checkbox"
-	root={{ ...rest, required }}
+	root={{ ...rest, 'data-required': required ? '' : undefined }}
 	legend={title}
 	options={options}
 	template={option}
@@ -71,5 +69,5 @@ if (await findContent('CheckboxGroup', Astro.slots, 'default')) {
 	import { enhance } from '../../internal/enhance.js';
 	import { requireOne } from './require-one.js';
 
-	enhance('fieldset[data-ui-checkbox-group][required]', requireOne);
+	enhance('fieldset[data-ui-checkbox-group][data-required]', requireOne);
 </script>

@@ -20,6 +20,10 @@ describe('fieldWiring', () => {
 		]);
 	});
 
+	it('generates the control id for an empty one', () => {
+		expect(fieldWiring({ ...bare, controlId: '' }).control.id).toBe('f-control');
+	});
+
 	it('describes an invalid control by its description and errors', () => {
 		const { control } = fieldWiring({
 			...bare,

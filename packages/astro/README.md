@@ -39,6 +39,7 @@ The helpers in `src/internal/` cover what every component shares:
 | `attributes(rest, own)`         | the root's attributes: the consumer's, overridden by the component's                                                                           |
 | `requireContent`, `findContent` | content given as a slot, or as a prop or a slot of the same name                                                                               |
 | `announcedContent`              | the default slot of an announced component, which a `polite` one may leave empty                                                               |
+| `rejectContent`                 | throwing for content between the tags of a component that takes none                                                                           |
 | `<Content of={content} />`      | showing what those two return, instead of a `<slot />`                                                                                         |
 | `styles(style, own)`            | the consumer's `style` with the custom properties a component sets                                                                             |
 | `OwnedAttributes<Names>`        | typing the attributes a component owns, so they cannot be set                                                                                  |

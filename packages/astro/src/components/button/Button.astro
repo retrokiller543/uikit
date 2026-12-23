@@ -29,7 +29,7 @@
  */
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
-import { findContent } from '../../internal/slots.js';
+import { findContent, rejectContent } from '../../internal/slots.js';
 import type { ButtonProps } from './types.js';
 
 type Props = ButtonProps;
@@ -50,9 +50,7 @@ const {
 const icon = await findContent('Button', Astro.slots, 'icon');
 const text = await findContent('Button', Astro.slots, 'label', { prop: label });
 
-if (await findContent('Button', Astro.slots, 'default')) {
-	throw new Error('Button: pass the label as the "label" prop or slot, not between its tags.');
-}
+await rejectContent('Button', Astro.slots, 'the label as the "label" prop or slot');
 
 if (!text && !rest['aria-label']?.toString().trim() && !rest['aria-labelledby']?.trim()) {
 	throw new Error(

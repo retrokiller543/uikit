@@ -25,8 +25,8 @@ export type RadioGroupProps<Option extends RadioGroupOption = RadioGroupOption> 
 	/** The group's name as text; use the `legend` slot for phrasing content. One is required. */
 	legend?: string;
 	/**
-	 * Native name shared by every radio. Defaults to a generated name, so the radios group; pass one
-	 * to submit under a known key.
+	 * Native name shared by every radio. Without one, or with an empty one, it is derived from `id`
+	 * or generated, so the radios group; pass one to submit under a known key.
 	 */
 	name?: string;
 	/** Id of a `<form>` the radios belong to, when they are outside it. */

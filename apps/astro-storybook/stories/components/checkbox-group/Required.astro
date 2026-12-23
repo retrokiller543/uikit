@@ -9,11 +9,18 @@ const options = [
 
 <div class="example">
 	<form class="example" id="notify-form">
-		<CheckboxGroup legend="Alerts (choose at least one)" name="alerts" options={options} required />
+		<CheckboxGroup
+			id="required-alerts"
+			legend="Alerts (choose at least one)"
+			name="alerts"
+			options={options}
+			required
+		/>
 		<button type="reset">Reset</button>
 	</form>
 
 	<CheckboxGroup
+		id="required-reports"
 		legend="Reports (choose at least one)"
 		name="reports"
 		form="notify-form"

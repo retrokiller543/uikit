@@ -151,7 +151,8 @@ test.each([undefined, [], [''], ['sek']])('checks nothing for the value %o', asy
 test('leaves "at least one" to its script, marking only the fieldset', async () => {
 	const { root, inputs } = await renderGroup({ required: true });
 
-	expect(root.hasAttribute('required')).toBe(true);
+	expect(root.getAttribute('data-required')).toBe('');
+	expect(root.hasAttribute('required')).toBe(false);
 	expect(having(inputs, 'required')).toEqual([false, false, false]);
 	expectContract(root, 'checkbox-group');
 });
