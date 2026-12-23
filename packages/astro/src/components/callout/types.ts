@@ -1,15 +1,8 @@
 import type { HTMLAttributes } from 'astro/types';
 import type { CalloutAnnouncement, CalloutVariant } from '@tosic/uikit-core/markup';
+import type { OwnedAttributes } from '../../internal/owned.js';
 
 export type { CalloutAnnouncement, CalloutVariant };
-
-/**
- * Attributes the component owns. They are declared as `never` because TypeScript accepts any
- * hyphenated attribute that is merely omitted.
- */
-type OwnedAria = {
-	[Name in 'aria-label' | 'aria-labelledby' | 'aria-live' | 'aria-atomic']?: never;
-};
 
 /**
  * Props of {@link Callout}. Other attributes, `class` included, go to the root `<div>`. The role
@@ -17,7 +10,7 @@ type OwnedAria = {
  * role-less div is not named, so `aria-label` and `aria-labelledby` cannot be set either.
  */
 export type CalloutProps = Omit<HTMLAttributes<'div'>, 'role'> &
-	OwnedAria & {
+	OwnedAttributes<'aria-label' | 'aria-labelledby' | 'aria-live' | 'aria-atomic'> & {
 		/** Visual treatment, independent of `announcement`. @default 'neutral' */
 		variant?: CalloutVariant;
 		/** Live announcement: `none` adds no role, `polite` a `status`, `assertive` an `alert`. @default 'none' */

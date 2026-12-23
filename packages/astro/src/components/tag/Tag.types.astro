@@ -1,0 +1,15 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Tag } from './index.js';
+---
+
+<Tag>Groceries</Tag>
+<Tag variant="danger" removeLabel="Remove SEK" id="currency" class="custom" data-row="1">
+	SEK
+</Tag>
+{/* @ts-expect-error not a tone */}
+<Tag variant="loud">Groceries</Tag>
+{/* @ts-expect-error the label is text */}
+<Tag removeLabel={true}>Groceries</Tag>
+{/* @ts-expect-error not an attribute of a span */}
+<Tag href="/groceries">Groceries</Tag>

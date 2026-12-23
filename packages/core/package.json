@@ -19,7 +19,9 @@
 		"./files": "./src/files/index.ts",
 		"./floating": "./src/floating/index.ts",
 		"./markup": "./src/markup/index.ts",
-		"./overlays": "./src/overlays/index.ts"
+		"./overlays": "./src/overlays/index.ts",
+		"./structure/skeleton.css": "./src/structure/skeleton.css",
+		"./structure/spinner.css": "./src/structure/spinner.css"
 	},
 	"files": [
 		"dist",
@@ -59,7 +61,9 @@
 			"./overlays": {
 				"types": "./dist/overlays/index.d.ts",
 				"default": "./dist/overlays/index.js"
-			}
+			},
+			"./structure/skeleton.css": "./dist/structure/skeleton.css",
+			"./structure/spinner.css": "./dist/structure/spinner.css"
 		}
 	},
 	"scripts": {

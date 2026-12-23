@@ -1,0 +1,15 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Spinner } from './index.js';
+---
+
+<Spinner />
+<Spinner label="Saving" id="saving" class="custom" data-process="import" />
+{/* @ts-expect-error the label is text */}
+<Spinner label={1} />
+{/* @ts-expect-error the role belongs to label */}
+<Spinner role="alert" />
+{/* @ts-expect-error the name comes from label */}
+<Spinner aria-label="Saving" />
+{/* @ts-expect-error hiding belongs to label */}
+<Spinner aria-hidden="false" />

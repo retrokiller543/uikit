@@ -1,0 +1,41 @@
+---
+/**
+ * Decorative loading lines for a heading or a short passage; use `Skeleton` for non-text surfaces.
+ * `lines` is floored and clamped to at least one, and the final line takes `lastLineWidth` only
+ * when more than one line is rendered.
+ *
+ * Match `width` and `lastLineWidth` to the loaded text. Line height and the gap between lines
+ * belong to the theme.
+ *
+ * The group takes no content and no real copy; place several groups or blocks as siblings instead.
+ * It and its lines are always `aria-hidden`, so expose the loading state on the container.
+ * `class`, `style` and other attributes go to the root `<span>`.
+ *
+ * @component
+ * @example
+ * <SkeletonLines lines={2} width="72%" lastLineWidth="84%" />
+ */
+import '@tosic/uikit-core/structure/skeleton.css';
+import { cssLength, skeletonLineWidths } from '@tosic/uikit-core/markup';
+import { attributes } from '../../internal/attributes.js';
+import { styles } from '../../internal/styles.js';
+import Skeleton from './Skeleton.astro';
+import type { SkeletonLinesProps } from './types.js';
+
+type Props = SkeletonLinesProps;
+
+const { lines = 1, width, lastLineWidth = '68%', style, ...rest } = Astro.props;
+const widths = skeletonLineWidths(lines, lastLineWidth);
+const root = attributes(rest, {
+	'aria-hidden': 'true',
+	'data-ui-skeleton-static': '',
+	'data-ui-skeleton-lines': '',
+	style: styles(style, { '--ui-skeleton-width': cssLength(width) })
+});
+---
+
+<span {...root}>
+	{widths.map((lineWidth) => (
+		<Skeleton width={lineWidth} />
+	))}
+</span>

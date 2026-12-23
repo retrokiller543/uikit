@@ -26,10 +26,6 @@ export type InlineStyle = { value: string; priority: string };
 /** What to put back on an item that the placeholders replaced. */
 export type ReplacedNode = { display: string; displayPriority: string; showAgain: () => void };
 
-export function length(value: SkeletonLength): string {
-	return typeof value === 'number' ? `${value}px` : value;
-}
-
 export function hasText(element: Element): boolean {
 	return [...element.childNodes].some(
 		(node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim())

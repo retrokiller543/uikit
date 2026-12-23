@@ -39,6 +39,8 @@ The helpers in `src/internal/` cover what every component shares:
 | `attributes(rest, own)`         | the root's attributes: the consumer's, overridden by the component's                                                                           |
 | `requireContent`, `findContent` | content given as a slot, or as a prop or a slot of the same name                                                                               |
 | `<Content of={content} />`      | showing what those two return, instead of a `<slot />`                                                                                         |
+| `styles(style, own)`            | the consumer's `style` with the custom properties a component sets                                                                             |
+| `OwnedAttributes<Names>`        | typing the attributes a component owns, so they cannot be set                                                                                  |
 | `uid(Astro.request, name)`      | ids that connect elements, when the consumer gives none. Components on a partial page or in a `transition:persist` element need an explicit id |
 | `enhance(selector, attachment)` | running a core attachment from a `<script>`, also on markup added later                                                                        |
 

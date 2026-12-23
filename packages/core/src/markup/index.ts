@@ -7,5 +7,6 @@ export type * from './breadcrumbs.js';
 export type * from './forms.js';
 export { validateIds } from './ids.js';
 export type * from './items.js';
+export { cssLength, skeletonLineWidths } from './skeleton.js';
 export { defaultStatusLabels, validateStepIds, validateSteps } from './steps.js';
 export type * from './steps.js';

@@ -20,14 +20,14 @@
 	```
 -->
 <script lang="ts">
-	import './skeleton.css';
+	import '@tosic/uikit-core/structure/skeleton.css';
+	import { cssLength, skeletonLineWidths } from '@tosic/uikit-core/markup';
 	import Skeleton from './Skeleton.svelte';
 	import type { SkeletonLinesProps } from './types.js';
 
 	let { lines = 1, width, lastLineWidth = '68%', ...rest }: SkeletonLinesProps = $props();
 
-	const count = $derived(Math.max(1, Math.floor(lines)));
-	const indexes = $derived(Array.from({ length: count }, (_, index) => index));
+	const widths = $derived(skeletonLineWidths(lines, lastLineWidth));
 </script>
 
 <!-- The data-ui-* attributes are written as empty strings on purpose: the skeleton attachment's
@@ -37,9 +37,9 @@
 	aria-hidden="true"
 	data-ui-skeleton-static=""
 	data-ui-skeleton-lines=""
-	style:--ui-skeleton-width={typeof width === 'number' ? `${width}px` : width}
+	style:--ui-skeleton-width={cssLength(width)}
 >
-	{#each indexes as index (index)}
-		<Skeleton width={index === count - 1 && count > 1 ? lastLineWidth : '100%'} />
+	{#each widths as lineWidth, index (index)}
+		<Skeleton width={lineWidth} />
 	{/each}
 </span>

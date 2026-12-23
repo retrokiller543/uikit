@@ -26,17 +26,14 @@
 	```
 -->
 <script lang="ts">
-	import './skeleton.css';
+	import '@tosic/uikit-core/structure/skeleton.css';
+	import { cssLength } from '@tosic/uikit-core/markup';
 	import type { SkeletonProps } from './types.js';
 
 	let { width, height, minWidth, shape = 'rounded', ...rest }: SkeletonProps = $props();
 
 	// The attributes below are written as empty strings on purpose: the skeleton attachment's
 	// secure mode keeps a `data-ui-*` attribute only when its value is empty.
-
-	function length(value: number | string | undefined): string | undefined {
-		return typeof value === 'number' ? `${value}px` : value;
-	}
 </script>
 
 <span
@@ -46,7 +43,7 @@
 	data-ui-skeleton-block=""
 	data-ui-skeleton-static=""
 	data-shape={shape}
-	style:--ui-skeleton-width={length(width)}
-	style:--ui-skeleton-height={length(height)}
-	style:--ui-skeleton-min-width={length(minWidth)}
+	style:--ui-skeleton-width={cssLength(width)}
+	style:--ui-skeleton-height={cssLength(height)}
+	style:--ui-skeleton-min-width={cssLength(minWidth)}
 ></span>

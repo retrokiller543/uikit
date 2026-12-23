@@ -1,0 +1,40 @@
+---
+/**
+ * A category or value token as a native `<span>`, such as a transaction category, a currency or an
+ * account type. It adds no ARIA role and takes no focus, so the tag itself is passive: use Badge
+ * for status and a button for an action.
+ *
+ * Set `removeLabel` for a tag the user can take away, for example "Remove Groceries". That adds a
+ * real `<button type="button" data-ui-tag-remove>` inside the tag, named by it. The component has
+ * no script: the app listens to the button's click and removes the tag. Blank `removeLabel` adds
+ * no button.
+ *
+ * The content is the default slot and is required. The `variant` is exposed as `data-variant`.
+ * Other attributes and `class` go to the span. A theme styles `[data-ui-tag]` and
+ * `[data-ui-tag-remove]`.
+ *
+ * @component
+ * @example
+ * <Tag>Groceries</Tag>
+ * <Tag variant="accent" removeLabel="Remove SEK">SEK</Tag>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { requireContent } from '../../internal/slots.js';
+import type { TagProps } from './types.js';
+
+type Props = TagProps;
+
+const { variant = 'neutral', removeLabel, ...rest } = Astro.props;
+const content = await requireContent('Tag', Astro.slots, 'default');
+const removable = Boolean(removeLabel?.trim());
+---
+
+<span {...attributes(rest, { 'data-ui-tag': '', 'data-variant': variant })}>
+	<Content of={content} />
+	{removable && (
+		<button type="button" data-ui-tag-remove="" aria-label={removeLabel}>
+			<span aria-hidden="true">×</span>
+		</button>
+	)}
+</span>

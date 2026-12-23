@@ -1,0 +1,17 @@
+---
+/** Type tests: `astro check` fails when a line marked as an error is accepted. Never rendered. */
+import { Meter } from './index.js';
+---
+
+<Meter aria-label="Budget" value={0} />
+<Meter aria-labelledby="budget" value={72} min={0} max={100} low={40} high={85} optimum={50} />
+{/* @ts-expect-error needs a value */}
+<Meter aria-label="Budget" />
+{/* @ts-expect-error needs an accessible name */}
+<Meter value={1} />
+{/* @ts-expect-error one way to name it, not two */}
+<Meter value={1} aria-label="Budget" aria-labelledby="budget" />
+{/* @ts-expect-error the role is native */}
+<Meter value={1} aria-label="Budget" role="progressbar" />
+{/* @ts-expect-error the value attributes are native */}
+<Meter value={1} aria-label="Budget" aria-valuemax={100} />
