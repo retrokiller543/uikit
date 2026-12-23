@@ -199,7 +199,7 @@ None
   - [x] **T4.1 — Callout, Banner, EmptyState, PageHeader** — tier: standard; depends on: T3;
     files: `packages/astro/src/components/{callout,banner,empty-state,page-header}/`, their stories;
     done when: `pnpm --filter @tosic/uikit-astro test` passes
-  - [ ] **T4.2 — Spinner, ProgressBar, Meter, Skeleton, SkeletonLines, Tag** — tier: standard;
+  - [x] **T4.2 — Spinner, ProgressBar, Meter, Skeleton, SkeletonLines, Tag** — tier: standard;
     depends on: T3; files: `packages/astro/src/components/{spinner,progress-bar,meter,skeleton,tag}/`,
     their stories, `packages/core/src/structure/`;
     done when: `pnpm --filter @tosic/uikit-astro test` passes, with `value={0}` rendered
@@ -270,3 +270,6 @@ through them. T4.3 therefore adds only the playground pages, and T5 and T6 do th
 shared by Banner and EmptyState moved to core as `HeadingLevel`. A Banner with an `id` names its title
 `<id>-title`. Attributes a component owns are typed `?: never`, since TypeScript accepts a hyphenated
 attribute that is only omitted. PageHeader takes its title as a slot only, as Svelte takes a snippet.
+The pixel length and line count rules of Skeleton moved to core (`cssLength`, `skeletonLineWidths`)
+instead of being written a third time; `lines={NaN}` now renders one line in Svelte too, as documented.
+A consumer's `style` is merged with the custom properties a component sets by `styles()`.
