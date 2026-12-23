@@ -206,7 +206,7 @@ None
   - [x] **T4.3 — Package exports and playground pages** — tier: junior; depends on: T4.1, T4.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
-- [ ] **T5 — Structure components** (GENERAL-1, GENERAL-18) — depends on: T4; done when: contract
+- [x] **T5 — Structure components** (GENERAL-1, GENERAL-18) — depends on: T4; done when: contract
   tests, type tests, stories and the playground build pass for all of them
   - [x] **T5.1 — Button, Card, CardHeader, CardBody, CardFooter** — tier: standard;
     files: `packages/astro/src/components/{button,card}/`, their stories,
@@ -217,7 +217,7 @@ None
     files: `packages/astro/src/components/{breadcrumbs,steps,validation-summary}/`, their stories;
     done when: tests cover component templates, duplicate ids and an empty issue list, and a story shows focus
     moving to the invalid control
-  - [ ] **T5.3 — Package exports and playground pages** — tier: junior; depends on: T5.1, T5.2;
+  - [x] **T5.3 — Package exports and playground pages** — tier: junior; depends on: T5.1, T5.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
 - [ ] **T6 — Form components** (GENERAL-1, GENERAL-18) — depends on: T5; done when: contract tests,
