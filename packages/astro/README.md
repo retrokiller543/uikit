@@ -1,9 +1,10 @@
 # @tosic/uikit-astro
 
 Headless Astro components. Headless means they ship behaviour, accessibility and markup, and no
-look. The output is static HTML first, with small scripts where they make a component better. One
-theme styles these components and the Svelte ones of `@tosic/uikit-svelte`, because both render the
-same attributes.
+look. The output is static HTML first, with small scripts where they make a component better. These
+components and the Svelte ones of `@tosic/uikit-svelte` render the same markers and parts. One theme
+fits both if it reads checked, mixed and placeholder state with native selectors, as
+[Theming](#theming) describes.
 
 ## Installing
 
@@ -61,7 +62,9 @@ The entries of the list props are:
   control, its label or its Field.
 - `Field` `issues`: `{ message, path? }`.
 
-Ids in `items`, `steps` and `options` values must be non-empty and unique, or rendering throws.
+Ids in `items` and `steps`, and the `value`s in the `options` of RadioGroup and CheckboxGroup, must
+be non-empty and unique, or rendering throws. Select checks nothing. Keep its values unique, because
+every option equal to `value` is rendered as selected.
 
 ## Theming
 
@@ -130,7 +133,8 @@ A _slot_ is a place where a component puts content that you give it. Some conten
 text prop or as a slot of the same name: `title` (Banner, EmptyState, ValidationSummary), `label`
 (Button, Checkbox, Field, Switch), `description` (Checkbox, Field, Switch) and `legend`
 (RadioGroup, CheckboxGroup). Use the prop for text and the slot for markup. Other parts are slots
-only. Spinner's `label` and Tag's `removeLabel` are props only.
+only. `context`, `placeholder`, `statusLabels`, Spinner's `label` and Tag's `removeLabel` are props
+only.
 
 ```astro
 ---
@@ -160,9 +164,10 @@ import { Button } from '@tosic/uikit-astro/button';
 - Giving both the prop and the slot throws an error while rendering.
 - Giving neither throws when the content is required. TypeScript cannot check slots, so
   `astro check` does not report a missing one.
-- Blank content counts as not given: an empty string, or only whitespace and HTML comments. An
-  empty slot, such as one your wrapper forwards without anyone filling it, is blank too. A blank
-  optional part is not rendered.
+- In a slot, and in a prop that has a slot of the same name, blank content counts as not given: an
+  empty string, or only whitespace and HTML comments. An empty slot, such as one your wrapper
+  forwards without anyone filling it, is blank too. A blank optional part of this kind is not
+  rendered. `context` and the `description` of an option or a step are rendered as given.
 
 Required: the content between the tags of Badge, Tag and the Card parts, and of Banner and Callout
 unless `announcement="polite"`, where a script may fill it later; the `title` of Banner, EmptyState
@@ -191,8 +196,8 @@ receives the data as named props. Fields of an entry are not spread into props o
 | `Field`             | `errors`    | `issues`                                          | `FieldErrorsTemplateProps`       |
 
 Each type is exported from the component's import path. A template is checked against the data you
-pass, extra fields included. `selected` is what the server renders; it does not change in the
-browser.
+pass, extra fields included. ValidationSummary's `issue` template is the exception: its `issue` has
+only the listed fields. `selected` is what the server renders; it does not change in the browser.
 
 A template that renders inside a link or a `<label>` must not hold links, buttons or other controls:
 `issue`, `option`, `item` of an entry with `href`, and `step` of a step with `href`.
@@ -382,7 +387,9 @@ HTML and CSS.
 Components dispatch no events of their own and take no callbacks. Listen to native events: `click`,
 `change`, `input`, `submit` and `reset`. For example, Tag's `removeLabel` adds a button, and your
 script removes the tag when it is clicked. Listen on `document`, as below, and the listener also
-covers markup added later.
+covers markup added later. The second listener skips a submit that an earlier listener prevented.
+The third clears the loading state when Back restores the page from the back/forward cache. An app
+that submits with fetch clears it itself.
 
 ```astro
 ---
@@ -406,11 +413,21 @@ import { Tag } from '@tosic/uikit-astro/tag';
 	document.addEventListener('submit', (event) => {
 		const button = event.submitter;
 
-		if (!button?.matches('[data-ui-button]')) return;
+		if (event.defaultPrevented || !button?.matches('[data-ui-button]')) return;
 
 		button.setAttribute('data-loading', '');
 		button.setAttribute('aria-busy', 'true');
 		button.setAttribute('aria-disabled', 'true');
+	});
+
+	window.addEventListener('pageshow', (event) => {
+		if (!event.persisted) return;
+
+		for (const button of document.querySelectorAll('[data-ui-button][data-loading]')) {
+			button.removeAttribute('data-loading');
+			button.removeAttribute('aria-busy');
+			button.removeAttribute('aria-disabled');
+		}
 	});
 </script>
 ```

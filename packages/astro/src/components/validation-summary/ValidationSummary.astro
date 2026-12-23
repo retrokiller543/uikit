@@ -45,8 +45,6 @@ const {
 	...rest
 } = Astro.props;
 
-await rejectContent('ValidationSummary', Astro.slots, 'the problems as "issues"');
-
 const heading = await findContent('ValidationSummary', Astro.slots, 'title', { prop: title });
 const id = rest.id || uid(Astro.request, 'validation-summary');
 const headingId = `${id}-heading`;
@@ -61,6 +59,8 @@ const root = attributes(rest, {
 	'data-ui-validation-summary': '',
 	'data-issue-count': issues.length
 });
+
+await rejectContent('ValidationSummary', Astro.slots, 'the problems as "issues"');
 ---
 
 {issues.length > 0 && (

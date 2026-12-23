@@ -1,4 +1,3 @@
-/** Every component that takes no content between its tags, with what it needs to render. */
 import { expect, test } from 'vitest';
 import { Breadcrumbs } from '../components/breadcrumbs/index.js';
 import { Button } from '../components/button/index.js';
@@ -21,6 +20,7 @@ import { ValidationSummary } from '../components/validation-summary/index.js';
 import ForwardingContent from '../test/fixtures/ForwardingContent.astro';
 import { render, renderRoot, type Component } from '../test/render.js';
 
+/** A component under test, with the hint its error gives and what it needs to render. */
 type Case = {
 	name: string;
 	component: Component;
@@ -33,6 +33,7 @@ const options = [{ value: 'sek', label: 'Swedish krona' }];
 const labelHint = 'the label as the "label" prop or slot';
 const group = { legend: 'Currency', options };
 
+/** Every component that takes no content between its tags, with what it needs to render. */
 const cases: Case[] = [
 	{
 		name: 'Breadcrumbs',
