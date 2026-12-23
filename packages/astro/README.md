@@ -227,13 +227,11 @@ import type { StepsItem, StepsTemplateProps } from '@tosic/uikit-astro/steps';
 
 type Props = StepsTemplateProps<StepsItem & { due: string }>;
 
-const { step, statusLabel } = Astro.props;
+const { step } = Astro.props;
 ---
 
 <strong>{step.label}</strong>
-<small>
-	{statusLabel}, due {step.due}
-</small>
+<small>Due {step.due}</small>
 ```
 
 ## Forms
@@ -388,8 +386,8 @@ Components dispatch no events of their own and take no callbacks. Listen to nati
 `change`, `input`, `submit` and `reset`. For example, Tag's `removeLabel` adds a button, and your
 script removes the tag when it is clicked. Listen on `document`, as below, and the listener also
 covers markup added later. The second listener skips a submit that an earlier listener prevented.
-The third clears the loading state when Back restores the page from the back/forward cache. An app
-that submits with fetch clears it itself.
+The third clears the loading state that the second one set, when Back restores the page from the
+back/forward cache. An app that submits with fetch clears it itself.
 
 ```astro
 ---
@@ -404,6 +402,8 @@ import { Tag } from '@tosic/uikit-astro/tag';
 </form>
 
 <script>
+	const submitted = new Set<Element>();
+
 	document.addEventListener('click', (event) => {
 		const remove = (event.target as Element).closest('[data-ui-tag-remove]');
 
@@ -418,16 +418,19 @@ import { Tag } from '@tosic/uikit-astro/tag';
 		button.setAttribute('data-loading', '');
 		button.setAttribute('aria-busy', 'true');
 		button.setAttribute('aria-disabled', 'true');
+		submitted.add(button);
 	});
 
 	window.addEventListener('pageshow', (event) => {
 		if (!event.persisted) return;
 
-		for (const button of document.querySelectorAll('[data-ui-button][data-loading]')) {
+		for (const button of submitted) {
 			button.removeAttribute('data-loading');
 			button.removeAttribute('aria-busy');
 			button.removeAttribute('aria-disabled');
 		}
+
+		submitted.clear();
 	});
 </script>
 ```

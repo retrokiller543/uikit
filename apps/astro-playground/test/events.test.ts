@@ -62,3 +62,18 @@ test('a page restored from the back/forward cache is not loading', async () => {
 	expect(await loadingState(page)).toEqual([null, null, null]);
 	await page.close();
 });
+
+test('a restored page keeps a button loading that the example did not set', async () => {
+	const page = await open('/readme/events');
+
+	await page.evaluate(() => {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<button data-ui-button data-loading aria-busy="true">Save</button>'
+		);
+		window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+	});
+
+	expect(await page.locator('[data-ui-button][data-loading]').count()).toBe(1);
+	await page.close();
+});

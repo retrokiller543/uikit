@@ -3,10 +3,8 @@ import type { StepsItem, StepsTemplateProps } from '@tosic/uikit-astro/steps';
 
 type Props = StepsTemplateProps<StepsItem & { due: string }>;
 
-const { step, statusLabel } = Astro.props;
+const { step } = Astro.props;
 ---
 
 <strong>{step.label}</strong>
-<small>
-	{statusLabel}, due {step.due}
-</small>
+<small>Due {step.due}</small>
