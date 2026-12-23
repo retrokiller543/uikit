@@ -1,0 +1,11 @@
+---
+/** Passes an id to a function as its content, the way Field does. */
+import Content from '../../internal/Content.astro';
+import { requireContent } from '../../internal/slots.js';
+
+const content = await requireContent('Wired', Astro.slots, 'default', { args: [{ id: 'email' }] });
+---
+
+<div>
+	<Content of={content} />
+</div>

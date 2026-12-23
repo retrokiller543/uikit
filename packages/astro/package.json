@@ -1,20 +1,47 @@
 {
 	"name": "@tosic/uikit-astro",
 	"version": "0.0.0",
-	"description": "Astro components rendering the contract's markup, with plain-JS controllers from core.",
+	"description": "Headless Astro components rendering the contract's markup: static HTML first, with small scripts from core.",
 	"type": "module",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/retrokiller543/uikit.git",
 		"directory": "packages/astro"
 	},
+	"sideEffects": [
+		"**/*.css"
+	],
 	"exports": {
-		".": "./src/index.ts"
+		"./badge": "./src/components/badge/index.ts",
+		"./separator": "./src/components/separator/index.ts"
+	},
+	"files": [
+		"src",
+		"!src/**/*.test.ts",
+		"!src/**/*.types.astro",
+		"!src/test"
+	],
+	"publishConfig": {
+		"access": "public"
 	},
 	"scripts": {
-		"check": "tsc -p ."
+		"check": "astro check",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@tosic/uikit-core": "workspace:*"
+	},
+	"peerDependencies": {
+		"astro": "^7.5.3"
 	},
 	"devDependencies": {
-		"typescript": "catalog:"
+		"@astrojs/check": "catalog:",
+		"@tosic/uikit-contract": "workspace:*",
+		"@vitest/browser-playwright": "catalog:",
+		"astro": "catalog:",
+		"happy-dom": "catalog:",
+		"playwright": "catalog:",
+		"typescript": "catalog:ts6",
+		"vitest": "catalog:"
 	}
 }

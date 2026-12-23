@@ -1,0 +1,22 @@
+---
+/** Has a required `title`, a prop or a slot, and an optional `actions` slot. */
+import Content from '../../internal/Content.astro';
+import { findContent, requireContent } from '../../internal/slots.js';
+
+type Props = { title?: string };
+
+const { title } = Astro.props;
+const heading = await requireContent('Slotted', Astro.slots, 'title', { prop: title });
+const actions = await findContent('Slotted', Astro.slots, 'actions');
+---
+
+<section>
+	<h2>
+		<Content of={heading} />
+	</h2>
+	{actions && (
+		<footer>
+			<Content of={actions} />
+		</footer>
+	)}
+</section>

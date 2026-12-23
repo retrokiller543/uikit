@@ -1,0 +1,5 @@
+@layer uikit-structure {
+	[data-ui-sample] {
+		display: inline-block;
+	}
+}

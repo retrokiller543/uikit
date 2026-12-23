@@ -1,8 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
+import type { BadgeVariant } from '@tosic/uikit-core/markup';
 
-/** The status a {@link Badge} conveys, exposed as its `data-variant`. */
-export type BadgeVariant = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+export type { BadgeVariant };
 
 /** Props of {@link Badge}. Other attributes, `class` included, go to the `<span>`. */
 export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {

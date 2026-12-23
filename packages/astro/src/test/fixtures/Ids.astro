@@ -1,0 +1,10 @@
+---
+/** Two controls and a list that ask for ids the way a component does. */
+import { uid } from '../../internal/ids.js';
+
+const ids = ['field', 'field', 'list'].map((name) => uid(Astro.request, name));
+---
+
+{ids.map((id) => (
+	<i id={id} />
+))}

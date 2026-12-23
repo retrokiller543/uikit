@@ -1,34 +1,13 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes, HTMLInputAttributes } from 'svelte/elements';
+import type { FieldIssue, FieldControlProps } from '@tosic/uikit-core/markup';
 
-/** One validation problem shown by a {@link Field}. */
-export type FieldIssue = {
-	/** Text for the user. */
-	message: string;
-	/** Where in the form data the problem is. */
-	path?: readonly (string | number)[];
-};
+export type { FieldIssue, FieldControlProps };
 
 /** Structural subset implemented by SvelteKit remote form fields: anything with an `issues()` reader. */
 export type FieldIssueSource<Issue = FieldIssue> = {
 	/** The current issues, read reactively; empty or `undefined` when the field is valid. */
 	issues(): readonly Issue[] | undefined;
-};
-
-/** What a {@link Field} hands its `control` snippet. Spread it onto the control last. */
-export type FieldControlProps = {
-	/** Id the label points at. */
-	id: string;
-	/** Ids of the description and, while invalid, the errors. */
-	'aria-describedby'?: string;
-	/** Id of the errors, set only while invalid. */
-	'aria-errormessage'?: string;
-	/** `true` while there are issues. */
-	'aria-invalid'?: true;
-	/** `true` when the field is required. */
-	required?: true;
-	/** `true` when the field is disabled. */
-	disabled?: true;
 };
 
 /** Props every Field takes, whatever its validation source. */

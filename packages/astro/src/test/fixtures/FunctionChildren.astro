@@ -1,0 +1,10 @@
+---
+/** `Wired` with a function that renders a control, or nothing with `empty`. */
+import Wired from './Wired.astro';
+
+type Props = { empty?: boolean };
+
+const { empty = false } = Astro.props;
+---
+
+<Wired>{(control: { id: string }) => !empty && <input id={control.id} />}</Wired>

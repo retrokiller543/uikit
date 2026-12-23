@@ -1,0 +1,17 @@
+---
+/**
+ * Stands in for a component with a stylesheet and a script, so the site test always has one to
+ * check, whatever the package's components need. Used only by the `sample` page.
+ */
+import './sample.css';
+---
+
+<span data-ui-sample>
+	<slot />
+</span>
+
+<script>
+	for (const sample of document.querySelectorAll('[data-ui-sample]')) {
+		sample.setAttribute('data-ready', '');
+	}
+</script>

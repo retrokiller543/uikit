@@ -1,0 +1,13 @@
+---
+/** A wrapper of `Slotted` that passes on its prop and its slots, given or not. */
+import Slotted from './Slotted.astro';
+
+type Props = { title?: string };
+
+const { title } = Astro.props;
+---
+
+<Slotted title={title}>
+	<slot name="title" slot="title" />
+	<slot name="actions" slot="actions" />
+</Slotted>

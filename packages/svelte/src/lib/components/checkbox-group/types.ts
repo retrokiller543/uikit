@@ -1,22 +1,10 @@
 import type { Snippet } from 'svelte';
 import type { HTMLFieldsetAttributes } from 'svelte/elements';
-import type { DataDrivenAuthoring, SelectableItemState } from '../../authoring.js';
+import type { DataDrivenAuthoring } from '../../authoring.js';
 import type { SnippetOrLabel } from '../../utils/index.js';
+import type { CheckboxGroupOption, CheckboxGroupOptionState } from '@tosic/uikit-core/markup';
 
-/** One checkbox of a {@link CheckboxGroup}. Extra members are kept and reach the `option` snippet. */
-export type CheckboxGroupOption = {
-	/** Native checkbox value, submitted when the option is checked. Unique and non-empty. */
-	value: string;
-	/** Visible text naming the checkbox, unless the `option` snippet renders the label instead. */
-	label: string;
-	/** Supporting text, referenced by the input's `aria-describedby`. */
-	description?: string;
-	/** Disables only this option. @default false */
-	disabled?: boolean;
-};
-
-/** What the `option` snippet of a {@link CheckboxGroup} receives about the option it renders. */
-export type CheckboxGroupOptionState = Pick<SelectableItemState, 'selected' | 'disabled'>;
+export type { CheckboxGroupOption, CheckboxGroupOptionState };
 
 /** The native change event of a {@link CheckboxGroup} option. */
 export interface CheckboxGroupChangeEvent extends Event {

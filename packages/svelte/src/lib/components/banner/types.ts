@@ -2,12 +2,9 @@ import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { SnippetOrLabel } from '../../utils/index.js';
 import type { FeedbackAnnouncement, FeedbackVariant } from '../../utils/feedback.js';
+import type { BannerVariant, BannerAnnouncement } from '@tosic/uikit-core/markup';
 
-/** Visual treatment of a {@link Banner}, exposed as `data-variant`. It never decides announcement. */
-export type BannerVariant = FeedbackVariant;
-
-/** When assistive technology announces a {@link Banner}, exposed as `data-announcement`. */
-export type BannerAnnouncement = FeedbackAnnouncement;
+export type { BannerVariant, BannerAnnouncement };
 
 /**
  * Props of {@link Banner}. Other attributes, `class` included, go to the root `<div>`. The role,

@@ -1,0 +1,98 @@
+import type { AstroGlobal } from 'astro';
+
+/** The part of `Astro.slots` that reading content needs. */
+type Slots = Pick<AstroGlobal['slots'], 'has' | 'render'>;
+
+/** Content of a component: HTML a slot rendered, or text from a prop. Show it with `Content.astro`. */
+export type Content = { html: string } | { text: string };
+
+/** Options of {@link findContent} and {@link requireContent}. */
+export type ContentOptions = {
+	/** Value of the prop that gives the same content as text. */
+	prop?: string;
+	/**
+	 * Arguments for a slot whose content is a function, as in `{(control) => <input {...control} />}`.
+	 * Always give them for such a slot: without them Astro calls the function with none.
+	 */
+	args?: unknown[];
+};
+
+/**
+ * Optional content, given as the slot `name` or as a prop; `undefined` when it was not given.
+ * Throws when both give it.
+ *
+ * What the slot renders decides, because `Astro.slots.has` is also true for a slot that is written
+ * but empty, such as one a wrapper forwards. Only whitespace and HTML comments count as not given,
+ * in a slot and in a prop.
+ *
+ * This renders the slot, so call it once per slot and show the result with `Content.astro`, never
+ * with `<slot />` as well: a second rendering would repeat the work and take new ids.
+ *
+ * Scripts and styles of components in the slot are kept. One limit comes from Astro: when the first
+ * use of a component with a script is in such a slot inside a `<template>`, Astro can leave the
+ * script out of the rest of the page.
+ *
+ * @example
+ * const heading = await findContent('Banner', Astro.slots, 'title', { prop: title });
+ *
+ * {heading && <strong><Content of={heading} /></strong>}
+ */
+export async function findContent(
+	component: string,
+	slots: Slots,
+	name: string,
+	{ prop = '', args = [] }: ContentOptions = {}
+): Promise<Content | undefined> {
+	const html = slots.has(name) ? await slots.render(name, args) : '';
+	const fromSlot = !isBlank(html);
+	const fromProp = !isBlank(prop);
+
+	if (fromSlot && fromProp) {
+		throw new Error(`${component}: pass "${name}" as a prop or as a slot, not both.`);
+	}
+
+	if (fromSlot) return { html };
+
+	return fromProp ? { text: prop } : undefined;
+}
+
+/**
+ * Required content: like {@link findContent}, but throws when it was not given. TypeScript cannot
+ * check slots, so this is what reports a missing one.
+ *
+ * @example
+ * const content = await requireContent('Badge', Astro.slots, 'default');
+ *
+ * <span><Content of={content} /></span>
+ */
+export async function requireContent(
+	component: string,
+	slots: Slots,
+	name: string,
+	options?: ContentOptions
+): Promise<Content> {
+	const content = await findContent(component, slots, name, options);
+
+	if (content) return content;
+
+	throw new Error(
+		name === 'default'
+			? `${component}: content is required between its tags.`
+			: `${component}: "${name}" is required.`
+	);
+}
+
+/** Whether only whitespace and closed HTML comments are in `content`. Reads it once, front to back. */
+function isBlank(content: string): boolean {
+	let rest = content.trimStart();
+
+	while (rest.startsWith('<!--')) {
+		const end = rest.indexOf('-->', 4);
+
+		if (end === -1) return false;
+
+		rest = rest.slice(end + 3).trimStart();
+	}
+
+	return rest === '';
+}

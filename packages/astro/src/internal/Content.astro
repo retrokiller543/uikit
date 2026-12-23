@@ -1,0 +1,13 @@
+---
+/**
+ * Shows what `findContent` or `requireContent` returned: a slot's HTML as it is, and a prop's text
+ * escaped by Astro. The only place in the package that uses `set:html`.
+ */
+import type { Content } from './slots.js';
+
+type Props = { of: Content };
+
+const { of: content } = Astro.props;
+---
+
+{'html' in content ? <Fragment set:html={content.html} /> : content.text}

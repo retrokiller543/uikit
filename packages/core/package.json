@@ -18,6 +18,7 @@
 		"./date": "./src/date/index.ts",
 		"./files": "./src/files/index.ts",
 		"./floating": "./src/floating/index.ts",
+		"./markup": "./src/markup/index.ts",
 		"./overlays": "./src/overlays/index.ts"
 	},
 	"files": [
@@ -50,6 +51,10 @@
 			"./floating": {
 				"types": "./dist/floating/index.d.ts",
 				"default": "./dist/floating/index.js"
+			},
+			"./markup": {
+				"types": "./dist/markup/index.d.ts",
+				"default": "./dist/markup/index.js"
 			},
 			"./overlays": {
 				"types": "./dist/overlays/index.d.ts",

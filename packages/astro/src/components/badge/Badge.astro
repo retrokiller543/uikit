@@ -1,0 +1,29 @@
+---
+/**
+ * @component
+ * Concise, passive status or metadata as a native `<span>`. It adds no ARIA role: keep the meaning
+ * in its text rather than in colour alone, and add native attributes only where the surrounding
+ * context needs them. Use a button for actions.
+ *
+ * The content is the default slot and is required. The `variant` is exposed as `data-variant`; the
+ * theme gives each its look. Other attributes and `class` go to the span.
+ *
+ * @example
+ * <Badge>Draft</Badge>
+ * <Badge variant="success">Reconciled</Badge>
+ * <Badge variant="danger">Overdue</Badge>
+ */
+import { attributes } from '../../internal/attributes.js';
+import Content from '../../internal/Content.astro';
+import { requireContent } from '../../internal/slots.js';
+import type { BadgeProps } from './types.js';
+
+type Props = BadgeProps;
+
+const { variant = 'neutral', ...rest } = Astro.props;
+const content = await requireContent('Badge', Astro.slots, 'default');
+---
+
+<span {...attributes(rest, { 'data-ui-badge': '', 'data-variant': variant })}>
+	<Content of={content} />
+</span>

@@ -1,12 +1,9 @@
 import type { Snippet } from 'svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 import type { FeedbackAnnouncement, FeedbackVariant } from '../../utils/feedback.js';
+import type { CalloutVariant, CalloutAnnouncement } from '@tosic/uikit-core/markup';
 
-/** Visual treatment of a {@link Callout}, exposed as `data-variant`. It never decides announcement. */
-export type CalloutVariant = FeedbackVariant;
-
-/** When assistive technology announces a {@link Callout}, exposed as `data-announcement`. */
-export type CalloutAnnouncement = FeedbackAnnouncement;
+export type { CalloutVariant, CalloutAnnouncement };
 
 /**
  * Props of {@link Callout}. Other attributes, `class` included, go to the root `<div>`. The role
