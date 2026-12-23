@@ -13,7 +13,7 @@ const owned = {
 	'aria-atomic': 'false'
 };
 
-test.each([undefined, ''])('is decorative with the label %o', async (label) => {
+test.each([undefined, '', '  \n '])('is decorative with the label %o', async (label) => {
 	const spinner = await renderRoot(Spinner, { props: { label } });
 
 	expect(spinner.localName).toBe('span');

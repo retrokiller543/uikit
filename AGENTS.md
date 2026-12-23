@@ -72,6 +72,9 @@ after changing a story, a component or attachment, or a public type. Never hand-
 directory. `just check` fails when the docs are stale or when a documented declaration or member has
 no description.
 
+The Astro package's API pages are not generated yet: its documentation is `packages/astro/README.md`
+and the comment at the top of each component.
+
 `pnpm install` points `core.hooksPath` at `.githooks` (or run `just hooks`); its pre-commit hook
 runs `just docs` and stages `packages/svelte/docs` whenever a commit touches a docs input. It refuses a
 commit whose docs inputs have unstaged changes, and a path-limited commit (`-o`, or paths after `--`) that

@@ -15,6 +15,8 @@
  * hidden tabs, dialogs or wizard steps. To hear about an activation, listen to the link's native
  * `click`.
  *
+ * The problems are the `issues` prop: content between the tags is not supported and throws.
+ *
  * The heading is the `title` prop or slot, and counts the issues when neither is given; passing
  * both throws. `headingLevel` picks the `<h2>` to `<h6>` element. The `issue` prop takes a
  * component that fills each link, given the `issue`; it must not contain interactive content.
@@ -29,7 +31,7 @@
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
 import { uid } from '../../internal/ids.js';
-import { findContent } from '../../internal/slots.js';
+import { findContent, rejectContent } from '../../internal/slots.js';
 import type { ValidationSummaryProps } from './types.js';
 
 type Props = ValidationSummaryProps;
@@ -42,6 +44,7 @@ const {
 	headingLevel = 2,
 	...rest
 } = Astro.props;
+
 const heading = await findContent('ValidationSummary', Astro.slots, 'title', { prop: title });
 const id = rest.id || uid(Astro.request, 'validation-summary');
 const headingId = `${id}-heading`;
@@ -56,6 +59,8 @@ const root = attributes(rest, {
 	'data-ui-validation-summary': '',
 	'data-issue-count': issues.length
 });
+
+await rejectContent('ValidationSummary', Astro.slots, 'the problems as "issues"');
 ---
 
 {issues.length > 0 && (

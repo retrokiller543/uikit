@@ -5,5 +5,5 @@
 		"erasableSyntaxOnly": true,
 		"types": ["svelte", "node", "vite/client"]
 	},
-	"include": [".storybook", "scripts", "stories", "svelte.config.js", "vite.config.ts"]
+	"include": [".storybook/*.ts", "scripts", "stories", "svelte.config.js", "vite.config.ts"]
 }

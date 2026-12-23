@@ -2,7 +2,7 @@ import { expectContract } from '@tosic/uikit-contract/testing';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
 import { expectForwarded } from '../../test/expect.js';
-import { render, renderRoot } from '../../test/render.js';
+import { renderRoot } from '../../test/render.js';
 import { Textarea } from './index.js';
 
 /** The text area and the text a browser shows in it. */
@@ -46,12 +46,6 @@ test.each(['\nSecond line', '\r\nSecond line'])(
 		expect(html).toContain(`>\n${value}</textarea>`);
 	}
 );
-
-test('throws for content between its tags', async () => {
-	await expect(render(Textarea, { slots: { default: 'kept text' } })).rejects.toThrow(
-		'Textarea: pass the text as "value", not between its tags.'
-	);
-});
 
 test('forwards class and attributes to the textarea and leaves slot out', async () => {
 	await expectForwarded(Textarea);

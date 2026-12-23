@@ -58,6 +58,8 @@ export const EveryControl: Story<FieldProps> = {
 		const canvas = within(canvasElement);
 		const form = canvasElement.querySelector('form')!;
 		const save = canvas.getByRole('button', { name: 'Save account' });
+		const channels = within(canvas.getByRole('group', { name: /Notify me by/ }));
+		const boxes = channels.getAllByRole<HTMLInputElement>('checkbox');
 		const entries = () => [...new FormData(form)];
 		const submissions: ReturnType<typeof entries>[] = [];
 
@@ -73,9 +75,6 @@ export const EveryControl: Story<FieldProps> = {
 
 		await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
 		expect(entries()).toEqual(rendered);
-
-		const channels = within(canvas.getByRole('group', { name: /Notify me by/ }));
-		const boxes = channels.getAllByRole<HTMLInputElement>('checkbox');
 
 		await userEvent.click(channels.getByRole('checkbox', { name: 'Email' }));
 		await waitFor(() => expect(boxes.map((box) => box.required)).toEqual([true, true]));

@@ -22,6 +22,7 @@
  * <Checkbox aria-label="Select all rows" indeterminate />
  */
 import LabelledInput from '../../internal/LabelledInput.astro';
+import { hasAriaName } from '../../internal/names.js';
 import { findContent, rejectContent } from '../../internal/slots.js';
 import type { CheckboxProps } from './types.js';
 
@@ -33,7 +34,7 @@ const help = await findContent('Checkbox', Astro.slots, 'description', { prop: d
 
 await rejectContent('Checkbox', Astro.slots, 'the label as the "label" prop or slot');
 
-if (!text && !rest['aria-label']?.toString().trim() && !rest['aria-labelledby']?.trim()) {
+if (!text && !hasAriaName(rest)) {
 	throw new Error('Checkbox: "label" is required, or "aria-label" or "aria-labelledby".');
 }
 

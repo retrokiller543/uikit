@@ -1,0 +1,37 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import { Checkbox } from '@tosic/uikit-astro/checkbox';
+import { CheckboxGroup } from '@tosic/uikit-astro/checkbox-group';
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import { Select } from '@tosic/uikit-astro/select';
+---
+
+<form method="get">
+	<Field label="Account name" required>
+		{(control: FieldControlProps) => <Input name="name" {...control} />}
+	</Field>
+	<Field label="Currency" required>
+		{(control: FieldControlProps) => (
+			<Select
+				name="currency"
+				placeholder="Choose a currency"
+				options={[
+					{ value: 'sek', label: 'Swedish krona' },
+					{ value: 'eur', label: 'Euro' }
+				]}
+				{...control}
+			/>
+		)}
+	</Field>
+	<CheckboxGroup
+		legend="Notify me by (choose at least one)"
+		name="channels"
+		required
+		options={[
+			{ value: 'email', label: 'Email' },
+			{ value: 'push', label: 'Push' }
+		]}
+	/>
+	<Checkbox name="terms" value="accepted" label="Accept the terms" required />
+	<Button label="Save account" type="submit" />
+</form>

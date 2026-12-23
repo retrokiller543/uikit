@@ -2,7 +2,8 @@
 /**
  * A progress list: a native `<ol>` with one `<li>` per step, showing where each stands. Give
  * `steps` (`{ id, label, description?, status }`) for the complete UI. Steps only presents: it
- * does not choose the current step or change a status.
+ * does not choose the current step or change a status. Content between the tags is not supported
+ * and throws.
  *
  * A step with an `href` is a native link around its label and description, so a flow can let the
  * user go back to it. The others are text. There is no `selectable` or `onselect`.
@@ -35,6 +36,7 @@
  */
 import { defaultStatusLabels, validateSteps } from '@tosic/uikit-core/markup';
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import type { StepsItem, StepsProps } from './types.js';
 
 type Props<Item extends StepsItem = StepsItem> = StepsProps<Item>;
@@ -48,6 +50,8 @@ const {
 } = Astro.props;
 const items = validateSteps(steps);
 const root = attributes(rest, { 'data-ui-steps': '', 'data-orientation': orientation });
+
+await rejectContent('Steps', Astro.slots, 'the steps as "steps"');
 ---
 
 <ol {...root}>

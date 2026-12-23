@@ -8,6 +8,7 @@ const styles = () => [
 
 afterEach(() => {
 	for (const style of styles()) style.remove();
+
 	delete document.documentElement.dataset.theme;
 	document.documentElement.style.colorScheme = '';
 });

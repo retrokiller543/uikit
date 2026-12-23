@@ -109,14 +109,19 @@ export async function announcedContent(
 
 /**
  * For a component that takes no content between its tags: throws when the default slot renders any,
- * which would otherwise be dropped. `hint` says what to pass instead.
+ * which would otherwise be dropped. `hint` says what to pass instead; leave it out for a component
+ * that has nothing to pass.
  *
  * @example
  * await rejectContent('Select', Astro.slots, 'the choices as "options"');
  */
-export async function rejectContent(component: string, slots: Slots, hint: string): Promise<void> {
+export async function rejectContent(component: string, slots: Slots, hint?: string): Promise<void> {
 	if (await findContent(component, slots, 'default')) {
-		throw new Error(`${component}: pass ${hint}, not between its tags.`);
+		throw new Error(
+			hint
+				? `${component}: pass ${hint}, not between its tags.`
+				: `${component}: takes no content between its tags.`
+		);
 	}
 }
 

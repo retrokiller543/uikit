@@ -34,6 +34,7 @@ export type BreadcrumbSeparatorContext<Item extends BreadcrumbItem = BreadcrumbI
 	/** The item after the separator. */
 	nextItem: Item;
 };
+
 /**
  * Checks a trail and returns the id of its current item: the one marked `current`, else the last.
  * Throws on a blank or duplicate id and on more than one current item.
@@ -49,6 +50,7 @@ export function resolveCurrentId(
 		if (item.id.trim() === '') {
 			throw new Error(`Breadcrumbs item at index ${index} must have a non-empty id.`);
 		}
+
 		if (ids.has(item.id)) throw new Error(`Breadcrumbs item id "${item.id}" must be unique.`);
 
 		ids.add(item.id);

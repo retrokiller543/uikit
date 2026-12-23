@@ -1,0 +1,13 @@
+---
+import { Steps } from '@tosic/uikit-astro/steps';
+import StepDetails from './_StepDetails.astro';
+---
+
+<Steps
+	aria-label="Order progress"
+	step={StepDetails}
+	steps={[
+		{ id: 'placed', label: 'Placed', status: 'complete', due: 'Monday' },
+		{ id: 'packed', label: 'Packed', status: 'current', due: 'Tuesday' }
+	]}
+/>

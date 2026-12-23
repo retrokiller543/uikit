@@ -1,0 +1,18 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import { Field, Input, type FieldControlProps } from '@tosic/uikit-astro/field';
+import { ValidationSummary } from '@tosic/uikit-astro/validation-summary';
+import FieldErrors from './_FieldErrors.astro';
+
+const issues = [{ message: 'Enter an email address.' }];
+---
+
+<ValidationSummary
+	issues={issues.map((issue) => ({ ...issue, targetId: 'email', label: 'Email' }))}
+/>
+<form method="get">
+	<Field label="Email" controlId="email" issues={issues} errors={FieldErrors}>
+		{(control: FieldControlProps) => <Input type="email" name="email" {...control} />}
+	</Field>
+	<Button label="Save" type="submit" />
+</form>

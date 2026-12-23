@@ -2,10 +2,13 @@ import { getViteConfig } from 'astro/config';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+/**
+ * Two projects. `server` renders components in Node through Astro's container, and happy-dom only
+ * parses the HTML. `browser` runs the code of component scripts in a real browser.
+ */
 export default defineConfig({
 	test: {
 		projects: [
-			// Components render in Node through Astro's container; happy-dom only parses the HTML.
 			getViteConfig({
 				test: {
 					name: 'server',
@@ -14,7 +17,6 @@ export default defineConfig({
 					exclude: ['src/**/*.browser.test.ts']
 				}
 			}),
-			// Code of component scripts runs in a real browser.
 			{
 				test: {
 					name: 'browser',

@@ -1,8 +1,9 @@
 ---
 /**
  * A loading indicator. Without `label` it is decorative and hidden from assistive technology. With
- * a non-empty `label` the root becomes one `status` region and the label is visually hidden text;
- * do not wrap it in another live region. An empty `label` is decorative.
+ * a `label` that is not blank the root becomes one `status` region and the label is visually hidden text;
+ * do not wrap it in another live region. A blank `label` is decorative. Content between the tags is
+ * not supported and throws.
  *
  * A status region inserted together with its text is not announced by every screen reader (NVDA
  * and JAWS may miss it), so where the announcement matters, announce through a live region already
@@ -20,12 +21,13 @@
  */
 import '@tosic/uikit-core/structure/spinner.css';
 import { attributes } from '../../internal/attributes.js';
+import { rejectContent } from '../../internal/slots.js';
 import type { SpinnerProps } from './types.js';
 
 type Props = SpinnerProps;
 
 const { label, ...rest } = Astro.props;
-const labelled = Boolean(label);
+const labelled = Boolean(label?.trim());
 const root = attributes(rest, {
 	role: labelled ? 'status' : undefined,
 	'aria-hidden': labelled ? undefined : 'true',
@@ -36,6 +38,8 @@ const root = attributes(rest, {
 	'data-ui-spinner': '',
 	'data-state': labelled ? 'labelled' : 'decorative'
 });
+
+await rejectContent('Spinner', Astro.slots, 'the text as "label"');
 ---
 
 <span {...root}>

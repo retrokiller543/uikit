@@ -1,0 +1,43 @@
+---
+import { Button } from '@tosic/uikit-astro/button';
+import { Tag } from '@tosic/uikit-astro/tag';
+---
+
+<Tag removeLabel="Remove Groceries">Groceries</Tag>
+
+<form method="get">
+	<Button label="Search" type="submit" />
+</form>
+
+<script>
+	const submitted = new Set<Element>();
+
+	document.addEventListener('click', (event) => {
+		const remove = (event.target as Element).closest('[data-ui-tag-remove]');
+
+		remove?.closest('[data-ui-tag]')?.remove();
+	});
+
+	document.addEventListener('submit', (event) => {
+		const button = event.submitter;
+
+		if (event.defaultPrevented || !button?.matches('[data-ui-button]')) return;
+
+		button.setAttribute('data-loading', '');
+		button.setAttribute('aria-busy', 'true');
+		button.setAttribute('aria-disabled', 'true');
+		submitted.add(button);
+	});
+
+	window.addEventListener('pageshow', (event) => {
+		if (!event.persisted) return;
+
+		for (const button of submitted) {
+			button.removeAttribute('data-loading');
+			button.removeAttribute('aria-busy');
+			button.removeAttribute('aria-disabled');
+		}
+
+		submitted.clear();
+	});
+</script>

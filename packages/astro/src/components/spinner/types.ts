@@ -8,6 +8,6 @@ import type { OwnedAnnouncementAttributes, OwnedAttributes } from '../../interna
 export type SpinnerProps = Omit<HTMLAttributes<'span'>, 'role'> &
 	OwnedAnnouncementAttributes &
 	OwnedAttributes<'aria-hidden'> & {
-		/** Status text announced by assistive technology. Omit it, or pass an empty string, for a decorative spinner. */
+		/** Status text announced by assistive technology. Without it, or when it is blank, the spinner is decorative. */
 		label?: string;
 	};

@@ -4,7 +4,7 @@ import Forwarding from '../test/fixtures/Forwarding.astro';
 import FunctionChildren from '../test/fixtures/FunctionChildren.astro';
 import Slotted from '../test/fixtures/Slotted.astro';
 import SlottedIds from '../test/fixtures/SlottedIds.astro';
-import { render, renderRoot } from '../test/render.js';
+import { idsIn, render, renderRoot } from '../test/render.js';
 import { uid } from './ids.js';
 import { rejectContent } from './slots.js';
 
@@ -69,7 +69,7 @@ test('slots a wrapper forwards without content count as not given', async () => 
 test('renders a slot once, so components in it take their ids once', async () => {
 	const request = new Request('https://example.com/');
 	const body = await render(SlottedIds, { request });
-	const ids = [...body.querySelectorAll('[id]')].map((element) => element.id);
+	const ids = idsIn(body);
 
 	expect(ids).toEqual(['ui-field-1', 'ui-field-2', 'ui-list-1']);
 	expect(uid(request, 'field')).toBe('ui-field-3');
@@ -91,5 +91,13 @@ test('rejects content between the tags, naming the component and what to pass', 
 	await expect(rejected(' <!-- none --> ')).resolves.toBeUndefined();
 	await expect(rejected('<b>7</b>')).rejects.toThrow(
 		'Meter: pass it as "value", not between its tags.'
+	);
+});
+
+test('says that a component with nothing to pass takes no content', async () => {
+	const slots = { has: () => true, render: async () => '<b>7</b>' };
+
+	await expect(rejectContent('Separator', slots)).rejects.toThrow(
+		'Separator: takes no content between its tags.'
 	);
 });

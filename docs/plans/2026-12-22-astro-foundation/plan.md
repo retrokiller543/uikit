@@ -234,12 +234,12 @@ None
   - [x] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
     T6.1, T6.2; files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`,
     `apps/astro-storybook/stories/`; done when: `just check test` passes
-- [ ] **T7 — Package README and tidying** — tier: standard; depends on: T6;
+- [x] **T7 — Package README and tidying** — tier: standard; depends on: T6;
   files: `packages/astro/README.md`, `README.md`, `AGENTS.md`, and what the gates below defer;
   the README explains installing, slots, templates, ids (server islands and partials included),
   theming native state, scripts and events, and the differences from Svelte;
   done when: every README example is a playground page that builds, and `just check test` passes
-- [ ] **Review** — `workflow:review` passes on the whole change
+- [x] **Review** — `workflow:review` passes on the whole change
 
 ## Deviations
 
@@ -294,3 +294,11 @@ the fieldset of CheckboxGroup.
 The server does not mark the boxes themselves as required, because without the script every box would then
 have to be checked. The playground has an extra page, `form.astro`, which a test submits with JavaScript
 disabled.
+
+**T7.** Notes for people who add a component moved from the README to `packages/astro/CONTRIBUTING.md`,
+which does not ship. A playground test compares every `astro` example of the README with a page in
+`src/pages/readme/`. Writing it showed that 12 components dropped content between their tags without an
+error; all components that take none now throw. EmptyState and PageHeader check this before their
+declarations, so that the hint comes before "title is required". The Docs pages of the
+Astro Storybook show each story once, because a second copy repeated its ids. The three checks for
+blank and repeated ids in core stay separate: a shared function made each entry exceed its size budget.

@@ -112,10 +112,7 @@ test.each([{ label: undefined }, { label: ' ' }, { label: undefined, 'aria-label
 	}
 );
 
-test('throws for content between its tags and for a label given twice', async () => {
-	await expect(renderCheckbox({}, { default: 'Accept' })).rejects.toThrow(
-		'Checkbox: pass the label as the "label" prop or slot, not between its tags.'
-	);
+test('throws for a label given twice', async () => {
 	await expect(render(Checkbox, { props: { label: 'A' }, slots: { label: 'B' } })).rejects.toThrow(
 		'Checkbox: pass "label" as a prop or as a slot, not both.'
 	);

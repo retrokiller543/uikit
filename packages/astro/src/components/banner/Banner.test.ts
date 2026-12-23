@@ -1,6 +1,6 @@
 import { expectContract } from '@tosic/uikit-contract/testing';
 import { expect, test } from 'vitest';
-import { expectForwarded } from '../../test/expect.js';
+import { expectForwarded, expectPoliteMayBeEmpty } from '../../test/expect.js';
 import { render, renderRoot } from '../../test/render.js';
 import { Banner, type BannerAnnouncement } from './index.js';
 
@@ -103,24 +103,6 @@ test('throws when the title is a prop and a slot', async () => {
 	);
 });
 
-test.each([{}, { default: '  ' }])(
-	'renders an empty polite body without content: %o',
-	async (empty) => {
-		const banner = await renderRoot(Banner, {
-			slots: empty,
-			props: { title, announcement: 'polite' }
-		});
-
-		expect(banner.getAttribute('role')).toBe('status');
-		expect(banner.querySelector('[data-ui-banner-body]')?.innerHTML).toBe('');
-		expectContract(banner, 'banner');
-	}
-);
-
-test.each(['none', 'assertive'])('throws without a body when announcing %s', async (each) => {
-	for (const empty of [{}, { default: '  ' }]) {
-		await expect(
-			render(Banner, { slots: empty, props: { title, announcement: each } })
-		).rejects.toThrow('Banner: content is required between its tags.');
-	}
+test('may be empty only when announcing politely', async () => {
+	await expectPoliteMayBeEmpty(Banner, { name: 'Banner', part: 'body', props: { title } });
 });
