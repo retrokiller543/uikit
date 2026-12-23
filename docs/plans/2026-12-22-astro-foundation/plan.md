@@ -220,18 +220,18 @@ None
   - [x] **T5.3 — Package exports and playground pages** — tier: junior; depends on: T5.1, T5.2;
     files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`;
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
-- [ ] **T6 — Form components** (GENERAL-1, GENERAL-18) — depends on: T5; done when: contract tests,
+- [x] **T6 — Form components** (GENERAL-1, GENERAL-18) — depends on: T5; done when: contract tests,
   stories and the playground build pass, and a story submits and resets a form holding every control
-  - [ ] **T6.1 — Field, Input, Textarea, Select** — tier: standard;
+  - [x] **T6.1 — Field, Input, Textarea, Select** — tier: standard;
     files: `packages/astro/src/components/{field,textarea,select}/`, their stories,
     `apps/storybook-themes/{minimal,upwell}/select.css`;
     done when: tests cover the function child's wiring, issues, option groups and the placeholder,
     and both themes style the placeholder with and without `data-placeholder`
-  - [ ] **T6.2 — Checkbox, Switch, RadioGroup, CheckboxGroup** — tier: standard;
+  - [x] **T6.2 — Checkbox, Switch, RadioGroup, CheckboxGroup** — tier: standard;
     files: `packages/astro/src/components/{checkbox,switch,radio-group,checkbox-group}/`, their stories;
     done when: tests cover initial values, descriptions, disabled options and absent `data-state`,
     and stories cover `indeterminate` and a required CheckboxGroup
-  - [ ] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
+  - [x] **T6.3 — Package exports, playground pages and form story** — tier: standard; depends on:
     T6.1, T6.2; files: `packages/astro/package.json`, `apps/astro-playground/src/pages/`,
     `apps/astro-storybook/stories/`; done when: `just check test` passes
 - [ ] **T7 — Package README and tidying** — tier: standard; depends on: T6;
