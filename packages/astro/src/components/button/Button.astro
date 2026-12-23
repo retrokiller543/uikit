@@ -9,12 +9,12 @@
  *
  * `loading` sets `aria-busy` and `aria-disabled` and renders the spinner part in place of the icon
  * at `iconPlacement` (an icon-only button always shows it); the label stays. A small script ignores
- * clicks while `data-loading` is set, so such a click reaches no listener of the app and submits no
- * form, and the button stays focusable. A script of the app can switch `data-loading` on and off;
- * the ARIA attributes and the spinner part are not updated with it, so it sets those it needs
- * itself. Button does not announce loading: the app announces progress through its own live region.
- * The spinner part is empty: a theme draws it. A link has no `disabled`, `type` or `loading`, and
- * the types forbid them.
+ * clicks while `data-loading` is set: such a click submits no form and reaches no bubble-phase
+ * listener, though a capture-phase listener on an ancestor still sees it. The button stays
+ * focusable. A script of the app can switch `data-loading` on and off; the ARIA attributes and the
+ * spinner part are not updated with it, so it sets those it needs itself. Button does not announce
+ * loading: the app announces progress through its own live region. The spinner part is empty: a
+ * theme draws it. A link has no `disabled`, `type` or `loading`, and the types forbid them.
  *
  * The component ships no CSS. A theme styles `[data-ui-button]` and its `data-variant`, `data-size`,
  * `data-shape`, `data-icon-only`, `data-full-width` and `data-loading` state.
@@ -29,6 +29,7 @@
  */
 import { attributes } from '../../internal/attributes.js';
 import Content from '../../internal/Content.astro';
+import { hasAriaName } from '../../internal/names.js';
 import { findContent, rejectContent } from '../../internal/slots.js';
 import type { ButtonProps } from './types.js';
 
@@ -52,7 +53,7 @@ const text = await findContent('Button', Astro.slots, 'label', { prop: label });
 
 await rejectContent('Button', Astro.slots, 'the label as the "label" prop or slot');
 
-if (!text && !rest['aria-label']?.toString().trim() && !rest['aria-labelledby']?.trim()) {
+if (!text && !hasAriaName(rest)) {
 	throw new Error(
 		'Button: "label" is required, or "aria-label" or "aria-labelledby" for an icon-only button.'
 	);
