@@ -208,12 +208,12 @@ None
     copy: the `./badge` export and the Badge page; done when: `just check test` passes
 - [ ] **T5 — Structure components** (GENERAL-1, GENERAL-18) — depends on: T4; done when: contract
   tests, type tests, stories and the playground build pass for all of them
-  - [ ] **T5.1 — Button, Card, CardHeader, CardBody, CardFooter** — tier: standard;
+  - [x] **T5.1 — Button, Card, CardHeader, CardBody, CardFooter** — tier: standard;
     files: `packages/astro/src/components/{button,card}/`, their stories,
     `packages/core/src/structure/`;
     done when: tests cover link and button forms, icon-only naming, a loading button that ignores clicks and submits nothing, in a story,
     both Card modes and the linked Card
-  - [ ] **T5.2 — Breadcrumbs, Steps, ValidationSummary** — tier: standard;
+  - [x] **T5.2 — Breadcrumbs, Steps, ValidationSummary** — tier: standard;
     files: `packages/astro/src/components/{breadcrumbs,steps,validation-summary}/`, their stories;
     done when: tests cover component templates, duplicate ids and an empty issue list, and a story shows focus
     moving to the invalid control
@@ -273,3 +273,12 @@ attribute that is only omitted. PageHeader takes its title as a slot only, as Sv
 The pixel length and line count rules of Skeleton moved to core (`cssLength`, `skeletonLineWidths`)
 instead of being written a third time; `lines={NaN}` now renders one line in Svelte too, as documented.
 A consumer's `style` is merged with the custom properties a component sets by `styles()`.
+
+**T5.** Component templates get the entry under the template's own name and its context as separate
+props: `item`, `id`, `index`, `count`, `current` for Breadcrumbs, `step`, `index`, `count`, `number`,
+`statusLabel` for Steps, `issue` for ValidationSummary. The fields of the entry itself are not spread,
+because they would collide with the context. T6 follows the same shape. Astro's `StepsItem` adds
+`href` and leaves out `selectable`. A script that switches a Button's `data-loading` sets the ARIA
+attributes itself. Until its script has loaded, a submit button rendered as loading still submits.
+The structural CSS of Card moved to core. Button is tested on a built playground page in chromium, so
+the playground has `playwright` from the catalog as a dev dependency, and two pages of its own for it.
